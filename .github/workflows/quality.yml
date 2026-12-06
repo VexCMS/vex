@@ -7,8 +7,8 @@ on:
     branches: [master, dev]
 
 # Every Vercel project posts its own deployment_status for the same commit, so
-# the group includes the environment; keyed on the SHA alone, a vex-docs event
-# cancels the in-flight vex-www run. pull_request runs share the group with
+# the group includes the environment; keyed on the SHA alone, a docs.vexcms.dev event
+# cancels the in-flight vexcms.dev run. pull_request runs share the group with
 # their head SHA's deployment_status runs (environment slot "pull_request" so
 # a www deployment_status doesn't cancel the resolve step, and vice versa).
 concurrency:
@@ -17,16 +17,16 @@ concurrency:
 
 # Every Vercel project's deployment triggers this workflow, and a PR lists only
 # the newest check per name. So a non-www run must not reuse the names `axe` /
-# `lighthouse`: it would hide the vex-www result, and a skipped job would
+# `lighthouse`: it would hide the vexcms.dev result, and a skipped job would
 # satisfy a required check of that name. Each job therefore always starts (a
 # job-level `if` would skip it before its `name` expression is evaluated, and
 # the PR would show the raw expression), names itself after the deployment,
 # and gates its steps on QUALITY_TARGET instead.
 #
-# Vercel skips the vex-www build (and so never posts a deployment_status
+# Vercel skips the vexcms.dev build (and so never posts a deployment_status
 # `success`) when a PR commit doesn't touch anything www builds from. The
 # pull_request path below covers that case: it walks the PR's commits
-# newest-first for the most recent one with a successful "Preview – vex-www"
+# newest-first for the most recent one with a successful "Preview – vexcms.dev"
 # deployment and audits that preview instead, reporting on the PR's head SHA
 # (where GitHub Actions attaches pull_request-triggered check runs). If the
 # head commit got its own successful preview, this path intentionally does
@@ -62,17 +62,17 @@ jobs:
   axe:
     needs: resolve
     if: always()
-    name: "${{ github.event_name == 'deployment_status' && ((github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vex-www') && 'axe' || format('axe (not run: {0})', github.event.deployment_status.environment)) || ((needs.resolve.outputs.mode == 'run' || needs.resolve.outputs.mode == 'fail') && 'axe' || format('axe (not run: {0})', needs.resolve.outputs.mode)) }}"
+    name: "${{ github.event_name == 'deployment_status' && ((github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vexcms.dev') && 'axe' || format('axe (not run: {0})', github.event.deployment_status.environment)) || ((needs.resolve.outputs.mode == 'run' || needs.resolve.outputs.mode == 'fail') && 'axe' || format('axe (not run: {0})', needs.resolve.outputs.mode)) }}"
     runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
-      QUALITY_TARGET: "${{ (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vex-www') || (github.event_name == 'pull_request' && needs.resolve.outputs.mode == 'run') }}"
+      QUALITY_TARGET: "${{ (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vexcms.dev') || (github.event_name == 'pull_request' && needs.resolve.outputs.mode == 'run') }}"
       QUALITY_FAIL: "${{ github.event_name == 'pull_request' && needs.resolve.outputs.mode == 'fail' }}"
       QUALITY_REF: "${{ github.event_name == 'deployment_status' && github.event.deployment.sha || needs.resolve.outputs.sha }}"
       QUALITY_URL: "${{ github.event_name == 'deployment_status' && github.event.deployment_status.target_url || needs.resolve.outputs.url }}"
     steps:
-      - name: Not the vex-www preview; nothing to audit
+      - name: Not the vexcms.dev preview; nothing to audit
         if: env.QUALITY_TARGET != 'true' && env.QUALITY_FAIL != 'true'
         run: |
           if [ "${{ github.event_name }}" = "deployment_status" ]; then
@@ -81,7 +81,7 @@ jobs:
             echo "${{ needs.resolve.outputs.reason }}"
           fi
 
-      - name: No successful vex-www preview found for this PR
+      - name: No successful vexcms.dev preview found for this PR
         if: env.QUALITY_FAIL == 'true'
         run: |
           echo "::error::${{ needs.resolve.outputs.reason }}"
@@ -103,7 +103,7 @@ jobs:
         if: env.QUALITY_TARGET == 'true' && github.event_name == 'pull_request'
         run: |
           if [ "${{ needs.resolve.outputs.timed_out }}" = "true" ]; then
-            echo "::warning::Timed out waiting ~15 min for the head commit's vex-www preview to settle; auditing the latest earlier successful preview as a best effort."
+            echo "::warning::Timed out waiting ~15 min for the head commit's vexcms.dev preview to settle; auditing the latest earlier successful preview as a best effort."
           fi
           {
             echo "### axe preview audited"
@@ -139,17 +139,17 @@ jobs:
   lighthouse:
     needs: resolve
     if: always()
-    name: "${{ github.event_name == 'deployment_status' && ((github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vex-www') && 'lighthouse' || format('lighthouse (not run: {0})', github.event.deployment_status.environment)) || ((needs.resolve.outputs.mode == 'run' || needs.resolve.outputs.mode == 'fail') && 'lighthouse' || format('lighthouse (not run: {0})', needs.resolve.outputs.mode)) }}"
+    name: "${{ github.event_name == 'deployment_status' && ((github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vexcms.dev') && 'lighthouse' || format('lighthouse (not run: {0})', github.event.deployment_status.environment)) || ((needs.resolve.outputs.mode == 'run' || needs.resolve.outputs.mode == 'fail') && 'lighthouse' || format('lighthouse (not run: {0})', needs.resolve.outputs.mode)) }}"
     runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
-      QUALITY_TARGET: "${{ (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vex-www') || (github.event_name == 'pull_request' && needs.resolve.outputs.mode == 'run') }}"
+      QUALITY_TARGET: "${{ (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview – vexcms.dev') || (github.event_name == 'pull_request' && needs.resolve.outputs.mode == 'run') }}"
       QUALITY_FAIL: "${{ github.event_name == 'pull_request' && needs.resolve.outputs.mode == 'fail' }}"
       QUALITY_REF: "${{ github.event_name == 'deployment_status' && github.event.deployment.sha || needs.resolve.outputs.sha }}"
       QUALITY_URL: "${{ github.event_name == 'deployment_status' && github.event.deployment_status.target_url || needs.resolve.outputs.url }}"
     steps:
-      - name: Not the vex-www preview; nothing to audit
+      - name: Not the vexcms.dev preview; nothing to audit
         if: env.QUALITY_TARGET != 'true' && env.QUALITY_FAIL != 'true'
         run: |
           if [ "${{ github.event_name }}" = "deployment_status" ]; then
@@ -158,7 +158,7 @@ jobs:
             echo "${{ needs.resolve.outputs.reason }}"
           fi
 
-      - name: No successful vex-www preview found for this PR
+      - name: No successful vexcms.dev preview found for this PR
         if: env.QUALITY_FAIL == 'true'
         run: |
           echo "::error::${{ needs.resolve.outputs.reason }}"
@@ -178,7 +178,7 @@ jobs:
         if: env.QUALITY_TARGET == 'true' && github.event_name == 'pull_request'
         run: |
           if [ "${{ needs.resolve.outputs.timed_out }}" = "true" ]; then
-            echo "::warning::Timed out waiting ~15 min for the head commit's vex-www preview to settle; auditing the latest earlier successful preview as a best effort."
+            echo "::warning::Timed out waiting ~15 min for the head commit's vexcms.dev preview to settle; auditing the latest earlier successful preview as a best effort."
           fi
           {
             echo "### lighthouse preview audited"
