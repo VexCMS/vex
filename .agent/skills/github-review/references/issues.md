@@ -2,8 +2,8 @@
 
 1. **Kind.**
    - A feature request or a question → `redirect`: draft a reply pointing at
-     [Ideas](https://github.com/ianyimi/vex/discussions/categories/ideas) or
-     [Q&A](https://github.com/ianyimi/vex/discussions/categories/q-a); the developer closes it.
+     [Ideas](https://github.com/VexCMS/vex/discussions/categories/ideas) or
+     [Q&A](https://github.com/VexCMS/vex/discussions/categories/q-a); the developer closes it.
    - A security report → `needs-maintainer` at once, with a reply moving it to private
      vulnerability reporting. The note records only that it happened, none of its details.
    - Spam → `close`.

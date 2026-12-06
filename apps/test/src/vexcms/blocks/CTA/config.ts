@@ -61,7 +61,7 @@ export const ctaBlock = defineBlock({
       }),
       defaultValue: [
         { label: "Get Started", linkType: ["external"], externalUrl: "https://docs.vexcms.dev/guides/quickstart/" },
-        { label: "View on GitHub", linkType: ["external"], externalUrl: "https://github.com/ianyimi/vex" },
+        { label: "View on GitHub", linkType: ["external"], externalUrl: "https://github.com/VexCMS/vex" },
       ],
     }),
   },

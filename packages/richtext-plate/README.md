@@ -1,6 +1,6 @@
 # @vexcms/richtext-plate
 
-Rich text editor and renderer for [VEX CMS](https://github.com/ianyimi/vex), built on [Plate.js](https://platejs.org/) (Slate-based). Provides a full WYSIWYG editor for the admin panel and a server-safe static renderer for frontend display.
+Rich text editor and renderer for [VEX CMS](https://github.com/VexCMS/vex), built on [Plate.js](https://platejs.org/) (Slate-based). Provides a full WYSIWYG editor for the admin panel and a server-safe static renderer for frontend display.
 
 Install `@vexcms/richtext-plate` alongside a `richtext()` field: register
 `plateEditor()` once as `defineConfig()`'s root `editor:` option, and every

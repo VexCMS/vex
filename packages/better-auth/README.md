@@ -1,6 +1,6 @@
 # @vexcms/better-auth
 
-[Better Auth](https://www.better-auth.com/) integration for [VEX CMS](https://github.com/ianyimi/vex). Converts Better Auth's user/session/account/verification tables — and any registered plugin's tables — into standard Vex collections, so auth data is manageable through the same admin panel as everything else.
+[Better Auth](https://www.better-auth.com/) integration for [VEX CMS](https://github.com/VexCMS/vex). Converts Better Auth's user/session/account/verification tables — and any registered plugin's tables — into standard Vex collections, so auth data is manageable through the same admin panel as everything else.
 
 ## Installation
 

@@ -1,6 +1,6 @@
 # @vexcms/core
 
-The foundational package for [VEX CMS](https://github.com/ianyimi/vex) — a headless content management system built for [Convex](https://convex.dev).
+The foundational package for [VEX CMS](https://github.com/VexCMS/vex) — a headless content management system built for [Convex](https://convex.dev).
 
 `@vexcms/core` provides the configuration API, field type system, schema generation, type generation, and all core utilities that power the VEX CMS ecosystem. It has no direct Convex dependency — Convex is a peer dependency only.
 

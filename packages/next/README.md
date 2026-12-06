@@ -1,6 +1,6 @@
 # @vexcms/next
 
-The Next.js adapter for [VEX CMS](https://github.com/ianyimi/vex). Provides the server and client components that render the admin panel — collection CRUD, media management, and role-based access control — plus config functions re-exported from `@vexcms/react`.
+The Next.js adapter for [VEX CMS](https://github.com/VexCMS/vex). Provides the server and client components that render the admin panel — collection CRUD, media management, and role-based access control — plus config functions re-exported from `@vexcms/react`.
 
 ## Installation
 

@@ -8,11 +8,11 @@ sponsorship.
 
 | You have...                   | Goes to                                                                                                                                               |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A question about using VexCMS | [Discussions → Q&A](https://github.com/ianyimi/vex/discussions/categories/q-a)                                                                        |
-| An idea for a new feature     | [Discussions → Ideas](https://github.com/ianyimi/vex/discussions/categories/ideas) — 👍 the ideas you want; I label the ones I'll take `accepted`     |
-| A reproducible bug            | [an issue](https://github.com/ianyimi/vex/issues/new/choose)                                                                                          |
-| A docs correction             | [an issue](https://github.com/ianyimi/vex/issues/new/choose)                                                                                          |
-| A security vulnerability      | [private vulnerability reporting](https://github.com/ianyimi/vex/security/advisories/new) (preferred) or `security@vexcms.dev` — never a public issue |
+| A question about using VexCMS | [Discussions → Q&A](https://github.com/VexCMS/vex/discussions/categories/q-a)                                                                        |
+| An idea for a new feature     | [Discussions → Ideas](https://github.com/VexCMS/vex/discussions/categories/ideas) — 👍 the ideas you want; I label the ones I'll take `accepted`     |
+| A reproducible bug            | [an issue](https://github.com/VexCMS/vex/issues/new/choose)                                                                                          |
+| A docs correction             | [an issue](https://github.com/VexCMS/vex/issues/new/choose)                                                                                          |
+| A security vulnerability      | [private vulnerability reporting](https://github.com/VexCMS/vex/security/advisories/new) (preferred) or `security@vexcms.dev` — never a public issue |
 
 Issues are for things that are broken. A feature request opened as an issue is closed with a
 pointer to Ideas.

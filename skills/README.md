@@ -10,10 +10,10 @@ Install guide: https://docs.vexcms.dev/guides/agent-skills/
 
 ```bash
 # Install one skill for every coding agent on this machine
-npx skills add ianyimi/vex --skill vexcms-project-init -g
+npx skills add VexCMS/vex --skill vexcms-project-init -g
 
 # Or print it for the current agent without installing anything
-npx skills use ianyimi/vex@vexcms-project-init
+npx skills use VexCMS/vex@vexcms-project-init
 ```
 
 ## Adding a skill

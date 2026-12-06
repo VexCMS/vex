@@ -8,7 +8,7 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "clear": "rm -rf apps/test/.next apps/test/node_modules/.cache",
     "coverage": "turbo run coverage",
-    "dev": "turbo run dev --concurrency 12",
+    "dev": "turbo run dev --concurrency 13",
     "test:dev": "pnpm --filter test dev",
     "www:dev:vex": "pnpm --filter www exec vex dev",
     "test:dev:vex": "pnpm --filter test exec vex dev",

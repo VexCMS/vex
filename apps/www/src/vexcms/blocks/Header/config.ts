@@ -57,7 +57,7 @@ export const headerBlock = defineBlock({
         },
       }),
       defaultValue: [
-        { label: "GitHub", href: "https://github.com/ianyimi/vex", variant: "ghost" },
+        { label: "GitHub", href: "https://github.com/VexCMS/vex", variant: "ghost" },
         {
           label: "Get Started",
           href: "https://docs.vexcms.dev/guides/quickstart/",

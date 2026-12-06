@@ -57,7 +57,7 @@ export const heroBlock = defineBlock({
     }),
     secondaryCtaHref: text({
       label: "Secondary CTA Link",
-      defaultValue: "https://github.com/ianyimi/vex",
+      defaultValue: "https://github.com/VexCMS/vex",
     }),
   },
   admin: {

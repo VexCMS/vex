@@ -20,7 +20,7 @@ export const faqBlock = defineBlock({
     }),
     supportLink: text({
       label: "Support Link",
-      defaultValue: "https://github.com/ianyimi/vex/issues",
+      defaultValue: "https://github.com/VexCMS/vex/issues",
       description: "URL to contact support page",
     }),
     items: array({

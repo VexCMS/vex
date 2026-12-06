@@ -10,8 +10,8 @@
 > [roadmap](https://docs.vexcms.dev/roadmap/) for what is and is not shipped.
 
 [![npm version](https://img.shields.io/npm/v/@vexcms/core)](https://www.npmjs.com/package/@vexcms/core)
-[![CI](https://github.com/ianyimi/vex/actions/workflows/ci.yml/badge.svg)](https://github.com/ianyimi/vex/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/ianyimi/vex)](https://github.com/ianyimi/vex/blob/master/LICENSE)
+[![CI](https://github.com/VexCMS/vex/actions/workflows/ci.yml/badge.svg)](https://github.com/VexCMS/vex/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/VexCMS/vex)](https://github.com/VexCMS/vex/blob/master/LICENSE)
 [![Sponsors](https://img.shields.io/github/sponsors/ianyimi)](https://github.com/sponsors/ianyimi)
 
 <p align="center">
@@ -141,7 +141,7 @@ Next comes `vex init`, then the plugin launch (a plugin system, a plugin marketp
 agent plugin), then a form builder, SEO fields and localization, then brownfield adoption. After
 that, scheduled publishing, a TanStack Start adapter, outbound webhooks, and API keys and team
 management ship in the order the
-[roadmap vote](https://github.com/ianyimi/vex/discussions/97) sets. All of it is
+[roadmap vote](https://github.com/VexCMS/vex/discussions/97) sets. All of it is
 free, in the Apache-2.0 core. See the full [roadmap](https://docs.vexcms.dev/roadmap/).
 
 ## Compare
@@ -150,8 +150,8 @@ free, in the Apache-2.0 core. See the full [roadmap](https://docs.vexcms.dev/roa
 
 ## Community
 
-- **Questions and ideas**: [GitHub Discussions](https://github.com/ianyimi/vex/discussions)
-- **Bugs**: [issues](https://github.com/ianyimi/vex/issues/new/choose)
+- **Questions and ideas**: [GitHub Discussions](https://github.com/VexCMS/vex/discussions)
+- **Bugs**: [issues](https://github.com/VexCMS/vex/issues/new/choose)
 - **Release emails**: [subscribe](https://buttondown.com/vexcms)
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Security**: [SECURITY.md](SECURITY.md) — private vulnerability reporting, or security@vexcms.dev
