@@ -83,6 +83,7 @@
   },
   "overrides": {
     "@better-auth/passkey": "1.7.18",
+    "@better-auth/utils": "0.5.1",
     "@typescript-eslint/eslint-plugin": "8.72.1",
     "@typescript-eslint/parser": "8.72.1",
     "@typescript-eslint/project-service": "8.72.1",
