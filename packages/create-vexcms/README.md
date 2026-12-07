@@ -10,7 +10,7 @@
 > there is no migration path between alphas. See the
 > [roadmap](https://docs.vexcms.dev) for what is and is not shipped.
 
-Scaffolding CLI for [VexCMS](https://github.com/ianyimi/vex) projects. Creates a complete
+Scaffolding CLI for [VexCMS](https://github.com/VexCMS/vex) projects. Creates a complete
 Next.js application with a Convex backend, Better Auth authentication, and a self-hosted admin
 panel — ready to run.
 

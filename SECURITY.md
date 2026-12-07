@@ -9,7 +9,7 @@ path between them — please upgrade to the latest release before reporting.
 
 Please don't open a public issue for a security report.
 
-1. **Preferred:** use [private vulnerability reporting](https://github.com/ianyimi/vex/security/advisories/new)
+1. **Preferred:** use [private vulnerability reporting](https://github.com/VexCMS/vex/security/advisories/new)
    on this repo. It opens a private draft advisory only you and I can see.
 2. **If that isn't an option:** email `security@vexcms.dev`.
 

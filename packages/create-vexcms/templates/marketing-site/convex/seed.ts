@@ -572,7 +572,7 @@ export const init = vexInternalMutation({
               actionButtons: [
                 {
                   label: "GitHub",
-                  href: "https://github.com/ianyimi/vex",
+                  href: "https://github.com/VexCMS/vex",
                   variant: ["ghost"],
                 },
                 {
@@ -629,14 +629,14 @@ export const init = vexInternalMutation({
                 },
                 {
                   label: "Licence",
-                  href: "https://github.com/ianyimi/vex/blob/master/LICENSE",
+                  href: "https://github.com/VexCMS/vex/blob/master/LICENSE",
                 },
                 { label: "Convex", href: "https://convex.dev" },
               ],
               socialLinks: [
                 {
                   platform: "GitHub",
-                  href: "https://github.com/ianyimi/vex",
+                  href: "https://github.com/VexCMS/vex",
                   icon: "Github",
                 },
               ],
@@ -687,7 +687,7 @@ export const init = vexInternalMutation({
                 primaryCtaLabel: "Read the docs",
                 primaryCtaHref: "https://docs.vexcms.dev/guides/quickstart/",
                 secondaryCtaLabel: "View on GitHub",
-                secondaryCtaHref: "https://github.com/ianyimi/vex",
+                secondaryCtaHref: "https://github.com/VexCMS/vex",
               },
               {
                 blockType: BLOCK_SLUG_STATS,
@@ -970,7 +970,7 @@ export const articles = defineTable({
                 id: "home-faq",
                 heading: "Questions we keep getting.",
                 subheading: "",
-                supportLink: "https://github.com/ianyimi/vex/issues",
+                supportLink: "https://github.com/VexCMS/vex/issues",
                 items: [
                   {
                     question: "What is VexCMS?",
@@ -1061,7 +1061,7 @@ export const articles = defineTable({
                   },
                   {
                     label: "View on GitHub",
-                    href: "https://github.com/ianyimi/vex",
+                    href: "https://github.com/VexCMS/vex",
                   },
                 ],
               },
@@ -1179,7 +1179,7 @@ export const articles = defineTable({
                   },
                   {
                     label: "View on GitHub",
-                    href: "https://github.com/ianyimi/vex",
+                    href: "https://github.com/VexCMS/vex",
                   },
                 ],
               },
@@ -1334,7 +1334,7 @@ export const articles = defineTable({
                   },
                   {
                     label: "View on GitHub",
-                    href: "https://github.com/ianyimi/vex",
+                    href: "https://github.com/VexCMS/vex",
                   },
                 ],
               },

@@ -1,6 +1,6 @@
-name: "Resolve vex-www preview for a pull request"
+name: "Resolve vexcms.dev preview for a pull request"
 description: >-
-  Waits for the PR head commit's "Preview – vex-www" deployment to settle
+  Waits for the PR head commit's "Preview – vexcms.dev" deployment to settle
   (success / failure / Vercel skipped the build), then decides whether the
   pull_request path should audit it, fall back to an earlier commit's
   successful preview, or do nothing because the deployment_status event will
@@ -45,11 +45,11 @@ runs:
         HEAD_SHA: ${{ inputs.head-sha }}
       run: |
         set -euo pipefail
-        ENV_NAME="Preview – vex-www"
+        ENV_NAME="Preview – vexcms.dev"
         POLL_INTERVAL=20
         POLL_TIMEOUT=900
 
-        # --- Step 1: wait for the head commit's own vex-www deployment to settle. ---
+        # --- Step 1: wait for the head commit's own vexcms.dev deployment to settle. ---
         # Both events fire for the same commit: this pull_request-triggered job must
         # not race the deployment_status run. If the head build succeeds, the
         # deployment_status run already reports `axe`/`lighthouse` for this SHA — do
@@ -137,7 +137,7 @@ runs:
 
         # --- Step 2: head build was skipped (or we timed out waiting) — fall back. ---
         # Walk the PR's commits newest-first for the most recent one with a
-        # successful "Preview – vex-www" deployment.
+        # successful "Preview – vexcms.dev" deployment.
         commits=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" --paginate --jq '.[].sha' | tac)
 
         found_sha=""

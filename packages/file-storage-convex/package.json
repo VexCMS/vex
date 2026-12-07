@@ -14,7 +14,7 @@
   "homepage": "https://docs.vexcms.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ianyimi/vex.git",
+    "url": "git+https://github.com/VexCMS/vex.git",
     "directory": "packages/file-storage-convex"
   },
   "sideEffects": false,

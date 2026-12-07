@@ -12,7 +12,7 @@ export default defineConfig({
 			title: 'VexCMS',
 			components: { Head: './src/components/Head.astro' },
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/ianyimi/vex' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/VexCMS/vex' },
 				{ icon: 'heart', label: 'Sponsors', href: 'https://github.com/sponsors/ianyimi' },
 				{ icon: 'email', label: 'Release emails', href: 'https://buttondown.com/vexcms' },
 			],
@@ -47,7 +47,7 @@ export default defineConfig({
 					optionalLinks: [
 						{
 							label: 'Source repository',
-							url: 'https://github.com/ianyimi/vex',
+							url: 'https://github.com/VexCMS/vex',
 							description: 'Monorepo: packages, example apps, and the scaffolder templates.',
 						},
 					],

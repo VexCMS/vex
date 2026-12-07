@@ -12,7 +12,7 @@ function issueNode(overrides) {
   return {
     number: 55,
     title: "Collapse duplicate exported types",
-    url: "https://github.com/ianyimi/vex/issues/55",
+    url: "https://github.com/VexCMS/vex/issues/55",
     createdAt: "2026-11-08T02:00:00Z",
     lastEditedAt: null,
     author: user(MAINTAINER),
@@ -27,7 +27,7 @@ function prNode(overrides) {
   return {
     number: 71,
     title: "Render AdminNotFound at the six remaining not-found call sites",
-    url: "https://github.com/ianyimi/vex/pull/71",
+    url: "https://github.com/VexCMS/vex/pull/71",
     createdAt: "2026-11-08T12:42:16Z",
     lastEditedAt: null,
     headRefOid: "aaa111",

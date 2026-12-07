@@ -1,6 +1,6 @@
 # @vexcms/react
 
-React admin components and hooks for [VexCMS](https://github.com/ianyimi/vex). Provides field input/cell components, admin panel layout and view components, block rendering, and UI primitives used to build a VexCMS admin panel.
+React admin components and hooks for [VexCMS](https://github.com/VexCMS/vex). Provides field input/cell components, admin panel layout and view components, block rendering, and UI primitives used to build a VexCMS admin panel.
 
 ## Installation
 

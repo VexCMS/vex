@@ -71,7 +71,7 @@ export function TourContent() {
           </Link>
           <Link
             className={cn(buttonVariants({ variant: "outline" }))}
-            href="https://github.com/ianyimi/vex"
+            href="https://github.com/VexCMS/vex"
           >
             View on GitHub
           </Link>

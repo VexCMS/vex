@@ -523,7 +523,7 @@ const termsBody: RichTextDocument = [
   heading({ level: 2, text: "Open-source software" }),
   paragraph(
     "The VexCMS core is open source under the ",
-    link({ url: "https://github.com/ianyimi/vex/blob/master/LICENSE", text: "Apache License 2.0" }),
+    link({ url: "https://github.com/VexCMS/vex/blob/master/LICENSE", text: "Apache License 2.0" }),
     ". That licence, not these terms, governs your use of the open-source code. These terms cover this website, the live demo and anything you buy here.",
   ),
   heading({ level: 2, text: "Purchases and Paddle" }),
@@ -569,7 +569,7 @@ const termsBody: RichTextDocument = [
   ),
   paragraph(
     "Report security issues through ",
-    link({ url: "https://github.com/ianyimi/vex/security/policy", text: "the security policy" }),
+    link({ url: "https://github.com/VexCMS/vex/security/policy", text: "the security policy" }),
     ", never by attacking the live site.",
   ),
   heading({ level: 2, text: "Intellectual property" }),
@@ -894,7 +894,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Docs", href: "https://docs.vexcms.dev" },
           ],
           actionButtons: [
-            { label: "GitHub", href: "https://github.com/ianyimi/vex", variant: ["ghost"] },
+            { label: "GitHub", href: "https://github.com/VexCMS/vex", variant: ["ghost"] },
             {
               label: "Get started",
               href: "https://docs.vexcms.dev/guides/quickstart/",
@@ -940,13 +940,13 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Docs", href: "https://docs.vexcms.dev" },
             { label: "Quickstart", href: "https://docs.vexcms.dev/guides/quickstart/" },
             { label: "Admin", href: "/admin" },
-            { label: "Discussions", href: "https://github.com/ianyimi/vex/discussions" },
+            { label: "Discussions", href: "https://github.com/VexCMS/vex/discussions" },
             { label: "Newsletter", href: "https://buttondown.com/vexcms" },
             { label: "Sponsor", href: "https://github.com/sponsors/ianyimi" },
             { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/zaye" },
             { label: "Brand", href: "/brand" },
             { label: "npm", href: "https://www.npmjs.com/package/@vexcms/core" },
-            { label: "Licence", href: "https://github.com/ianyimi/vex/blob/master/LICENSE" },
+            { label: "Licence", href: "https://github.com/VexCMS/vex/blob/master/LICENSE" },
             { label: "Terms", href: "/terms" },
             { label: "Refunds", href: "/refunds" },
             { label: "Privacy", href: "/privacy" },
@@ -956,7 +956,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Convex", href: "https://convex.dev" },
           ],
           socialLinks: [
-            { platform: "GitHub", href: "https://github.com/ianyimi/vex", icon: "Github" },
+            { platform: "GitHub", href: "https://github.com/VexCMS/vex", icon: "Github" },
             {
               platform: "GitHub Sponsors",
               href: "https://github.com/sponsors/ianyimi",
@@ -1007,7 +1007,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           primaryCtaLabel: "Get started",
           primaryCtaHref: "https://docs.vexcms.dev/guides/quickstart/",
           secondaryCtaLabel: "View on GitHub",
-          secondaryCtaHref: "https://github.com/ianyimi/vex",
+          secondaryCtaHref: "https://github.com/VexCMS/vex",
         },
         {
           blockType: BLOCK_SLUG_STATS,
@@ -1285,7 +1285,7 @@ export const featuredPosts = query({
           id: "home-faq",
           heading: "Questions we keep getting.",
           subheading: "",
-          supportLink: "https://github.com/ianyimi/vex/discussions",
+          supportLink: "https://github.com/VexCMS/vex/discussions",
           items: [
             {
               question: "What is VexCMS?",
@@ -1377,7 +1377,7 @@ export const featuredPosts = query({
             "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours.",
           actions: [
             { label: "Get started", href: "https://docs.vexcms.dev/guides/quickstart/" },
-            { label: "View on GitHub", href: "https://github.com/ianyimi/vex" },
+            { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
             { label: "Why Convex", href: "https://docs.convex.dev/realtime" },
           ],
         },
@@ -1679,7 +1679,7 @@ export const testimonials = defineTable({
             "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours.",
           actions: [
             { label: "Get started", href: "https://docs.vexcms.dev/guides/quickstart/" },
-            { label: "View on GitHub", href: "https://github.com/ianyimi/vex" },
+            { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
             { label: "Why Convex", href: "https://docs.convex.dev/realtime" },
           ],
         },
@@ -1933,7 +1933,7 @@ export const testimonials = defineTable({
             {
               feature: "Scheduled Publishing",
               description:
-                "After 0.1.0, phase 5 (ordered by the roadmap vote: https://github.com/ianyimi/vex/discussions/97): publish and unpublish at a set time, on Convex's scheduler.",
+                "After 0.1.0, phase 5 (ordered by the roadmap vote: https://github.com/VexCMS/vex/discussions/97): publish and unpublish at a set time, on Convex's scheduler.",
               status: ["planned"],
             },
             {
@@ -1965,7 +1965,7 @@ export const testimonials = defineTable({
             "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours.",
           actions: [
             { label: "Get started", href: "https://docs.vexcms.dev/guides/quickstart/" },
-            { label: "View on GitHub", href: "https://github.com/ianyimi/vex" },
+            { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
             { label: "Why Convex", href: "https://docs.convex.dev/realtime" },
           ],
         },

@@ -97,10 +97,10 @@ You start at `none`, read the reports for a few weeks to confirm that only Googl
 
 ## Part 2 — Account moves (before deploying)
 
-- [ ] **Decide whether `ianyimi/vex` moves to the `vexcms` GitHub org.** If yes, do it first as its
-      own session. It touches about 100 references in 52 files, `npx skills add ianyimi/vex`,
-      package `repository` fields, `FUNDING.yml` and the Vercel Git connection, and the review
-      should read final URLs.
+- [x] **`ianyimi/vex` → `VexCMS/vex` done (2026-12-06).** All live copy, `npx skills add`
+      paths, package `repository` fields and the local git remote now point at `VexCMS/vex`;
+      Sponsors/FUNDING links intentionally stay on the `ianyimi` user account. Still to do:
+      reconnect the Vercel Git integration on the new team and re-check `release.yml` secrets.
 - [ ] **GitHub:** Settings → Emails → add `zaye@vexcms.dev` and verify it. Under
       Notifications → Custom routing, send the repo and org to it.
 - [ ] **Vercel** (human queue LI-15):
