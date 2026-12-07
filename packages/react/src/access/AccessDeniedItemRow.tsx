@@ -2,11 +2,11 @@
 
 import { Badge, Button, Icon, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui";
 
-/** Props for {@link AccessDeniedItemRow}. */
-export interface AccessDeniedItemRowProps {
-  /** The denied permission's subject, from `VexAccessError.resource`. */
+/** Props for {@link AccessDeniedItemRow} and {@link AccessDeniedChip}. */
+export interface AccessDeniedProps {
+  /** The denied permission's subject, from `VexAccessError.resource` / `HiddenDocument.resource`. */
   resource: string;
-  /** The denied permission's action, from `VexAccessError.action`. */
+  /** The denied permission's action, from `VexAccessError.action` / `HiddenDocument.action`. */
   action: string;
   /** The denied field, when the denial is field-scoped (`VexAccessError.field`). */
   field?: string;
@@ -23,10 +23,10 @@ export interface AccessDeniedItemRowProps {
  * (`resource/action`, plus `field` when the denial is field-scoped) in a
  * tooltip for sighted and screen-reader users alike.
  *
- * @param props - See {@link AccessDeniedItemRowProps}.
+ * @param props - See {@link AccessDeniedProps}.
  * @returns The muted lock row with its info tooltip trigger.
  */
-export function AccessDeniedItemRow({ resource, action, field, label }: AccessDeniedItemRowProps) {
+export function AccessDeniedItemRow({ resource, action, field, label }: AccessDeniedProps) {
   const permission = field ? `${resource}/${action} (field: ${field})` : `${resource}/${action}`;
   const tooltipText = `Requires ${permission}`;
 
@@ -55,18 +55,6 @@ export function AccessDeniedItemRow({ resource, action, field, label }: AccessDe
   );
 }
 
-/** Props for {@link AccessDeniedChip}. */
-export interface AccessDeniedChipProps {
-  /** The denied permission's subject, from `VexAccessError.resource` / `HiddenDocument.resource`. */
-  resource: string;
-  /** The denied permission's action, from `VexAccessError.action` / `HiddenDocument.action`. */
-  action: string;
-  /** The denied field, when the denial is field-scoped. */
-  field?: string;
-  /** Label for the hidden item — the target collection's singular label. */
-  label: string;
-}
-
 /**
  * Compact, badge-shaped counterpart of {@link AccessDeniedItemRow} for a
  * chip-list context — the relationship field's read-only `Display`, which
@@ -74,10 +62,10 @@ export interface AccessDeniedChipProps {
  * one full-width row per item. Same muted lock icon and "Requires
  * resource/action" tooltip text, sized to sit inline.
  *
- * @param props - See {@link AccessDeniedChipProps}.
+ * @param props - See {@link AccessDeniedProps}.
  * @returns A muted lock badge with the same info tooltip trigger.
  */
-export function AccessDeniedChip({ resource, action, field, label }: AccessDeniedChipProps) {
+export function AccessDeniedChip({ resource, action, field, label }: AccessDeniedProps) {
   const permission = field ? `${resource}/${action} (field: ${field})` : `${resource}/${action}`;
   const tooltipText = `Requires ${permission}`;
 

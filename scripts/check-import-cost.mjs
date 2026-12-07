@@ -151,7 +151,7 @@ const ALIAS = {
  * @param {{ fixture: (typeof IMPORT_COST_FIXTURES)[number] }} props
  * @returns {Promise<{ bytes: number, violations: string[] }>}
  */
-async function buildFixture(props) {
+export async function buildFixture(props) {
   const { fixture } = props;
   const result = await esbuild.build({
     stdin: {

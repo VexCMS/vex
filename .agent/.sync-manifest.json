@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at_sha": "36597db68f5fdecffb346ad5697d9068c9aeff98",
+  "generated_at_sha": "bf06fad012c7b9813f47fb7a87d88aa6cc9a79d4",
   "entries": [
     {
       "path": ".agent/context-rules.yaml",
@@ -30,6 +30,12 @@
       "path": ".omp/WATCHDOG.yml",
       "kind": "generated",
       "target_or_hash": "beb4dc0e1c1b39d70f636c83ab52f7562af33f3e636800fdb6c60ea374d2e6c6",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/agents/bundle-review.md",
+      "kind": "generated",
+      "target_or_hash": "b7e8393e987b8c449f226f4eca14ec5fde4ca178720e47a5c3c2f8cff2fe8b21",
       "platform": "omp"
     },
     {
@@ -954,6 +960,12 @@
       "path": ".omp/instructions/std-tooling-9.instructions.md",
       "kind": "generated",
       "target_or_hash": "e8110824255ca1f618c118263b913990a7919cf5a40ab29223abc0bd85c3c565",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/prompts/bundle-review.md",
+      "kind": "generated",
+      "target_or_hash": "892bdbb585270e1619e4216c6e1d9df8491fe1dfa092f4d1010eaec705897072",
       "platform": "omp"
     },
     {
