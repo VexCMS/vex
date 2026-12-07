@@ -1,5 +1,22 @@
 # create-vexcms
 
+## 0.1.0-alpha.46
+
+### Patch Changes
+
+- 9b16544: Fix three warnings that pointed at real defects. A `SelectField` rendered as radios no longer
+  switches Base UI's radio group from uncontrolled to controlled on the first selection. A
+  read-only hasMany relationship no longer registers its rows as drag items without a drag handle.
+  A field-permission map that gates `_creationTime` no longer warns that the field is undeclared.
+  Scaffolded versioned collections declare `draftStatus` on their `by_slug` index, so published-only
+  reads by slug no longer fall back to `.filter()`.
+- 1f5ba8f: Fix new projects failing `typecheck` with a Better Auth plugin type error (TS2322 in
+  `convex/auth/options.ts`). `@better-auth/utils@0.5.2` was published after `better-auth@1.7.18`,
+  which pins `0.5.1`, while its plugins and adapters accept `^0.5.0`; installs then resolved two
+  copies of `@better-auth/core` whose plugin types don't match. The template now depends on
+  `@better-auth/utils@0.5.1` directly, so peer resolution picks that version under every package
+  manager (Deno ignores `overrides` for peers), and also pins it through `overrides`.
+
 ## 0.1.0-alpha.45
 
 ### Patch Changes

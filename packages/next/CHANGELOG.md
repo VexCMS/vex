@@ -1,5 +1,18 @@
 # @vexcms/admin-next
 
+## 0.1.0-alpha.46
+
+### Patch Changes
+
+- cfffb31: Remove internal modules nothing imported: unused media client-args types in `@vexcms/core`, an
+  orphaned drag-and-drop context and pagination primitive in `@vexcms/react`, and leftover barrel
+  files in all three packages. No public export changes; the published packages ship fewer files.
+- Updated dependencies [9b16544]
+- Updated dependencies [9b16544]
+- Updated dependencies [cfffb31]
+  - @vexcms/core@0.1.0-alpha.46
+  - @vexcms/react@0.1.0-alpha.46
+
 ## 0.1.0-alpha.45
 
 ### Patch Changes
