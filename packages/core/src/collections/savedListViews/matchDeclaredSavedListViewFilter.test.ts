@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx, GenericQueryCtx } from "convex/server";
 
@@ -357,6 +358,7 @@ describe("loadSharedSavedListViewWheres (server) — org scoping", () => {
 
 describe("loadSharedSavedListViewWheres (server) — bad state rows skipped", () => {
   it("skips a row whose state is null (the exact trigger case: used to throw TypeError on every read) and returns the rest", async () => {
+    expectConsole("warn", /malformed "state" field/);
     const t = convexTest(schema, modules);
     await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       await ctx.db.insert("vex_views", {

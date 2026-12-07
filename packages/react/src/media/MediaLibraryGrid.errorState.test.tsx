@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { MediaCollectionConfig, VexMediaDocument } from "@vexcms/core";
 import type * as HooksModule from "../hooks";
@@ -36,7 +36,7 @@ const targetCollectionConfig = {
 } as unknown as MediaCollectionConfig;
 
 describe("MediaLibraryGrid — error state (mocked usePaginatedSearch)", () => {
-  it("shows the query's error message, not the empty-state copy, when the find query fails", () => {
+  it("shows the query's error message, not the empty-state copy, when the find query fails", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult({ isError: true, error: new Error("boom") }));
     render(
       <MediaLibraryGrid
@@ -45,11 +45,12 @@ describe("MediaLibraryGrid — error state (mocked usePaginatedSearch)", () => {
         onSelect={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getAllByText("boom").length).toBeGreaterThan(0);
     expect(screen.queryByText("No media files yet")).not.toBeInTheDocument();
   });
 
-  it("announces the error in the sr-only status region", () => {
+  it("announces the error in the sr-only status region", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult({ isError: true, error: new Error("boom") }));
     render(
       <MediaLibraryGrid
@@ -58,6 +59,7 @@ describe("MediaLibraryGrid — error state (mocked usePaginatedSearch)", () => {
         onSelect={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByRole("status")).toHaveTextContent("boom");
   });
 });

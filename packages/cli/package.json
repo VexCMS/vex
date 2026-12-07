@@ -52,6 +52,7 @@
     "@types/node": "catalog:",
     "@vexcms/core": "workspace:*",
     "@vexcms/telemetry": "workspace:*",
+    "@vexcms/test-utils": "workspace:*",
     "@vexcms/tsconfig": "workspace:*",
     "convex": "catalog:",
     "tsup": "catalog:",

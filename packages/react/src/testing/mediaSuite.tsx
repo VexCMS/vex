@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { act, fireEvent, screen, waitFor, type RenderResult } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, type RenderResult } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConvexQueryClient } from "@convex-dev/react-query";
 import { ConvexProvider, type ConvexReactClient } from "convex/react";
@@ -255,9 +255,10 @@ function describeFilePreview() {
       );
     });
 
-    it("applies a fixed pixel size and custom radius when size is provided", () => {
+    it("applies a fixed pixel size and custom radius when size is provided", async () => {
       const mediaDoc = makeMediaDoc({ mimeType: "application/pdf" });
       const { container } = renderWithVexProviders(<FilePreview mediaDoc={mediaDoc} size={48} radius={8} />);
+      await act(async () => {});
       const wrapper = container.firstElementChild as HTMLElement;
       expect(wrapper.style.width).toBe("48px");
       expect(wrapper.style.height).toBe("48px");
@@ -278,7 +279,79 @@ function describeMediaLibraryGrid(access: VexAccessConfig | undefined) {
     const targetCollectionConfig = makeMockMediaCollection();
 
     /**
+     * Seeds `rows` on a fresh convex-test instance and builds the connected
+     * `QueryClient`/fake Convex client pair — the async half of mounting the
+     * grid, split out so a test that must observe the PENDING state
+     * synchronously after mount (see {@link mountGrid}) can `await` this
+     * FIRST, then mount with no further `await`/microtask hop in between.
+     *
+     * @param rows - Seed rows for the `media` table.
+     * @returns The seeded ids and the connected query/Convex clients.
+     */
+    async function seedGrid(rows: Array<Partial<TestMediaInput>> = []): Promise<{
+      ids: string[];
+      queryClient: QueryClient;
+      convexClient: ConvexReactClient;
+    }> {
+      const t = convexTest(schema, testModules);
+      const ids = await seedMedia(t as never, rows);
+      const { queryClient, convexClient } = buildConvexStack(t);
+      return { ids, queryClient, convexClient };
+    }
+
+    /**
+     * Mounts the grid over an already-seeded `queryClient`/`convexClient`
+     * pair — purely synchronous, so a caller that `await`ed {@link seedGrid}
+     * first can assert the PENDING state immediately after this call with no
+     * intervening microtask hop (crossing an `async function`'s own `await`
+     * boundary lets `ScrollAreaViewport`'s queued measurement — and the real
+     * query's resolution — run unprotected, which an `async` `renderGrid`
+     * could never avoid regardless of whether it adds its own `act()` flush
+     * afterward).
+     *
+     * @param queryClient - From {@link seedGrid}.
+     * @param convexClient - From {@link seedGrid}.
+     * @param options - The grid's own selection/collection/access props.
+     * @returns The render result.
+     */
+    function mountGrid(
+      queryClient: QueryClient,
+      convexClient: ConvexReactClient,
+      options: {
+        multi?: boolean;
+        onSelect?: (ids: string[]) => void;
+        selectedIds?: string[];
+        accept?: string;
+        collection?: MediaCollectionConfig;
+        access?: VexAccessConfig | typeof UNRESTRICTED_ACCESS;
+      } = {},
+    ): RenderResult {
+      const resolvedAccess =
+        options.access === undefined
+          ? access
+          : options.access === UNRESTRICTED_ACCESS
+            ? undefined
+            : options.access;
+      return renderWithVexProviders(
+        <ConvexProvider client={convexClient}>
+          <QueryClientProvider client={queryClient}>
+            <MediaLibraryGrid
+              targetCollectionConfig={options.collection ?? targetCollectionConfig}
+              multi={options.multi ?? false}
+              onSelect={options.onSelect ?? (() => {})}
+              selectedIds={options.selectedIds}
+              accept={options.accept}
+            />
+          </QueryClientProvider>
+        </ConvexProvider>,
+        { access: resolvedAccess },
+      );
+    }
+
+    /**
      * Seeds `rows` and mounts the grid over the same convex-test instance.
+     * Composes {@link seedGrid} and {@link mountGrid} for every caller that
+     * does NOT need to observe the pending state synchronously.
      *
      * @param options - Seed rows plus the grid's own selection props.
      * @param options.access - Overrides the describe block's own `access`
@@ -298,41 +371,27 @@ function describeMediaLibraryGrid(access: VexAccessConfig | undefined) {
       collection?: MediaCollectionConfig;
       access?: VexAccessConfig | typeof UNRESTRICTED_ACCESS;
     }): Promise<{ utils: RenderResult; ids: string[] }> {
-      const t = convexTest(schema, testModules);
-      const ids = await seedMedia(t as never, options.rows ?? []);
-      const { queryClient, convexClient } = buildConvexStack(t);
-      const resolvedAccess =
-        options.access === undefined
-          ? access
-          : options.access === UNRESTRICTED_ACCESS
-            ? undefined
-            : options.access;
-      const utils = renderWithVexProviders(
-        <ConvexProvider client={convexClient}>
-          <QueryClientProvider client={queryClient}>
-            <MediaLibraryGrid
-              targetCollectionConfig={options.collection ?? targetCollectionConfig}
-              multi={options.multi ?? false}
-              onSelect={options.onSelect ?? (() => {})}
-              selectedIds={options.selectedIds}
-              accept={options.accept}
-            />
-          </QueryClientProvider>
-        </ConvexProvider>,
-        { access: resolvedAccess },
-      );
+      const { ids, queryClient, convexClient } = await seedGrid(options.rows);
+      const utils = mountGrid(queryClient, convexClient, options);
+      // Base UI's `ScrollAreaViewport` settles its thumb position a
+      // microtask after mount — flush it before returning.
+      await act(async () => {});
       return { utils, ids };
     }
 
     it("shows skeleton tiles while the initial find query is pending", async () => {
-      // Asserted synchronously after mount: the real query has not resolved on
-      // the first render, which is exactly the state under test.
-      const { utils } = await renderGrid({ rows: [{ filename: "eventual.png" }] });
+      // `mountGrid` is called with NO `await` between it and the assertion
+      // below — the real query has not resolved on the first render, which
+      // is exactly the state under test. See `mountGrid`'s own doc comment:
+      // an `await`ed `renderGrid` would cross a microtask boundary that lets
+      // the query (and `ScrollAreaViewport`'s own measurement) settle first.
+      const { queryClient, convexClient } = await seedGrid([{ filename: "eventual.png" }]);
+      const utils = mountGrid(queryClient, convexClient);
       expect(utils.container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
-      // Let the real query settle so the assertion above is a genuine
-      // first-render observation, not a swallowed pending update.
+      await act(async () => {});
       await waitFor(() => expect(screen.getByText("eventual.png")).toBeInTheDocument());
     });
+
 
     it("renders the results container with a fixed height while pending", async () => {
       const { utils } = await renderGrid({ rows: [{ filename: "a.png" }] });
@@ -356,10 +415,12 @@ function describeMediaLibraryGrid(access: VexAccessConfig | undefined) {
     });
 
     it("renders skeleton tiles in the same grid layout as the real result tiles", async () => {
-      const { utils } = await renderGrid({ rows: [{ filename: "a.png" }] });
+      const { queryClient, convexClient } = await seedGrid([{ filename: "a.png" }]);
+      const utils = mountGrid(queryClient, convexClient);
       const skeletonGrid = utils.container.querySelector(".grid");
       expect(skeletonGrid).toHaveClass("grid-cols-3", "sm:grid-cols-4", "md:grid-cols-5", "lg:grid-cols-6");
       expect(skeletonGrid?.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+      await act(async () => {});
       await waitFor(() => expect(screen.getByText("a.png")).toBeInTheDocument());
     });
 
@@ -594,6 +655,7 @@ function describeMediaLibraryGrid(access: VexAccessConfig | undefined) {
           </QueryClientProvider>
         </ConvexProvider>,
       );
+      await act(async () => {});
       expect(screen.getByText("a.png").closest("button")).toHaveAttribute("aria-pressed", "true");
     });
   });
@@ -899,6 +961,17 @@ function describeMediaUploadDropzone(access: VexAccessConfig | undefined) {
  * @returns Nothing; registers `describe`/`it` blocks as a side effect.
  */
 export function runMediaSuite(props: RunMediaSuiteOptions = {}): void {
+  // Without an explicit `cleanup()`, a test's unmounted-but-not-torn-down
+  // tree can still fire a deferred Base UI update (e.g. `ScrollAreaViewport`'s
+  // microtask-queued measurement) during a LATER test's run, attributing the
+  // "not wrapped in act" warning to the wrong test. `act()`-wrapped so that
+  // teardown itself never produces one either (same fix as
+  // `testing/ssrHydration.ts`'s `hydrateAndAssert`).
+  afterEach(() => {
+    act(() => {
+      cleanup();
+    });
+  });
   const members: MediaSuiteMember[] =
     props.only ?? ["FilePreview", "MediaLibraryGrid", "MediaUploadDropzone"];
   if (members.includes("FilePreview")) describeFilePreview();

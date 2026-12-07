@@ -745,6 +745,7 @@ export type FieldsExampleDisplaySettings = {
   height?: number
 }
 type FieldsExampleStatusOption = "draft" | "published"
+type FieldsExampleStatusRadioOption = "draft" | "published"
 type FieldsExampleTagsOption = "news" | "tutorial" | "release"
 type FieldsExampleListingTypeOption = "sale" | "rent"
 export interface FieldsExample extends VexDocumentShape {
@@ -788,6 +789,11 @@ export interface FieldsExample extends VexDocumentShape {
    */
   status?: FieldsExampleStatusOption[]
   /**
+   * Demonstrates select() with admin.display: "radio". Starts unselected; the first
+   * click must not log Base UI's uncontrolled→controlled warning.
+   */
+  statusRadio?: FieldsExampleStatusRadioOption[]
+  /**
    * Demonstrates select() with hasMany: true.
    */
   tags?: FieldsExampleTagsOption[]
@@ -824,6 +830,11 @@ export interface FieldsExample extends VexDocumentShape {
    * Demonstrates relationship() with hasMany: true.
    */
   relatedUsers?: Id<"user">[]
+  /**
+   * Demonstrates a read-only hasMany relationship: rows render without drag handles
+   * and are not drag items.
+   */
+  relatedUsersReadOnly?: Id<"user">[]
   /**
    * Demonstrates upload() restricted to a single file.
    */
@@ -1386,11 +1397,11 @@ declare module "@vexcms/core" {
           | "monthlyRent"
         number: "rating" | "quantity" | "unitPrice"
         checkbox: "isFeatured" | "showAdvanced" | "legacyFlag"
-        select: "status" | "tags" | "listingType"
+        select: "status" | "statusRadio" | "tags" | "listingType"
         color: "accentColor"
         url: "website"
         date: "dueOn" | "eventAt" | "startDate" | "endDate"
-        relationship: "relatedUser" | "relatedUsers"
+        relationship: "relatedUser" | "relatedUsers" | "relatedUsersReadOnly"
         upload: "avatar" | "gallery"
         richtext: "body"
         array: "tagList" | "gridItems" | "sections"
@@ -1553,6 +1564,7 @@ declare module "@vexcms/core" {
       fields: {
         relatedUser: { kind: "relationship"; target: "user" }
         relatedUsers: { kind: "relationship"; target: "user" }
+        relatedUsersReadOnly: { kind: "relationship"; target: "user" }
         avatar: { kind: "upload"; target: "images" }
         gallery: { kind: "upload"; target: "images" }
         info: { kind: "group"; fields: { coverImage: { kind: "upload"; target: "images" } } }
@@ -1661,6 +1673,7 @@ declare module "@vexcms/core" {
       fields: {
         by_relatedUser: readonly ["relatedUser"]
         by_relatedUsers: readonly ["relatedUsers"]
+        by_relatedUsersReadOnly: readonly ["relatedUsersReadOnly"]
         by_updatedAt: readonly ["updatedAt"]
       }
       storage_shapes: {

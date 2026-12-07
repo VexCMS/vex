@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "@tanstack/react-form";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
@@ -146,6 +146,7 @@ runFieldInputContractSuite({
       it("opens the block-type picker dialog when more than one block type is registered, listing every block's label", async () => {
         const user = userEvent.setup();
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={[]} />);
+        await act(async () => {});
 
         await user.click(screen.getByRole("button", { name: `Add ${twoBlockFieldDef.labels.singular}` }));
 
@@ -161,6 +162,7 @@ runFieldInputContractSuite({
       it("filters the picker's block list by label or slug, case-insensitively, and shows 'No blocks found' for no match", async () => {
         const user = userEvent.setup();
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={[]} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: `Add ${twoBlockFieldDef.labels.singular}` }));
         const dialog = await screen.findByRole("dialog");
 
@@ -176,6 +178,7 @@ runFieldInputContractSuite({
       it("toggles a row's selection instead of adding immediately, and only reveals the confirm button once at least one block is selected", async () => {
         const user = userEvent.setup();
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={[]} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: `Add ${twoBlockFieldDef.labels.singular}` }));
         const dialog = await screen.findByRole("dialog");
 
@@ -190,6 +193,7 @@ runFieldInputContractSuite({
       it("adds every selected block type in the field's OWN registration order, not click order, and closes the picker", async () => {
         const user = userEvent.setup();
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={[]} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: `Add ${twoBlockFieldDef.labels.singular}` }));
         const dialog = await screen.findByRole("dialog");
 
@@ -217,6 +221,7 @@ runFieldInputContractSuite({
         const user = userEvent.setup();
         // Single registered block type — Add bypasses the picker dialog entirely.
         render(<BlocksHarness fieldDef={blocksFieldFixture.fieldDef} initialValue={[]} />);
+        await act(async () => {});
         const addButton = screen.getByRole("button", { name: `Add ${blocksFieldFixture.fieldDef.labels.singular}` });
         await user.click(addButton);
         await user.click(addButton);
@@ -241,6 +246,7 @@ runFieldInputContractSuite({
         const { container } = render(
           <BlocksHarness fieldDef={blocksFieldFixture.fieldDef} initialValue={seeded} />,
         );
+        await act(async () => {});
 
         await waitFor(() =>
           expect(container.querySelector("[data-rfd-draggable-id]")).not.toBeNull(),
@@ -274,6 +280,7 @@ runFieldInputContractSuite({
           { id: "p1", blockType: "paragraph", blockName: "Paragraph", text: "Body copy" },
         ];
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={seeded} />);
+        await act(async () => {});
 
         await user.click(screen.getByRole("button", { name: "Remove block 1" }));
 
@@ -293,6 +300,7 @@ runFieldInputContractSuite({
           { id: "p1", blockType: "paragraph", blockName: "Paragraph", text: "Body copy" },
         ];
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={seeded} />);
+        await act(async () => {});
 
         expect(screen.getByRole("button", { name: "Duplicate block 1" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Move block 1 up" })).toBeInTheDocument();
@@ -317,6 +325,7 @@ runFieldInputContractSuite({
           { id: "p1", blockType: "paragraph", blockName: "Paragraph", text: "Body copy" },
         ];
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={seeded} compact />);
+        await act(async () => {});
 
         await user.click(screen.getByRole("button", { name: "Heading actions" }));
         const menu = await screen.findByRole("menu");
@@ -339,6 +348,7 @@ runFieldInputContractSuite({
           { id: "h1", blockType: "heading", blockName: "Heading", text: "Welcome" },
         ];
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={seeded} compact />);
+        await act(async () => {});
 
         await user.click(screen.getByRole("button", { name: `${twoBlockFieldDef.label} actions` }));
         const menu = await screen.findByRole("menu");
@@ -361,6 +371,7 @@ runFieldInputContractSuite({
         const { container } = render(
           <BlocksHarness fieldDef={blocksFieldFixture.fieldDef} initialValue={seeded} />,
         );
+        await act(async () => {});
 
         expect(screen.getByText(/unknown block type/i)).toBeInTheDocument();
         expect(screen.getByText("legacy-grid")).toBeInTheDocument();
@@ -383,6 +394,7 @@ runFieldInputContractSuite({
 
         const user = userEvent.setup();
         render(<BlocksHarness fieldDef={boundaryFieldDef} initialValue={oneBlock} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         expect(await screen.findByText(message!)).toBeInTheDocument();
       });
@@ -394,11 +406,12 @@ runFieldInputContractSuite({
         ];
         const user = userEvent.setup();
         const { container } = render(<BlocksHarness fieldDef={boundaryFieldDef} initialValue={twoBlocks} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         expect(container.querySelector(".text-destructive")?.textContent).toBeFalsy();
       });
 
-      it("disables the Add button and shows the 'Maximum reached' text at exactly max, but not one below it", () => {
+      it("disables the Add button and shows the 'Maximum reached' text at exactly max, but not one below it", async () => {
         const twoBlocks: GenericBlock[] = [
           { id: "h1", blockType: "heading", blockName: "Heading", text: "Hi" },
           { id: "p1", blockType: "paragraph", blockName: "Paragraph", text: "Body" },
@@ -409,11 +422,13 @@ runFieldInputContractSuite({
         ];
 
         const belowMax = render(<BlocksHarness fieldDef={boundaryFieldDef} initialValue={twoBlocks} />);
+        await act(async () => {});
         expect(belowMax.getByRole("button", { name: "Add Section" })).toBeEnabled();
         expect(belowMax.queryByText(/maximum/i)).not.toBeInTheDocument();
         belowMax.unmount();
 
         const atMax = render(<BlocksHarness fieldDef={boundaryFieldDef} initialValue={threeBlocks} />);
+        await act(async () => {});
         expect(atMax.getByRole("button", { name: "Add Section" })).toBeDisabled();
         expect(atMax.getByText("Maximum 3 Sections reached")).toBeInTheDocument();
       });
@@ -439,6 +454,7 @@ runFieldInputContractSuite({
         );
         try {
           render(<BlocksHarness fieldDef={boundaryFieldDef} initialValue={twoBlocks} />);
+          await act(async () => {});
           await user.click(screen.getByRole("button", { name: "Sections actions" }));
           expect(await screen.findByRole("menuitem", { name: "Paste" })).toHaveAttribute("aria-disabled", "true");
           expect(screen.getByRole("menuitem", { name: "Replace all" })).not.toHaveAttribute("aria-disabled", "true");
@@ -471,6 +487,7 @@ runFieldInputContractSuite({
           // 1 existing + 4 clipboard blocks = 5 (> max 3): Paste disabled.
           // Replace-all alone seeds 4 blocks (> max 3): also disabled.
           render(<BlocksHarness fieldDef={boundaryFieldDef} initialValue={oneBlock} />);
+          await act(async () => {});
           await user.click(screen.getByRole("button", { name: "Sections actions" }));
           expect(await screen.findByRole("menuitem", { name: "Paste" })).toHaveAttribute("aria-disabled", "true");
           expect(screen.getByRole("menuitem", { name: "Replace all" })).toHaveAttribute("aria-disabled", "true");
@@ -488,6 +505,7 @@ runFieldInputContractSuite({
         ];
         const user = userEvent.setup();
         render(<BlocksHarness fieldDef={boundaryFieldDef} initialValue={fourBlocks} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         expect(
           await screen.findByText("Must be no more than 3 Sections."),
@@ -497,6 +515,7 @@ runFieldInputContractSuite({
       it("closes the picker dialog on Escape without adding any block", async () => {
         const user = userEvent.setup();
         render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={[]} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: `Add ${twoBlockFieldDef.labels.singular}` }));
         await screen.findByRole("dialog");
 
@@ -508,20 +527,22 @@ runFieldInputContractSuite({
         expect(screen.getByTestId("value-probe")).toHaveTextContent("[]");
       });
 
-      it("exposes an active drag handle per block when there is more than one, and degrades every handle to inert when readOnly", () => {
+      it("exposes an active drag handle per block when there is more than one, and degrades every handle to inert when readOnly", async () => {
         const seeded: GenericBlock[] = [
           { id: "h1", blockType: "heading", blockName: "Heading", text: "Hi" },
           { id: "p1", blockType: "paragraph", blockName: "Paragraph", text: "Body" },
         ];
         const editable = render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={seeded} />);
+        await act(async () => {});
         expect(editable.container.querySelectorAll("[data-rfd-drag-handle-draggable-id]")).toHaveLength(2);
         editable.unmount();
 
         const readOnly = render(<BlocksHarness fieldDef={twoBlockFieldDef} initialValue={seeded} readOnly />);
+        await act(async () => {});
         expect(readOnly.container.querySelectorAll("[data-rfd-drag-handle-draggable-id]")).toHaveLength(0);
       });
 
-      it("treats blocks as read-only for a user denied update access to the collection, even when the readOnly prop itself is false (Finding 11 regression)", () => {
+      it("treats blocks as read-only for a user denied update access to the collection, even when the readOnly prop itself is false (Finding 11 regression)", async () => {
         const seeded: GenericBlock[] = [
           { id: "h1", blockType: "heading", blockName: "Heading", text: "Hi" },
           { id: "p1", blockType: "paragraph", blockName: "Paragraph", text: "Body" },
@@ -535,6 +556,7 @@ runFieldInputContractSuite({
             auth={{ user: testUsers.denied }}
           />,
         );
+        await act(async () => {});
         // Mirrors the readOnly-prop assertion above: no caller readOnly was
         // threaded in, so this is purely the field's own `usePermission`
         // defense-in-depth check (`fields/blocks/Field.tsx`) disabling drag
@@ -594,6 +616,7 @@ describe("blocks: null-toggle restore rule", () => {
       { id: "b1", blockType: "note", blockName: "Note", text: "typed value" },
     ];
     render(<NullableBlocksHarness initialValue={initialBlocks} />);
+    await act(async () => {});
     await user.click(screen.getByRole("checkbox", { name: /Set Content to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Content to null/i }));
@@ -603,6 +626,7 @@ describe("blocks: null-toggle restore rule", () => {
   it("a page loaded with the field already null falls back to the field's empty default when unchecked", async () => {
     const user = userEvent.setup();
     render(<NullableBlocksHarness initialValue={null} />);
+    await act(async () => {});
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Content to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent(JSON.stringify([]));

@@ -148,7 +148,39 @@ export function installDomPolyfills(): void {
       reader.readAsArrayBuffer(this);
     });
   };
+  installCanvasContextStub();
   installLocalStorage();
+}
+
+/**
+ * axe-core (`expectNoA11yViolations`) probes `canvas.getContext("2d")` to
+ * detect icon-font ligatures. Without the optional `canvas` package, jsdom
+ * answers by printing "Not implemented: HTMLCanvasElement.prototype.getContext"
+ * through its virtual console (outside `console`, so no test can capture it)
+ * on every a11y check, then returns `undefined`. Returning `null` silently
+ * keeps axe's outcome identical (it already gets no context) and drops the
+ * noise. When `canvas` IS installed, jsdom's real implementation is kept.
+ *
+ * `canvas` is looked up from the consumer's project root first: under pnpm's
+ * strict layout, a `canvas` the consumer installed does not resolve from this
+ * package's own location. `node:module` is loaded at runtime (not imported) so
+ * the setup file still loads where Node builtins don't exist (vitest browser
+ * mode); there the stub is skipped, since no jsdom canvas exists to silence.
+ */
+function installCanvasContextStub(): void {
+  if (typeof HTMLCanvasElement === "undefined") return;
+  const nodeModule = globalThis.process?.getBuiltinModule?.("node:module");
+  if (!nodeModule) return;
+  const resolvableFrom = (base: string) => {
+    try {
+      nodeModule.createRequire(base).resolve("canvas");
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (resolvableFrom(`${process.cwd()}/package.json`) || resolvableFrom(import.meta.url)) return;
+  HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
 }
 
 // Runs immediately so `setupFiles: ["@vexcms/react/testing"]` works with no

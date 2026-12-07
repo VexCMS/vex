@@ -18,5 +18,5 @@
    `cant-reproduce`, with the evidence.
 5. **Labels.** Propose `type:`, `area:`/`adapter:`, and `status:` labels from
    `.github/labels.yml`; the developer applies them.
-6. **Claims.** Someone asks to take an issue → `needs-maintainer`, with a recommendation:
-   assign them, or say who claimed it first.
+6. **Claims.** Someone asks to take an issue or to be assigned → draft a reply: no assignment
+   needed, open the pull request against `dev` (CONTRIBUTING.md). Never `needs-maintainer`.

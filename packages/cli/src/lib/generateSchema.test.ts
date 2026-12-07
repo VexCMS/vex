@@ -21,16 +21,18 @@ describe("syncSchemaImports", () => {
   let dir: string;
   let schemaPath: string;
   let warn: MockInstance<(msg: string) => void>;
+  let success: MockInstance<(msg: string) => void>;
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "vex-cli-schema-"));
     schemaPath = join(dir, "schema.ts");
     warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    vi.spyOn(logger, "success").mockImplementation(() => {});
+    success = vi.spyOn(logger, "success").mockImplementation(() => {});
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    warn.mockRestore();
+    success.mockRestore();
     rmSync(dir, { recursive: true, force: true });
   });
 

@@ -1,0 +1,1417 @@
+{
+  "version": 1,
+  "findings": {
+    "client-directive-extra:packages/react/src/forms/index.ts": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:03.474Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "client-directive-missing:packages/react/src/testing/dataTableSuite.tsx": {
+      "verdict": "keep",
+      "reason": "react/src/testing suites run in vitest, never under RSC",
+      "reviewedAt": "2026-12-07T02:49:03.515Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "client-directive-missing:packages/react/src/testing/harness/viewHarness.tsx": {
+      "verdict": "keep",
+      "reason": "react/src/testing suites run in vitest, never under RSC",
+      "reviewedAt": "2026-12-07T02:49:03.552Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "client-directive-missing:packages/react/src/testing/hooksSuite.tsx": {
+      "verdict": "keep",
+      "reason": "react/src/testing suites run in vitest, never under RSC",
+      "reviewedAt": "2026-12-07T02:49:03.589Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "client-directive-missing:packages/react/src/testing/mediaSuite.tsx": {
+      "verdict": "keep",
+      "reason": "react/src/testing suites run in vitest, never under RSC",
+      "reviewedAt": "2026-12-07T02:49:03.626Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "client-directive-missing:packages/react/src/testing/modalSuite.tsx": {
+      "verdict": "keep",
+      "reason": "react/src/testing suites run in vitest, never under RSC",
+      "reviewedAt": "2026-12-07T02:49:03.663Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-type-only:@vexcms/react:zod": {
+      "verdict": "keep",
+      "reason": "types appear in published declarations; core already installs zod",
+      "reviewedAt": "2026-12-07T02:49:03.700Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-undeclared:@vexcms/better-auth:convex-helpers": {
+      "verdict": "keep",
+      "reason": "inlined by tsup (devDependency or noExternal); no import of it in dist",
+      "reviewedAt": "2026-12-07T02:49:03.737Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-undeclared:@vexcms/cli:@vexcms/telemetry": {
+      "verdict": "keep",
+      "reason": "inlined by tsup (devDependency or noExternal); no import of it in dist",
+      "reviewedAt": "2026-12-07T02:49:03.773Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-undeclared:@vexcms/core:convex-helpers": {
+      "verdict": "keep",
+      "reason": "inlined by tsup (devDependency or noExternal); no import of it in dist",
+      "reviewedAt": "2026-12-07T02:49:03.810Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-undeclared:@vexcms/core:react": {
+      "verdict": "spec",
+      "reviewedAt": "2026-12-07T02:49:03.846Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-undeclared:@vexcms/next:@vexcms/telemetry": {
+      "verdict": "keep",
+      "reason": "inlined by tsup (devDependency or noExternal); no import of it in dist",
+      "reviewedAt": "2026-12-07T02:49:03.883Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-undeclared:@vexcms/react:@vexcms/file-storage-convex": {
+      "verdict": "spec",
+      "reviewedAt": "2026-12-07T02:49:03.920Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-undeclared:create-vexcms:@vexcms/telemetry": {
+      "verdict": "keep",
+      "reason": "inlined by tsup (devDependency or noExternal); no import of it in dist",
+      "reviewedAt": "2026-12-07T02:49:03.956Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-unused:@vexcms/next:lucide-react": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:03.992Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-unused:@vexcms/react:@vexcms/better-auth": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:04.029Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "duplicate-shape:CollectionDeleteActionProps+DocumentCancelActionProps+LivePreviewToggleActionProps": {
+      "verdict": "keep",
+      "reason": "deliberate duplicate (GenericBlockItem, VexDocumentShape, per-field app-form props, *ActionProps) — see spec 2026-12-06 Decision 5",
+      "reviewedAt": "2026-12-07T02:49:04.066Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "duplicate-shape:EmailFieldProps+TextFieldProps": {
+      "verdict": "keep",
+      "reason": "deliberate duplicate (GenericBlockItem, VexDocumentShape, per-field app-form props, *ActionProps) — see spec 2026-12-06 Decision 5",
+      "reviewedAt": "2026-12-07T02:49:04.102Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "duplicate-shape:GenericBlock+GenericBlockItem": {
+      "verdict": "keep",
+      "reason": "deliberate duplicate (GenericBlockItem, VexDocumentShape, per-field app-form props, *ActionProps) — see spec 2026-12-06 Decision 5",
+      "reviewedAt": "2026-12-07T02:49:04.139Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "duplicate-shape:VexDocument+VexDocumentShape": {
+      "verdict": "keep",
+      "reason": "deliberate duplicate (GenericBlockItem, VexDocumentShape, per-field app-form props, *ActionProps) — see spec 2026-12-06 Decision 5",
+      "reviewedAt": "2026-12-07T02:49:04.175Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/access/AccessDeniedItemRow.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.211Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/access/useCanAccessAdminPanel.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.248Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/access/useCanReadField.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.285Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/access/useFieldPermissions.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.322Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/access/usePermission.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.357Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/access/useVexPermissions.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.394Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/admin/UnauthorizedView.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.431Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/admin/usePreservedScrollTop.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.467Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/adminCookie.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.504Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/auth/AuthTransitionContext.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.540Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/auth/VexAuthContext.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.578Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/auth/VexSessionAdapterContext.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.615Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/config/useFrameworkComponents.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.651Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/config/useIsRouteCovered.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.688Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/config/useLastUncoveredValue.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.725Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/config/useVexNavigate.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.762Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/config/VexConfigContext.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.798Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/config/VexConfigErrorBanner.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.836Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/documents/UnsavedChangesDialog.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.872Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/documents/useUnsavedChangesGuard.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.909Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/fields/blocks/RenderBlocks.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.946Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/use-mobile.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:04.983Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useAriaControlsCleanup.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.019Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useBeforeUnloadGuard.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.056Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useDebouncedValue.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.097Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useIsHydrated.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.134Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/usePaginatedQuery.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.171Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/usePaginatedSearch.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.208Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useTableSelection.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.245Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useVexConnectionStatus.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.282Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useVexDocQuery.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.318Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useVexListQuery.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.355Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/hooks/useVexMutation.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.392Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/livePreview/LivePreviewContext.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.429Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/livePreview/useIsLivePreviewActive.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.465Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/livePreview/useLivePreviewServerUrl.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.502Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/livePreview/useLivePreviewSync.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.539Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/revalidate/VexRevalidateContext.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.576Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/accordion.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.613Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/ActionsMenu.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.649Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/alert-dialog.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.687Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/badge.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.723Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/button.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.759Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/card.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.796Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/checkbox.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.832Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTable/DataTableBody.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.870Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTable/DataTableFooter.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.906Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTable/DataTableHeader.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.943Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTable/index.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:05.980Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTable/useDataTableColumnResize.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.017Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTableBulkActions.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.054Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTableBulkDeleteModal.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.092Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTableColumnsMenu.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.128Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTablePageSizeSelect.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.165Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTableResponsiveMenu.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.204Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/data-table/DataTableSortHeader.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.243Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/datetime/date-picker.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.283Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/datetime/input.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.321Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/datetime/time-picker.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.359Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/dialog.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.395Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/dnd/DndProvider.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.432Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/dnd/Draggable.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.469Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/dnd/DragHandle.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.506Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/dnd/Droppable.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.543Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/dnd/useAccordionDndState.ts": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.580Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/dropdown-menu.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.618Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/field.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.654Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/Icon.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.690Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/InlineQueryError.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.728Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/input.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.764Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/InputTag.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.801Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/label.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.838Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/LocalDateTime.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.875Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/popover.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.911Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/QueryErrorBoundary.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.947Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/radio-group.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:06.984Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/resizable.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.021Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/scroll-area.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.059Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/ScrollSection.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.099Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/select.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.136Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/separator.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.174Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/sheet.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.211Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/sidebar.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.248Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/skeleton.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.284Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/sonner.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.321Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/table.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.358Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/tabs.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.395Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/ThemeProvider.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.432Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/ThemeToggle.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.469Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/tooltip.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.505Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/UserDisplay.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.542Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/VexImage.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.580Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "root-client-reach:packages/react/src/ui/VexLink.tsx": {
+      "verdict": "keep",
+      "reason": "baseline of the package root's client surface; a new entry is the review signal",
+      "reviewedAt": "2026-12-07T02:49:07.616Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "side-effect-undeclared:packages/better-auth/src/pluginSchemas.ts": {
+      "verdict": "keep",
+      "reason": "assignment/void only runs with the module's own exports; bin main(); vitest setup file",
+      "reviewedAt": "2026-12-07T02:49:07.653Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "side-effect-undeclared:packages/create-vexcms/src/index.ts": {
+      "verdict": "keep",
+      "reason": "assignment/void only runs with the module's own exports; bin main(); vitest setup file",
+      "reviewedAt": "2026-12-07T02:49:07.690Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "side-effect-undeclared:packages/react/src/collections/api/find/client.ts": {
+      "verdict": "keep",
+      "reason": "assignment/void only runs with the module's own exports; bin main(); vitest setup file",
+      "reviewedAt": "2026-12-07T02:49:07.727Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "side-effect-undeclared:packages/react/src/testing/setup.ts": {
+      "verdict": "keep",
+      "reason": "assignment/void only runs with the module's own exports; bin main(); vitest setup file",
+      "reviewedAt": "2026-12-07T02:49:07.764Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "side-effect-undeclared:packages/react/src/ui/datetime/input.tsx": {
+      "verdict": "keep",
+      "reason": "assignment/void only runs with the module's own exports; bin main(); vitest setup file",
+      "reviewedAt": "2026-12-07T02:49:07.801Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "side-effect-undeclared:packages/react/src/ui/dnd/DragHandle.tsx": {
+      "verdict": "keep",
+      "reason": "assignment/void only runs with the module's own exports; bin main(); vitest setup file",
+      "reviewedAt": "2026-12-07T02:49:07.838Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unreachable-file:packages/better-auth/src/convex/test/_generated/api.ts": {
+      "verdict": "keep",
+      "reason": "test-only under src/**/test/ and not built (core excludes db/test/; better-auth, cli, richtext-plate build explicit entries)",
+      "reviewedAt": "2026-12-07T02:49:07.875Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unreachable-file:packages/better-auth/src/convex/test/schema.ts": {
+      "verdict": "keep",
+      "reason": "test-only under src/**/test/ and not built (core excludes db/test/; better-auth, cli, richtext-plate build explicit entries)",
+      "reviewedAt": "2026-12-07T02:49:07.912Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unreachable-file:packages/cli/src/lib/doctor/test/projectFixture.ts": {
+      "verdict": "keep",
+      "reason": "test-only under src/**/test/ and not built (core excludes db/test/; better-auth, cli, richtext-plate build explicit entries)",
+      "reviewedAt": "2026-12-07T02:49:07.949Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unreachable-file:packages/core/src/db/test/convex/_generated/api.ts": {
+      "verdict": "keep",
+      "reason": "test-only under src/**/test/ and not built (core excludes db/test/; better-auth, cli, richtext-plate build explicit entries)",
+      "reviewedAt": "2026-12-07T02:49:07.986Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unreachable-file:packages/core/src/db/test/convex/schema.ts": {
+      "verdict": "keep",
+      "reason": "test-only under src/**/test/ and not built (core excludes db/test/; better-auth, cli, richtext-plate build explicit entries)",
+      "reviewedAt": "2026-12-07T02:49:08.022Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unreachable-file:packages/react/src/testing/ssrHydration.ts": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.059Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unreachable-file:packages/richtext-plate/src/test/fixtures.ts": {
+      "verdict": "keep",
+      "reason": "test-only under src/**/test/ and not built (core excludes db/test/; better-auth, cli, richtext-plate build explicit entries)",
+      "reviewedAt": "2026-12-07T02:49:08.095Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/better-auth/src/convex/types.ts#CreateBetterAuthAdapter": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.132Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/helpers/fileOperations.ts#createProjectDirectory": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.169Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/installers/providers.ts#getProviderIds": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.206Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/installers/stringUtils.ts#generateClientSideProvidersBlock": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.242Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/installers/stringUtils.ts#generateEmailPasswordConfig": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.279Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/installers/stringUtils.ts#generateOAuthConfigBlock": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.315Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/installers/stringUtils.ts#generateOAuthUIConfigBlock": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.352Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/installers/stringUtils.ts#getProvidersRequiringExtraConfig": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.389Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/utils/messages.ts#displayDirectoryExistsError": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.425Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/create-vexcms/src/utils/messages.ts#displayPermissionError": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.462Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/collections/listView/savedListViews/useSavedListViews.ts#resolveListShareParams": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.499Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/collections/listView/toolbar/ListViewToolbar.tsx#LIST_VIEW_TOOLBAR_SLOT_ID": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.535Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/documents/EditActionsMenuDialogContext.tsx#EditActionsMenuDialogProvider": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.571Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/fields/blocks/clipboard.tsx#computeDefaultOpenBlocks": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.608Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/fields/json/utils.ts#parseJsonFieldText": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.645Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/fields/json/utils.ts#stringifyJsonFieldValue": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.681Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/fields/relationship/testFixture.ts#relationshipTargetCollection": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.719Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/fields/useFieldCondition.ts#isFieldVisible": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.755Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/modals/constants.ts#ModalURLParam": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.792Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/revalidate/VexRevalidateContext.tsx#VexRevalidateProvider": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.829Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/slots/resolveFieldCellComponent.tsx#resolveFieldCellComponent": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.866Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/testing/convex/bridge.ts#documentsListQuery": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.904Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/testing/convex/bridge.ts#findPaginatedQuery": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:08.941Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/testing/harness/viewHarness.tsx#testClientConfigWithHidden": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:08.978Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/alert-dialog.tsx#AlertDialogMedia": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.016Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/alert-dialog.tsx#AlertDialogTrigger": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.053Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/command.tsx#CommandDialog": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.094Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/command.tsx#CommandShortcut": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.131Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/input-group.tsx#InputGroupButton": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.169Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/input-group.tsx#InputGroupInput": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.206Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/input-group.tsx#InputGroupText": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.243Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/input-group.tsx#InputGroupTextarea": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.280Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/react/src/ui/multi-select.tsx#MultiSelectSeparator": {
+      "verdict": "keep",
+      "reason": "vendored shadcn primitive kept in upstream shape",
+      "reviewedAt": "2026-12-07T02:49:09.317Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "unused-export:packages/telemetry/src/runtime/recordRuntimeTelemetryEvents.ts#_resetRuntimeTelemetryStateForTests": {
+      "verdict": "keep",
+      "reason": "exported for a colocated test",
+      "reviewedAt": "2026-12-07T02:49:09.355Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-duplicate-version:create-vexcms:ansi-regex": {
+      "verdict": "keep",
+      "reason": "transitive CLI deps (ora, execa, @inquirer) pin different majors; one-off npx install",
+      "reviewedAt": "2026-12-07T02:49:09.392Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-duplicate-version:create-vexcms:emoji-regex": {
+      "verdict": "keep",
+      "reason": "transitive CLI deps (ora, execa, @inquirer) pin different majors; one-off npx install",
+      "reviewedAt": "2026-12-07T02:49:09.429Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-duplicate-version:create-vexcms:is-unicode-supported": {
+      "verdict": "keep",
+      "reason": "transitive CLI deps (ora, execa, @inquirer) pin different majors; one-off npx install",
+      "reviewedAt": "2026-12-07T02:49:09.466Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-duplicate-version:create-vexcms:path-key": {
+      "verdict": "keep",
+      "reason": "transitive CLI deps (ora, execa, @inquirer) pin different majors; one-off npx install",
+      "reviewedAt": "2026-12-07T02:49:09.504Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-duplicate-version:create-vexcms:string-width": {
+      "verdict": "keep",
+      "reason": "transitive CLI deps (ora, execa, @inquirer) pin different majors; one-off npx install",
+      "reviewedAt": "2026-12-07T02:49:09.541Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "dep-duplicate-version:create-vexcms:strip-ansi": {
+      "verdict": "keep",
+      "reason": "transitive CLI deps (ora, execa, @inquirer) pin different majors; one-off npx install",
+      "reviewedAt": "2026-12-07T02:49:09.578Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-sourcemaps:@vexcms/better-auth": {
+      "verdict": "keep",
+      "reason": "sourcemap: true is deliberate in every tsup config",
+      "reviewedAt": "2026-12-07T02:49:09.615Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-sourcemaps:@vexcms/cli": {
+      "verdict": "keep",
+      "reason": "sourcemap: true is deliberate in every tsup config",
+      "reviewedAt": "2026-12-07T02:49:09.652Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-sourcemaps:@vexcms/core": {
+      "verdict": "keep",
+      "reason": "sourcemap: true is deliberate in every tsup config",
+      "reviewedAt": "2026-12-07T02:49:09.689Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-sourcemaps:@vexcms/file-storage-convex": {
+      "verdict": "keep",
+      "reason": "sourcemap: true is deliberate in every tsup config",
+      "reviewedAt": "2026-12-07T02:49:09.726Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-sourcemaps:@vexcms/next": {
+      "verdict": "keep",
+      "reason": "sourcemap: true is deliberate in every tsup config",
+      "reviewedAt": "2026-12-07T02:49:09.762Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-sourcemaps:@vexcms/react": {
+      "verdict": "keep",
+      "reason": "sourcemap: true is deliberate in every tsup config",
+      "reviewedAt": "2026-12-07T02:49:09.799Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-sourcemaps:@vexcms/richtext-plate": {
+      "verdict": "keep",
+      "reason": "sourcemap: true is deliberate in every tsup config",
+      "reviewedAt": "2026-12-07T02:49:09.836Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-stray-file:create-vexcms:templates/base-nextjs/tsconfig.tsbuildinfo": {
+      "verdict": "fix",
+      "reviewedAt": "2026-12-07T02:49:09.873Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/array/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:09.911Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/blocks/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:09.948Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/bytes/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:09.984Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/checkbox/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.022Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/color/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.059Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/commitTs/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.096Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/date/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.133Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/email/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.170Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/group/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.209Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/json/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.248Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/keyValue/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.286Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/number/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.323Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/relationship/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.360Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/richtext/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.397Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/select/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.434Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/text/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.471Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/textarea/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.507Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/upload/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.544Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/url/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.581Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    },
+    "tarball-test-file:@vexcms/react:dist/fields/variant/testFixture": {
+      "verdict": "keep",
+      "reason": "fields/*/testFixture are re-exported by the public @vexcms/react/testing entry",
+      "reviewedAt": "2026-12-07T02:49:10.618Z",
+      "report": "docs/bundle/reviews/2026-12-06.md"
+    }
+  },
+  "runs": [
+    {
+      "at": "2026-12-07T02:49:10.702Z",
+      "sha": "bf06fad012c7b9813f47fb7a87d88aa6cc9a79d4",
+      "report": "docs/bundle/reviews/2026-12-06.md",
+      "metrics": {
+        "tarballs": {
+          "@vexcms/better-auth": {
+            "size": 91263,
+            "unpackedSize": 433559,
+            "files": 34
+          },
+          "@vexcms/cli": {
+            "size": 129637,
+            "unpackedSize": 501402,
+            "files": 61
+          },
+          "@vexcms/core": {
+            "size": 1030572,
+            "unpackedSize": 4218990,
+            "files": 1335
+          },
+          "create-vexcms": {
+            "size": 726069,
+            "unpackedSize": 3045823,
+            "files": 210
+          },
+          "@vexcms/file-storage-convex": {
+            "size": 11921,
+            "unpackedSize": 50786,
+            "files": 22
+          },
+          "@vexcms/next": {
+            "size": 99955,
+            "unpackedSize": 346195,
+            "files": 93
+          },
+          "@vexcms/react": {
+            "size": 1658150,
+            "unpackedSize": 6480968,
+            "files": 1887
+          },
+          "@vexcms/richtext-plate": {
+            "size": 66277,
+            "unpackedSize": 278561,
+            "files": 64
+          }
+        },
+        "importCost": {
+          "useLivePreviewQuery-only": 13000,
+          "cn-only": 27772,
+          "root-reach": 1572018
+        },
+        "site": {
+          "apps/test /": 1843.5,
+          "apps/test /features": 1843.5,
+          "apps/test /auth/sign-in": 2160.6,
+          "apps/www /": 1934.1,
+          "apps/www /features": 1934.1,
+          "apps/www /auth/sign-in": 2230.5
+        },
+        "deps": {
+          "@vexcms/better-auth": {},
+          "@vexcms/cli": {
+            "chokidar": {
+              "bytes": 184886,
+              "packages": 2
+            },
+            "jiti": {
+              "bytes": 1751293,
+              "packages": 1
+            }
+          },
+          "@vexcms/core": {
+            "nanoid": {
+              "bytes": 13640,
+              "packages": 1
+            },
+            "pluralize-esm": {
+              "bytes": 76689,
+              "packages": 1
+            },
+            "zod": {
+              "bytes": 6148944,
+              "packages": 1
+            }
+          },
+          "create-vexcms": {
+            "chalk": {
+              "bytes": 43736,
+              "packages": 1
+            },
+            "commander": {
+              "bytes": 186398,
+              "packages": 1
+            },
+            "execa": {
+              "bytes": 650317,
+              "packages": 23
+            },
+            "fs-extra": {
+              "bytes": 108051,
+              "packages": 4
+            },
+            "@inquirer/prompts": {
+              "bytes": 1201216,
+              "packages": 32
+            },
+            "ora": {
+              "bytes": 290309,
+              "packages": 18
+            },
+            "sort-package-json": {
+              "bytes": 792444,
+              "packages": 31
+            },
+            "validate-npm-package-name": {
+              "bytes": 130229,
+              "packages": 3
+            },
+            "yaml": {
+              "bytes": 686297,
+              "packages": 1
+            }
+          },
+          "@vexcms/file-storage-convex": {},
+          "@vexcms/next": {
+            "lucide-react": {
+              "bytes": 37064801,
+              "packages": 1
+            }
+          },
+          "@vexcms/react": {
+            "@base-ui/react": {
+              "bytes": 12159342,
+              "packages": 9
+            },
+            "@codemirror/commands": {
+              "bytes": 2835914,
+              "packages": 12
+            },
+            "@codemirror/lang-json": {
+              "bytes": 2613685,
+              "packages": 13
+            },
+            "@codemirror/language": {
+              "bytes": 2589274,
+              "packages": 11
+            },
+            "@codemirror/lint": {
+              "bytes": 1853668,
+              "packages": 7
+            },
+            "@codemirror/state": {
+              "bytes": 455628,
+              "packages": 2
+            },
+            "@codemirror/view": {
+              "bytes": 1756227,
+              "packages": 6
+            },
+            "@hello-pangea/dnd": {
+              "bytes": 2762600,
+              "packages": 9
+            },
+            "@lezer/highlight": {
+              "bytes": 348749,
+              "packages": 2
+            },
+            "@tanstack/react-form": {
+              "bytes": 2801944,
+              "packages": 7
+            },
+            "@tanstack/react-table": {
+              "bytes": 4058842,
+              "packages": 2
+            },
+            "@ts-hooks-kit/core": {
+              "bytes": 302867,
+              "packages": 1
+            },
+            "@uiw/react-color-sketch": {
+              "bytes": 307789,
+              "packages": 9
+            },
+            "class-variance-authority": {
+              "bytes": 30628,
+              "packages": 2
+            },
+            "clsx": {
+              "bytes": 8555,
+              "packages": 1
+            },
+            "cmdk": {
+              "bytes": 1036032,
+              "packages": 26
+            },
+            "date-fns": {
+              "bytes": 10902084,
+              "packages": 1
+            },
+            "lucide-react": {
+              "bytes": 37064801,
+              "packages": 1
+            },
+            "react-day-picker": {
+              "bytes": 17772860,
+              "packages": 4
+            },
+            "react-dropzone": {
+              "bytes": 1463717,
+              "packages": 9
+            },
+            "react-resizable-panels": {
+              "bytes": 532932,
+              "packages": 1
+            },
+            "sonner": {
+              "bytes": 174012,
+              "packages": 1
+            },
+            "tailwind-merge": {
+              "bytes": 1052654,
+              "packages": 1
+            },
+            "use-mask-input": {
+              "bytes": 1348950,
+              "packages": 1
+            },
+            "zod": {
+              "bytes": 6148944,
+              "packages": 1
+            }
+          },
+          "@vexcms/richtext-plate": {
+            "@platejs/basic-nodes": {
+              "bytes": 85423,
+              "packages": 2
+            },
+            "@platejs/code-block": {
+              "bytes": 87261,
+              "packages": 2
+            },
+            "@platejs/link": {
+              "bytes": 1814510,
+              "packages": 9
+            },
+            "@platejs/list": {
+              "bytes": 1534659,
+              "packages": 5
+            },
+            "@platejs/media": {
+              "bytes": 297491,
+              "packages": 2
+            },
+            "@platejs/table": {
+              "bytes": 1662163,
+              "packages": 4
+            },
+            "platejs": {
+              "bytes": 11254522,
+              "packages": 39
+            }
+          }
+        }
+      }
+    }
+  ]
+}

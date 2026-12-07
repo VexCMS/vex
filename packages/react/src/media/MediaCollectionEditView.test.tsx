@@ -166,7 +166,6 @@ describe("MediaCollectionEditView — document appearing after a missing prefetc
   // streaming follow-up, Part 3): the Suspense-gated data component is a SEPARATE instance
   // per mount. This test still proves no hook-order error occurs.
   it("renders the form without a hook-order error when the client query finds the document", async () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const doc = await t.run((ctx) =>
       ctx.db.insert("media", {
         adapter: "convex",
@@ -192,12 +191,6 @@ describe("MediaCollectionEditView — document appearing after a missing prefetc
     // then finds it.
     await waitFor(() => expect(utils.container.querySelector("#alt")).not.toBeNull());
     expect((utils.container.querySelector("#alt") as HTMLInputElement).value).toBe("found alt");
-
-    const hookErrors = consoleError.mock.calls.filter((call) =>
-      call.some((arg) => String(arg).includes("order of Hooks")),
-    );
-    expect(hookErrors).toEqual([]);
-    consoleError.mockRestore();
   });
 });
 

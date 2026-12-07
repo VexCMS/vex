@@ -294,6 +294,7 @@ export const pages = defineTable({
 })
   .index("by_slug_title", ["slug", "title"])
   .index("by_slug", ["slug"])
+  .index("by_slug__draftStatus", ["vex_status", "slug"])
   .index("by_themes", ["themes"])
   .index("by_updatedAt", ["updatedAt"])
   .index("by_status", ["vex_status"])
@@ -571,6 +572,7 @@ export const posts = defineTable({
   vex_activeVersion: v.optional(v.number()),
 })
   .index("by_slug", ["slug"])
+  .index("by_slug__draftStatus", ["vex_status", "slug"])
   .index("by_relatedPost", ["relatedPost"])
   .index("by_relatedArticle", ["relatedArticle"])
   .index("by_relatedField", ["relatedField"])
@@ -596,6 +598,7 @@ export const fields = defineTable({
   unitPrice: v.optional(v.number()),
   isFeatured: v.optional(v.boolean()),
   status: v.optional(v.array(v.union(v.literal("draft"), v.literal("published")))),
+  statusRadio: v.optional(v.array(v.union(v.literal("draft"), v.literal("published")))),
   tags: v.optional(
     v.array(v.union(v.literal("news"), v.literal("tutorial"), v.literal("release")))
   ),
@@ -607,6 +610,7 @@ export const fields = defineTable({
   endDate: v.optional(v.number()),
   relatedUser: v.optional(v.array(v.id("user"))),
   relatedUsers: v.optional(v.array(v.id("user"))),
+  relatedUsersReadOnly: v.optional(v.array(v.id("user"))),
   avatar: v.optional(v.array(v.id("images"))),
   gallery: v.optional(v.array(v.id("images"))),
   body: v.optional(v.array(v.any())),
@@ -735,6 +739,7 @@ export const fields = defineTable({
 })
   .index("by_relatedUser", ["relatedUser"])
   .index("by_relatedUsers", ["relatedUsers"])
+  .index("by_relatedUsersReadOnly", ["relatedUsersReadOnly"])
   .index("by_updatedAt", ["updatedAt"])
   .index("by_status", ["vex_status"])
   .index("by_published", ["vex_publishedId"])

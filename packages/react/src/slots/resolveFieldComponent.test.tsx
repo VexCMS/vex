@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { useForm } from "@tanstack/react-form";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ComponentType } from "react";
 import {
   defineCollection,
@@ -10,6 +10,7 @@ import {
   type FieldComponentProps,
 } from "@vexcms/core";
 import type { ReactHKT } from "../adapter";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { resolveFieldComponent } from "./resolveFieldComponent";
 import { AppForm } from "../forms";
 
@@ -79,7 +80,7 @@ describe("resolveFieldComponent", () => {
   });
 
   it("falls back to the previous stage when a field override throws, with an inline error naming it", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     const Component = resolveFieldComponent({
       fieldType: "text",
       rootOverrides: undefined,
@@ -97,6 +98,5 @@ describe("resolveFieldComponent", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("acme.fieldThrows");
     expect(alert).toHaveTextContent("boom");
-    spy.mockRestore();
   });
 });

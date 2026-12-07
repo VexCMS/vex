@@ -46,6 +46,7 @@ runFieldInputContractSuite({
       it("adds a row and lets the new key be typed", async () => {
         const user = userEvent.setup();
         render(<KeyValueHarness initialValue={{}} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Add Entry" }));
         const keyInput = screen.getByPlaceholderText("Key");
         await user.type(keyInput, "alpha");
@@ -55,6 +56,7 @@ runFieldInputContractSuite({
       it("flags two rows sharing the same key as duplicates", async () => {
         const user = userEvent.setup();
         render(<KeyValueHarness initialValue={{ alpha: 1 }} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Add Entry" }));
         const keyInputs = screen.getAllByPlaceholderText("Key");
         await user.type(keyInputs[1]!, "alpha");
@@ -64,6 +66,7 @@ runFieldInputContractSuite({
       it("removes a row", async () => {
         const user = userEvent.setup();
         render(<KeyValueHarness initialValue={{ alpha: 1 }} />);
+        await act(async () => {});
         const removeButton = screen.getByRole("button", { name: 'Remove Entry "alpha"' });
         await user.click(removeButton);
         expect(screen.queryByPlaceholderText("Key")).not.toBeInTheDocument();
@@ -72,6 +75,7 @@ runFieldInputContractSuite({
       it("includes the row's key in the remove button's accessible name, falling back to a generic name for an unnamed row (S4 regression)", async () => {
         const user = userEvent.setup();
         render(<KeyValueHarness initialValue={{ alpha: 1, beta: 2 }} />);
+        await act(async () => {});
         expect(screen.getByRole("button", { name: 'Remove Entry "alpha"' })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: 'Remove Entry "beta"' })).toBeInTheDocument();
 
@@ -83,14 +87,16 @@ runFieldInputContractSuite({
         const user = userEvent.setup();
         const formRef: { current: AnyFormApi | undefined } = { current: undefined };
         render(<KeyValueHarness initialValue={{ alpha: 1 }} formRef={formRef} />);
+        await act(async () => {});
         const valueInput = screen.getByRole("spinbutton");
         await user.clear(valueInput);
         await user.type(valueInput, "42");
         expect(formRef.current?.state.values).toEqual({ testField: { alpha: 42 } });
       });
 
-      it("shows the 'Key' label on every row, aligned with the value label, with a required asterisk", () => {
+      it("shows the 'Key' label on every row, aligned with the value label, with a required asterisk", async () => {
         const { container } = render(<KeyValueHarness initialValue={{ alpha: 1, beta: 2 }} />);
+        await act(async () => {});
         const keyLabels = within(container).getAllByText("Key", { exact: false });
         expect(keyLabels).toHaveLength(2);
         keyLabels.forEach((label) => {
@@ -99,8 +105,9 @@ runFieldInputContractSuite({
         });
       });
 
-      it("gives every row's key input an accessible name matching its visible label", () => {
+      it("gives every row's key input an accessible name matching its visible label", async () => {
         render(<KeyValueHarness initialValue={{ alpha: 1, beta: 2 }} />);
+        await act(async () => {});
         const keyInputs = screen.getAllByRole("textbox", { name: "Key" });
         expect(keyInputs).toHaveLength(2);
       });
@@ -112,6 +119,7 @@ runFieldInputContractSuite({
         const { container } = render(
           <KeyValueHarness initialValue={{}} onSubmit={onSubmit} formRef={formRef} />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Add Entry" }));
         await user.click(screen.getByRole("button", { name: "Submit" }));
 
@@ -128,6 +136,7 @@ runFieldInputContractSuite({
         const user = userEvent.setup();
         const onSubmit = vi.fn();
         render(<KeyValueHarness initialValue={{}} onSubmit={onSubmit} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Add Entry" }));
         await user.click(screen.getByRole("button", { name: "Submit" }));
         const row = screen.getByPlaceholderText("Key").closest("li")!;
@@ -148,6 +157,7 @@ runFieldInputContractSuite({
           admin: { defaultCollapsed: true },
         });
         render(<KeyValueHarness initialValue={{ alpha: 1 }} fieldDef={collapsedFieldDef} />);
+        await act(async () => {});
         expect(screen.queryByRole("button", { name: "Add Entry" })).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: /Scores/ }));
         expect(screen.getByRole("button", { name: "Add Entry" })).toBeVisible();
@@ -156,6 +166,7 @@ runFieldInputContractSuite({
       it("seeds a newly-added number row's value empty, not the value field's static default (regression)", async () => {
         const user = userEvent.setup();
         render(<KeyValueHarness initialValue={{}} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Add Entry" }));
         expect(screen.getByRole("spinbutton")).toHaveValue(null);
       });
@@ -163,6 +174,7 @@ runFieldInputContractSuite({
       it("reflects an externally-changed row value in an already-mounted row's control, without a stale display the next edit would re-commit (B1 regression)", async () => {
         const formRef: { current: AnyFormApi | undefined } = { current: undefined };
         render(<KeyValueHarness initialValue={{ alpha: 1 }} formRef={formRef} />);
+        await act(async () => {});
         expect(screen.getByRole("spinbutton")).toHaveValue(1);
 
         act(() => {
@@ -210,6 +222,7 @@ describe("keyValue: null-toggle restore rule", () => {
   it("unchecking after typing restores the value typed before Null was checked", async () => {
     const user = userEvent.setup();
     render(<NullableKeyValueHarness initialValue={{ alpha: 1 }} />);
+    await act(async () => {});
     await user.click(screen.getByRole("checkbox", { name: /Set Scores to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Scores to null/i }));
@@ -219,6 +232,7 @@ describe("keyValue: null-toggle restore rule", () => {
   it("a page loaded with the field already null falls back to the field's empty default when unchecked", async () => {
     const user = userEvent.setup();
     render(<NullableKeyValueHarness initialValue={null} />);
+    await act(async () => {});
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Scores to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent(JSON.stringify({}));

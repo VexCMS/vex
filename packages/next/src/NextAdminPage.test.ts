@@ -14,7 +14,8 @@ import {
 } from "@vexcms/core";
 import type { VexAccessConfig, VexApiAuth, VexConfig } from "@vexcms/core";
 import { getFunctionName } from "convex/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import type * as VexReactModule from "@vexcms/react";
 import { VexAuthProvider } from "@vexcms/react";
 
@@ -615,9 +616,6 @@ describe("NextAdminPage — collections/globals index routes", () => {
 });
 
 describe("NextAdminPage — server auth (auth is optional)", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
 
   function buildAccess(permissions: VexAccessConfig["permissions"]): VexAccessConfig {
     return {
@@ -653,15 +651,13 @@ describe("NextAdminPage — server auth (auth is optional)", () => {
   });
 
   it("access absent, no auth: unrestricted — the full searchField reaches the search prefetch, no warning", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const element = await render(["collections", "posts2"], { q: "hello" });
     expect(authValue(element)).toEqual({ user: null });
     expect(prefetchArgs(vexConvexApi.search)).toMatchObject({ searchField: "title" });
-    expect(warnSpy).not.toHaveBeenCalled();
   });
 
   it("access enabled, no auth: fails closed to an anonymous caller AND warns once, dev-only", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "NextAdminPage");
     const cfg = configWithAccess(readerDeniesTitle);
     const first = await render(["collections", "posts2"], { q: "hello" }, { config: cfg });
     const second = await render(["collections", "posts2"], { q: "hello" }, { config: cfg });
@@ -672,16 +668,12 @@ describe("NextAdminPage — server auth (auth is optional)", () => {
     // wrong searchField.
     expect(fetchQueryMock.mock.calls.some(([fn]) => fn === vexConvexApi.search)).toBe(false);
     expect(prefetchArgs(vexConvexApi.findPaginated)).toMatchObject({ collection: "posts2" });
-    expect(warnSpy).toHaveBeenCalledOnce();
-    expect(String(warnSpy.mock.calls[0]?.[0])).toContain("NextAdminPage");
   });
 
   it("access config disabled (enabled: false): unrestricted even with a denying role config and no auth — no warning", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const cfg = configWithAccess({ ...readerDeniesTitle, enabled: false });
     await render(["collections", "posts2"], { q: "hello" }, { config: cfg });
     expect(prefetchArgs(vexConvexApi.search)).toMatchObject({ searchField: "title" });
-    expect(warnSpy).not.toHaveBeenCalled();
   });
 
   it("access enabled, allowed role: readable searchField reaches the search prefetch, VexAuthProvider gets the real auth", async () => {

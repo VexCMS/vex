@@ -23,6 +23,8 @@ artifacts support; everything else is `(not captured this session)`.
 
     **Spec:** docs/specs/2026-07-12-collections-ui/spec.md (Step 4)
     **Commit:** (pending)
+    **Tested in:** apps/test admin → Posts list view (`/admin/collections/posts`): the Filter
+      button; `src/vexcms/collections/posts.ts` declares the filterable fields
 
     ### What was built
     - `FilterPanel.tsx` — filter panel wired to TanStack Table
@@ -41,6 +43,13 @@ artifacts support; everything else is `(not captured this session)`.
 - **Spec:** path (+ step) of the driving spec, or `(none)` for ad-hoc work.
 - **Commit:** stays `(pending)` until the commit exists; `backfill-sha` fills it
   (automatic in agent-commits mode; message-only leaves it for the next session).
+- **Tested in:** where each feature or fix in the entry can be exercised in `apps/test`, the
+  playground: the admin URL or site route, the collection/global and field (or block) to
+  open, and the config file that declares it, one line per feature. This lets the next change
+  to that feature be made and tested in the same place. Covers user-visible and admin-visible
+  behavior. Internal-only work (tests, tooling, harness) writes `n/a — <why>`. A feature with
+  no playground surface writes `none — add <what> to apps/test` and the commit skill lists
+  it under "Needs your attention".
 - Bullets state *why*, not just what. Problems record the resolution, not only the pain.
 - "Where I left off" is for a cold-start reader: current state, next step, watch-outs.
 - **Entry title:** starts as a short work-block description ("session" when auto-created).

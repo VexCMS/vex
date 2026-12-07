@@ -2,6 +2,7 @@ import { convexTest } from "convex-test";
 import { ConvexError } from "convex/values";
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
 import { describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import * as _generatedApi from "./test/convex/_generated/api";
 import schema from "./test/convex/schema";
@@ -93,6 +94,7 @@ describe("prepareEdit", () => {
   });
 
   test("beforeChange can read another collection through vex", async () => {
+    expectConsole("warn", /access\.bypass was set for/);
     const authors = defineCollection({
       slug: "authors",
       fields: { name: text({ required: true }) },

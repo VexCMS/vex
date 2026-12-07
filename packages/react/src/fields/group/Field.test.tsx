@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "@tanstack/react-form";
 import {
@@ -75,7 +75,7 @@ runFieldInputContractSuite({
     const collection = options.collection ?? testCollection;
 
     describe("group: accordion collapse, sub-field count, dot-notation naming, and per-sub-field error isolation", () => {
-      it("renders its sub-field expanded when admin.defaultCollapsed is unset", () => {
+      it("renders its sub-field expanded when admin.defaultCollapsed is unset", async () => {
         render(
           <GroupHarness
             fieldDef={groupFieldFixture.fieldDef}
@@ -83,6 +83,7 @@ runFieldInputContractSuite({
             initialValue={groupFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         expect(screen.getByLabelText("Title", { exact: false })).toBeVisible();
       });
 
@@ -102,6 +103,7 @@ runFieldInputContractSuite({
             initialValue={{ title: "Hi" }}
           />,
         );
+        await act(async () => {});
 
         // Collapsed, error-free content is unmounted, not just hidden.
         expect(screen.queryByLabelText("Title", { exact: false })).not.toBeInTheDocument();
@@ -116,6 +118,7 @@ runFieldInputContractSuite({
         });
         const user = userEvent.setup();
         render(<GroupHarness fieldDef={pairFieldDef} collection={collection} initialValue={{}} />);
+        await act(async () => {});
 
         expect(screen.getByLabelText("Title")).toHaveAttribute("id", "testField.title");
         expect(screen.getByLabelText("Subtitle")).toHaveAttribute("id", "testField.subtitle");
@@ -152,6 +155,7 @@ runFieldInputContractSuite({
             initialValue={{ email: undefined, phone: "555-0100" }}
           />,
         );
+        await act(async () => {});
 
         await user.click(screen.getByRole("button", { name: /submit/i }));
 
@@ -173,6 +177,7 @@ runFieldInputContractSuite({
             initialValue={{}}
           />,
         );
+        await act(async () => {});
         await user.type(screen.getByLabelText("Title", { exact: false }), "Persisted");
         await user.click(screen.getByRole("button", { name: /details/i }));
         expect(screen.queryByLabelText("Title", { exact: false })).not.toBeInTheDocument();
@@ -180,7 +185,7 @@ runFieldInputContractSuite({
         expect(screen.getByLabelText("Title", { exact: false })).toHaveValue("Persisted");
       });
 
-      it("cascades readOnly to a sub-field via its own admin.readOnly, even when the group itself is editable — FormGroup ORs the two sources, unlike FormArray's item pass-through", () => {
+      it("cascades readOnly to a sub-field via its own admin.readOnly, even when the group itself is editable — FormGroup ORs the two sources, unlike FormArray's item pass-through", async () => {
         const readOnlySubFieldDef = group({
           label: "Details",
           fields: { title: text({ label: "Title", required: true, admin: { readOnly: true } }) },
@@ -193,6 +198,7 @@ runFieldInputContractSuite({
             readOnly={false}
           />,
         );
+        await act(async () => {});
         expect(screen.getByLabelText("Title", { exact: false })).toBeDisabled();
       });
     });
@@ -233,6 +239,7 @@ describe("group: null-toggle restore rule", () => {
   it("unchecking after typing restores the value typed before Null was checked", async () => {
     const user = userEvent.setup();
     render(<NullableGroupHarness initialValue={{ note: "typed value" }} />);
+    await act(async () => {});
     await user.click(screen.getByRole("checkbox", { name: /Set Meta to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Meta to null/i }));
@@ -242,6 +249,7 @@ describe("group: null-toggle restore rule", () => {
   it("a page loaded with the field already null falls back to the field's empty default when unchecked", async () => {
     const user = userEvent.setup();
     render(<NullableGroupHarness initialValue={null} />);
+    await act(async () => {});
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Meta to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent(JSON.stringify({}));

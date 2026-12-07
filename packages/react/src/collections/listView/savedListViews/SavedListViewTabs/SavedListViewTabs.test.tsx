@@ -1,6 +1,6 @@
 import { createElement, useState, type ComponentProps, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { vi } from "vitest";
@@ -200,12 +200,13 @@ describe("SavedListViewTabs (prerender)", () => {
       view: { viewId: "local-long", name: fullName, state: {} },
     });
     render(<SavedListViewTabs {...sharedProps} />, { wrapper });
+    await act(async () => {});
     expect(await screen.findByRole("tab", { name: truncatedName })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: fullName })).not.toBeInTheDocument();
     window.localStorage.clear();
   });
 
-  it("measures no tab overflow with a ResizeObserver beyond Base UI's own tab-indicator observers", () => {
+  it("measures no tab overflow with a ResizeObserver beyond Base UI's own tab-indicator observers", async () => {
     const observedTargets: Element[] = [];
     const OriginalResizeObserver = globalThis.ResizeObserver;
     class SpyResizeObserver {
@@ -245,6 +246,7 @@ describe("SavedListViewTabs (prerender)", () => {
       />,
       { wrapper },
     );
+    await act(async () => {});
     const baseUiTabParts = '[data-slot="tabs-list"], [data-slot="tabs-trigger"]';
     expect(observedTargets.filter((target) => !target.matches(baseUiTabParts))).toEqual([]);
     globalThis.ResizeObserver = OriginalResizeObserver;
@@ -311,6 +313,7 @@ describe("SavedListViewTabs — Rename/Delete disabled for default/config views"
       />,
       { wrapper: presetWrapper },
     );
+    await act(async () => {});
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "View actions" }));
     await screen.findByRole("menu");
@@ -334,6 +337,7 @@ describe("SavedListViewTabs — Rename/Delete disabled for default/config views"
       />,
       { wrapper: presetWrapper },
     );
+    await act(async () => {});
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "View actions" }));
     await screen.findByRole("menu");
@@ -436,6 +440,7 @@ describe("SavedListViewTabs — applyView atomic switch", () => {
       />,
       { wrapper: columnsWrapper },
     );
+    await act(async () => {});
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Config Narrow" }));
     expect(applyView).toHaveBeenCalledWith(expect.objectContaining({ viewId: "cfg-narrow" }));
@@ -468,6 +473,7 @@ describe("SavedListViewTabs — applyView atomic switch", () => {
       />,
       { wrapper: columnsWrapper },
     );
+    await act(async () => {});
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Config Width" }));
     expect(applyView).toHaveBeenCalledWith(expect.objectContaining({ viewId: "cfg-width" }));
@@ -501,6 +507,7 @@ describe("SavedListViewTabs — applyView atomic switch", () => {
       />,
       { wrapper: columnsWrapper },
     );
+    await act(async () => {});
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Shared Narrow" }));
     expect(applyView).toHaveBeenCalledWith(expect.objectContaining({ viewId: "shared-narrow" }));
@@ -536,6 +543,7 @@ describe("SavedListViewTabs — applyView atomic switch", () => {
       />,
       { wrapper: columnsWrapper },
     );
+    await act(async () => {});
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Local Narrow" }));
     expect(applyView).toHaveBeenCalledWith(expect.objectContaining({ viewId: "local-narrow" }));
@@ -628,6 +636,7 @@ describe("SavedListViewTabs — delete removes the tab immediately, no stale gho
       />,
       { wrapper },
     );
+    await act(async () => {});
     await screen.findByRole("tab", { name: "Local Del Active" });
     await deleteViaActionsMenu();
     await waitFor(() => expect(screen.queryByRole("tab", { name: "Local Del Active" })).not.toBeInTheDocument());
@@ -662,6 +671,7 @@ describe("SavedListViewTabs — delete removes the tab immediately, no stale gho
       />,
       { wrapper },
     );
+    await act(async () => {});
     await screen.findByRole("tab", { name: "Local Del Other" });
     const user = userEvent.setup();
     // Starts on "All" (no `?view=`) — navigate to the target tab first
@@ -694,6 +704,7 @@ describe("SavedListViewTabs — delete removes the tab immediately, no stale gho
       />,
       { wrapper },
     );
+    await act(async () => {});
     await screen.findByRole("tab", { name: "Shared Del Active" });
     await deleteViaActionsMenu();
     await waitFor(() => expect(screen.queryByRole("tab", { name: "Shared Del Active" })).not.toBeInTheDocument());
@@ -720,6 +731,7 @@ describe("SavedListViewTabs — delete removes the tab immediately, no stale gho
       />,
       { wrapper },
     );
+    await act(async () => {});
     await screen.findByRole("tab", { name: "Shared Del Other" });
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Shared Del Other" }));
@@ -794,7 +806,7 @@ describe("SavedListViewTabs — single views trigger, no duplicate popover", () 
     return triggers[0] as HTMLElement;
   }
 
-  it("renders exactly one views trigger button — not a per-breakpoint duplicate", () => {
+  it("renders exactly one views trigger button — not a per-breakpoint duplicate", async () => {
     seedManyViews();
     const { container } = render(
       <SavedListViewTabs
@@ -811,6 +823,7 @@ describe("SavedListViewTabs — single views trigger, no duplicate popover", () 
       />,
       { wrapper },
     );
+    await act(async () => {});
     // `getViewsTrigger`'s own `toHaveLength(1)` throws on more than one match — the OLD
     // code, with 7 total views (All + 6 shared), would have mounted the `count: 2`,
     // `count: 4`, and `count: 6` stages simultaneously (3 Popovers sharing one `menuOpen`),
@@ -837,6 +850,7 @@ describe("SavedListViewTabs — single views trigger, no duplicate popover", () 
       />,
       { wrapper },
     );
+    await act(async () => {});
     const user = userEvent.setup();
     await user.click(getViewsTrigger(container));
     // Exactly one search box — the OLD bug's ghost popover rendered the
@@ -850,7 +864,7 @@ describe("SavedListViewTabs — single views trigger, no duplicate popover", () 
     sharedViewRows = [];
   });
 
-  it("the trigger renders BOTH labels unconditionally — a static 'All views' and the active view's own name — pure CSS decides which shows (static on md/lg where the tab row itself is visible, active name on small screens where only the trigger remains, so the caller can still tell which view is active even if its own tab has wrapped off the visible line)", () => {
+  it("the trigger renders BOTH labels unconditionally — a static 'All views' and the active view's own name — pure CSS decides which shows (static on md/lg where the tab row itself is visible, active name on small screens where only the trigger remains, so the caller can still tell which view is active even if its own tab has wrapped off the visible line)", async () => {
     seedManyViews();
     const { container } = render(
       <SavedListViewTabs
@@ -867,6 +881,7 @@ describe("SavedListViewTabs — single views trigger, no duplicate popover", () 
       />,
       { wrapper },
     );
+    await act(async () => {});
     const trigger = getViewsTrigger(container);
     // Static label, always present — not swapped out, not computed client-side.
     expect(within(trigger).getByText("All views")).toBeInTheDocument();
@@ -875,7 +890,7 @@ describe("SavedListViewTabs — single views trigger, no duplicate popover", () 
     sharedViewRows = [];
   });
 
-  it("the tab strip wraps via a fixed-height, overflow-hidden container — not a per-tab breakpoint reveal class", () => {
+  it("the tab strip wraps via a fixed-height, overflow-hidden container — not a per-tab breakpoint reveal class", async () => {
     seedManyViews();
     const { container } = render(
       <SavedListViewTabs
@@ -892,6 +907,7 @@ describe("SavedListViewTabs — single views trigger, no duplicate popover", () 
       />,
       { wrapper },
     );
+    await act(async () => {});
     // The wrapping div is the clipping viewport:
     // fixed one-line height + `overflow-hidden`, `TabsList` itself set to
     // `flex-wrap` so tabs that don't fit the first line wrap onto an
@@ -942,7 +958,7 @@ describe("SavedListViewTabs — shared-views query error (regression check)", ()
     };
   }
 
-  it("shows the 'Couldn't load shared views' toast with a Retry action, default/config/local tabs stay intact, same frame", () => {
+  it("shows the 'Couldn't load shared views' toast with a Retry action, default/config/local tabs stay intact, same frame", async () => {
     sharedViewRows = [{ viewId: "s1", name: "Shared One", collection: "posts", createdBy: "user1", state: {} }];
     sharedViewsError = new Error("listViews failed");
     render(
@@ -960,6 +976,7 @@ describe("SavedListViewTabs — shared-views query error (regression check)", ()
       />,
       { wrapper },
     );
+    await act(async () => {});
     // Same tab-row shape a loading/not-yet-resolved state already has — the shared view
     // from `sharedViewRows` does NOT appear (the query errored, `data` is `undefined`,
     // `mergeListViews` falls back to `shared: []`), but "All" (the always-known default

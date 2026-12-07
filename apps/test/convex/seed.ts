@@ -1,6 +1,7 @@
 import type { WithoutSystemFields } from "convex/server"
 
 import { assignArrayItemIds } from "@vexcms/core"
+import { saveDraft } from "@vexcms/core/server"
 
 import {
   GLOBAL_SLUG_SITE_SETTINGS,
@@ -8,6 +9,7 @@ import {
   TABLE_SLUG_CASE_STUDIES,
   TABLE_SLUG_CHANGELOG,
   TABLE_SLUG_COMMENTS,
+  TABLE_SLUG_FIELDS,
   TABLE_SLUG_FOOTERS,
   TABLE_SLUG_HEADERS,
   TABLE_SLUG_PAGES,
@@ -16,6 +18,8 @@ import {
   TABLE_SLUG_USERS,
   TESTIMONIAL_SOURCES,
 } from "~/db/constants"
+import config from "~/vex.config.server"
+import { create, find, globals, update } from "~/vexcms/api"
 import {
   BLOCK_SLUG_CODE_SHOWCASE,
   BLOCK_SLUG_CTA,
@@ -30,11 +34,10 @@ import {
   BLOCK_SLUG_STATS,
 } from "~/vexcms/blocks/constants"
 import { footers, headers, pages } from "~/vexcms/collections"
-import { create, find, globals, update } from "~/vexcms/api"
 
 import type { Doc, Id } from "./_generated/dataModel"
-
 import type { MutationCtx } from "./_generated/server"
+
 import { vexInternalMutation } from "./vex"
 
 /**
@@ -2198,6 +2201,25 @@ export const testimonials = defineTable({
       })
     }
     created.push("testimonials x200")
+  }
+
+  // ── TEST-ONLY: playground fixtures ─────────────────────────────────────
+  // `fields.relatedUsersReadOnly` is `admin.readOnly`, so the admin can never
+  // set it; fill it on every Fields document that lacks it, so the read-only
+  // hasMany relationship has rows to render. Fill-if-missing in both modes.
+  // `drafts: true`: a versioned collection's default read is published-only,
+  // and the fixture must reach drafts too (the edit view shows the draft).
+  const fieldsDocs = await find({ access: { bypass: true }, collection: TABLE_SLUG_FIELDS, ctx, drafts: true })
+  for (const doc of fieldsDocs) {
+    if (doc.relatedUsersReadOnly && doc.relatedUsersReadOnly.length > 0) {continue}
+    const data = { relatedUsersReadOnly: authorA === authorB ? [authorA] : [authorA, authorB] }
+    // A draft row can only be written through the versions API.
+    if (doc.vex_status === "draft") {
+      await saveDraft({ access: { bypass: true }, collection: TABLE_SLUG_FIELDS, config, ctx, data, id: doc._id })
+    } else {
+      await update({ access: { bypass: true }, collection: TABLE_SLUG_FIELDS, ctx, data, id: doc._id })
+    }
+    patched.push(`${TABLE_SLUG_FIELDS}/${doc._id}:relatedUsersReadOnly`)
   }
 
   return { created, patched, skipped }

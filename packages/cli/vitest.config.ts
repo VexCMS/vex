@@ -7,5 +7,6 @@ export default defineConfig({
     pool: "threads",
     globals: true,
     include: ["src/**/*.test.ts"],
+    setupFiles: ["@vexcms/test-utils/setupConsoleGuard"],
   },
 });

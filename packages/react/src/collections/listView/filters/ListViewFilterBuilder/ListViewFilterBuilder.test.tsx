@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -121,6 +121,7 @@ describe("ListViewFilterBuilder", () => {
       where={undefined}
       onWhereChange={onWhereChange}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     expect(within(dialog).getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
     expect(within(dialog).getByRole("button", { name: "AND" })).toBeInTheDocument();
@@ -139,6 +140,7 @@ describe("ListViewFilterBuilder", () => {
       where={undefined}
       onWhereChange={onWhereChange}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("= eq");
     const textbox = within(dialog).getByRole("textbox");
@@ -150,6 +152,7 @@ describe("ListViewFilterBuilder", () => {
     const user = userEvent.setup();
     const onWhereChange = vi.fn();
     render(<ListViewFilterBuilder collection={collection} where={undefined} onWhereChange={onWhereChange} />);
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     const clear = () => within(dialog).getByRole("button", { name: "Clear condition" });
     expect(clear()).toBeDisabled();
@@ -172,6 +175,7 @@ describe("ListViewFilterBuilder", () => {
       where={{ field: "title", op: "eq", value: "x" }}
       onWhereChange={onWhereChange}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     const [, opSelect] = within(dialog).getAllByRole("combobox");
     await user.click(opSelect!);
@@ -188,6 +192,7 @@ describe("ListViewFilterBuilder", () => {
       where={undefined}
       onWhereChange={onWhereChange}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     const [fieldSelect] = within(dialog).getAllByRole("combobox");
     await user.click(fieldSelect!);
@@ -202,6 +207,7 @@ describe("ListViewFilterBuilder", () => {
       where={{ field: "views", op: "gt", value: 5 }}
       onWhereChange={vi.fn()}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("> gt");
     const [, opSelect] = within(dialog).getAllByRole("combobox");
@@ -220,6 +226,7 @@ describe("ListViewFilterBuilder", () => {
         onWhereChange={vi.fn()}  />,
       ),
     ).not.toThrow();
+    await act(async () => {});
   });
 
   it("renders a read-only panel for a where outside DNF form (e.g. `not`)", async () => {
@@ -230,6 +237,7 @@ describe("ListViewFilterBuilder", () => {
       where={where}
       onWhereChange={vi.fn()}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     expect(within(dialog).getByText(/can.t be edited here/i)).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: "AND" })).not.toBeInTheDocument();
@@ -243,6 +251,7 @@ describe("ListViewFilterBuilder", () => {
       where={where}
       onWhereChange={vi.fn()}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     expect(within(dialog).getByText(/9007199254740993/)).toBeInTheDocument();
   });
@@ -254,6 +263,7 @@ describe("ListViewFilterBuilder", () => {
       where={undefined}
       onWhereChange={vi.fn()}  />,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     const [fieldSelect] = within(dialog).getAllByRole("combobox");
     await user.click(fieldSelect!);
@@ -280,6 +290,7 @@ describe("ListViewFilterBuilder", () => {
         </VexAuthProvider>
       </VexConfigProvider>,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     const [fieldSelect] = within(dialog).getAllByRole("combobox");
     await user.click(fieldSelect!);
@@ -311,6 +322,7 @@ describe("ListViewFilterBuilder", () => {
         </VexAuthProvider>
       </VexConfigProvider>,
     );
+    await act(async () => {});
     const dialog = await openFilterPopover(user);
     const [fieldSelect] = within(dialog).getAllByRole("combobox");
     await user.click(fieldSelect!);
@@ -339,6 +351,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "views", op: "eq", value: undefined }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await pickOp(user, dialog, "= eq");
       expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("= eq");
@@ -354,6 +367,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "views", op: "eq", value: undefined }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await pickOp(user, dialog, "≠ neq");
       expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("≠ neq");
@@ -369,6 +383,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "views", op: "eq", value: undefined }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await pickOp(user, dialog, "≥ gte");
       expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("≥ gte");
@@ -385,6 +400,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "views", op: "neq", value: undefined }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await pickOp(user, dialog, "≤ lte");
       expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("≤ lte");
@@ -400,6 +416,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "views", op: "eq", value: 5 }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await pickOp(user, dialog, "∅ empty");
       expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("∅ empty");
@@ -419,6 +436,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "views", op: "gte", value: 7 }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await pickOp(user, dialog, "≤ lte");
       expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("≤ lte");
@@ -438,6 +456,7 @@ describe("ListViewFilterBuilder", () => {
         where={undefined}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       // Complete the auto-seeded row (field defaults to Title, op eq).
       await user.type(within(dialog).getByRole("textbox"), "hello");
@@ -449,6 +468,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ ...lastWhere } as VexWhereNode<string>}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       // Add a second OR group — stays incomplete (no value yet).
       await user.click(within(dialog).getByRole("button", { name: "OR" }));
       expect(within(dialog).getAllByRole("combobox", { name: /^Filter field/ })).toHaveLength(2);
@@ -459,6 +479,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ ...lastWhere } as VexWhereNode<string>}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       // Group 2's row must still be there — not silently dropped.
       expect(within(dialog).getAllByRole("combobox", { name: /^Filter field/ })).toHaveLength(2);
     });
@@ -482,6 +503,7 @@ describe("ListViewFilterBuilder", () => {
         );
       }
       render(<Harness />);
+      await act(async () => {});
       expect(screen.getByText("Title = eq x")).toBeInTheDocument();
       const dialog = await openFilterPopover(user);
       await user.click(within(dialog).getByRole("button", { name: "OR" }));
@@ -509,6 +531,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "title", op: "eq", value: "x" }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       expect(within(dialog).getByRole("combobox", { name: /^Filter field/ })).toHaveTextContent("Title");
       rerender(
@@ -516,6 +539,7 @@ describe("ListViewFilterBuilder", () => {
         where={{ field: "views", op: "gte", value: 10 }}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       expect(within(dialog).getByRole("combobox", { name: /^Filter field/ })).toHaveTextContent("Views");
       expect(within(dialog).getByRole("combobox", { name: /^Filter operator/ })).toHaveTextContent("≥ gte");
     });
@@ -529,6 +553,7 @@ describe("ListViewFilterBuilder", () => {
         where={undefined}
         onWhereChange={vi.fn()}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       expect(within(dialog).getByRole("combobox", { name: /^Filter field/ })).toBeInTheDocument();
       expect(within(dialog).queryByRole("button", { name: /^Filter field/ })).not.toBeInTheDocument();
@@ -542,6 +567,7 @@ describe("ListViewFilterBuilder", () => {
         where={undefined}
         onWhereChange={vi.fn()}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       expect(within(dialog).getByRole("button", { name: /^Filter field/ })).toBeInTheDocument();
       expect(within(dialog).queryByRole("combobox", { name: /^Filter field/ })).not.toBeInTheDocument();
@@ -554,6 +580,7 @@ describe("ListViewFilterBuilder", () => {
         where={undefined}
         onWhereChange={vi.fn()}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await user.click(within(dialog).getByRole("button", { name: /^Filter field/ }));
       const searchInput = await screen.findByPlaceholderText("Search fields…");
@@ -567,6 +594,7 @@ describe("ListViewFilterBuilder", () => {
         where={undefined}
         onWhereChange={vi.fn()}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await user.click(within(dialog).getByRole("button", { name: /^Filter field/ }));
       const searchInput = await screen.findByPlaceholderText("Search fields…");
@@ -582,6 +610,7 @@ describe("ListViewFilterBuilder", () => {
         where={undefined}
         onWhereChange={vi.fn()}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await user.click(within(dialog).getByRole("button", { name: /^Filter field/ }));
       const searchInput = await screen.findByPlaceholderText("Search fields…");
@@ -598,6 +627,7 @@ describe("ListViewFilterBuilder", () => {
         where={undefined}
         onWhereChange={onWhereChange}  />,
       );
+      await act(async () => {});
       const dialog = await openFilterPopover(user);
       await user.click(within(dialog).getByRole("button", { name: /^Filter field/ }));
       const searchInput = await screen.findByPlaceholderText("Search fields…");

@@ -10,7 +10,7 @@ const baseFields = {
 };
 
 describe("ListViewSearch", () => {
-  it("renders nothing when the collection has no searchField", () => {
+  it("renders nothing when the collection has no searchField", async () => {
     const collection = defineCollection({ slug: "search_test_none", fields: baseFields });
     const { container } = render(
       <ListViewSearch
@@ -21,10 +21,11 @@ describe("ListViewSearch", () => {
         onQfChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("renders the input alone for a single-entry searchField", () => {
+  it("renders the input alone for a single-entry searchField", async () => {
     const collection = defineCollection({
       slug: "search_test_one",
       fields: baseFields,
@@ -39,11 +40,12 @@ describe("ListViewSearch", () => {
         onQfChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByRole("textbox")).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
-  it("renders a field picker for a multi-entry searchField", () => {
+  it("renders a field picker for a multi-entry searchField", async () => {
     const collection = defineCollection({
       slug: "search_test_multi",
       fields: baseFields,
@@ -58,6 +60,7 @@ describe("ListViewSearch", () => {
         onQfChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
 
@@ -117,6 +120,7 @@ describe("ListViewSearch", () => {
           onQfChange={vi.fn()}
         />,
       );
+      await act(async () => {});
       await user.type(screen.getByRole("textbox"), "hello");
       expect(onQChange).not.toHaveBeenCalled();
       act(() => {
@@ -143,6 +147,7 @@ describe("ListViewSearch", () => {
         onQfChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await user.type(screen.getByRole("textbox"), "hello{Enter}");
     expect(onQChange).toHaveBeenCalledWith("hello", { push: true });
   });
@@ -164,6 +169,7 @@ describe("ListViewSearch", () => {
         onQfChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await user.click(screen.getByRole("textbox"));
     await user.keyboard("{Escape}");
     expect(onQChange).toHaveBeenCalledWith("");
@@ -186,6 +192,7 @@ describe("ListViewSearch", () => {
         onQfChange={onQfChange}
       />,
     );
+    await act(async () => {});
     await user.click(screen.getByRole("combobox"));
     // `findByRole` (not `getByRole`): the option list mounts into a
     // floating-ui-positioned portal one tick after the trigger click

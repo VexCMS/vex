@@ -85,20 +85,11 @@ describe("vexServerApi — access.bypass", () => {
   });
 
   test("emits no dev warning on a legitimate bypass (inject regression pin)", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    try {
-      const t = convexTest(schema, modules);
-      const { api } = makeApi();
-      await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) =>
-        api.find({ ctx, collection: "posts", access: { bypass: true } }),
-      );
-      const accessWarnings = warn.mock.calls.filter(
-        (c) => typeof c[0] === "string" && c[0].includes("access.bypass"),
-      );
-      expect(accessWarnings).toHaveLength(0);
-    } finally {
-      warn.mockRestore();
-    }
+    const t = convexTest(schema, modules);
+    const { api } = makeApi();
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) =>
+      api.find({ ctx, collection: "posts", access: { bypass: true } }),
+    );
   });
 
   test("bypasses the mutation wrappers too", async () => {

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { CollectionConfig } from "@vexcms/core";
@@ -59,7 +59,7 @@ vi.mock("../../collections/listView/create/ListViewCreateDocumentForm", () => ({
 const targetCollection = relationshipTargetCollection as CollectionConfig;
 
 describe("RelationshipPicker", () => {
-  it("opens on the Select tab by default and lists the document picker", () => {
+  it("opens on the Select tab by default and lists the document picker", async () => {
     render(
       <RelationshipPicker
         fieldDef={relationshipFieldFixture.fieldDef}
@@ -70,10 +70,11 @@ describe("RelationshipPicker", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByText("document list (0 selected)")).toBeInTheDocument();
   });
 
-  it('opens directly on the Create tab when defaultTab is "create"', () => {
+  it('opens directly on the Create tab when defaultTab is "create"', async () => {
     render(
       <RelationshipPicker
         fieldDef={relationshipFieldFixture.fieldDef}
@@ -85,6 +86,7 @@ describe("RelationshipPicker", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(
       screen.getByRole("button", { name: "finish create" }),
     ).toBeInTheDocument();
@@ -103,6 +105,7 @@ describe("RelationshipPicker", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "pick doc-new" }));
     await user.click(screen.getByRole("button", { name: "Select 2" }));
@@ -123,6 +126,7 @@ describe("RelationshipPicker", () => {
         onCancel={onCancel}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onCancel).toHaveBeenCalledTimes(1);
@@ -142,6 +146,7 @@ describe("RelationshipPicker", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "finish create" }));
 
@@ -169,6 +174,7 @@ describe("RelationshipPicker", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "finish create" }));
     expect(onSelect).toHaveBeenCalledWith(["doc-created"]);
@@ -188,6 +194,7 @@ describe("RelationshipPicker", () => {
         onCancel={onCancel}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "start submit" }));
     await user.keyboard("{Escape}");
@@ -208,7 +215,7 @@ describe("RelationshipPicker — disableCreate", () => {
     disableCreate: true,
   };
 
-  it("renders no Create tab/trigger for a disableCreate target collection", () => {
+  it("renders no Create tab/trigger for a disableCreate target collection", async () => {
     render(
       <RelationshipPicker
         fieldDef={relationshipFieldFixture.fieldDef}
@@ -219,11 +226,12 @@ describe("RelationshipPicker — disableCreate", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.queryByRole("tab", { name: "Create" })).not.toBeInTheDocument();
     expect(screen.getByText("document list (0 selected)")).toBeInTheDocument();
   });
 
-  it('falls back to the Select view even when defaultTab is "create", for a disableCreate target collection', () => {
+  it('falls back to the Select view even when defaultTab is "create", for a disableCreate target collection', async () => {
     render(
       <RelationshipPicker
         fieldDef={relationshipFieldFixture.fieldDef}
@@ -235,13 +243,14 @@ describe("RelationshipPicker — disableCreate", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByText("document list (0 selected)")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "finish create" }),
     ).not.toBeInTheDocument();
   });
 
-  it("still renders the Create tab for a normal (non-disableCreate) target collection", () => {
+  it("still renders the Create tab for a normal (non-disableCreate) target collection", async () => {
     render(
       <RelationshipPicker
         fieldDef={relationshipFieldFixture.fieldDef}
@@ -252,6 +261,7 @@ describe("RelationshipPicker — disableCreate", () => {
         onCancel={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByRole("tab", { name: "Create" })).toBeInTheDocument();
   });
 });

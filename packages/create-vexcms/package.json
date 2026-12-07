@@ -53,6 +53,7 @@
     "@types/validate-npm-package-name": "catalog:",
     "@vexcms/core": "workspace:*",
     "@vexcms/telemetry": "workspace:*",
+    "@vexcms/test-utils": "workspace:*",
     "tsup": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",

@@ -8,7 +8,7 @@ import {
 import { useForm } from "@tanstack/react-form";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   ADMIN_FIELDS,
   adminFieldToInputSchema,
@@ -1033,20 +1033,32 @@ export function runFieldInputContractSuite<TField extends AdminDataField, TValue
       ] as const
     ).forEach(([name, value]) => {
       it(`renders the ${name} fixture value without crashing or a React input warning`, async () => {
-        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-        await renderField({
-          Component,
-          fieldDef: fixture.fieldDef,
-          collection,
-          readOnly: false,
-          initialValue: value,
-        });
+        // Published kit: must work in consumer projects WITHOUT the repo-only
+        // console guard, so this captures by saving and reinstating
+        // `console.error` directly rather than `vi.spyOn`/`mockRestore` (which
+        // the guard treats as tampering when it IS active in this repo).
+        const previousConsoleError = console.error;
+        const calls: unknown[][] = [];
+        console.error = (...args: unknown[]) => {
+          calls.push(args);
+          previousConsoleError(...args);
+        };
+        try {
+          await renderField({
+            Component,
+            fieldDef: fixture.fieldDef,
+            collection,
+            readOnly: false,
+            initialValue: value,
+          });
+        } finally {
+          console.error = previousConsoleError;
+        }
 
-        const inputWarning = consoleError.mock.calls.some((args) =>
+        const inputWarning = calls.some((args) =>
           /uncontrolled|controlled|defaultValue|onChange handler/i.test(String(args[0])),
         );
         expect(inputWarning).toBe(false);
-        consoleError.mockRestore();
       });
     });
 
@@ -1204,7 +1216,7 @@ export function runFieldInputContractSuite<TField extends AdminDataField, TValue
     });
 
     describe(`${fixture.fieldType}: admin.components.Input override`, () => {
-      it("renders the override in place of the built-in, and its renderDefault re-renders the built-in unchanged", () => {
+      it("renders the override in place of the built-in, and its renderDefault re-renders the built-in unchanged", async () => {
         const rendered = { default: false, override: false };
         const OverrideProbe = (
           props: SlotOverrideProps<ReactHKT, FieldComponentProps>,
@@ -1229,6 +1241,7 @@ export function runFieldInputContractSuite<TField extends AdminDataField, TValue
             onProbe: () => (rendered.default = true),
           }),
         );
+        await act(async () => {});
         expect(rendered.override).toBe(true);
         expect(rendered.default).toBe(true);
       });

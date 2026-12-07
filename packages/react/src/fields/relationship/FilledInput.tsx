@@ -97,7 +97,7 @@ export function RelationshipFilledState({
       {fieldDef.hasMany && onReorder ? (
         <Droppable id={`relationship-${fieldDef.label}`} onReorder={onReorder}>
           {docIds.map((id, index) => (
-            <Draggable key={id} id={id} index={index}>
+            <Draggable key={id} id={id} index={index} isDragDisabled={readOnly}>
               <RelationshipItemRow
                 readOnly={readOnly}
                 docId={id}

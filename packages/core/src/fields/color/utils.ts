@@ -188,9 +188,6 @@ function buildDeclarations(props: {
  * since the wrapper sits inside `<html>`, not on it.
  *
  * @param props - Input props.
- * @param props.theme - The theme document — `light`/`dark` colour groups plus
- * root-level `radius` and `fontFamily`, i.e. the shape `themeColorFields`
- * stores.
  * @param props.scope - `"site"` emits `:root`; `"admin"` emits `:root:root`;
  * `{ selector }` emits that selector and `.dark ${selector}`.
  * @returns The stylesheet text, or `""` when the theme sets nothing.
@@ -206,7 +203,8 @@ function buildDeclarations(props: {
  */
 export function buildThemeCss(props: {
   /**
-   * The theme document. Typed `object` (not `Record<string, unknown>`) so a
+   * The theme document: `light`/`dark` colour groups plus root-level `radius`
+   * and `fontFamily`, i.e. the shape `themeColorFields` stores. Typed `object` (not `Record<string, unknown>`) so a
    * closed, generated per-collection document (`vex generate`'s
    * `ThemeDocument extends VexDocumentShape`, no index signature) is
    * assignable here without a consumer-side cast — `Record<string, unknown>`

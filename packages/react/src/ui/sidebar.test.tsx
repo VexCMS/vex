@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { ADMIN_COOKIE_NAME, parseAdminCookie } from "@vexcms/core";
 import { expectNoA11yViolations } from "../testing/a11y";
 import { VexConfigProvider } from "../config/VexConfigContext";
@@ -52,20 +52,15 @@ describe("SidebarProvider", () => {
   });
 
   it("throws a clear error naming VexConfigProvider when rendered with no provider (SidebarProvider now reads useVexConfig)", () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      expect(() =>
-        render(
-          <SidebarProvider defaultOpen={true}>
-            <Sidebar>
-              <SidebarContent>content</SidebarContent>
-            </Sidebar>
-          </SidebarProvider>,
-        ),
-      ).toThrow(/VexConfigProvider/);
-    } finally {
-      consoleError.mockRestore();
-    }
+    expect(() =>
+      render(
+        <SidebarProvider defaultOpen={true}>
+          <Sidebar>
+            <SidebarContent>content</SidebarContent>
+          </Sidebar>
+        </SidebarProvider>,
+      ),
+    ).toThrow(/VexConfigProvider/);
   });
 });
 

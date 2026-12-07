@@ -297,9 +297,11 @@ export function runNestedFieldContainerSuite(options: NestedFieldContainerOption
           const fieldDef =
             container === "group" ? buildGroupFieldDef(childFixture) : buildKeyValueFieldDef(childFixture);
 
-          it("round-trips a seeded value through the container's sub-field", () => {
+          it("round-trips a seeded value through the container's sub-field", async () => {
             const seeded = buildSeededValue({ container, childFixture });
             const { formRef } = renderContainer({ Component, fieldDef, readOnly: false, initialValue: seeded });
+            // Same post-render Base UI dialog settle as the `group` branch above.
+            await act(async () => {});
             expect(formRef.current?.state.values).toEqual({ [FIELD_NAME]: seeded });
           });
 
@@ -386,13 +388,15 @@ export function runNestedFieldContainerSuite(options: NestedFieldContainerOption
           const emptyMessage = `No ${labels.plural} yet.`;
           const emptyValue: unknown[] = [];
 
-          it("starts empty and shows the empty-state message", () => {
+          it("starts empty and shows the empty-state message", async () => {
             const { formRef } = renderContainer({
               Component,
               fieldDef,
               readOnly: false,
               initialValue: emptyValue,
             });
+            // Same post-render Base UI dialog settle as the `group` branch above.
+            await act(async () => {});
             expect(screen.getByText(emptyMessage)).toBeInTheDocument();
             expect(formRef.current?.state.values).toEqual({ [FIELD_NAME]: emptyValue });
           });
@@ -435,7 +439,7 @@ export function runNestedFieldContainerSuite(options: NestedFieldContainerOption
             expect(formRef.current?.state.values).toEqual({ [FIELD_NAME]: emptyValue });
           });
 
-          it("round-trips a seeded value into the container's form state", () => {
+          it("round-trips a seeded value into the container's form state", async () => {
             const seeded = buildSeededValue({ container, childFixture });
             const { formRef } = renderContainer({
               Component,
@@ -443,6 +447,8 @@ export function runNestedFieldContainerSuite(options: NestedFieldContainerOption
               readOnly: false,
               initialValue: seeded,
             });
+            // Same post-render Base UI dialog settle as the `group` branch above.
+            await act(async () => {});
             expect(screen.queryByText(emptyMessage)).not.toBeInTheDocument();
             expect(formRef.current?.state.values).toEqual({ [FIELD_NAME]: seeded });
           });

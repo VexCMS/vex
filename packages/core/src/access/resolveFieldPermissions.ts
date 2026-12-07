@@ -104,6 +104,13 @@ function warnOnUndeclaredFields(props: {
       continue;
     }
 
+    // `_creationTime` is a real, gateable field-permission key on EVERY
+    // resource (Convex's own creation timestamp, unlike `vex_status` never
+    // tied to `versions.drafts`). It is never a `declaredFields` entry, so
+    // without this it misfires the "not declared" warning below on every
+    // map that legitimately gates it.
+    if (key === "_creationTime") continue;
+
     // `vex_status` is a real, gateable field-permission key on a VERSIONED
     // resource — it is
     // never a `declaredFields` entry (Convex column injected by the versioning

@@ -67,7 +67,7 @@ export const posts = defineCollection({
     slug: text<typeof TABLE_SLUG_POSTS>({
       label: "Slug",
       required: true,
-      index: "by_slug",
+      index: { name: "by_slug", draftStatus: "both" },
       description: "Contributors may not change this in a draft.",
       searchIndex: { name: "search_posts_slug", filterFields: [] },
       // Fix D (draft-pair pagination fix): catches the exact gap

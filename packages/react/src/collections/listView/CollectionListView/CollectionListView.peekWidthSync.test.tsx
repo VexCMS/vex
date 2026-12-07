@@ -126,7 +126,7 @@ afterEach(() => {
 // `resolveListViewQueryState` call server and client both make) before falling back to the
 // cookie.
 describe("CollectionListView — shared-view peekWidth sync", () => {
-  it("never shows a false Modified: preview width for a shared view whose own width differs from the cookie's", () => {
+  it("never shows a false Modified: preview width for a shared view whose own width differs from the cookie's", async () => {
     render(
       createElement(CollectionListView, {
         collection: "peeksync_posts",
@@ -134,6 +134,7 @@ describe("CollectionListView — shared-view peekWidth sync", () => {
       }),
       { wrapper: wrapper("?view=shared:shared1") },
     );
+    await act(async () => {});
     expect(screen.queryByText(/Modified:/)).not.toBeInTheDocument();
   });
 
@@ -142,7 +143,7 @@ describe("CollectionListView — shared-view peekWidth sync", () => {
   // diverges — it's just this browser's own remembered preference, not something the
   // default view has an opinion about (supersedes an EARLIER regression-guard version of
   // this same test, which asserted the opposite).
-  it("never shows Modified: preview width for the default view, however far the cookie's remembered width diverges from the hardcoded default", () => {
+  it("never shows Modified: preview width for the default view, however far the cookie's remembered width diverges from the hardcoded default", async () => {
     render(
       createElement(CollectionListView, {
         collection: "peeksync_posts",
@@ -150,6 +151,7 @@ describe("CollectionListView — shared-view peekWidth sync", () => {
       }),
       { wrapper: wrapper("") },
     );
+    await act(async () => {});
     expect(screen.queryByText(/Modified:/)).not.toBeInTheDocument();
   });
 
@@ -167,6 +169,7 @@ describe("CollectionListView — shared-view peekWidth sync", () => {
       }),
       { wrapper: wrapper("?view=local:loc1") },
     );
+    await act(async () => {});
 
     expect(screen.queryByText(/Modified:/)).not.toBeInTheDocument();
 

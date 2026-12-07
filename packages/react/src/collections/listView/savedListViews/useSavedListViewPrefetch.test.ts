@@ -101,7 +101,7 @@ describe("useSavedListViewPrefetch", () => {
     prefetchSpy.mockRestore();
   });
 
-  it("prefetches a hovered config tab's own find args, exactly matching buildListViewFindQueryArgs — only after the 150ms delay", () => {
+  it("prefetches a hovered config tab's own find args, exactly matching buildListViewFindQueryArgs — only after the 150ms delay", async () => {
     const { result } = renderHook(
       () =>
         useSavedListViewPrefetch({
@@ -117,7 +117,12 @@ describe("useSavedListViewPrefetch", () => {
     act(() => vi.advanceTimersByTime(LIST_VIEW_PEEK_HOVER_DELAY_MS - 1));
     expect(prefetchSpy).not.toHaveBeenCalled();
 
-    act(() => vi.advanceTimersByTime(1));
+    // `prefetchSpy` resolves via `mockResolvedValue`, whose `.finally()`
+    // continuation (`setPendingViewId`) lands on a microtask the sync `act()`
+    // overload doesn't flush — `await act(async () => {})` does.
+    await act(async () => {
+      vi.advanceTimersByTime(1);
+    });
     expect(prefetchSpy).toHaveBeenCalledTimes(1);
     const call = prefetchSpy.mock.calls[0]?.[0] as { fn: unknown; args: Record<string, unknown>; gcTime: number };
     expect(call.fn).toBe(vexConvexApi.findPaginated);
@@ -134,7 +139,7 @@ describe("useSavedListViewPrefetch", () => {
     expect(call.gcTime).toBe(30_000);
   });
 
-  it("prefetches a hovered shared tab's own search args, exactly matching buildListViewSearchQueryArgs", () => {
+  it("prefetches a hovered shared tab's own search args, exactly matching buildListViewSearchQueryArgs", async () => {
     const { result } = renderHook(
       () =>
         useSavedListViewPrefetch({
@@ -147,7 +152,9 @@ describe("useSavedListViewPrefetch", () => {
     );
 
     act(() => result.current.onTabPointerEnter(sharedViewEntry));
-    act(() => vi.advanceTimersByTime(LIST_VIEW_PEEK_HOVER_DELAY_MS));
+    await act(async () => {
+      vi.advanceTimersByTime(LIST_VIEW_PEEK_HOVER_DELAY_MS);
+    });
     expect(prefetchSpy).toHaveBeenCalledTimes(1);
     const call = prefetchSpy.mock.calls[0]?.[0] as { fn: unknown; args: Record<string, unknown> };
     expect(call.fn).toBe(vexConvexApi.search);
@@ -163,7 +170,7 @@ describe("useSavedListViewPrefetch", () => {
     );
   });
 
-  it("prefetches on focus immediately, with no delay", () => {
+  it("prefetches on focus immediately, with no delay", async () => {
     const { result } = renderHook(
       () =>
         useSavedListViewPrefetch({
@@ -175,7 +182,9 @@ describe("useSavedListViewPrefetch", () => {
       { wrapper },
     );
 
-    act(() => result.current.onTabFocus(configViewEntry));
+    await act(async () => {
+      result.current.onTabFocus(configViewEntry);
+    });
     expect(prefetchSpy).toHaveBeenCalledTimes(1);
   });
 

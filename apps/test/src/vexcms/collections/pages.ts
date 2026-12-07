@@ -67,7 +67,7 @@ export const pages = defineCollection({
             }),
             slug: text<typeof TABLE_SLUG_PAGES>({
               description: "URL-friendly page path",
-              index: "by_slug",
+              index: { name: "by_slug", draftStatus: "both" },
               label: "Slug",
               required: true,
               validate: async ({ value, doc, vex }) => {

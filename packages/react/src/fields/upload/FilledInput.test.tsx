@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { describe, expect, it, vi } from "vitest";
@@ -36,7 +36,9 @@ const stubClientConfig = defineConfig({
 
 function renderFilled(mediaIds: string[], readOnly = false) {
   const convexClient = new ConvexReactClient("https://example.convex.cloud");
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, queryFn: () => new Promise<never>(() => {}) } },
+  });
   return render(
     <ConvexProvider client={convexClient}>
       <QueryClientProvider client={queryClient}>
@@ -104,6 +106,7 @@ describe("UploadItemRow thumbnail box (layout stability)", () => {
     const wrapperSelector = ".flex.items-center.justify-center.p-2.bg-muted";
 
     const { container: pendingContainer } = renderFilled(["fake-media-id"]);
+    await act(async () => {});
     const pendingThumb = pendingContainer.querySelector(wrapperSelector) as HTMLElement | null;
     expect(pendingThumb).not.toBeNull();
     expect(pendingThumb!.querySelector("svg.animate-spin")).not.toBeNull();

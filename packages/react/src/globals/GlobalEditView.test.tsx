@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineAccess, defineGlobal, fingerprintValue, text, type GlobalConfig } from "@vexcms/core";
@@ -48,6 +48,7 @@ describe("GlobalEditView — diff submit", () => {
       }),
       { convex: t },
     );
+    await act(async () => {});
 
     fireEvent.change(utils.container.querySelector("#siteName")!, {
       target: { value: "new name" },
@@ -68,6 +69,7 @@ describe("GlobalEditView — diff submit", () => {
       }),
       { convex: t },
     );
+    await act(async () => {});
 
     fireEvent.submit(utils.container.querySelector("form")!);
 
@@ -88,6 +90,7 @@ describe("GlobalEditView — diff submit", () => {
         convex: t,
       },
     );
+    await act(async () => {});
 
     await waitFor(() => expect(utils.container.querySelector("#siteName")).not.toBeNull());
     fireEvent.change(utils.container.querySelector("#siteName")!, {
@@ -145,6 +148,7 @@ describe("GlobalEditView — diff submit", () => {
         auth: { user: { _id: "u1", roles: "gated" } as never },
       },
     );
+    await act(async () => {});
 
     fireEvent.change(utils.container.querySelector("#tagline")!, { target: { value: "new" } });
     fireEvent.submit(utils.container.querySelector("form")!);
@@ -172,6 +176,7 @@ describe("GlobalEditView — diff submit", () => {
       }),
       { convex: t },
     );
+    await act(async () => {});
 
     const siteNameInput = utils.container.querySelector("#siteName") as HTMLInputElement;
     fireEvent.change(siteNameInput, { target: { value: "new name" } });
@@ -213,6 +218,7 @@ describe("GlobalEditView — draft toolbar", () => {
       createElement(GlobalEditView, { global: versionedGlobal.slug, initialData: stored as never }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
 
     expect(utils.getByRole("button", { name: "Save Draft" })).toBeInTheDocument();
     expect(utils.queryByRole("button", { name: "Save" })).toBeNull();
@@ -224,6 +230,7 @@ describe("GlobalEditView — draft toolbar", () => {
       convex: t,
       config: versionedConfig,
     });
+    await act(async () => {});
 
     await waitFor(() => expect(utils.getByRole("button", { name: "Save Draft" })).toBeInTheDocument());
     expect(utils.queryByText("Published")).toBeNull();
@@ -242,6 +249,7 @@ describe("GlobalEditView — draft toolbar", () => {
       createElement(GlobalEditView, { global: versionedGlobal.slug, initialData: stored as never }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
 
     fireEvent.change(utils.container.querySelector("#siteName")!, {
       target: { value: "draft name" },
@@ -261,6 +269,7 @@ describe("GlobalEditView — draft toolbar", () => {
       convex: t,
       config: versionedConfig,
     });
+    await act(async () => {});
 
     await waitFor(() => expect(utils.container.querySelector("#siteName")).not.toBeNull());
     fireEvent.change(utils.container.querySelector("#siteName")!, {
@@ -282,6 +291,7 @@ describe("GlobalEditView — draft toolbar", () => {
       }),
       { convex: t },
     );
+    await act(async () => {});
 
     expect(utils.getByRole("button", { name: "Save" })).toBeInTheDocument();
     expect(utils.queryByRole("button", { name: "Save Draft" })).toBeNull();
@@ -292,6 +302,7 @@ describe("GlobalEditView — draft toolbar", () => {
       convex: t,
       config: versionedConfig,
     });
+    await act(async () => {});
 
     await waitFor(() => expect(utils.getByRole("button", { name: "Publish" })).toBeDisabled());
   });
@@ -302,6 +313,7 @@ describe("GlobalEditView — draft toolbar", () => {
       createElement(GlobalEditView, { global: versionedGlobal.slug, initialData: draft as never }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
     const publish = utils.getByRole("button", { name: "Publish" });
     expect(publish).not.toBeDisabled();
     expect(publish.className).toContain("min-w-[100px]");
@@ -323,6 +335,7 @@ describe("GlobalEditView — draft toolbar", () => {
       }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
     const unpublish = utils.getByRole("button", { name: "Unpublish" });
     expect(unpublish).not.toBeDisabled();
     expect(unpublish.className).toContain("min-w-[100px]");
@@ -342,6 +355,7 @@ describe("GlobalEditView — draft toolbar", () => {
       createElement(GlobalEditView, { global: versionedGlobal.slug, initialData: stored as never }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
     expect(utils.getByRole("button", { name: "Unpublish" })).toBeInTheDocument();
     expect(utils.queryByRole("button", { name: "Publish" })).toBeNull();
 
@@ -368,6 +382,7 @@ describe("GlobalEditView — draft toolbar", () => {
       createElement(GlobalEditView, { global: versionedGlobal.slug, initialData: draft as never }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
 
     fireEvent.click(utils.getByRole("button", { name: "Publish" }));
 
@@ -382,6 +397,7 @@ describe("GlobalEditView — draft toolbar", () => {
       createElement(GlobalEditView, { global: versionedGlobal.slug, initialData: draft as never }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
 
     fireEvent.change(utils.container.querySelector("#siteName")!, {
       target: { value: "new name" },
@@ -411,6 +427,7 @@ describe("GlobalEditView — draft toolbar", () => {
       }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
 
     expect(utils.queryByRole("button", { name: "Unpublish" })).toBeNull();
     expect(utils.getByRole("button", { name: "Publish" })).toBeInTheDocument();
@@ -431,6 +448,7 @@ describe("GlobalEditView — draft toolbar", () => {
       }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
 
     fireEvent.click(utils.getByRole("button", { name: "Unpublish" }));
 
@@ -460,6 +478,7 @@ describe("GlobalEditView — draft toolbar", () => {
       }),
       { convex: t, config: versionedConfig },
     );
+    await act(async () => {});
     expect(utils.getByRole("button", { name: "Unpublish" })).toBeEnabled();
     expect(utils.queryByRole("button", { name: "Publish" })).toBeNull();
 
@@ -493,6 +512,7 @@ describe("GlobalEditView — responsive header collapse", () => {
       createElement(GlobalEditView, { global: previewGlobal.slug, initialData: stored as never }),
       { convex: t, config: previewConfig },
     );
+    await act(async () => {});
 
     expect(utils.queryByRole("button", { name: "Preview" })).toBeNull();
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -506,6 +526,7 @@ describe("GlobalEditView — responsive header collapse", () => {
       createElement(GlobalEditView, { global: previewGlobal.slug, initialData: stored as never }),
       { convex: t, config: previewConfig },
     );
+    await act(async () => {});
 
     expect(utils.getByRole("button", { name: "Preview" })).toBeInTheDocument();
     expect(utils.queryByRole("button", { name: "More actions" })).not.toBeInTheDocument();
@@ -518,6 +539,7 @@ describe("GlobalEditView — responsive header collapse", () => {
       createElement(GlobalEditView, { global: previewGlobal.slug, initialData: stored as never }),
       { convex: t, config: previewConfig },
     );
+    await act(async () => {});
 
     expect(utils.queryByRole("button", { name: "Cancel" })).toBeNull();
     expect(utils.getByRole("button", { name: "Save" })).toBeInTheDocument();
@@ -529,13 +551,14 @@ describe("GlobalEditView — responsive header collapse", () => {
 describe("GlobalEditView — not found", () => {
   const t = convexTest(schema, testModules);
 
-  it("shows the global not-found state when the global slug does not resolve", () => {
+  it("shows the global not-found state when the global slug does not resolve", async () => {
     const utils = renderView(
       createElement(GlobalEditView, {
         global: "does-not-exist" as (typeof testClientConfig.globals)[number]["slug"],
       }),
       { convex: t },
     );
+    await act(async () => {});
     expect(utils.getByText("Global not found")).toBeInTheDocument();
     expect(utils.getByText(`Global "does-not-exist" doesn't exist.`)).toBeInTheDocument();
     expect(utils.getByRole("button", { name: "Back to dashboard" })).toBeInTheDocument();
@@ -549,7 +572,7 @@ describe("GlobalEditView — scroll persistence", () => {
     window.sessionStorage.clear();
   });
 
-  it("restores the form scroll position across a full unmount/remount, keyed by the global slug", () => {
+  it("restores the form scroll position across a full unmount/remount, keyed by the global slug", async () => {
     const stored = { _creationTime: 1, _id: "g1", siteName: "old name", tagline: "old tagline" };
     const first = renderView(
       createElement(GlobalEditView, {
@@ -558,6 +581,7 @@ describe("GlobalEditView — scroll persistence", () => {
       }),
       { convex: t },
     );
+    await act(async () => {});
     const scroller = first.container.querySelector(".vex-scroll-area.flex-1") as HTMLElement;
     expect(scroller).not.toBeNull();
     scroller.scrollTop = 321;
@@ -571,11 +595,12 @@ describe("GlobalEditView — scroll persistence", () => {
       }),
       { convex: t },
     );
+    await act(async () => {});
     const restoredScroller = second.container.querySelector(".vex-scroll-area.flex-1") as HTMLElement;
     expect(restoredScroller.scrollTop).toBe(321);
   });
 
-  it("carries data-vex-scroll-key on the scroll container, matching the global slug, identically on server and client", () => {
+  it("carries data-vex-scroll-key on the scroll container, matching the global slug, identically on server and client", async () => {
     const stored = { _creationTime: 1, _id: "g1", siteName: "old name", tagline: "old tagline" };
     const utils = renderView(
       createElement(GlobalEditView, {
@@ -584,6 +609,7 @@ describe("GlobalEditView — scroll persistence", () => {
       }),
       { convex: t },
     );
+    await act(async () => {});
     const scroller = utils.container.querySelector("[data-vex-scroll-key]");
     expect(scroller).not.toBeNull();
     expect(scroller).toHaveAttribute("data-vex-scroll-key", `global:${testClientConfig.globals[0].slug}`);

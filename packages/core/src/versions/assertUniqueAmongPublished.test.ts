@@ -1,6 +1,7 @@
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import type { VexConfig } from "../config";
 import { createVexCallbackApi } from "../server";
@@ -28,6 +29,10 @@ function makeConfig(versioned: boolean): VexConfig {
 }
 
 describe("assertUniqueAmongPublished", () => {
+  beforeEach(() => {
+    expectConsole("warn", /access\.bypass was set for/);
+  });
+
   test("throws on create (no excludeId) when a published row already has the value", async () => {
     const t = convexTest(schema, modules);
     await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {

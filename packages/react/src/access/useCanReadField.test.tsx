@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { defineAccess, defineCollection, defineConfig, text, type VexAccessConfig, type VexApiAuth } from "@vexcms/core";
 import { useCanReadField } from "./useCanReadField";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { VexConfigProvider } from "../config/VexConfigContext";
 import { VexAuthProvider } from "../auth/VexAuthContext";
 
@@ -53,6 +54,8 @@ function Providers(accessConfig: VexAccessConfig | undefined, auth: VexApiAuth) 
 
 describe("useCanReadField", () => {
   it("answers false for a denied regular data field", () => {
+    expectConsole("warn", /not declared on "posts": "vex_status"/);
+    expectConsole("warn", /not declared on "posts": "wordCount"/);
     const { result } = renderHook(() => useCanReadField({ resource: "posts" }), {
       wrapper: Providers(access, { user: asUser("restricted") }),
     });
@@ -60,6 +63,8 @@ describe("useCanReadField", () => {
   });
 
   it("answers true for a field the wildcard covers", () => {
+    expectConsole("warn", /not declared on "posts": "vex_status"/);
+    expectConsole("warn", /not declared on "posts": "wordCount"/);
     const { result } = renderHook(() => useCanReadField({ resource: "posts" }), {
       wrapper: Providers(access, { user: asUser("restricted") }),
     });
@@ -67,6 +72,8 @@ describe("useCanReadField", () => {
   });
 
   it("answers false for _creationTime, updatedAt, and vex_status when a map explicitly denies them — same mechanism as any other field", () => {
+    expectConsole("warn", /not declared on "posts": "vex_status"/);
+    expectConsole("warn", /not declared on "posts": "wordCount"/);
     const { result } = renderHook(() => useCanReadField({ resource: "posts" }), {
       wrapper: Providers(access, { user: asUser("restricted") }),
     });
@@ -76,6 +83,8 @@ describe("useCanReadField", () => {
   });
 
   it("answers false for a denied UI (ui()-type) field — gated identically to a system or regular field", () => {
+    expectConsole("warn", /not declared on "posts": "vex_status"/);
+    expectConsole("warn", /not declared on "posts": "wordCount"/);
     const { result } = renderHook(() => useCanReadField({ resource: "posts" }), {
       wrapper: Providers(access, { user: asUser("restricted") }),
     });
@@ -83,6 +92,8 @@ describe("useCanReadField", () => {
   });
 
   it("always answers true for _id, even under an otherwise-restrictive map — never a real field-permission key", () => {
+    expectConsole("warn", /not declared on "posts": "vex_status"/);
+    expectConsole("warn", /not declared on "posts": "wordCount"/);
     const { result } = renderHook(() => useCanReadField({ resource: "posts" }), {
       wrapper: Providers(access, { user: asUser("restricted") }),
     });

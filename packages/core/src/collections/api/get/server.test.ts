@@ -1,6 +1,7 @@
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
 import { describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import type { VexConfig } from "../../../config";
 import type { DocumentBySlug } from "../../../types/generated";
@@ -690,6 +691,7 @@ describe("get (server) — field-level read shaping", () => {
   });
 
   test("strips _creationTime, updatedAt, and vex_status when a map explicitly denies them, exactly like any other field (\"access-system-fields\")", async () => {
+    expectConsole("warn", /returns a field not declared on "posts": "vex_status"/);
     const systemFieldsDeniedConfig = {
       ...fixtureConfig,
       access: defineAccess({

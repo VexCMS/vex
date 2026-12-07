@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ComponentType } from "react";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { SlotOverrideOutlet } from "./SlotOverrideOutlet";
 
 function Default(props: { label: string }) {
@@ -69,7 +70,7 @@ describe("SlotOverrideOutlet", () => {
   });
 
   it("falls back to the stage beneath a throwing override, with an inline error naming it", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     function Throws(): never {
       throw new Error("boom");
     }
@@ -85,11 +86,10 @@ describe("SlotOverrideOutlet", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("acme.broken");
     expect(alert).toHaveTextContent("boom");
-    spy.mockRestore();
   });
 
   it("clears the inline error and renders the default on re-render without the throwing override", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     function Throws(): never {
       throw new Error("boom");
     }
@@ -114,6 +114,5 @@ describe("SlotOverrideOutlet", () => {
 
     expect(screen.getByTestId("default")).toHaveTextContent("x");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    spy.mockRestore();
   });
 });

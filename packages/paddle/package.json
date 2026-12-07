@@ -49,6 +49,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@vexcms/core": "workspace:*",
+    "@vexcms/test-utils": "workspace:*",
     "@vexcms/tsconfig": "workspace:*",
     "jsdom": "catalog:",
     "tsup": "catalog:",

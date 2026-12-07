@@ -145,7 +145,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
       <RadioGroup
         aria-labelledby={`${idPrefix}-label`}
         disabled={props.readOnly}
-        value={arrayValue[0]}
+        value={arrayValue[0] ?? null}
         onValueChange={(value) => commitValue([value as string])}
         onBlur={field.handleBlur}
         className="gap-2"

@@ -6,5 +6,6 @@ export default defineConfig({
     // run and spin forever on convex-test timers. See packages/core/vitest.config.ts.
     pool: "threads",
     globals: false,
+    setupFiles: ["@vexcms/test-utils/setupConsoleGuard"],
   },
 });

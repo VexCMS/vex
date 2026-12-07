@@ -65,6 +65,7 @@
     "@types/react-dom": "catalog:",
     "@vexcms/core": "workspace:*",
     "@vexcms/react": "workspace:*",
+    "@vexcms/test-utils": "workspace:*",
     "@vexcms/tsconfig": "workspace:*",
     "jsdom": "catalog:",
     "react": "catalog:",

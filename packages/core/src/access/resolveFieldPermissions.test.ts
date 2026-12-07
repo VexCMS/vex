@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { defineCollection, text } from "../index";
 import {
   isFieldAllowed,
@@ -284,33 +285,33 @@ describe("resolveFieldPermissions", () => {
   });
 
   it("warns in dev on a key the resource does not declare", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", '"tilte"');
     const access = buildAccessWithPosts({
       editor: { posts: { update: () => ({ "*": false, tilte: true }) } },
     });
     resolveFieldPermissions({ access, user: { roles: ["editor"] }, data: {}, ...CALL });
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"tilte"'));
-    warnSpy.mockRestore();
   });
 
   it("warns in dev on a system key", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "system field");
     const access = buildAccessWithPosts({
       editor: { posts: { update: () => ({ "*": false, _id: true }) } },
     });
     resolveFieldPermissions({ access, user: { roles: ["editor"] }, data: {}, ...CALL });
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("system field"));
-    warnSpy.mockRestore();
   });
 
   it("does not warn on the wildcard key or a declared field", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const access = buildAccessWithPosts({
       editor: { posts: { update: () => ({ "*": false, title: true }) } },
     });
     resolveFieldPermissions({ access, user: { roles: ["editor"] }, data: {}, ...CALL });
-    expect(warnSpy).not.toHaveBeenCalled();
-    warnSpy.mockRestore();
+  });
+
+  it("does not warn on a _creationTime key, which is gateable on every resource", () => {
+    const access = buildAccessWithPosts({
+      editor: { posts: { update: () => ({ "*": true, _creationTime: false }) } },
+    });
+    resolveFieldPermissions({ access, user: { roles: ["editor"] }, data: {}, ...CALL });
   });
 });
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "@tanstack/react-form";
 import {
@@ -88,7 +88,7 @@ runFieldInputContractSuite({
     const collection = options.collection ?? testCollection;
 
     describe("url: the input never format-checks — that is deferred entirely to the schema", () => {
-      it('renders a plain text input, not the browser\'s native type="url"', () => {
+      it('renders a plain text input, not the browser\'s native type="url"', async () => {
         render(
           <UrlHarness
             fieldDef={options.fixture.fieldDef}
@@ -96,12 +96,13 @@ runFieldInputContractSuite({
             initialValue={options.fixture.empty}
           />,
         );
+        await act(async () => {});
         expect(
           screen.getByLabelText(options.fixture.fieldDef.label, { exact: false }),
         ).toHaveAttribute("type", "text");
       });
 
-      it("sets the native readonly attribute from admin.readOnly alone, ignoring the component's own readOnly prop", () => {
+      it("sets the native readonly attribute from admin.readOnly alone, ignoring the component's own readOnly prop", async () => {
         function ReadOnlyProbe() {
           const fieldDef = url({ label: "Website", admin: { readOnly: false } });
           const form = useForm({ defaultValues: { testField: "" } });
@@ -112,6 +113,7 @@ runFieldInputContractSuite({
           );
         }
         render(<ReadOnlyProbe />);
+        await act(async () => {});
         const input = screen.getByLabelText("Website", { exact: false });
         expect(input).not.toHaveAttribute("readonly");
         expect(input).toBeDisabled();
@@ -126,6 +128,7 @@ runFieldInputContractSuite({
             initialValue={options.fixture.empty}
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, "not-a-valid-url");
         expect(input).toHaveValue("not-a-valid-url");
@@ -140,6 +143,7 @@ runFieldInputContractSuite({
             initialValue={options.fixture.empty}
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, options.fixture.valid);
         expect(input).toHaveValue(options.fixture.valid);
@@ -156,6 +160,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, "example.com");
         await user.click(screen.getByRole("button", { name: "Save" }));
@@ -171,6 +176,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, "/relative/path");
         await user.click(screen.getByRole("button", { name: "Save" }));
@@ -186,6 +192,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, "//example.com/path");
         await user.click(screen.getByRole("button", { name: "Save" }));
@@ -201,6 +208,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, "/\\evil.com");
         await user.click(screen.getByRole("button", { name: "Save" }));
@@ -216,6 +224,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, "mailto:test@example.com");
         await user.click(screen.getByRole("button", { name: "Save" }));
@@ -231,6 +240,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, { exact: false });
         await user.type(input, "  https://example.com  ");
         await user.click(screen.getByRole("button", { name: "Save" }));
@@ -251,6 +261,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Save" }));
         expect(await screen.findByText("This field is required.")).toBeInTheDocument();
         expect(screen.queryByText("Invalid URL")).not.toBeInTheDocument();
@@ -258,7 +269,7 @@ runFieldInputContractSuite({
     });
 
     describe("url: open-link button", () => {
-      it("disables the open-link button when the field is empty", () => {
+      it("disables the open-link button when the field is empty", async () => {
         render(
           <UrlHarness
             fieldDef={options.fixture.fieldDef}
@@ -266,6 +277,7 @@ runFieldInputContractSuite({
             initialValue=""
           />,
         );
+        await act(async () => {});
         expect(
           screen.getByRole("button", { name: "Open link in new tab" }),
         ).toHaveAttribute("aria-disabled", "true");
@@ -280,6 +292,7 @@ runFieldInputContractSuite({
             initialValue={options.fixture.empty}
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, {
           exact: false,
         });
@@ -298,6 +311,7 @@ runFieldInputContractSuite({
             initialValue={options.fixture.empty}
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, {
           exact: false,
         });
@@ -317,6 +331,7 @@ runFieldInputContractSuite({
             initialValue={options.fixture.empty}
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, {
           exact: false,
         });
@@ -335,6 +350,7 @@ runFieldInputContractSuite({
             initialValue={options.fixture.empty}
           />,
         );
+        await act(async () => {});
         const input = screen.getByLabelText(options.fixture.fieldDef.label, {
           exact: false,
         });
@@ -368,6 +384,7 @@ describe("url: admin.mask", () => {
         <UrlMaskHarness fieldDef={fieldDef} />
       </VexConfigContext.Provider>,
     );
+    await act(async () => {});
     await waitFor(() =>
       expect(withMaskMock).toHaveBeenCalledWith("url", { rightAlign: false, clearMaskOnLostFocus: false, autoUnmask: true }),
     );
@@ -380,18 +397,20 @@ describe("url: admin.mask", () => {
         <UrlMaskHarness fieldDef={fieldDef} />
       </VexConfigContext.Provider>,
     );
+    await act(async () => {});
     await waitFor(() =>
       expect(withMaskMock).toHaveBeenCalledWith("url", { rightAlign: false, clearMaskOnLostFocus: false, autoUnmask: true }),
     );
   });
 
-  it("renders the ordinary controlled input when no mask resolves", () => {
+  it("renders the ordinary controlled input when no mask resolves", async () => {
     const fieldDef = url({ label: "Website" });
     render(
       <VexConfigContext.Provider value={defineConfig()}>
         <UrlMaskHarness fieldDef={fieldDef} />
       </VexConfigContext.Provider>,
     );
+    await act(async () => {});
     expect(withMaskMock).not.toHaveBeenCalled();
   });
 });

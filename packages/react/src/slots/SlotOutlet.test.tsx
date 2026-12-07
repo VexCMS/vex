@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { useForm } from "@tanstack/react-form";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { SlotOutlet } from "./SlotOutlet";
 import { renderWithVexProviders } from "../testing/harness/accessFixtures";
 import { AppForm } from "../forms";
@@ -49,7 +50,7 @@ describe("SlotOutlet", () => {
   });
 
   it("renders an error boundary around a throwing contribution without affecting siblings", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     function Throws(): never {
       throw new Error("boom");
     }
@@ -66,7 +67,6 @@ describe("SlotOutlet", () => {
     );
     expect(screen.getByRole("alert")).toHaveTextContent("acme.broken");
     expect(screen.getByText("sibling")).toBeInTheDocument();
-    spy.mockRestore();
   });
 
   it("gates a contribution's condition against real form data, hiding it when false", () => {

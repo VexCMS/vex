@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DataTableColumnsMenu, reorderColumns } from "./DataTableColumnsMenu";
@@ -25,7 +25,7 @@ async function openMenu() {
 }
 
 describe("DataTableColumnsMenu", () => {
-  it("renders nothing with no readable columns", () => {
+  it("renders nothing with no readable columns", async () => {
     const { container } = render(
       <DataTableColumnsMenu
         columnMenuEntries={[]}
@@ -35,6 +35,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -48,6 +49,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await openMenu();
     expect(screen.getByRole("checkbox", { name: "Title" })).toHaveAttribute("data-checked", "");
     expect(screen.getByRole("checkbox", { name: "Body" })).not.toHaveAttribute("data-checked");
@@ -63,6 +65,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await openMenu();
     expect(screen.getByLabelText("Reorder Title column")).toBeInTheDocument();
     expect(screen.getByLabelText("Reorder Body column")).toBeInTheDocument();
@@ -88,6 +91,7 @@ describe("DataTableColumnsMenu", () => {
         />
       </>,
     );
+    await act(async () => {});
     const buttons = screen.getAllByRole("button", { name: /columns/i });
 
     await user.click(buttons[0]!);
@@ -114,6 +118,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await openMenu();
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes.map((c) => c.getAttribute("aria-label"))).toEqual(["Body", "Title"]);
@@ -130,6 +135,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const user = await openMenu();
     // Base UI's visible `role="checkbox"` span handles clicks via a `PointerEvent`
     // jsdom doesn't implement (`dataTableSuite.tsx`'s own row-selection tests document
@@ -151,6 +157,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const user = await openMenu();
     await user.click(screen.getByText("Title"));
     expect(onColumnsChange).not.toHaveBeenCalled();
@@ -169,6 +176,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await openMenu();
     const checkbox = screen.getByRole("checkbox", { name: "Pinned Field" });
     expect(checkbox).toHaveAttribute("data-checked", "");
@@ -191,6 +199,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const user = await openMenu();
     await user.click(screen.getByRole("button", { name: "Pin Title left" }));
     expect(onColumnsChange).toHaveBeenCalledWith([{ field: "title", pinned: "left" }, "body"]);
@@ -207,6 +216,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const user = await openMenu();
     await user.click(screen.getByRole("button", { name: "Pin Body right" }));
     expect(onColumnsChange).toHaveBeenCalledWith(["title", { field: "body", pinned: "right" }]);
@@ -223,6 +233,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const user = await openMenu();
     await user.click(screen.getByRole("button", { name: "Unpin Title" }));
     expect(onColumnsChange).toHaveBeenCalledWith([{ field: "title", width: 240 }, "body"]);
@@ -239,6 +250,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const user = await openMenu();
     await user.click(screen.getByRole("button", { name: "Pin Title right" }));
     expect(onColumnsChange).toHaveBeenCalledWith([{ field: "title", pinned: "right" }, "body"]);
@@ -257,6 +269,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await openMenu();
     const unpinButton = screen.getByRole("button", { name: "Unpin Title" });
     expect(unpinButton).toHaveAttribute("aria-pressed", "true");
@@ -278,6 +291,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     await openMenu();
     expect(screen.getByText(/save a view to keep them/i)).toBeInTheDocument();
   });
@@ -293,6 +307,7 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={onDensityChange}
       />,
     );
+    await act(async () => {});
     const user = await openMenu();
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(2);
@@ -307,7 +322,7 @@ describe("DataTableColumnsMenu", () => {
     expect(onDensityChange).toHaveBeenCalledWith("compact");
   });
 
-  it("always renders the 'Columns' label in the DOM — the @xl/list collapse is a CSS class, not a conditional render", () => {
+  it("always renders the 'Columns' label in the DOM — the @xl/list collapse is a CSS class, not a conditional render", async () => {
     render(
       <DataTableColumnsMenu
         columnMenuEntries={columnMenuEntries}
@@ -317,10 +332,11 @@ describe("DataTableColumnsMenu", () => {
         onDensityChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByText("Columns")).toBeInTheDocument();
   });
 
-  it('placement="menu" renders the same body as a labeled section, with no Menu.Root dependency', () => {
+  it('placement="menu" renders the same body as a labeled section, with no Menu.Root dependency', async () => {
     render(
       <DataTableColumnsMenu
         columnMenuEntries={columnMenuEntries}
@@ -331,6 +347,7 @@ describe("DataTableColumnsMenu", () => {
         placement="menu"
       />,
     );
+    await act(async () => {});
     expect(screen.getByRole("checkbox", { name: "Title" })).toBeInTheDocument();
     expect(screen.getAllByRole("radio")).toHaveLength(2);
   });
@@ -342,7 +359,7 @@ describe("DataTableColumnsMenu", () => {
   // them. `pr-3` on the row list reserves a gutter wider than the scrollbar's
   // own `w-2.5` track, always (not conditional on whether the list actually
   // overflows its fixed 240px height) — "zero shift whether or not it scrolls".
-  it("reserves a scrollbar gutter on the row list so the pin-right buttons never render under the overlay scrollbar", () => {
+  it("reserves a scrollbar gutter on the row list so the pin-right buttons never render under the overlay scrollbar", async () => {
     render(
       <DataTableColumnsMenu
         columnMenuEntries={columnMenuEntries}
@@ -353,6 +370,7 @@ describe("DataTableColumnsMenu", () => {
         placement="menu"
       />,
     );
+    await act(async () => {});
     const rowList = document.querySelector('[data-slot="columns-menu-rows"]');
     expect(rowList).toHaveClass("pr-3");
     // The pin-right button lives INSIDE the gutter-reserving container, not

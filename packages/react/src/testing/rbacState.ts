@@ -1,7 +1,7 @@
 import { Fragment, createElement } from "react";
 import type { ReactNode } from "react";
 import { describe, it } from "vitest";
-import type { RenderResult } from "@testing-library/react";
+import { act, type RenderResult } from "@testing-library/react";
 import type { VexAccessConfig, VexClientConfig } from "@vexcms/core";
 import { usePermission } from "../access/usePermission";
 import { renderWithVexProviders, testAccess, testCollection, testUsers } from "./harness/accessFixtures";
@@ -85,6 +85,9 @@ export function runRbacStateSuite(options: RbacStateOptions): void {
             auth: { user: (scenario.user ?? null) as Record<string, unknown> | null },
           },
         );
+        // Base UI components (`ScrollAreaViewport`, …) a caller's `render` mounts
+        // can settle a microtask after commit — flush it before `assert` runs.
+        await act(async () => {});
         // `assert` may be async (e.g. a view whose own document fetch suspends and needs a
         // `waitFor` before its fields exist) — `await`ing a synchronous `void` return is a
         // no-op, so every EXISTING synchronous `assert` caller is unaffected.

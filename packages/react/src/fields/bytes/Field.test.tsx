@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, within, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "@tanstack/react-form";
 import { adminFieldToInputSchema, bytes, type BytesField, type CollectionConfig } from "@vexcms/core";
@@ -57,6 +57,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const fileInput = document.getElementById("testField") as HTMLInputElement;
         const file = new File([new Uint8Array([1, 2, 3])], "payload.bin", {
           type: "application/octet-stream",
@@ -71,6 +72,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const fileInput = document.getElementById("testField") as HTMLInputElement;
         const file = new File([new Uint8Array([1, 2, 3])], "payload.bin");
         await userEvent.upload(fileInput, file);
@@ -85,6 +87,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const fileInput = document.getElementById("testField") as HTMLInputElement;
         fileInput.focus();
         await user.tab({ shift: true });
@@ -99,6 +102,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const dropzone = (document.getElementById("testField") as HTMLInputElement).parentElement!;
 
         fireEvent.dragOver(dropzone);
@@ -113,6 +117,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const dropzone = (document.getElementById("testField") as HTMLInputElement).parentElement!;
         const file = new File([new Uint8Array([1, 2, 3])], "payload.bin");
 
@@ -121,7 +126,7 @@ runFieldInputContractSuite({
         expect(await screen.findByText("3 B")).toBeInTheDocument();
       });
 
-      it("disables the native input and ignores a drop when readOnly", () => {
+      it("disables the native input and ignores a drop when readOnly", async () => {
         const fieldDef = bytes({ label: "Payload" });
         render(
           <BytesValidationHarness
@@ -131,6 +136,7 @@ runFieldInputContractSuite({
             readOnly
           />,
         );
+        await act(async () => {});
         const fileInput = document.getElementById("testField") as HTMLInputElement;
         expect(fileInput).toBeDisabled();
 
@@ -148,6 +154,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("tab", { name: "Hex" }));
         await user.type(screen.getByPlaceholderText("48 65 6c 6c 6f"), "01 02 03");
 
@@ -165,6 +172,7 @@ runFieldInputContractSuite({
             initialValue={bytesFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("tab", { name: "Hex" }));
         const textarea = screen.getByPlaceholderText("48 65 6c 6c 6f") as HTMLTextAreaElement;
         await user.clear(textarea);
@@ -187,6 +195,7 @@ runFieldInputContractSuite({
             initialValue={bytesFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Clear" }));
 
         expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
@@ -199,6 +208,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const fileInput = document.getElementById("testField") as HTMLInputElement;
         const file = new File([new Uint8Array([1, 2, 3])], "payload.bin");
         await userEvent.upload(fileInput, file);
@@ -207,7 +217,7 @@ runFieldInputContractSuite({
         expect(screen.getByText("3 B")).toBeInTheDocument();
       });
 
-      it("falls back to a generic label when the filename is unknown (a value loaded from storage)", () => {
+      it("falls back to a generic label when the filename is unknown (a value loaded from storage)", async () => {
         const fieldDef = bytes({ label: "Payload" });
         render(
           <BytesValidationHarness
@@ -216,6 +226,7 @@ runFieldInputContractSuite({
             initialValue={bytesFieldFixture.valid}
           />,
         );
+        await act(async () => {});
 
         expect(screen.getByText("Binary payload")).toBeInTheDocument();
       });
@@ -230,6 +241,7 @@ runFieldInputContractSuite({
             initialValue={bytesFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         const anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
         await user.click(container.querySelector('button[title="Download"]')!);
 
@@ -237,7 +249,7 @@ runFieldInputContractSuite({
         anchorClickSpy.mockRestore();
       });
 
-      it("disables Clear and Replace, but not Download, when readOnly", () => {
+      it("disables Clear and Replace, but not Download, when readOnly", async () => {
         const fieldDef = bytes({ label: "Payload" });
         const { container } = render(
           <BytesValidationHarness
@@ -247,6 +259,7 @@ runFieldInputContractSuite({
             readOnly
           />,
         );
+        await act(async () => {});
 
         expect(container.querySelector('button[title="Clear"]')).toBeDisabled();
         expect(container.querySelector('button[title="Download"]')).not.toBeDisabled();
@@ -263,6 +276,7 @@ runFieldInputContractSuite({
             initialValue={bytesFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         const hiddenInput = document.getElementById("testField") as HTMLInputElement;
         const clickSpy = vi.spyOn(hiddenInput, "click");
         await user.click(screen.getByRole("button", { name: "Replace" }));
@@ -282,6 +296,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const arrayBufferSpy = vi
           .spyOn(File.prototype, "arrayBuffer")
           .mockRejectedValueOnce(new Error("boom"));
@@ -293,7 +308,7 @@ runFieldInputContractSuite({
         arrayBufferSpy.mockRestore();
       });
 
-      it("W7 — the filled-state field-id input is visually hidden but accessible (sr-only), not display:none", () => {
+      it("W7 — the filled-state field-id input is visually hidden but accessible (sr-only), not display:none", async () => {
         const fieldDef = bytes({ label: "Payload" });
         render(
           <BytesValidationHarness
@@ -302,6 +317,7 @@ runFieldInputContractSuite({
             initialValue={bytesFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         const input = document.getElementById("testField")!;
         expect(input).not.toHaveClass("hidden");
         expect(input).toHaveClass("sr-only");
@@ -313,6 +329,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         const fileInput = document.getElementById("testField") as HTMLInputElement;
         const fileErrorId = `${fileInput.id}-file-error`;
         expect(fileInput.getAttribute("aria-describedby")).toContain(fileErrorId);
@@ -337,6 +354,7 @@ runFieldInputContractSuite({
         render(
           <BytesValidationHarness fieldDef={fieldDef} collection={collection} initialValue={undefined} />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("tab", { name: "Hex" }));
         const textarea = screen.getByPlaceholderText("48 65 6c 6c 6f") as HTMLTextAreaElement;
 
@@ -355,7 +373,9 @@ runFieldInputContractSuite({
         const fileInput = document.getElementById("testField") as HTMLInputElement;
         fireEvent.change(fileInput, { target: { files: [new File([new Uint8Array([9, 9, 9])], "winner.bin")] } });
 
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 300));
+        });
         expect(screen.getByText("Drop a file here, or click to browse")).toBeInTheDocument();
 
         resolveRead(new Uint8Array([9, 9, 9]).buffer);
@@ -375,6 +395,7 @@ runFieldInputContractSuite({
             initialValue={bytesFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("tab", { name: "Hex" }));
         const textarea = screen.getByPlaceholderText("48 65 6c 6c 6f") as HTMLTextAreaElement;
         const hexPanel = textarea.closest('[role="tabpanel"]') as HTMLElement;

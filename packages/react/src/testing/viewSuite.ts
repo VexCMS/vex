@@ -240,6 +240,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
           }),
           { convex: t, access: options.access, auth: { user: null } },
         );
+        await act(async () => {});
         // No `initialData` — the fake Convex client's own
         // `query` is genuinely async (`testing/convex/bridge.ts`), so every assertion here
         // waits for the live query to settle instead of asserting synchronously right after
@@ -258,6 +259,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t },
       );
+      await act(async () => {});
       // `ListViewLayout`'s own static "N documents" subtitle was
       // replaced by `SavedListViewTabs`'s heading (plain collection name, or the
       // active view's name) — the row count now reads from `DataTable`'s
@@ -286,6 +288,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: emptyT },
       );
+      await act(async () => {});
       // A done, zero-row query renders `ListViewEmptyState` in place of
       // the table body, not a bare header row. `DataTable`'s "Showing N"
       // footer renders only for `data.length > 0` (no equivalent
@@ -316,6 +319,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, access: noDeleteAccess, auth: { user: asUser("reader") } },
       );
+      await act(async () => {});
       await utils.findAllByRole("row");
       expect(utils.container.querySelector('thead [data-slot="checkbox"]')).not.toBeNull();
       const hiddenInputs = utils.container.querySelectorAll<HTMLInputElement>(
@@ -342,6 +346,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, access: deleterAccess, auth: { user: asUser("deleter") } },
       );
+      await act(async () => {});
       await utils.findAllByRole("row");
       expect(utils.container.querySelector('thead [data-slot="checkbox"]')).not.toBeNull();
       utils.unmount();
@@ -382,6 +387,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, config },
       );
+      await act(async () => {});
       await waitFor(() => expect(utils.getAllByRole("row")).toHaveLength(4)); // 1 header row + 3 data rows
     });
 
@@ -428,6 +434,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, config, access: fieldMapAccess, auth: { user: asUser("viewer") } },
       );
+      await act(async () => {});
       await denied.findAllByRole("row");
       expect(columnHeaderTexts(denied.container)).toContain("title");
       expect(columnHeaderTexts(denied.container)).not.toContain("status");
@@ -441,6 +448,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, config, access: fieldMapAccess, auth: { user: asUser("plain") } },
       );
+      await act(async () => {});
       await undeclaredMap.findAllByRole("row");
       expect(columnHeaderTexts(undeclaredMap.container)).toEqual(
         expect.arrayContaining(["title", "status"]),
@@ -453,6 +461,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, config, access: fieldMapAccess, auth: { user: asUser("perDoc") } },
       );
+      await act(async () => {});
       await perDoc.findAllByRole("row");
       expect(columnHeaderTexts(perDoc.container)).toContain("status");
     });
@@ -483,6 +492,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         createElement(CollectionListView, { collection: versionedCollection.slug }),
         { convex: t2, config, access: statusDeniedAccess, auth: { user: asUser("viewer") }, seedQueryData },
       );
+      await act(async () => {});
       await denied.findAllByRole("row");
       expect(columnHeaderTexts(denied.container)).not.toContain("Status");
       fireEvent.click(denied.getByRole("button", { name: /columns/i }));
@@ -503,6 +513,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         createElement(CollectionListView, { collection: versionedCollection.slug }),
         { convex: t2, config, access: statusAllowedAccess, auth: { user: asUser("viewer") }, seedQueryData },
       );
+      await act(async () => {});
       await allowed.findAllByRole("row");
       expect(columnHeaderTexts(allowed.container)).toContain("Status");
       allowed.unmount();
@@ -533,6 +544,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         createElement(CollectionListView, { collection: postsWithWordCount.slug }),
         { convex: t, config, access: wordCountDeniedAccess, auth: { user: asUser("viewer") } },
       );
+      await act(async () => {});
       await denied.findAllByRole("row");
       expect(columnHeaderTexts(denied.container)).not.toContain("Word Count");
       fireEvent.click(denied.getByRole("button", { name: /columns/i }));
@@ -553,6 +565,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         createElement(CollectionListView, { collection: postsWithWordCount.slug }),
         { convex: t, config, access: wordCountAllowedAccess, auth: { user: asUser("viewer") } },
       );
+      await act(async () => {});
       await allowed.findAllByRole("row");
       expect(columnHeaderTexts(allowed.container)).toContain("Word Count");
       allowed.unmount();
@@ -578,6 +591,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, access: createMapAccess, auth: { user: asUser("mapCreator") } },
       );
+      await act(async () => {});
       await utils.findAllByRole("row");
       const newLink = utils.container.querySelector('a[href="/admin/collections/posts?createNew=true"]');
       expect(newLink).not.toHaveAttribute("aria-disabled");
@@ -652,6 +666,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
           seedQueryData: [seedFindPaginatedQueryData({ collection: versionedCollection, page: toPage(seeded) })],
         },
       );
+      await act(async () => {});
 
       await waitFor(() => expect(utils.getAllByRole("row")).toHaveLength(2)); // header + 1 collapsed row
       expect(utils.getByText("Published")).toBeInTheDocument();
@@ -684,6 +699,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
           seedQueryData: [seedFindPaginatedQueryData({ collection: versionedCollection, page: toPage(seeded) })],
         },
       );
+      await act(async () => {});
 
       await waitFor(() => expect(utils.getAllByRole("row")).toHaveLength(2)); // header + 1 row
       expect(utils.getByText("Published")).toBeInTheDocument();
@@ -720,6 +736,7 @@ function describeCollectionListView(options: { access?: VexAccessConfig }): void
           seedQueryData: [seedFindPaginatedQueryData({ collection: versionedCollection, page: toPage(seeded) })],
         },
       );
+      await act(async () => {});
 
       await waitFor(() => expect(utils.getAllByRole("row")).toHaveLength(2)); // header + exactly 1 row
       expect(utils.getByText("Draft")).toBeInTheDocument();
@@ -750,7 +767,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
     });
 
     if (options.access) {
-      it("renders without crashing under the provided access config", () => {
+      it("renders without crashing under the provided access config", async () => {
         const { container, unmount } = renderView(
           createElement(CollectionEditView, {
             collection: testCollection.slug,
@@ -759,13 +776,14 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
           }),
           { convex: t, access: options.access, auth: { user: null } },
         );
+        await act(async () => {});
         expect(container).toBeTruthy();
         unmount();
       });
       return;
     }
 
-    it("shows the not-found message when the document does not resolve", () => {
+    it("shows the not-found message when the document does not resolve", async () => {
       const utils = renderView(
         createElement(CollectionEditView, {
           collection: testCollection.slug,
@@ -774,6 +792,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.getByText("Document not found")).toBeInTheDocument();
       expect(utils.getByText(`Document "${doc._id}" doesn't exist.`)).toBeInTheDocument();
       expect(
@@ -781,7 +800,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
       ).toBeInTheDocument();
     });
 
-    it("shows the collection not-found state when the collection slug does not resolve", () => {
+    it("shows the collection not-found state when the collection slug does not resolve", async () => {
       const utils = renderView(
         createElement(CollectionEditView, {
           collection: "does-not-exist" as typeof testCollection.slug,
@@ -790,11 +809,12 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.getByText("Collection not found")).toBeInTheDocument();
       expect(utils.getByText(`Collection "does-not-exist" doesn't exist.`)).toBeInTheDocument();
     });
 
-    it("renders an optional field that is entirely absent from the seeded document", () => {
+    it("renders an optional field that is entirely absent from the seeded document", async () => {
       // `status` is `text({ index: "by_status" })` — `required: false` (text/config.ts:58) —
       // and `seedDocuments` only ever inserts `title` (the convex-test schema's one real
       // column), so `doc.status` is `undefined`, a genuinely MISSING key, not an empty
@@ -808,6 +828,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t },
       );
+      await act(async () => {});
       const statusInput = utils.container.querySelector("#status") as HTMLInputElement;
       expect(statusInput).not.toBeNull();
       expect(statusInput.value).toBe("");
@@ -840,6 +861,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#status")).toBeNull();
       expect(utils.container.querySelector("#title")).not.toBeNull();
     });
@@ -868,6 +890,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       expect(utils.container.innerHTML).not.toContain("sentinel-denied");
     });
 
@@ -882,6 +905,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#status")).not.toBeNull();
       expect(utils.container.querySelector("#title")).not.toBeNull();
     });
@@ -908,6 +932,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, access: updateGatedAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       const statusInput = utils.container.querySelector("#status");
       const titleInput = utils.container.querySelector("#title");
       expect(statusInput).not.toBeNull();
@@ -938,6 +963,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("stranger") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#status")).not.toBeNull();
       expect(utils.container.querySelector("#title")).not.toBeNull();
     });
@@ -952,7 +978,7 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
           }),
           { convex: t },
         ),
-      assert: (utils, scenario) => {
+      assert: async (utils, scenario) => {
         const expected = MATRIX_POSTS[scenario.name as keyof RbacMatrix];
         const statusInput = utils.container.querySelector("#status");
         expect(statusInput).not.toBeNull();
@@ -962,6 +988,9 @@ function describeCollectionEditView(options: { access?: VexAccessConfig }): void
           expect(statusInput).toBeDisabled();
         }
         fireEvent.click(utils.getByRole("button", { name: "More actions" }));
+        // The ⋯ menu's own Base UI positioning settles a microtask after it
+        // opens — flush it before reading the menu item's disabled state.
+        await act(async () => {});
         const revalidateItem = utils.getByRole("menuitem", { name: "Revalidate" });
         if (expected) {
           expect(revalidateItem).not.toHaveAttribute("aria-disabled", "true");
@@ -996,7 +1025,7 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
     const t = convexTest(schema, testModules);
 
     if (options.access) {
-      it("renders without crashing under the provided access config", () => {
+      it("renders without crashing under the provided access config", async () => {
         const { container, unmount } = renderView(
           createElement(GlobalEditView, { global: testClientConfig.globals[0].slug }),
           {
@@ -1005,6 +1034,7 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
             auth: { user: null },
           },
         );
+        await act(async () => {});
         expect(container).toBeTruthy();
         unmount();
       });
@@ -1016,6 +1046,7 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
         createElement(GlobalEditView, { global: testClientConfig.globals[0].slug }),
         { convex: t },
       );
+      await act(async () => {});
       // `GlobalEditView`'s document fetch now suspends (shell-streaming follow-up, Part 3) —
       // the heading/form only exist once the query settles, even for "no document yet".
       await waitFor(() => expect(utils.getByRole("heading", { level: 1 })).toBeInTheDocument());
@@ -1028,7 +1059,7 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
      * Read-gating: mirrors `describeCollectionEditView`'s own block above.
      * Driven through `initialData` — see this suite's doc comment for why.
      */
-    it("hides a read-denied field's input while keeping the allowed one visible", () => {
+    it("hides a read-denied field's input while keeping the allowed one visible", async () => {
       const stored = {
         _creationTime: 1,
         _id: "g1",
@@ -1051,11 +1082,12 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#siteName")).toBeNull();
       expect(utils.container.querySelector("#tagline")).not.toBeNull();
     });
 
-    it("does not render a read-denied field's stored value anywhere in the form", () => {
+    it("does not render a read-denied field's stored value anywhere in the form", async () => {
       const stored = {
         _creationTime: 1,
         _id: "g1",
@@ -1078,10 +1110,11 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       expect(utils.container.innerHTML).not.toContain("sentinel-denied");
     });
 
-    it("renders every field when no read map narrows them", () => {
+    it("renders every field when no read map narrows them", async () => {
       const stored = { _creationTime: 1, _id: "g1", siteName: "a", tagline: "b" };
       const utils = renderView(
         createElement(GlobalEditView, {
@@ -1090,11 +1123,12 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#siteName")).not.toBeNull();
       expect(utils.container.querySelector("#tagline")).not.toBeNull();
     });
 
-    it("keeps a field visible but read-only when only update denies it", () => {
+    it("keeps a field visible but read-only when only update denies it", async () => {
       const stored = { _creationTime: 1, _id: "g1", siteName: "a", tagline: "b" };
       const updateGatedAccess = defineAccess({
         roles: ["gated"] as const,
@@ -1112,6 +1146,7 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t, access: updateGatedAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       const siteNameInput = utils.container.querySelector("#siteName");
       const taglineInput = utils.container.querySelector("#tagline");
       expect(siteNameInput).not.toBeNull();
@@ -1120,7 +1155,7 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
       expect(taglineInput).not.toBeDisabled();
     });
 
-    it("still renders every field when the caller has no known role", () => {
+    it("still renders every field when the caller has no known role", async () => {
       const stored = {
         _creationTime: 1,
         _id: "g1",
@@ -1143,6 +1178,7 @@ function describeGlobalEditView(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("stranger") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#siteName")).not.toBeNull();
       expect(utils.container.querySelector("#tagline")).not.toBeNull();
     });
@@ -1438,7 +1474,7 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
     });
 
     if (options.access) {
-      it("renders without crashing under the provided access config", () => {
+      it("renders without crashing under the provided access config", async () => {
         const { container, unmount } = renderView(
           createElement(MediaCollectionListView, {
             collection: testClientConfig.mediaCollections[0].slug,
@@ -1446,13 +1482,14 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
           }),
           { convex: t, access: options.access, auth: { user: null } },
         );
+        await act(async () => {});
         expect(container).toBeTruthy();
         unmount();
       });
       return;
     }
 
-    it("renders rows from seeded data", () => {
+    it("renders rows from seeded data", async () => {
       const utils = renderView(
         createElement(MediaCollectionListView, {
           collection: testClientConfig.mediaCollections[0].slug,
@@ -1460,11 +1497,12 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
         }),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.getByText("2 items")).toBeInTheDocument();
       expect(utils.getAllByRole("row")).toHaveLength(3); // 1 header row + 2 data rows
     });
 
-    it("never wraps DataTable's root in a `grid place-items-center` container (regression: unstretched grid item let the table overflow the viewport at its full unclamped width — see MediaCollectionListView.tsx)", () => {
+    it("never wraps DataTable's root in a `grid place-items-center` container (regression: unstretched grid item let the table overflow the viewport at its full unclamped width — see MediaCollectionListView.tsx)", async () => {
       const utils = renderView(
         createElement(MediaCollectionListView, {
           collection: testClientConfig.mediaCollections[0].slug,
@@ -1472,6 +1510,7 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
         }),
         { convex: t },
       );
+      await act(async () => {});
       const table = utils.getAllByRole("table")[0]!;
       const dataTableRoot = table.closest('[class*="overflow-hidden"][class*="rounded-md"]');
       expect(dataTableRoot).not.toBeNull();
@@ -1479,7 +1518,7 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
       expect(wrapper.className).not.toMatch(/\bplace-items-center\b/);
     });
 
-    it("renders the empty state with zero items", () => {
+    it("renders the empty state with zero items", async () => {
       const utils = renderView(
         createElement(MediaCollectionListView, {
           collection: testClientConfig.mediaCollections[0].slug,
@@ -1487,12 +1526,13 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
         }),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.getByText(/No images yet/)).toBeInTheDocument();
       expect(utils.getByText("Upload one.")).toBeInTheDocument();
       expect(utils.queryAllByRole("row")).toHaveLength(0);
     });
 
-    it("shows no selection checkboxes for a role without delete permission", () => {
+    it("shows no selection checkboxes for a role without delete permission", async () => {
       const noDeleteAccess = defineAccess({
         roles: ["reader"] as const,
         resources: [testClientConfig.mediaCollections[0]],
@@ -1509,11 +1549,12 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: noDeleteAccess, auth: { user: asUser("reader") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector('thead [data-slot="checkbox"]')).toBeNull();
       expect(utils.queryByRole("button", { name: /delete/i })).toBeNull();
     });
 
-    it("shows selection checkboxes for a role with delete permission", () => {
+    it("shows selection checkboxes for a role with delete permission", async () => {
       const deleterAccess = defineAccess({
         roles: ["deleter"] as const,
         resources: [testClientConfig.mediaCollections[0]],
@@ -1530,10 +1571,11 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: deleterAccess, auth: { user: asUser("deleter") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector('thead [data-slot="checkbox"]')).not.toBeNull();
     });
 
-    it("filters columns by the caller's read field permissions", () => {
+    it("filters columns by the caller's read field permissions", async () => {
       const fieldMapAccess = defineAccess({
         roles: ["viewer"] as const,
         resources: [testClientConfig.mediaCollections[0]],
@@ -1551,12 +1593,13 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("viewer") } },
       );
+      await act(async () => {});
       expect(columnHeaderTexts(utils.container)).not.toContain("alt");
       // The preview column (no field key) and the select column stay.
       expect(utils.container.querySelector('thead [data-slot="checkbox"]')).not.toBeNull();
     });
 
-    it("shows the Upload button for a role whose create check returns a field map", () => {
+    it("shows the Upload button for a role whose create check returns a field map", async () => {
       const createMapAccess = defineAccess({
         roles: ["mapCreator"] as const,
         resources: [testClientConfig.mediaCollections[0]],
@@ -1573,6 +1616,7 @@ function describeMediaCollectionListView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: createMapAccess, auth: { user: asUser("mapCreator") } },
       );
+      await act(async () => {});
       const uploadLink = utils.container.querySelector('a[href="/admin/collections/images?upload=true"]');
       expect(uploadLink).not.toHaveAttribute("aria-disabled");
     });
@@ -1635,7 +1679,7 @@ function describeMediaCollectionEditView(options: { access?: VexAccessConfig }):
     });
 
     if (options.access) {
-      it("renders without crashing under the provided access config", () => {
+      it("renders without crashing under the provided access config", async () => {
         const { container, unmount } = renderView(
           createElement(MediaCollectionEditView, {
             collection: testClientConfig.mediaCollections[0].slug,
@@ -1646,6 +1690,7 @@ function describeMediaCollectionEditView(options: { access?: VexAccessConfig }):
           }),
           { convex: t, access: options.access, auth: { user: null } },
         );
+        await act(async () => {});
         expect(container).toBeTruthy();
         unmount();
       });
@@ -1684,6 +1729,7 @@ function describeMediaCollectionEditView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#alt")).toBeNull();
       expect(utils.container.querySelector("#filename")).not.toBeNull();
     });
@@ -1719,6 +1765,7 @@ function describeMediaCollectionEditView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       expect(utils.container.innerHTML).not.toContain("sentinel-denied");
     });
 
@@ -1744,6 +1791,7 @@ function describeMediaCollectionEditView(options: { access?: VexAccessConfig }):
         }),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#alt")).not.toBeNull();
       expect(utils.container.querySelector("#filename")).not.toBeNull();
     });
@@ -1779,6 +1827,7 @@ function describeMediaCollectionEditView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: updateGatedAccess, auth: { user: asUser("gated") } },
       );
+      await act(async () => {});
       const altInput = utils.container.querySelector("#alt");
       const filenameInput = utils.container.querySelector("#filename");
       expect(altInput).not.toBeNull();
@@ -1818,6 +1867,7 @@ function describeMediaCollectionEditView(options: { access?: VexAccessConfig }):
         }),
         { convex: t, access: fieldMapAccess, auth: { user: asUser("stranger") } },
       );
+      await act(async () => {});
       expect(utils.container.querySelector("#alt")).not.toBeNull();
       expect(utils.container.querySelector("#filename")).not.toBeNull();
     });
@@ -2010,7 +2060,7 @@ function describeAdminLayout(options: { access?: VexAccessConfig }): void {
     }
 
     if (options.access) {
-      it("renders without crashing under the provided access config", () => {
+      it("renders without crashing under the provided access config", async () => {
         const { container, unmount } = renderView(
           createElement(AdminLayout, {
             activeSlug: "posts",
@@ -2018,13 +2068,14 @@ function describeAdminLayout(options: { access?: VexAccessConfig }): void {
           }),
           { convex: t, access: options.access, auth: { user: null } },
         );
+        await act(async () => {});
         expect(container).toBeTruthy();
         unmount();
       });
       return;
     }
 
-    it("injects the framework Link/Image overrides into the tree it wraps", () => {
+    it("injects the framework Link/Image overrides into the tree it wraps", async () => {
       const utils = renderView(
         createElement(AdminLayout, {
           activeSlug: "posts",
@@ -2033,12 +2084,13 @@ function describeAdminLayout(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t },
       );
+      await act(async () => {});
       const stubLinks = utils.container.querySelectorAll('[data-stub-link="true"]');
       expect(stubLinks.length).toBeGreaterThan(0);
       expect(utils.getByTestId("image-probe").textContent).toBe("stub");
     });
 
-    it("marks the active collection's nav entry and leaves the others inactive", () => {
+    it("marks the active collection's nav entry and leaves the others inactive", async () => {
       const utils = renderView(
         createElement(AdminLayout, {
           activeSlug: "posts",
@@ -2046,6 +2098,7 @@ function describeAdminLayout(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t },
       );
+      await act(async () => {});
       // Scoped to `[data-slot="sidebar-menu-button"]`: the sidebar renders its OWN
       // `<a href="/admin/collections/posts">` distinct from any other link an unrelated
       // part of the tree might render for the same href, so an unscoped href selector
@@ -2060,7 +2113,7 @@ function describeAdminLayout(options: { access?: VexAccessConfig }): void {
       expect(imagesLink).not.toHaveAttribute("data-active");
     });
 
-    it("renders a skip link targeting the main landmark", () => {
+    it("renders a skip link targeting the main landmark", async () => {
       const utils = renderView(
         createElement(AdminLayout, {
           activeSlug: "posts",
@@ -2068,54 +2121,64 @@ function describeAdminLayout(options: { access?: VexAccessConfig }): void {
         }),
         { convex: t },
       );
+      await act(async () => {});
       const skipLink = utils.container.querySelector('a[href="#main"]');
       expect(skipLink).not.toBeNull();
       expect(utils.container.querySelector("main#main")).not.toBeNull();
     });
 
-    it("renders each section's header + N skeleton rows from sidebarCounts while authPromise is pending, hiding a 0-count section", () => {
+    it("renders each section's header + N skeleton rows from sidebarCounts while authPromise is pending, hiding a 0-count section", async () => {
       const authPromise = new Promise<VexApiAuth>(() => {});
-      const utils = renderView(
-        createElement(AdminLayout, {
-          activeSlug: "posts",
-          authPromise,
-          sidebarCounts: { collections: 3, globals: 2, media: 0 },
-          children: createElement("div", null, "content"),
-        }),
-        { convex: t },
-      );
-      expect(utils.getByText("Collections")).toBeVisible();
-      expect(utils.getByText("Globals")).toBeVisible();
-      // Unlike `DashboardView`'s `Activity`-wrapped sections (which start visible and flip to
-      // `display:none`, retaining the DOM node), a section `Activity`-hidden from its very
-      // FIRST render never commits its children into the DOM at all — so "Media" is absent
-      // outright, not merely a hidden element `queryByText` can still find.
-      expect(utils.queryByText("Media")).toBeNull();
-      expect(utils.container.querySelectorAll('[data-slot="sidebar-menu-skeleton"]')).toHaveLength(5);
+      let utils: RenderResult;
+      await act(async () => {
+        utils = renderView(
+          createElement(AdminLayout, {
+            activeSlug: "posts",
+            authPromise,
+            sidebarCounts: { collections: 3, globals: 2, media: 0 },
+            children: createElement("div", null, "content"),
+          }),
+          { convex: t },
+        );
+        await act(async () => {});
+      });
+      expect(utils!.getByText("Collections")).toBeVisible();
+      expect(utils!.getByText("Globals")).toBeVisible();
+      // An `Activity`-hidden section still commits its children once the
+      // background-priority render settles (same `display:none`-but-present
+      // shape as `DashboardView`'s own `Activity`-wrapped sections) — this
+      // flush lets that happen, so "Media" is present but not visible,
+      // rather than absent from the DOM outright.
+      expect(utils!.queryByText("Media")).not.toBeVisible();
+      expect(utils!.container.querySelectorAll('[data-slot="sidebar-menu-skeleton"]')).toHaveLength(5);
       // Developer-reported fix: the header's `ThemeToggle` previously popped in alongside the
       // real nav (absent from the skeleton entirely) — it must be present, at its final size
       // and position, disabled, from this very first paint.
-      const toggleButton = utils.getByText("Toggle theme").closest("button");
+      const toggleButton = utils!.getByText("Toggle theme").closest("button");
       expect(toggleButton).not.toBeNull();
       expect(toggleButton).toBeDisabled();
       expect(toggleButton).toHaveAttribute("aria-disabled", "true");
     });
 
-    it("falls back to the config's declared section counts when no sidebarCounts cookie is given", () => {
+    it("falls back to the config's declared section counts when no sidebarCounts cookie is given", async () => {
       const authPromise = new Promise<VexApiAuth>(() => {});
-      const utils = renderView(
-        createElement(AdminLayout, {
-          activeSlug: "posts",
-          authPromise,
-          children: createElement("div", null, "content"),
-        }),
-        { convex: t },
-      );
+      let utils: RenderResult;
+      await act(async () => {
+        utils = renderView(
+          createElement(AdminLayout, {
+            activeSlug: "posts",
+            authPromise,
+            children: createElement("div", null, "content"),
+          }),
+          { convex: t },
+        );
+        await act(async () => {});
+      });
       // `testClientConfig` declares exactly one collection, one global, one media collection.
-      expect(utils.container.querySelectorAll('[data-slot="sidebar-menu-skeleton"]')).toHaveLength(3);
-      expect(utils.getByText("Collections")).toBeVisible();
-      expect(utils.getByText("Globals")).toBeVisible();
-      expect(utils.getByText("Media")).toBeVisible();
+      expect(utils!.container.querySelectorAll('[data-slot="sidebar-menu-skeleton"]')).toHaveLength(3);
+      expect(utils!.getByText("Collections")).toBeVisible();
+      expect(utils!.getByText("Globals")).toBeVisible();
+      expect(utils!.getByText("Media")).toBeVisible();
     });
 
     it("swaps the skeleton for the real, permission-filtered nav once authPromise resolves", async () => {
@@ -2137,6 +2200,7 @@ function describeAdminLayout(options: { access?: VexAccessConfig }): void {
           }),
           { convex: t },
         );
+        await act(async () => {});
       });
       expect(utils!.container.querySelectorAll('[data-slot="sidebar-menu-skeleton"]').length).toBeGreaterThan(0);
       expect(utils!.getByText("Toggle theme").closest("button")).toBeDisabled();
@@ -2182,11 +2246,12 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       return createElement(SidebarProvider, null, child);
     }
 
-    it("renders the breadcrumb trail for an active collection route", () => {
+    it("renders the breadcrumb trail for an active collection route", async () => {
       const utils = renderView(
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts" })),
         { convex: t, access: options.access },
       );
+      await act(async () => {});
       expect(utils.getByText("Home")).toBeInTheDocument();
       // `Postses` was `defineCollection`'s double-pluralized default label
       // (CORE-LABEL-1); the derived `labels.plural` for slug `posts` is now
@@ -2197,11 +2262,12 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(document.title).toBe("Posts · Admin");
     });
 
-    it("gives the breadcrumb trail its own min-w-0 shrink region that truncates instead of scrolling", () => {
+    it("gives the breadcrumb trail its own min-w-0 shrink region that truncates instead of scrolling", async () => {
       const utils = renderView(
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts" })),
         { convex: t, access: options.access },
       );
+      await act(async () => {});
       const homeLink = utils.getByText("Home").closest("a");
       const crumbsEl = homeLink?.parentElement;
       expect(crumbsEl).not.toBeNull();
@@ -2224,24 +2290,26 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(postsLink).toHaveAttribute("title", "Posts");
     });
 
-    it('resolves a globals route through the "skip" sentinel with no document fetch', () => {
+    it('resolves a globals route through the "skip" sentinel with no document fetch', async () => {
       const utils = renderView(
         withSidebarProvider(
           createElement(AdminTopNav, { activeSlug: "globals", activeDocID: "settings" }),
         ),
         { convex: t, access: options.access },
       );
+      await act(async () => {});
       expect(utils.getByText("Home")).toBeInTheDocument();
       expect(utils.getByText("Globals")).toBeInTheDocument();
       expect(utils.getByText("Settings")).toBeInTheDocument();
       expect(utils.container.querySelector('a[href="/admin/globals/settings"]')).not.toBeNull();
     });
 
-    it("renders only the Home crumb for an unknown collection slug", () => {
+    it("renders only the Home crumb for an unknown collection slug", async () => {
       const utils = renderView(
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "does-not-exist" })),
         { convex: t, access: options.access },
       );
+      await act(async () => {});
       // `activeCollection` resolves to `undefined` (not in `config.collections` or
       // `config.mediaCollections`) and `isGlobals` is false, so neither crumb-building
       // branch fires — the breadcrumb degrades to just "Home" rather than crashing or
@@ -2253,7 +2321,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(breadcrumbNav?.querySelectorAll("a")).toHaveLength(1);
     });
 
-    it("injects the framework Link override into every breadcrumb", () => {
+    it("injects the framework Link override into every breadcrumb", async () => {
       function StubLink({ href, children, ...rest }: VexLinkProps) {
         return createElement("a", { "data-stub-link": "true", href, ...rest }, children);
       }
@@ -2265,6 +2333,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t },
       );
+      await act(async () => {});
       expect(utils.container.querySelectorAll('[data-stub-link="true"]').length).toBeGreaterThan(0);
     });
 
@@ -2288,6 +2357,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts", activeDocID: id })),
         { convex: t, config: titledConfig, access: options.access },
       );
+      await act(async () => {});
       // Suspense-wrapped: not present synchronously, resolves once the `useSuspenseQuery`
       // (same `vexConvexApi.get` key the edit view's own data component prefetches,
       // `drafts: collection.versions.drafts`) settles — see `AdminTopNav.tsx`'s own doc
@@ -2327,21 +2397,23 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
           ],
         },
       );
+      await act(async () => {});
       expect(utils.getByText("My Post Title")).toBeInTheDocument();
       await waitFor(() => expect(document.title).toBe("My Post Title · Admin"));
       expect(document.title).not.toBe("Posts · Admin");
     });
 
-    it("renders the connection pill as Connected beside the user cluster", () => {
+    it("renders the connection pill as Connected beside the user cluster", async () => {
       const utils = renderView(
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts" })),
         { convex: t, access: options.access },
       );
+      await act(async () => {});
       expect(utils.getByRole("status")).toHaveTextContent("Connected");
       expect(utils.container.querySelector('[data-slot="connection-status"]')).toHaveAttribute("data-state", "connected");
     });
 
-    it("keeps the pill out of the bar while connected when admin.connectionStatus is false", () => {
+    it("keeps the pill out of the bar while connected when admin.connectionStatus is false", async () => {
       const config = {
         ...testClientConfig,
         admin: { ...testClientConfig.admin, connectionStatus: false },
@@ -2350,11 +2422,12 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts" })),
         { convex: t, access: options.access, config },
       );
+      await act(async () => {});
       expect(utils.queryByRole("status")).toBeNull();
       expect(utils.container.querySelector('[data-slot="connection-status"]')).toBeNull();
     });
 
-    it("shows the pill once offline when admin.connectionStatus is false", () => {
+    it("shows the pill once offline when admin.connectionStatus is false", async () => {
       vi.useFakeTimers();
       try {
         const neverConnected = {
@@ -2380,6 +2453,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
           ),
           { convex: t, access: options.access, config },
         );
+        await act(async () => {});
         expect(utils.container.querySelector('[data-slot="connection-status"]')).toBeNull();
         act(() => {
           vi.advanceTimersByTime(10_000);
@@ -2391,7 +2465,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       }
     });
 
-    it("renders an admin.components.connectionStatus override in place of the pill", () => {
+    it("renders an admin.components.connectionStatus override in place of the pill", async () => {
       const config = {
         ...testClientConfig,
         admin: {
@@ -2412,6 +2486,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts" })),
         { convex: t, access: options.access, config },
       );
+      await act(async () => {});
       expect(utils.getByTestId("custom-pill")).toHaveTextContent("custom:connected");
       expect(utils.queryByRole("status")).toBeNull();
     });
@@ -2427,16 +2502,17 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       signOut: () => Promise.resolve(),
     };
 
-    it("renders no sign-in/out control when no auth adapter is configured", () => {
+    it("renders no sign-in/out control when no auth adapter is configured", async () => {
       const utils = renderView(
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts" })),
         { convex: t, access: options.access },
       );
+      await act(async () => {});
       expect(utils.queryByText("Sign in")).toBeNull();
       expect(utils.queryByText("Sign out")).toBeNull();
     });
 
-    it("shows a visible Sign in label with the icon to its right and a redirectTo back to the current admin URL when signed out", () => {
+    it("shows a visible Sign in label with the icon to its right and a redirectTo back to the current admin URL when signed out", async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2445,6 +2521,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, access: options.access, auth: { user: null } },
       );
+      await act(async () => {});
       expect(utils.getByText("Sign in")).toBeInTheDocument();
       expect(utils.queryByText("Sign out")).toBeNull();
       const link = utils.getByText("Sign in").closest("a");
@@ -2458,7 +2535,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(icon?.parentElement?.lastElementChild).toBe(icon);
     });
 
-    it("carries the current page's full query in the redirectTo, and keeps it while a covering route owns the URL", () => {
+    it("carries the current page's full query in the redirectTo, and keeps it while a covering route owns the URL", async () => {
       let query = "view=local%3Av1&filter=(title.eq.x)&sort=title.asc";
       let isCovered = false;
       const components = {
@@ -2481,6 +2558,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         access: options.access,
         auth: { user: null },
       });
+      await act(async () => {});
       const expected = `/auth/sign-in?redirectTo=${encodeURIComponent(
         `/admin/collections/posts?${new URLSearchParams(query).toString()}`,
       )}`;
@@ -2493,7 +2571,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(utils.getByText("Sign in").closest("a")?.getAttribute("href")).toBe(expected);
     });
 
-    it('treats an anonymous session ("isAnonymous: true") as signed out, not signed in', () => {
+    it('treats an anonymous session ("isAnonymous: true") as signed out, not signed in', async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2502,6 +2580,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, access: options.access, auth: { user: { isAnonymous: true } } },
       );
+      await act(async () => {});
       expect(utils.getByText("Sign in")).toBeInTheDocument();
       expect(utils.queryByText("Sign out")).toBeNull();
     });
@@ -2520,6 +2599,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, access: options.access, auth: { user: { _id: "user1" } } },
       );
+      await act(async () => {});
       expect(utils.getByText("Sign out")).toBeInTheDocument();
       expect(utils.queryByText("Sign in")).toBeNull();
       fireEvent.click(utils.getByText("Sign out"));
@@ -2531,7 +2611,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       await waitFor(() => expect(utils.getByText("Sign out").closest("button")).not.toBeDisabled());
     });
 
-    it("collapses the Sign out label to icon-only below lg (1024px), keeping a fixed accessible name and a visible icon at every width", () => {
+    it("collapses the Sign out label to icon-only below lg (1024px), keeping a fixed accessible name and a visible icon at every width", async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2540,6 +2620,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, access: options.access, auth: { user: { _id: "user1" } } },
       );
+      await act(async () => {});
       const button = utils.getByText("Sign out").closest("button");
       expect(button).not.toBeNull();
       // Fixed accessible name via `aria-label` — the button's name never depends on the
@@ -2561,7 +2642,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(icon?.getAttribute("class") ?? "").not.toMatch(/\bhidden\b/);
     });
 
-    it("sizes the collapsed Sign out button to match ViewSiteButton's icon-lg box exactly below lg, restoring the labeled lg padding at lg and up", () => {
+    it("sizes the collapsed Sign out button to match ViewSiteButton's icon-lg box exactly below lg, restoring the labeled lg padding at lg and up", async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2570,6 +2651,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, access: options.access, auth: { user: { _id: "user1" } } },
       );
+      await act(async () => {});
       const button = utils.getByText("Sign out").closest("button");
       expect(button).not.toBeNull();
       // Below `lg`: the exact `size="icon-lg"` box `ViewSiteButton` uses — a `w-9` square
@@ -2591,7 +2673,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(button).toHaveClass("lg:[&_svg]:ml-1");
     });
 
-    it("shows the signed-in user's name to the right of the sign-in/out control", () => {
+    it("shows the signed-in user's name to the right of the sign-in/out control", async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2604,10 +2686,11 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
           auth: { user: { _id: "user1", name: "Ada Lovelace", email: "ada@example.com" } },
         },
       );
+      await act(async () => {});
       expect(utils.getByText("Ada Lovelace")).toBeInTheDocument();
     });
 
-    it("collapses the signed-in user's name/email to an avatar-only chip below lg (1024px), never shrinking under flex pressure", () => {
+    it("collapses the signed-in user's name/email to an avatar-only chip below lg (1024px), never shrinking under flex pressure", async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2620,6 +2703,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
           auth: { user: { _id: "user1", name: "Ada Lovelace", email: "ada@example.com" } },
         },
       );
+      await act(async () => {});
       const name = utils.getByText("Ada Lovelace");
       const textBlock = name.parentElement;
       expect(textBlock).toHaveClass("hidden");
@@ -2628,7 +2712,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
       expect(chip).toHaveClass("shrink-0");
     });
 
-    it("falls back to the user's email when no name is set", () => {
+    it("falls back to the user's email when no name is set", async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2637,19 +2721,21 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, access: options.access, auth: { user: { _id: "user1", email: "ada@example.com" } } },
       );
+      await act(async () => {});
       expect(utils.getByText("ada@example.com")).toBeInTheDocument();
     });
 
-    it("shows no user name/email when signed out, even with no auth adapter configured", () => {
+    it("shows no user name/email when signed out, even with no auth adapter configured", async () => {
       const utils = renderView(
         withSidebarProvider(createElement(AdminTopNav, { activeSlug: "posts" })),
         { convex: t, access: options.access, auth: { user: null } },
       );
+      await act(async () => {});
       expect(utils.queryByText("ada@example.com")).toBeNull();
       expect(utils.container.querySelector("header img")).toBeNull();
     });
 
-    it('shows no user name for an anonymous session ("isAnonymous: true")', () => {
+    it('shows no user name for an anonymous session ("isAnonymous: true")', async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2662,11 +2748,12 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
           auth: { user: { isAnonymous: true, name: "Anon", email: "anon@example.com" } },
         },
       );
+      await act(async () => {});
       expect(utils.queryByText("Anon")).toBeNull();
       expect(utils.queryByText("anon@example.com")).toBeNull();
     });
 
-    it("places the control at the far edge opposite the sidebar-trigger cluster when the sidebar is on the right", () => {
+    it("places the control at the far edge opposite the sidebar-trigger cluster when the sidebar is on the right", async () => {
       const rightSidebarConfig = defineConfig({
         collections: testClientConfig.collections,
         mediaCollections: testClientConfig.mediaCollections,
@@ -2681,11 +2768,12 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, config: rightSidebarConfig, access: options.access, auth: { user: null } },
       );
+      await act(async () => {});
       const header = utils.container.querySelector("header");
       expect(header?.firstElementChild?.textContent).toContain("Sign in");
     });
 
-    it("places the control at the far edge opposite the sidebar-trigger cluster when the sidebar is on the left (default)", () => {
+    it("places the control at the far edge opposite the sidebar-trigger cluster when the sidebar is on the left (default)", async () => {
       const utils = renderView(
         createElement(
           FrameworkComponentsContext.Provider,
@@ -2694,6 +2782,7 @@ function describeAdminTopNav(options: { access?: VexAccessConfig }): void {
         ),
         { convex: t, access: options.access, auth: { user: null } },
       );
+      await act(async () => {});
       const header = utils.container.querySelector("header");
       expect(header?.lastElementChild?.textContent).toContain("Sign in");
     });

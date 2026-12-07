@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { defineConfig } from "@vexcms/core";
 import { VexConfigProvider, useVexAccess, useVexConfig } from "./VexConfigContext";
 
@@ -13,12 +13,7 @@ function AccessProbe() {
 
 describe("useVexConfig", () => {
   it("throws a clear error naming VexConfigProvider when rendered with no provider", () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      expect(() => render(<ConfigProbe />)).toThrow(/VexConfigProvider/);
-    } finally {
-      consoleError.mockRestore();
-    }
+    expect(() => render(<ConfigProbe />)).toThrow(/VexConfigProvider/);
   });
 
   it("returns the provided config when rendered inside VexConfigProvider", () => {

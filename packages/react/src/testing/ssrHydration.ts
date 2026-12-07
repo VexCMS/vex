@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot, type Root } from "react-dom/client";
-import { expect, vi } from "vitest";
+import { expect } from "vitest";
 
 /**
  * Shared hydration-check core: hydrates `html` into a fresh container,
@@ -28,7 +28,17 @@ export async function hydrateAndAssert(
   document.body.appendChild(container);
 
   const recoverableErrors: unknown[] = [];
-  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  // Published kit: must work in consumer projects WITHOUT the repo-only
+  // console guard, so this captures by saving and reinstating
+  // `console.error` directly rather than `vi.spyOn`/`mockRestore` (which the
+  // guard treats as tampering when it IS active in this repo). Every call is
+  // still forwarded so the guard (when present) sees it.
+  const previousConsoleError = console.error;
+  const consoleErrorCalls: unknown[][] = [];
+  console.error = (...args: unknown[]) => {
+    consoleErrorCalls.push(args);
+    previousConsoleError(...args);
+  };
 
   let root: Root | undefined;
   try {
@@ -36,10 +46,15 @@ export async function hydrateAndAssert(
       root = hydrateRoot(container, element, {
         onRecoverableError: (error) => recoverableErrors.push(error),
       });
+      // Base UI components (`ScrollAreaViewport`, `TabsList`, `MenuTrigger`, …)
+      // measure themselves a tick after mount, sometimes via a macrotask
+      // (e.g. `ResizeObserver`) rather than a plain microtask — a bare
+      // `await act(async () => {})` doesn't wait long enough to catch it.
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
     const hydrationWarnings = () =>
-      consoleError.mock.calls.filter((callArgs) =>
+      consoleErrorCalls.filter((callArgs) =>
         callArgs.some((arg) => typeof arg === "string" && /hydrat/i.test(arg)),
       );
     expect(recoverableErrors).toEqual([]);
@@ -51,8 +66,10 @@ export async function hydrateAndAssert(
       expect(hydrationWarnings()).toEqual([]);
     }
   } finally {
-    consoleError.mockRestore();
-    root?.unmount();
+    console.error = previousConsoleError;
+    act(() => {
+      root?.unmount();
+    });
     container.remove();
   }
 }

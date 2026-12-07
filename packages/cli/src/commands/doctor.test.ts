@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
 import { scaffoldDefaultTemplate } from "../lib/doctor/test/projectFixture";
 import { doctorCommand } from "./doctor";
@@ -10,17 +10,17 @@ import { doctorCommand } from "./doctor";
 describe("doctorCommand", () => {
   let dir: string;
   let printed: string[];
+  let logSpy: MockInstance;
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "vex-doctor-cmd-"));
     printed = [];
     vi.stubEnv("CONVEX_DEPLOYMENT", undefined);
-    vi.spyOn(console, "log").mockImplementation((line: string) => printed.push(line));
-    vi.spyOn(console, "error").mockImplementation((line: string) => printed.push(line));
+    logSpy = vi.spyOn(console, "log").mockImplementation((line: string) => printed.push(line));
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    logSpy.mockRestore();
     vi.unstubAllEnvs();
     rmSync(dir, { recursive: true, force: true });
   });

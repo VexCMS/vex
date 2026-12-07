@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { deployToProduction } = vi.hoisted(() => ({ deployToProduction: vi.fn(() => true) }));
 const { recordTelemetryEvent } = vi.hoisted(() => ({ recordTelemetryEvent: vi.fn(async () => {}) }));
@@ -82,7 +82,4 @@ describe("deployCommand", () => {
     envSpy.mockRestore();
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
 });

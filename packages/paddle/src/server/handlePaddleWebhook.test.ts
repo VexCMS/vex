@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import { handlePaddleWebhook } from "./handlePaddleWebhook";
 
@@ -25,6 +26,7 @@ describe("handlePaddleWebhook", () => {
   });
 
   it("answers 500 without calling onEvent when the signature doesn't match", async () => {
+    expectConsole("error", "paddle webhook: signature verification failed");
     const onEvent = vi.fn(async () => {});
     const response = await handlePaddleWebhook({ onEvent, request: signedRequest({ key: "pdl_ntfset_wrong", rawBody: body }), secret });
     expect(response.status).toBe(500);
@@ -32,11 +34,13 @@ describe("handlePaddleWebhook", () => {
   });
 
   it("answers 500 when the secret isn't configured", async () => {
+    expectConsole("error", "paddle webhook: signature verification failed");
     const response = await handlePaddleWebhook({ onEvent: async () => {}, request: signedRequest({ key: secret, rawBody: body }), secret: undefined });
     expect(response.status).toBe(500);
   });
 
   it("answers 500 when onEvent throws, so Paddle retries", async () => {
+    expectConsole("error", "paddle webhook: db down");
     const response = await handlePaddleWebhook({
       onEvent: async () => {
         throw new Error("db down");
@@ -48,6 +52,7 @@ describe("handlePaddleWebhook", () => {
   });
 
   it("answers 500 for a request without a signature header", async () => {
+    expectConsole("error", "paddle webhook: missing signature header or empty body");
     const request = new Request("https://example.convex.site/paddle/webhook", { body, method: "POST" });
     const response = await handlePaddleWebhook({ onEvent: async () => {}, request, secret });
     expect(response.status).toBe(500);

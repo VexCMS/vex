@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { useLivePreviewServerUrl } from "./useLivePreviewServerUrl";
@@ -126,13 +126,16 @@ describe("useLivePreviewServerUrl", () => {
       resolveSecond = resolve;
     });
     rerender({ title: "second" });
+    await act(async () => {});
 
     // The in-flight window: still the previously resolved URL, never
     // `initialUrl`. Sampled across the whole gap — a single reading could miss
     // a one-render revert, which is exactly what the flash was.
     for (let sample = 0; sample < 10; sample += 1) {
       expect(result.current).toBe("/resolved-by-server?vexLivePreview=1");
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
     }
 
     resolveSecond?.("/resolved-again");

@@ -1,12 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { expectNoA11yViolations } from "../testing/a11y";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 
-function renderTabs() {
-  return render(
+async function renderTabs() {
+  const result = render(
     <Tabs defaultValue="content">
       <TabsList>
         <TabsTrigger value="content">Content</TabsTrigger>
@@ -16,11 +16,13 @@ function renderTabs() {
       <TabsContent value="history">History panel</TabsContent>
     </Tabs>,
   );
+  await act(async () => {});
+  return result;
 }
 
 describe("Tabs", () => {
   it("has no detectable accessibility violations", async () => {
-    const { container } = renderTabs();
+    const { container } = await renderTabs();
     await expectNoA11yViolations(container);
   });
 
@@ -31,31 +33,35 @@ describe("Tabs", () => {
   // is the other APG-sanctioned model but isn't this primitive's default.)
   it("moves focus with ArrowRight/ArrowLeft and activates the focused tab with Enter", async () => {
     const user = userEvent.setup();
-    renderTabs();
+    await renderTabs();
     const content = screen.getByRole("tab", { name: "Content" });
     const history = screen.getByRole("tab", { name: "Version history" });
-    content.focus();
+    act(() => content.focus());
 
     await user.keyboard("{ArrowRight}");
+    await act(async () => {});
     expect(history).toHaveFocus();
     expect(history).toHaveAttribute("aria-selected", "false");
 
     await user.keyboard("{Enter}");
+    await act(async () => {});
     expect(history).toHaveAttribute("aria-selected", "true");
     expect(content).toHaveAttribute("aria-selected", "false");
   });
 
   it("moves focus to the first/last tab with Home/End", async () => {
     const user = userEvent.setup();
-    renderTabs();
+    await renderTabs();
     const content = screen.getByRole("tab", { name: "Content" });
     const history = screen.getByRole("tab", { name: "Version history" });
-    history.focus();
+    act(() => history.focus());
 
     await user.keyboard("{Home}");
+    await act(async () => {});
     expect(content).toHaveFocus();
 
     await user.keyboard("{End}");
+    await act(async () => {});
     expect(history).toHaveFocus();
   });
 });

@@ -41,7 +41,7 @@ export const policies = defineCollection({
     slug: text<typeof TABLE_SLUG_POLICIES>({
       label: "Slug",
       required: true,
-      index: "by_slug",
+      index: { name: "by_slug", draftStatus: "both" },
       searchIndex: { name: "search_policies_slug", filterFields: [] },
       description: "URL-friendly policy path, e.g. terms.",
       validate: async ({ value, doc, vex }) => {

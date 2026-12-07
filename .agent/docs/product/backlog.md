@@ -140,32 +140,6 @@ to avoid. Needs a real design, not an increment.
 
 ---
 
-## Collapse pre-existing duplicate types
-
-**What.** Three pairs of exported types that describe the same shape under two
-names:
-
-- `VexMediaCreateMediaDocumentArgs` (`core/src/api/convex.ts:176`) vs
-  `CreateMediaDocumentClientArgs` (`core/src/media/api/types.ts:156`) —
-  identical 8 members
-- `FrameworkProps` vs `FrameworkComponents` — both `{ Image, Link }`
-- `DraggableContextValue` vs `DragHandleContextValue` — both
-  `{ dragHandleProps, isDragging }`
-
-**Why.** Two names for one concept forces every reader to prove they are the
-same thing, and lets them drift apart silently.
-
-**Lift.** Small — likely under an hour each, mechanical with `lsp rename`.
-
-**Why deferred.** All three predate the SEO spec and were found by a structural
-duplicate scan while auditing it. Kept out of that change deliberately to keep
-its diff reviewable.
-
-**Detail.** Found via a member-set scan over all 148 exported interfaces in
-`packages/*/src`; re-runnable if more are suspected.
-
----
-
 ## `CodePane` as a sync, pre-highlighted component (async Server Component inside a live-reactive Client tree)
 
 **What.** `apps/www/src/components/CodePane.tsx` is a deliberately-async Server
@@ -2248,3 +2222,32 @@ for users.
 this when the package becomes a component for users.
 
 **Detail.** The current design is in `.agent/docs/specs/2026-12-01-paddle-founding-checkout/spec.md`.
+
+---
+
+## Paid-tier feature pool and pricing governance (business plan §7)
+
+**What.** The brainstormed paid-feature candidates — editorial review workflow,
+comments/annotations on documents and fields, translation workflow (agent-assisted), visual
+revision diff, A/B content experiments (Pro); client reports, site templates/cloning,
+centralized cross-site management, client review portal (Agency); SSO/SCIM/audit (Enterprise) —
+plus the pricing decisions deliberately left open: which candidate anchors each price step,
+whether the planned mid-step holds at comp-check time, and the per-feature add-on-vs-base-price
+call.
+
+**Why.** Price steps land only at major releases and must be justified by demonstrably wanted
+features (roadmap votes, telemetry use); this pool keeps candidates visible without committing
+any. Each candidate must pass the buyer-sentence test before entering a tier: a feature that
+doesn't strengthen its tier's one-sentence value proposition ships free, for distribution,
+instead.
+
+**Lift.** N/A — a pointer entry; each candidate needs its own spec when promoted.
+
+**Blockers.** Pro's first release and the plugin launch precede all of them; the Agency
+candidates additionally wait on the first three agency quotes.
+
+**Why deferred.** None is assessed; brainstorm-grade by design. Logged so the business plan's
+feature pool has a product-side pointer.
+
+**Detail.** Business plan §7 "Price steps and the feature pool" and the decision log's D15
+series (git-ignored, `.agent/docs/business/plan/`).

@@ -576,6 +576,9 @@ importers:
       '@vexcms/cli':
         specifier: workspace:*
         version: link:../../packages/cli
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 4.1.12(vitest@4.1.12)
@@ -772,6 +775,9 @@ importers:
       '@vexcms/telemetry':
         specifier: workspace:*
         version: link:../../packages/telemetry
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 4.1.12(vitest@4.1.12)
@@ -850,6 +856,9 @@ importers:
       '@vexcms/core':
         specifier: workspace:*
         version: link:../core
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -896,6 +905,9 @@ importers:
       '@vexcms/telemetry':
         specifier: workspace:*
         version: link:../telemetry
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -933,6 +945,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.18
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1003,6 +1018,9 @@ importers:
       '@vexcms/telemetry':
         specifier: workspace:*
         version: link:../telemetry
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       tsup:
         specifier: 'catalog:'
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.32)(typescript@6.0.3)(yaml@2.9.1)
@@ -1024,6 +1042,9 @@ importers:
       '@vexcms/core':
         specifier: workspace:*
         version: link:../core
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1079,6 +1100,9 @@ importers:
       '@vexcms/telemetry':
         specifier: workspace:*
         version: link:../telemetry
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1134,6 +1158,9 @@ importers:
       '@vexcms/core':
         specifier: workspace:*
         version: link:../core
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1261,6 +1288,9 @@ importers:
       '@vexcms/file-storage-convex':
         specifier: workspace:*
         version: link:../file-storage-convex
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1346,6 +1376,9 @@ importers:
       '@vexcms/react':
         specifier: workspace:*
         version: link:../react
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1379,12 +1412,33 @@ importers:
       '@vexcms/core':
         specifier: workspace:*
         version: link:../core
+      '@vexcms/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@vexcms/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       tsup:
         specifier: 'catalog:'
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.32)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/test-utils:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 20.19.43
+      '@vexcms/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      jsdom:
+        specifier: 'catalog:'
+        version: 26.1.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -9291,6 +9345,7 @@ packages:
 
   tldts-core@7.4.20:
     resolution: {integrity: sha512-C630TWXZCZmLq0F2bW4QqwnaaxCQ/svpAqvJwnC4JvgEM5ohhBnGsEzTLSOXcN+xjz+kEaHS5uoWIw2klnqd0A==}
+    deprecated: Partial release, see https://github.com/remusao/tldts/issues/2735. Use >=7.4.22.
 
   tldts-icann@7.4.19:
     resolution: {integrity: sha512-lnGUR5BZm5UpNDYMBFGAr9pxS2RTUr/euXuJ9o1irR+zKhsBAFUn7quHoZt8UP/eIwykp4ye5f56bCjMBytbTg==}

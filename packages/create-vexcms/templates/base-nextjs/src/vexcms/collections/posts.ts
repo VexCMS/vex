@@ -100,7 +100,7 @@ export const posts = defineCollection({
       label: "Slug",
       required: true,
       description: "URL path, e.g. hello-world. Unique among published posts.",
-      index: "by_slug",
+      index: { name: "by_slug", draftStatus: "both" },
       searchIndex: { name: "search_posts_slug", filterFields: [] },
       // There is no `unique: true`; uniqueness is a server-side check in `validate`.
       validate: async ({ value, doc, vex }) => {

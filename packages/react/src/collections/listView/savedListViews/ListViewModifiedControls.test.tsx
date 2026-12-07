@@ -1,5 +1,5 @@
 import { createElement, useSyncExternalStore, type ReactNode } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineAccess, defineCollection, defineConfig, text, VIEW_ACTIONS, type VexStoredView } from "@vexcms/core";
 import type * as ConvexReactModule from "convex/react";
@@ -170,8 +170,8 @@ function buildBaselineUrlState(overrides: {
   };
 }
 
-function renderControls(props: Partial<ListViewModifiedControlsProps> & { urlState: ListViewModifiedControlsProps["urlState"] }, role: string) {
-  return render(
+async function renderControls(props: Partial<ListViewModifiedControlsProps> & { urlState: ListViewModifiedControlsProps["urlState"] }, role: string) {
+  const result = render(
     createElement(ListViewModifiedControls, {
       collection: "posts" as never,
       defaultPageSize: 10,
@@ -185,6 +185,8 @@ function renderControls(props: Partial<ListViewModifiedControlsProps> & { urlSta
     }),
     { wrapper: Providers(role) },
   );
+  await act(async () => {});
+  return result;
 }
 
 beforeEach(() => {
@@ -197,8 +199,8 @@ afterEach(() => {
 });
 
 describe("ListViewModifiedControls", () => {
-  it("renders nothing when no view param is present and state matches the default view exactly", () => {
-    renderControls(
+  it("renders nothing when no view param is present and state matches the default view exactly", async () => {
+    await renderControls(
       {
         urlState: buildBaselineUrlState({ view: undefined }),
         columns: ["title", "updatedAt"],
@@ -208,13 +210,13 @@ describe("ListViewModifiedControls", () => {
     expect(screen.queryByText(/Modified:/)).not.toBeInTheDocument();
   });
 
-  it("shows Modified when state diverges from the default view while \"All\" is active — the default is a real, diffable view", () => {
-    renderControls({ urlState: buildModifiedUrlState({ view: undefined }) }, "canUpdate");
+  it("shows Modified when state diverges from the default view while \"All\" is active — the default is a real, diffable view", async () => {
+    await renderControls({ urlState: buildModifiedUrlState({ view: undefined }) }, "canUpdate");
     expect(screen.getByText(/Modified:/)).toBeInTheDocument();
   });
 
 
-  it("renders nothing when the active view matches the current state exactly", () => {
+  it("renders nothing when the active view matches the current state exactly", async () => {
     saveLocalSavedListView({
       basePath: "/admin",
       project,
@@ -228,55 +230,55 @@ describe("ListViewModifiedControls", () => {
     // `loc1` never declared explicit `columns`, so its resolved
     // column order is the collection's own default
     // declaration order — `title` then the auto-injected `updatedAt`.
-    renderControls(
+    await renderControls(
       { urlState, columns: ["title", "updatedAt"] },
       "canUpdate",
     );
     expect(screen.queryByText(/Modified:/)).not.toBeInTheDocument();
   });
 
-  it("a local view saves in place — no fallback dialog opens", () => {
+  it("a local view saves in place — no fallback dialog opens", async () => {
     saveLocalSavedListView({ basePath: "/admin", project, collection: "posts", view: { viewId: "loc1", name: "Local", state: {} } });
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc1" }) });
-    renderControls({ urlState }, "canUpdate");
+    await renderControls({ urlState }, "canUpdate");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("a shared view WITH updateView saves in place — no fallback dialog opens", () => {
+  it("a shared view WITH updateView saves in place — no fallback dialog opens", async () => {
     sharedViewRows = [{ viewId: "shr1", name: "Shared", state: {}, collection: "posts", createdBy: "u1" }];
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "shared", viewId: "shr1" }) });
-    renderControls({ urlState }, "canUpdate");
+    await renderControls({ urlState }, "canUpdate");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("a shared view WITHOUT updateView opens the fallback dialog, pre-filled as a new local copy", () => {
+  it("a shared view WITHOUT updateView opens the fallback dialog, pre-filled as a new local copy", async () => {
     sharedViewRows = [{ viewId: "shr1", name: "Shared", state: {}, collection: "posts", createdBy: "u1" }];
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "shared", viewId: "shr1" }) });
-    renderControls({ urlState }, "cannotUpdate");
+    await renderControls({ urlState }, "cannotUpdate");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByLabelText("Name")).toHaveValue("Shared (copy)");
   });
 
-  it("a config (preset) view ALWAYS opens the fallback dialog — never updatable in place", () => {
+  it("a config (preset) view ALWAYS opens the fallback dialog — never updatable in place", async () => {
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "config", viewId: "cfg1" }) });
-    renderControls({ urlState }, "canUpdate");
+    await renderControls({ urlState }, "canUpdate");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByLabelText("Name")).toHaveValue("Config View (copy)");
   });
 
-  it("the default (\"All\") view ALWAYS opens the fallback dialog — never updatable in place", () => {
+  it("the default (\"All\") view ALWAYS opens the fallback dialog — never updatable in place", async () => {
     const urlState = buildModifiedUrlState({ view: undefined });
-    renderControls({ urlState }, "canUpdate");
+    await renderControls({ urlState }, "canUpdate");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByLabelText("Name")).toHaveValue("All (copy)");
   });
 
-  it("Reset reapplies the active view's own saved fields, including columns via onColumnsChange", () => {
+  it("Reset reapplies the active view's own saved fields, including columns via onColumnsChange", async () => {
     saveLocalSavedListView({
       basePath: "/admin",
       project,
@@ -285,7 +287,7 @@ describe("ListViewModifiedControls", () => {
     });
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc1" }) });
     const onColumnsChange = vi.fn();
-    renderControls({ urlState, onColumnsChange, columns: [] }, "canUpdate");
+    await renderControls({ urlState, onColumnsChange, columns: [] }, "canUpdate");
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(urlState.setSort).toHaveBeenCalledWith({ field: "_creationTime", order: "asc" });
     // `loc1` declared no explicit `columns` — resolves to the collection's
@@ -299,12 +301,12 @@ describe("ListViewModifiedControls", () => {
   // hydrates) is replaced by the real saved view, comparing the URL's own
   // (real) values against the placeholder's empty where/sort/search used
   // to falsely show "Modified: …" until hydration completed.
-  it("a cold-loaded local view (cookie-index placeholder only, no real data yet) never shows Modified, even though the URL carries a real filter", () => {
+  it("a cold-loaded local view (cookie-index placeholder only, no real data yet) never shows Modified, even though the URL carries a real filter", async () => {
     const urlState = buildBaselineUrlState({
       view: encodeViewUrlValue({ source: "local", viewId: "loc-placeholder" }),
       filter: { field: "title", op: "eq", value: "published" },
     });
-    renderControls(
+    await renderControls(
       { urlState, initialLocalIndex: [{ viewId: "loc-placeholder", name: "Published" }] },
       "canUpdate",
     );
@@ -315,7 +317,7 @@ describe("ListViewModifiedControls", () => {
   // (not a placeholder), a genuine divergence from its saved state must
   // still show Modified — the placeholder fix must not blanket-suppress
   // every local view.
-  it("a REAL (hydrated) local view that genuinely diverges from its saved filter still shows Modified", () => {
+  it("a REAL (hydrated) local view that genuinely diverges from its saved filter still shows Modified", async () => {
     saveLocalSavedListView({
       basePath: "/admin",
       project,
@@ -326,7 +328,7 @@ describe("ListViewModifiedControls", () => {
       view: encodeViewUrlValue({ source: "local", viewId: "loc1" }),
       filter: { field: "title", op: "eq", value: "different-value" },
     });
-    renderControls({ urlState }, "canUpdate");
+    await renderControls({ urlState }, "canUpdate");
     expect(screen.getByText(/Modified:/)).toBeInTheDocument();
   });
 
@@ -340,7 +342,7 @@ describe("ListViewModifiedControls", () => {
   it("Save on a local view clears Modified once the save lands", async () => {
     saveLocalSavedListView({ basePath: "/admin", project, collection: "posts", view: { viewId: "loc1", name: "Local", state: {} } });
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc1" }) });
-    renderControls(
+    await renderControls(
       { urlState, columns: ["title", "updatedAt"] },
       "canUpdate",
     );
@@ -353,7 +355,7 @@ describe("ListViewModifiedControls", () => {
   it("Save on a shared view (with updateView) clears Modified once the save lands", async () => {
     sharedViewRows = [{ viewId: "shr1", name: "Shared", state: {}, collection: "posts", createdBy: "u1" }];
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "shared", viewId: "shr1" }) });
-    renderControls(
+    await renderControls(
       { urlState, columns: ["title", "updatedAt"] },
       "canUpdate",
     );
@@ -365,7 +367,7 @@ describe("ListViewModifiedControls", () => {
 
   it("the preset-fallback-to-new-local save (config view, no updateView in place) clears Modified once the new local view is active", async () => {
     const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "config", viewId: "cfg1" }) });
-    const { rerender } = renderControls(
+    const { rerender } = await renderControls(
       { urlState, columns: ["title", "updatedAt"] },
       "canUpdate",
     );
@@ -397,6 +399,7 @@ describe("ListViewModifiedControls", () => {
         urlState: { ...buildBaselineUrlState({ view: newViewEncoded }) },
       }),
     );
+    await act(async () => {});
   });
 
   // Clicking "Clear all" on a view with its own saved
@@ -407,7 +410,7 @@ describe("ListViewModifiedControls", () => {
   // via `filter: null` — the explicit clear sentinel, distinct from
   // `undefined` (absent/inherit).
   describe("Clear all filter — explicit clear sentinel", () => {
-    it("shows Modified once the user clears a view's own saved filter", () => {
+    it("shows Modified once the user clears a view's own saved filter", async () => {
       saveLocalSavedListView({
         basePath: "/admin",
         project,
@@ -418,11 +421,11 @@ describe("ListViewModifiedControls", () => {
         ...buildBaselineUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-filter" }) }),
         filter: null,
       };
-      renderControls({ urlState }, "canUpdate");
+      await renderControls({ urlState }, "canUpdate");
       expect(screen.getByText(/Modified:/)).toBeInTheDocument();
     });
 
-    it("Reset restores the view's own saved filter after a clear", () => {
+    it("Reset restores the view's own saved filter after a clear", async () => {
       saveLocalSavedListView({
         basePath: "/admin",
         project,
@@ -433,7 +436,7 @@ describe("ListViewModifiedControls", () => {
         ...buildBaselineUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-filter2" }) }),
         filter: null,
       };
-      renderControls({ urlState }, "canUpdate");
+      await renderControls({ urlState }, "canUpdate");
       fireEvent.click(screen.getByRole("button", { name: "Reset" }));
       expect(urlState.setFilter).toHaveBeenCalledWith({ field: "title", op: "eq", value: "saved" });
     });
@@ -449,7 +452,7 @@ describe("ListViewModifiedControls", () => {
         ...buildBaselineUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-filter3" }) }),
         filter: null,
       };
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"] },
         "canUpdate",
       );
@@ -477,7 +480,7 @@ describe("ListViewModifiedControls", () => {
         ...buildBaselineUrlState({ view: encodeViewUrlValue({ source: "shared", viewId: "shr-filter" }) }),
         filter: null,
       };
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"] },
         "canUpdate",
       );
@@ -494,7 +497,7 @@ describe("ListViewModifiedControls", () => {
   // into a view that never had one when the user explicitly resized the peek while on it
   // (`peekWidthTouched`); Reset only restores a width for a view that has one.
   describe("peekWidth Save/Reset rules", () => {
-    it("Save persists a NEW width for a view that already had its own saved width (standard modified-state save)", () => {
+    it("Save persists a NEW width for a view that already had its own saved width (standard modified-state save)", async () => {
       saveLocalSavedListView({
         basePath: "/admin",
         project,
@@ -502,7 +505,7 @@ describe("ListViewModifiedControls", () => {
         view: { viewId: "loc-width1", name: "Width Local", state: { peekWidth: 520 } },
       });
       const urlState = buildBaselineUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-width1" }) });
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"], peekWidth: 600, peekWidthTouched: true },
         "canUpdate",
       );
@@ -515,7 +518,7 @@ describe("ListViewModifiedControls", () => {
       expect(saved?.state.peekWidth).toBe(600);
     });
 
-    it("Save does NOT start saving a peekWidth into a view with no saved width when the user never touched it on this view", () => {
+    it("Save does NOT start saving a peekWidth into a view with no saved width when the user never touched it on this view", async () => {
       saveLocalSavedListView({
         basePath: "/admin",
         project,
@@ -523,7 +526,7 @@ describe("ListViewModifiedControls", () => {
         view: { viewId: "loc-width2", name: "No Width Local", state: { sort: { field: "_creationTime", order: "asc" } } },
       });
       const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-width2" }) });
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"], peekWidth: 600, peekWidthTouched: false },
         "canUpdate",
       );
@@ -538,7 +541,7 @@ describe("ListViewModifiedControls", () => {
       expect(saved?.state.peekWidth).toBeUndefined();
     });
 
-    it("Save DOES start saving a peekWidth into a view with no saved width once the user explicitly resized the peek while on it", () => {
+    it("Save DOES start saving a peekWidth into a view with no saved width once the user explicitly resized the peek while on it", async () => {
       saveLocalSavedListView({
         basePath: "/admin",
         project,
@@ -546,7 +549,7 @@ describe("ListViewModifiedControls", () => {
         view: { viewId: "loc-width3", name: "No Width Local 2", state: { sort: { field: "_creationTime", order: "asc" } } },
       });
       const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-width3" }) });
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"], peekWidth: 600, peekWidthTouched: true },
         "canUpdate",
       );
@@ -563,7 +566,7 @@ describe("ListViewModifiedControls", () => {
         { viewId: "shr-width", name: "Shared No Width", state: {}, collection: "posts", createdBy: "u1" },
       ];
       const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "shared", viewId: "shr-width" }) });
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"], peekWidth: 444, peekWidthTouched: true },
         "canUpdate",
       );
@@ -571,7 +574,7 @@ describe("ListViewModifiedControls", () => {
       await waitFor(() => expect(sharedViewRows.find((v) => v.viewId === "shr-width")?.state.peekWidth).toBe(444));
     });
 
-    it("Reset restores a view's own saved width", () => {
+    it("Reset restores a view's own saved width", async () => {
       saveLocalSavedListView({
         basePath: "/admin",
         project,
@@ -580,7 +583,7 @@ describe("ListViewModifiedControls", () => {
       });
       const urlState = buildBaselineUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-width4" }) });
       const onPeekWidthChange = vi.fn();
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"], peekWidth: 600, peekWidthTouched: true, onPeekWidthChange },
         "canUpdate",
       );
@@ -588,7 +591,7 @@ describe("ListViewModifiedControls", () => {
       expect(onPeekWidthChange).toHaveBeenCalledWith(520, "view");
     });
 
-    it("Reset does not touch peekWidth at all for a view with no saved width of its own", () => {
+    it("Reset does not touch peekWidth at all for a view with no saved width of its own", async () => {
       saveLocalSavedListView({
         basePath: "/admin",
         project,
@@ -597,7 +600,7 @@ describe("ListViewModifiedControls", () => {
       });
       const urlState = buildModifiedUrlState({ view: encodeViewUrlValue({ source: "local", viewId: "loc-width5" }) });
       const onPeekWidthChange = vi.fn();
-      renderControls(
+      await renderControls(
         { urlState, columns: ["title", "updatedAt"], peekWidth: 600, peekWidthTouched: false, onPeekWidthChange },
         "canUpdate",
       );

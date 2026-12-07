@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
@@ -59,6 +59,7 @@ function Harness({ defaultTab }: { defaultTab?: "library" | "upload" }) {
 describe("MediaPicker", () => {
   it("returns to the Library tab when Upload's own Cancel is clicked, instead of doing nothing", async () => {
     render(<Harness defaultTab="upload" />);
+    await act(async () => {});
     expect(
       screen.getByText("Drop Files here, or click to choose"),
     ).toBeInTheDocument();
@@ -75,14 +76,16 @@ describe("MediaPicker", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows pluralized selection copy in the Library footer instead of the dead duplicate-branch ternary", () => {
+  it("shows pluralized selection copy in the Library footer instead of the dead duplicate-branch ternary", async () => {
     render(<Harness />);
+    await act(async () => {});
     expect(screen.getByText("0 items selected")).toBeInTheDocument();
   });
 
   it("passes the upload field's accept patterns to the grid's Type filter instead of letting it fall back to the generic categories", async () => {
     const user = userEvent.setup();
     render(<Harness />);
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "Type" }));
     await screen.findByRole("menu");

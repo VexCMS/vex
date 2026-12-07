@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { expectConsole } from '@vexcms/test-utils/consoleGuard';
 import path from 'path';
 
 /**
@@ -43,6 +44,7 @@ describe('template env.mjs (Convex-runtime skip, decision D3)', () => {
   });
 
   it('throws when CONVEX_CLOUD_URL is unset and NEXT_PUBLIC_* is unset', async () => {
+    expectConsole('error', '❌ Invalid environment variables:');
     for (const key of ENV_KEYS) delete process.env[key];
     process.env.BETTER_AUTH_SECRET = 'secret';
 
