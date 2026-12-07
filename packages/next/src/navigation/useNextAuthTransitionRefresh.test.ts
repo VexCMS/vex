@@ -18,7 +18,6 @@ function useTestHarness() {
 
 afterEach(() => {
   refreshMock.mockClear();
-  vi.restoreAllMocks();
 });
 
 describe("useNextAuthTransitionRefresh", () => {

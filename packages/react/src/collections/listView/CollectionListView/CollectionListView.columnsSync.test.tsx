@@ -92,7 +92,9 @@ const collection = defineCollection({
   },
 });
 
-const testConfig = { collections: [collection] } as unknown as Parameters<typeof VexConfigProvider>[0]["config"];
+const testConfig = { collections: [collection], basePath: "/admin" } as unknown as Parameters<
+  typeof VexConfigProvider
+>[0]["config"];
 
 function wrapper(searchParams: string) {
   return function Wrapper({ children }: { children: ReactNode }) {

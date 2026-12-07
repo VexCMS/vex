@@ -92,10 +92,8 @@ function renderWithFailingCreate() {
 
 describe("MediaUploadForm — createMediaDoc rejection shows exactly one toast", () => {
   afterEach(() => {
-    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
-
   it("shows exactly one error toast when the create mutation rejects", async () => {
     vi.stubGlobal(
       "fetch",
@@ -111,5 +109,6 @@ describe("MediaUploadForm — createMediaDoc rejection shows exactly one toast",
     expect(toastErrorSpy).toHaveBeenCalledTimes(1);
     expect(toastErrorSpy).toHaveBeenCalledWith("Upload failed", expect.anything());
     expect(onComplete).not.toHaveBeenCalled();
+    toastErrorSpy.mockRestore();
   });
 });

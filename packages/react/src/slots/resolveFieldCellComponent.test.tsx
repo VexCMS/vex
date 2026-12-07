@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import {
   defineCollection,
@@ -9,6 +9,7 @@ import {
   type DataFieldType,
 } from "@vexcms/core";
 import type { ReactHKT } from "../adapter";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { resolveFieldCellComponent } from "./resolveFieldCellComponent";
 import { renderWithVexProviders } from "../testing/harness/accessFixtures";
 
@@ -70,7 +71,7 @@ describe("resolveFieldCellComponent", () => {
   });
 
   it("falls back to the previous stage when a cell override throws, with an inline error naming it", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     const Component = resolveFieldCellComponent({
       fieldType: "text",
       rootOverrides: undefined,
@@ -87,6 +88,5 @@ describe("resolveFieldCellComponent", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("acme.cellThrows");
     expect(alert).toHaveTextContent("boom");
-    spy.mockRestore();
   });
 });

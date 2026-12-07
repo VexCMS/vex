@@ -142,6 +142,17 @@ function warnMissingDraftStatusIndex(props: { collection: string; indexName: str
 const warnedFilteredDraftStatusIndex = new Set<string>();
 
 /**
+ * Clears both once-per-(collection, index) warning sets, so each test sees
+ * its own first warning regardless of run order. Test-only — never
+ * re-exported from the package entry points.
+ * @internal
+ */
+export function _resetStatusQueryWarningsForTests(): void {
+  warnedMissingDraftStatusIndex.clear();
+  warnedFilteredDraftStatusIndex.clear();
+}
+
+/**
  * Warns once per (collection, index) pair that a `drafts: true` read fell
  * back to `.filter()` because the winning index declares `draftStatus:
  * true` — only its `vex_status`-prefixed physical form exists, so this read

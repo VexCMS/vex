@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from "react";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
@@ -234,59 +234,66 @@ afterEach(() => {
 // Both sides now go through core's `resolveListViewQueryState` — these tests prove
 // `CollectionListView`'s real wiring produces exactly what `NextAdminPage` would.
 describe("CollectionListView — server parity (layout-stability.md)", () => {
-  it("default (no sort param) falls back to the collection's own defaultView.sort on BOTH sides — the reported bug", () => {
+  it("default (no sort param) falls back to the collection's own defaultView.sort on BOTH sides — the reported bug", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), { wrapper: wrapper("") });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "" });
     expect(expected.args).toMatchObject({ sort: { field: "_creationTime", order: "desc" } });
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("q switches both sides to search mode with the default searchField", () => {
+  it("q switches both sides to search mode with the default searchField", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), { wrapper: wrapper("?q=hello") });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "?q=hello" });
     expect(expected.fn).toBe(vexConvexApi.search);
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("q+qf honors an explicit searchField on both sides", () => {
+  it("q+qf honors an explicit searchField on both sides", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?q=hello&qf=slug"),
     });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "?q=hello&qf=slug" });
     expect(expected.args).toMatchObject({ searchField: "slug" });
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("sort flows straight into both sides' findPaginated args", () => {
+  it("sort flows straight into both sides' findPaginated args", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?sort=title.asc"),
     });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "?sort=title.asc" });
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("filter decodes to the same where shape on both sides", () => {
+  it("filter decodes to the same where shape on both sides", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?filter=(featured.eq.true)"),
     });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "?filter=(featured.eq.true)" });
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("a preset (config) view's hidden filter composes identically on both sides", () => {
+  it("a preset (config) view's hidden filter composes identically on both sides", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?view=config:cfg1"),
     });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "?view=config:cfg1", configView: collection.admin.views[0] });
     expect(expected.args).toMatchObject({ where: { field: "featured", op: "eq", value: true } });
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("an unmodified shared-view link uses the view's own saved sort/pageSize on both sides", () => {
+  it("an unmodified shared-view link uses the view's own saved sort/pageSize on both sides", async () => {
     render(
       createElement(CollectionListView, { collection: "parity_posts" }),
       { wrapper: wrapper("?view=shared:shared1") },
     );
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "?view=shared:shared1", sharedView: sharedViewFixture });
     expect(expected.args).toMatchObject({
       sort: { field: "title", order: "desc" },
@@ -295,24 +302,27 @@ describe("CollectionListView — server parity (layout-stability.md)", () => {
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("a local view's full URL state is used as-is on both sides — no server-side view to look up", () => {
+  it("a local view's full URL state is used as-is on both sides — no server-side view to look up", async () => {
     const searchParams = "?view=local:loc1&sort=title.desc&filter=(featured.eq.true)";
     render(createElement(CollectionListView, { collection: "parity_posts" }), { wrapper: wrapper(searchParams) });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams });
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("size changes paginationOpts.numItems on both sides (serverPageSize is 3, below the requested size)", () => {
+  it("size changes paginationOpts.numItems on both sides (serverPageSize is 3, below the requested size)", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), { wrapper: wrapper("?size=25") });
+    await act(async () => {});
     const expected = expectedServerArgs({ searchParams: "?size=25" });
     expect(expected.args).toMatchObject({ paginationOpts: { numItems: 25 } });
     expect(clientArgs(expected.fn)).toContainEqual(expected.args);
   });
 
-  it("cols flows into resolved.columns identically on both sides — the server's own prerender order", () => {
+  it("cols flows into resolved.columns identically on both sides — the server's own prerender order", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?cols=featured,title,slug"),
     });
+    await act(async () => {});
     const params = parseListViewUrlState({
       searchParams: new URLSearchParams("?cols=featured,title,slug"),
       collection,
@@ -340,10 +350,11 @@ describe("CollectionListView — server parity (layout-stability.md)", () => {
     expect(headers).not.toContain("updatedAt");
   });
 
-  it("cols narrows the visible columns identically on BOTH sides' very FIRST render — no hidden-columns flash", () => {
+  it("cols narrows the visible columns identically on BOTH sides' very FIRST render — no hidden-columns flash", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?cols=title"),
     });
+    await act(async () => {});
     const params = parseListViewUrlState({ searchParams: new URLSearchParams("?cols=title"), collection });
     const expected = resolveListViewQueryState({ collection, params });
     // `cols=title` names exactly one field — every other field completes
@@ -361,10 +372,11 @@ describe("CollectionListView — server parity (layout-stability.md)", () => {
     expect(headers).toContain("title");
   });
 
-  it("a config view with no explicit columns falls back to the collection's full default identically on the FIRST render — the config-view SSR-parity source", () => {
+  it("a config view with no explicit columns falls back to the collection's full default identically on the FIRST render — the config-view SSR-parity source", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?view=config:cfg1"),
     });
+    await act(async () => {});
     const expected = resolveListViewQueryState({
       collection,
       params: parseListViewUrlState({ searchParams: new URLSearchParams("?view=config:cfg1"), collection }),
@@ -379,10 +391,11 @@ describe("CollectionListView — server parity (layout-stability.md)", () => {
     }
   });
 
-  it("cols' width/pinned overrides resolve identically on BOTH sides and render into the DOM on the client's very FIRST render", () => {
+  it("cols' width/pinned overrides resolve identically on BOTH sides and render into the DOM on the client's very FIRST render", async () => {
     render(createElement(CollectionListView, { collection: "parity_posts" }), {
       wrapper: wrapper("?cols=title:w300:pl,slug,featured"),
     });
+    await act(async () => {});
     const params = parseListViewUrlState({
       searchParams: new URLSearchParams("?cols=title:w300:pl,slug,featured"),
       collection,
@@ -413,10 +426,11 @@ describe("CollectionListView — server parity (layout-stability.md)", () => {
     expect(titleHeader!.style.left).toBe("48px");
   });
 
-  it("a versioned collection's cols can resize vex_status directly, same as any real field, and it renders into the DOM on the client's very FIRST render (resizing it used to silently snap back since it had no ColumnEntry to persist against)", () => {
+  it("a versioned collection's cols can resize vex_status directly, same as any real field, and it renders into the DOM on the client's very FIRST render (resizing it used to silently snap back since it had no ColumnEntry to persist against)", async () => {
     render(createElement(CollectionListView, { collection: "parity_versioned_posts" }), {
       wrapper: wrapper("?cols=vex_status:w220,title"),
     });
+    await act(async () => {});
     const params = parseListViewUrlState({
       searchParams: new URLSearchParams("?cols=vex_status:w220,title"),
       collection: versionedCollection,
@@ -432,28 +446,31 @@ describe("CollectionListView — server parity (layout-stability.md)", () => {
     expect(statusHeader!.style.width).toBe("220px");
   });
 
-  it("a versioned collection's cols can pin vex_status right, same as any real field (used to be un-pinnable entirely)", () => {
+  it("a versioned collection's cols can pin vex_status right, same as any real field (used to be un-pinnable entirely)", async () => {
     render(createElement(CollectionListView, { collection: "parity_versioned_posts" }), {
       wrapper: wrapper("?cols=title,vex_status:pr"),
     });
+    await act(async () => {});
     const statusHeader = Array.from(document.querySelectorAll("th")).find((h) => h.textContent === "Status");
     expect(statusHeader).toBeDefined();
     expect(statusHeader!.className).toContain("sticky");
     expect(statusHeader!.style.right).not.toBe("");
   });
 
-  it("a versioned collection's cols can hide vex_status, same as any real field (now hideable — used to be hardcoded always-visible)", () => {
+  it("a versioned collection's cols can hide vex_status, same as any real field (now hideable — used to be hardcoded always-visible)", async () => {
     render(createElement(CollectionListView, { collection: "parity_versioned_posts" }), {
       wrapper: wrapper("?cols=title,vex_status:h"),
     });
+    await act(async () => {});
     const statusHeader = Array.from(document.querySelectorAll("th")).find((h) => h.textContent === "Status");
     expect(statusHeader).toBeUndefined();
   });
 
-  it("a versioned collection with no cols at all still shows vex_status FIRST and visible — preserves today's default for every existing view", () => {
+  it("a versioned collection with no cols at all still shows vex_status FIRST and visible — preserves today's default for every existing view", async () => {
     render(createElement(CollectionListView, { collection: "parity_versioned_posts" }), {
       wrapper: wrapper(""),
     });
+    await act(async () => {});
     const headers = Array.from(document.querySelectorAll("th")).map((h) => h.textContent);
     const statusIndex = headers.indexOf("Status");
     const titleIndex = headers.indexOf("title");

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import type { JsonEditorProps } from "./JsonEditor";
 import { JsonEditor } from "./JsonEditor";
 
@@ -20,7 +20,7 @@ vi.mock("./JsonEditorView", () => ({
 }));
 
 describe("JsonEditor", () => {
-  it("shows the Suspense fallback textarea synchronously before the lazy-loaded CodeMirror view resolves", () => {
+  it("shows the Suspense fallback textarea synchronously before the lazy-loaded CodeMirror view resolves", async () => {
     const { container } = render(
       <JsonEditor id="settings" value={JSON.stringify({ a: 1 }, null, 2)} onChange={() => {}} aria-required />,
     );
@@ -37,5 +37,10 @@ describe("JsonEditor", () => {
     // The fallback is the control assistive tech sees until the chunk loads;
     // without this a required JSON field read as optional on a slow load.
     expect(fallback).toHaveAttribute("aria-required", "true");
+
+    // Drains the dynamic import's resolution before the test ends, so the
+    // lazy component's "suspended resource finished loading" commit lands
+    // inside this test's own act scope instead of leaking into the next one.
+    await act(async () => {});
   });
 });

@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { pickConvexQueryIndex } from "./pickConvexQueryIndex";
 import type { ConvexQueryIndexRangeFn } from "./convexTypes";
 
@@ -55,7 +56,7 @@ describe("pickConvexQueryIndex — same name merges ranges", () => {
 
 describe("pickConvexQueryIndex — different name: caller wins and warns once", () => {
   it("gives the slot to the caller's index and warns exactly once for the same pair", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expectConsole("warn", /by_status.*by_slug/, { times: 1 });
     const accessIndex = {
       name: "by_status",
        
@@ -72,15 +73,10 @@ describe("pickConvexQueryIndex — different name: caller wins and warns once", 
 
     expect(first).toEqual(callerIndex);
     expect(second).toEqual(callerIndex);
-    expect(warnSpy).toHaveBeenCalledTimes(1);
-    const [message] = warnSpy.mock.calls[0] as [string];
-    expect(message).toContain("by_status");
-    expect(message).toContain("by_slug");
-    warnSpy.mockRestore();
   });
 
   it("warns independently for a different displaced pair", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expectConsole("warn", /./, { times: 2 });
 
     pickConvexQueryIndex({
       accessIndex: {
@@ -106,10 +102,8 @@ describe("pickConvexQueryIndex — different name: caller wins and warns once", 
         range: (q: any) => q.eq("priority", "high"),
       },
     });
-
-    expect(warnSpy).toHaveBeenCalledTimes(2);
-    warnSpy.mockRestore();
   });
+
 });
 
 describe("pickConvexQueryIndex — no access index: caller passthrough", () => {
@@ -179,7 +173,7 @@ describe("pickConvexQueryIndex — signals indexAlreadyApplied correctly for fin
   });
 
   it("different name: the caller's index wins, so the access index was NEVER applied to the query", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expectConsole("warn", /idx_access_only.*idx_caller_only/);
     const accessIndex = {
       name: "idx_access_only",
       range: (q: Parameters<ConvexQueryIndexRangeFn>[0]) => q.eq("status", "published"),
@@ -190,7 +184,6 @@ describe("pickConvexQueryIndex — signals indexAlreadyApplied correctly for fin
     };
     const resolvedIndex = pickConvexQueryIndex({ accessIndex, callerIndex });
     expect(accessIndex !== undefined && resolvedIndex?.name === accessIndex.name).toBe(false);
-    warnSpy.mockRestore();
   });
 
 });

@@ -1,7 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ComponentOverrideInput } from "@vexcms/core";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import type { ReactHKT } from "../adapter";
 import { DocumentEditActionsMenu } from "./DocumentEditActionsMenu";
 import { EditActionsMenuItem } from "./EditActionsMenuItem";
@@ -110,7 +111,7 @@ describe("DocumentEditActionsMenu", () => {
   });
 
   it("a throwing item shows an inline error naming it, other items still render", async () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     renderWithVexProviders(
       <DocumentEditActionsMenu<Probe>
         root={undefined}
@@ -132,6 +133,5 @@ describe("DocumentEditActionsMenu", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("acme.throws");
     expect(alert).toHaveTextContent("boom");
-    spy.mockRestore();
   });
 });

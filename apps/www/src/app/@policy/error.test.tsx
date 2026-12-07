@@ -1,6 +1,8 @@
 import { render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest"
 
+import { expectConsole } from "@vexcms/test-utils/consoleGuard"
+
 import PolicyModalError from "./error"
 
 describe("PolicyModalError", () => {
@@ -14,15 +16,14 @@ describe("PolicyModalError", () => {
       configurable: true,
       value: { ...originalLocation, href: "http://localhost:3030/privacy", assign: assignSpy },
     })
-    vi.spyOn(console, "error").mockImplementation(() => undefined)
   })
 
   afterEach(() => {
     Object.defineProperty(window, "location", { configurable: true, value: originalLocation })
-    vi.restoreAllMocks()
   })
 
   it("renders nothing and fully loads the policy URL instead of the failed modal", () => {
+    expectConsole("error", /Convex unreachable/)
     const { container } = render(<PolicyModalError error={new Error("Convex unreachable")} />)
 
     expect(container.innerHTML).toBe("")

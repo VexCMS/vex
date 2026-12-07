@@ -1,6 +1,7 @@
 import { render, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { icons } from "lucide-react";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { Icon, IconComponentsProvider, IconNodeProvider, isIconName, type IconNodeMap } from "./Icon";
 
 describe("Icon", () => {
@@ -23,12 +24,10 @@ describe("Icon", () => {
   });
 
   it("renders nothing and warns once for an unknown name", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", /NotAnIcon/, { times: 1 });
     const { container, rerender } = render(<Icon name={"NotAnIcon" as never} />);
     expect(container.querySelector("svg")).toBeNull();
     rerender(<Icon name={"NotAnIcon" as never} />);
-    expect(warn).toHaveBeenCalledTimes(1);
-    warn.mockRestore();
   });
 
   it.each([

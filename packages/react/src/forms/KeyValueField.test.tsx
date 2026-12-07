@@ -82,69 +82,77 @@ describe("useKeyValueRows", () => {
     expect(result.current.rows.map((row) => row.key).sort()).toEqual(["alpha", "beta"]);
   });
 
-  it("adds a new empty-keyed row without touching the committed record yet", () => {
+  it("adds a new empty-keyed row without touching the committed record yet", async () => {
     const field = makeField({ alpha: 1 });
     const { result, rerender } = renderHook(() => useKeyValueRows({ field, createValue: () => 0 }));
     act(() => result.current.add());
     rerender();
+    await act(async () => {});
     expect(result.current.rows).toHaveLength(2);
     expect(field.value).toEqual({ alpha: 1 });
   });
 
-  it("commits a renamed row's key into the record", () => {
+  it("commits a renamed row's key into the record", async () => {
     const field = makeField({ alpha: 1 });
     const { result, rerender } = renderHook(() => useKeyValueRows({ field, createValue: () => 0 }));
     const rowId = result.current.rows[0]!.rowId;
     act(() => result.current.setKey(rowId, "renamed"));
     rerender();
+    await act(async () => {});
     expect(field.value).toEqual({ renamed: 1 });
   });
 
-  it("commits a changed value into the record", () => {
+  it("commits a changed value into the record", async () => {
     const field = makeField({ alpha: 1 });
     const { result, rerender } = renderHook(() => useKeyValueRows({ field, createValue: () => 0 }));
     const rowId = result.current.rows[0]!.rowId;
     act(() => result.current.setValue(rowId, 99));
     rerender();
+    await act(async () => {});
     expect(field.value).toEqual({ alpha: 99 });
   });
 
-  it("removes a row from the committed record", () => {
+  it("removes a row from the committed record", async () => {
     const field = makeField({ alpha: 1, beta: 2 });
     const { result, rerender } = renderHook(() => useKeyValueRows({ field, createValue: () => 0 }));
     const rowId = result.current.rows.find((row) => row.key === "alpha")!.rowId;
     act(() => result.current.remove(rowId));
     rerender();
+    await act(async () => {});
     expect(field.value).toEqual({ beta: 2 });
   });
 
-  it("flags two rows sharing a non-empty key as duplicates", () => {
+  it("flags two rows sharing a non-empty key as duplicates", async () => {
     const field = makeField({ alpha: 1 });
     const { result, rerender } = renderHook(() => useKeyValueRows({ field, createValue: () => 0 }));
     act(() => result.current.add());
     rerender();
+    await act(async () => {});
     const newRowId = result.current.rows[1]!.rowId;
     act(() => result.current.setKey(newRowId, "alpha"));
     rerender();
+    await act(async () => {});
     expect(result.current.duplicateKeys.has("alpha")).toBe(true);
   });
 
-  it("reports atMax once rows reach the configured max", () => {
+  it("reports atMax once rows reach the configured max", async () => {
     const field = makeField({ alpha: 1 });
     const { result, rerender } = renderHook(() =>
       useKeyValueRows({ field, createValue: () => 0, max: 1 }),
     );
     expect(result.current.atMax).toBe(true);
     rerender();
+    await act(async () => {});
   });
 
-  it("re-seeds rows when the field's value changes externally, reconciling rowIds by key (B1 regression)", () => {
+  it("re-seeds rows when the field's value changes externally, reconciling rowIds by key (B1 regression)", async () => {
     const field = makeField({ alpha: 1, beta: 2 });
     const { result, rerender } = renderHook(() => useKeyValueRows({ field, createValue: () => 0 }));
     const alphaRowId = result.current.rows.find((row) => row.key === "alpha")!.rowId;
 
     field.handleChange({ alpha: 99, gamma: 3 });
     rerender();
+    await act(async () => {});
 
     expect(result.current.rows.map((row) => row.key).sort()).toEqual(["alpha", "gamma"]);
     const alphaRow = result.current.rows.find((row) => row.key === "alpha")!;
@@ -154,23 +162,26 @@ describe("useKeyValueRows", () => {
     expect(result.current.rows.find((row) => row.key === "gamma")).toBeDefined();
   });
 
-  it("re-seeds to an empty row list when the field's value is externally restored to null then back", () => {
+  it("re-seeds to an empty row list when the field's value is externally restored to null then back", async () => {
     const field = makeField({ alpha: 1 });
     const { result, rerender } = renderHook(() => useKeyValueRows({ field, createValue: () => 0 }));
 
     field.handleChange(null as unknown as Record<string, number>);
     rerender();
+    await act(async () => {});
     expect(result.current.rows).toHaveLength(0);
 
     field.handleChange({ beta: 2 });
     rerender();
+    await act(async () => {});
     expect(result.current.rows.map((row) => row.key)).toEqual(["beta"]);
   });
 });
 
 describe("KeyValueField", () => {
-  it("renders an accordion trigger labelled with the field label and entry count", () => {
+  it("renders an accordion trigger labelled with the field label and entry count", async () => {
     render(<KeyValueHarness defaultOpen initialValue={{ alpha: 1, beta: 2 }} />);
+    await act(async () => {});
     expect(screen.getByRole("button", { name: /Scores/ })).toBeInTheDocument();
     expect(screen.getByText("2 entries")).toBeInTheDocument();
   });
@@ -178,6 +189,7 @@ describe("KeyValueField", () => {
   it("starts collapsed when defaultOpen is false, and expands on clicking the trigger", async () => {
     const user = userEvent.setup();
     render(<KeyValueHarness defaultOpen={false} />);
+    await act(async () => {});
     expect(screen.queryByLabelText("Key")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Scores/ }));
     expect(screen.getByLabelText("Key")).toBeVisible();
@@ -187,6 +199,7 @@ describe("KeyValueField", () => {
     const user = userEvent.setup();
     const onIsNullChange = vi.fn();
     render(<KeyValueHarness defaultOpen={false} isNull={false} onIsNullChange={onIsNullChange} />);
+    await act(async () => {});
     const nullToggle = screen.getByRole("checkbox", { name: /set scores to null/i });
     expect(nullToggle).toBeInTheDocument();
     await user.click(nullToggle);
@@ -199,12 +212,14 @@ describe("KeyValueField", () => {
     const { rerender } = render(
       <KeyValueHarness defaultOpen isNull onIsNullChange={onIsNullChange} />,
     );
+    await act(async () => {});
     const trigger = screen.getByRole("button", { name: /Scores/ });
     expect(trigger).toBeDisabled();
     await user.click(trigger);
     expect(screen.queryByLabelText("Key")).not.toBeInTheDocument();
 
     rerender(<KeyValueHarness defaultOpen isNull={false} onIsNullChange={onIsNullChange} />);
+    await act(async () => {});
     expect(screen.getByRole("button", { name: /Scores/ })).not.toBeDisabled();
     expect(screen.getByLabelText("Key")).toBeVisible();
   });

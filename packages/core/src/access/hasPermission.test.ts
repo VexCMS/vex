@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { convexToJson } from "convex/values";
 import { defineCollection, text } from "../index";
 import { PERMISSION_MODES, PERMISSION_SCOPES, WILDCARD_KEY } from "./constants";
@@ -2073,7 +2074,7 @@ describe("hasPermission — field maps", () => {
   });
 
   it("ignores a map on `delete` and warns in dev", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "delete has no");
     expect(
       hasPermission({
         access: fieldMapAccess,
@@ -2083,8 +2084,6 @@ describe("hasPermission — field maps", () => {
         data: storedDoc,
       }),
     ).toBe(true);
-    expect(warnSpy).toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 
   it("ignores `changes` entirely when no field map resolves", () => {
@@ -2287,7 +2286,7 @@ describe("hasPermission — view action resolves to a field map", () => {
   } as never;
 
   it("fails closed (denies) rather than reading a truthy map as an implicit allow, with scope: \"any\"", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "view actions are collection-level");
     expect(
       hasPermission({
         access: viewActionMapAccess,
@@ -2297,11 +2296,10 @@ describe("hasPermission — view action resolves to a field map", () => {
         scope: PERMISSION_SCOPES.any,
       }),
     ).toBe(false);
-    warnSpy.mockRestore();
   });
 
   it("fails closed even for a map with \"*\": true — the WHOLE map is invalid here, not just its individual field decisions", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "view actions are collection-level");
     expect(
       hasPermission({
         access: viewActionMapAccess,
@@ -2311,11 +2309,10 @@ describe("hasPermission — view action resolves to a field map", () => {
         scope: PERMISSION_SCOPES.any,
       }),
     ).toBe(false);
-    warnSpy.mockRestore();
   });
 
   it("warns in development when a view action resolves to a map", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "view actions are collection-level");
     hasPermission({
       access: viewActionMapAccess,
       user: asUser("editor"),
@@ -2323,7 +2320,5 @@ describe("hasPermission — view action resolves to a field map", () => {
       action: "readViews",
       scope: PERMISSION_SCOPES.any,
     });
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("view actions are collection-level"));
-    warnSpy.mockRestore();
   });
 });

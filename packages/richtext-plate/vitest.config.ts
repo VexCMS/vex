@@ -9,5 +9,6 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     passWithNoTests: true,
+    setupFiles: ["@vexcms/test-utils/setupConsoleGuard"],
   },
 });

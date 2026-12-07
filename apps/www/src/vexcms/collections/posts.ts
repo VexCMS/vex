@@ -40,7 +40,7 @@ export const posts = defineCollection({
     slug: text<typeof TABLE_SLUG_POSTS>({
       label: "Slug",
       required: true,
-      index: "by_slug",
+      index: { name: "by_slug", draftStatus: "both" },
       searchIndex: { name: "search_posts_slug", filterFields: [] },
       description: "URL-friendly post path, e.g. vexcms-0-1-0.",
       validate: async ({ value, doc, vex }) => {

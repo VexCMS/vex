@@ -1,0 +1,35 @@
+{
+  "name": "@vexcms/test-utils",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Repo-only test infrastructure: the console guard every workspace's vitest loads, and jsdom test helpers.",
+  "exports": {
+    "./consoleGuard": {
+      "source": "./src/consoleGuard.ts",
+      "types": "./src/consoleGuard.ts",
+      "import": "./src/consoleGuard.ts"
+    },
+    "./jsdomNavigation": {
+      "source": "./src/jsdomNavigation.ts",
+      "types": "./src/jsdomNavigation.ts",
+      "import": "./src/jsdomNavigation.ts"
+    },
+    "./setupConsoleGuard": {
+      "source": "./src/setupConsoleGuard.ts",
+      "types": "./src/setupConsoleGuard.ts",
+      "import": "./src/setupConsoleGuard.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vexcms/tsconfig": "workspace:*",
+    "jsdom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

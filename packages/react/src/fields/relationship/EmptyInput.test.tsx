@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { CollectionConfig } from "@vexcms/core";
@@ -12,7 +12,7 @@ import { RelationshipEmpty } from "./EmptyInput";
 const targetCollection = relationshipTargetCollection as CollectionConfig;
 
 describe("RelationshipEmpty", () => {
-  it("renders Select/Create buttons labeled with the target collection's labels", () => {
+  it("renders Select/Create buttons labeled with the target collection's labels", async () => {
     render(
       <RelationshipEmpty
         fieldDef={relationshipFieldFixture.fieldDef}
@@ -21,6 +21,7 @@ describe("RelationshipEmpty", () => {
         onPickerOpen={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(
       screen.getByRole("button", { name: "Select Documents" }),
     ).toBeInTheDocument();
@@ -40,6 +41,7 @@ describe("RelationshipEmpty", () => {
         onPickerOpen={onPickerOpen}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "Select Documents" }));
     expect(onPickerOpen).toHaveBeenLastCalledWith("select");
@@ -48,7 +50,7 @@ describe("RelationshipEmpty", () => {
     expect(onPickerOpen).toHaveBeenLastCalledWith("create");
   });
 
-  it("disables both buttons when readOnly", () => {
+  it("disables both buttons when readOnly", async () => {
     render(
       <RelationshipEmpty
         fieldDef={relationshipFieldFixture.fieldDef}
@@ -57,6 +59,7 @@ describe("RelationshipEmpty", () => {
         onPickerOpen={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(
       screen.getByRole("button", { name: "Select Documents" }),
     ).toBeDisabled();
@@ -65,7 +68,7 @@ describe("RelationshipEmpty", () => {
     ).toBeDisabled();
   });
 
-  it("hides the Create button for a disableCreate target collection, keeping Select", () => {
+  it("hides the Create button for a disableCreate target collection, keeping Select", async () => {
     const disableCreateCollection: CollectionConfig = {
       ...targetCollection,
       disableCreate: true,
@@ -78,6 +81,7 @@ describe("RelationshipEmpty", () => {
         onPickerOpen={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(
       screen.getByRole("button", { name: "Select Documents" }),
     ).toBeInTheDocument();

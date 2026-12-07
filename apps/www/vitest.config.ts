@@ -27,7 +27,7 @@ export default defineConfig({
           // testing/setup.ts installs ResizeObserver/scrollIntoView polyfills as an
           // import-time side effect — no "./testing/setup" subpath exists, so the
           // barrel itself is the setup file. Same precedent as apps/test.
-          setupFiles: ["@vexcms/react/testing"],
+          setupFiles: ["@vexcms/react/testing", "@vexcms/test-utils/setupConsoleGuard"],
         },
       },
       {
@@ -36,6 +36,7 @@ export default defineConfig({
           name: "convex",
           environment: "edge-runtime",
           include: ["convex/**/*.test.ts"],
+          setupFiles: ["@vexcms/test-utils/setupConsoleGuard"],
           // A file's first `t.mutation` evaluates every `convex/` module through
           // convex-test, including `vex.config.server`. Alone that takes ~1s; under
           // `pnpm test`'s parallel turbo run it passed 5000ms (2026-11-07), so the

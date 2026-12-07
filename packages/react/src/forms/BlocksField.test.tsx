@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createFormHook, createFormHookContexts } from "@tanstack/react-form";
 import { DndProvider } from "../ui/dnd";
@@ -59,14 +59,16 @@ function Harness(props: { initialValue: HeroBlock[]; max?: number; cloneBlock?: 
 }
 
 describe("BlocksField", () => {
-  it("shows the empty state with no blocks", () => {
+  it("shows the empty state with no blocks", async () => {
     render(<Harness initialValue={[]} />);
+    await act(async () => {});
     expect(screen.getByText("No blocks yet.")).toBeInTheDocument();
   });
 
   it("inserts the single block type immediately on Add, skipping the picker", async () => {
     const user = userEvent.setup();
     render(<Harness initialValue={[]} />);
+    await act(async () => {});
     await user.click(screen.getByRole("button", { name: "Add block" }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent('["hero"]');
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -100,27 +102,31 @@ describe("BlocksField", () => {
       );
     }
     render(<TwoTypeHarness />);
+    await act(async () => {});
     await user.click(screen.getByRole("button", { name: "Add block" }));
     const search = await screen.findByPlaceholderText("Search blocks…");
     expect(search).not.toHaveAttribute("autofocus");
     expect(search).toHaveFocus();
   });
 
-  it("disables Add once max is reached", () => {
+  it("disables Add once max is reached", async () => {
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "" }];
     render(<Harness initialValue={existing} max={1} />);
+    await act(async () => {});
     expect(screen.getByRole("button", { name: "Add block" })).toBeDisabled();
   });
 
-  it("renders renderBlock for each existing item inside its accordion content", () => {
+  it("renders renderBlock for each existing item inside its accordion content", async () => {
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "" }];
     render(<Harness initialValue={existing} />);
+    await act(async () => {});
     expect(screen.getByTestId("block-a")).toBeInTheDocument();
   });
 
-  it("omits Duplicate from item actions without a cloneBlock prop", () => {
+  it("omits Duplicate from item actions without a cloneBlock prop", async () => {
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "" }];
     render(<Harness initialValue={existing} />);
+    await act(async () => {});
     expect(screen.queryByRole("button", { name: "Duplicate" })).not.toBeInTheDocument();
   });
 
@@ -129,6 +135,7 @@ describe("BlocksField", () => {
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "Hi" }];
     const cloneBlock = (block: HeroBlock): HeroBlock => ({ ...block, id: "clone-of-a" });
     render(<Harness initialValue={existing} cloneBlock={cloneBlock} />);
+    await act(async () => {});
     await user.click(screen.getByRole("button", { name: "Duplicate" }));
     await user.click(screen.getByRole("button", { name: "Expand all" }));
     expect(screen.getAllByTestId(/^block-/)).toHaveLength(2);
@@ -139,6 +146,7 @@ describe("BlocksField", () => {
     const user = userEvent.setup();
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "" }];
     render(<Harness initialValue={existing} headerActions={<span>Copy all</span>} />);
+    await act(async () => {});
     expect(screen.getByRole("button", { name: "Collapse all" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Expand all" })).toBeInTheDocument();
     expect(screen.queryByText("Copy all")).not.toBeInTheDocument();
@@ -146,9 +154,10 @@ describe("BlocksField", () => {
     expect(await screen.findByText("Copy all")).toBeInTheDocument();
   });
 
-  it("never nests the block-rename Input inside the accordion trigger button (F-091: nested-interactive)", () => {
+  it("never nests the block-rename Input inside the accordion trigger button (F-091: nested-interactive)", async () => {
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "" }];
     const { container } = render(<Harness initialValue={existing} />);
+    await act(async () => {});
     const trigger = container.querySelector('[data-slot="accordion-trigger"]');
     expect(trigger).not.toBeNull();
     expect(trigger?.querySelector("input")).toBeNull();
@@ -158,6 +167,7 @@ describe("BlocksField", () => {
     const user = userEvent.setup();
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "" }];
     const { container } = render(<Harness initialValue={existing} />);
+    await act(async () => {});
     const trigger = container.querySelector('[data-slot="accordion-trigger"]') as HTMLElement;
 
     await user.click(screen.getByRole("button", { name: "Expand all" }));
@@ -172,9 +182,10 @@ describe("BlocksField", () => {
     }
   });
 
-  it("labels the block-rename input with its block type", () => {
+  it("labels the block-rename input with its block type", async () => {
     const existing: HeroBlock[] = [{ id: "a", blockType: "hero", heading: "" }];
     render(<Harness initialValue={existing} />);
+    await act(async () => {});
     expect(screen.getByLabelText("Hero block name")).toBeInTheDocument();
   });
 });

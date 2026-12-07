@@ -10,7 +10,7 @@ const convexQueryCalls: unknown[] = [];
 vi.mock("@convex-dev/react-query", () => ({
   convexQuery: (fn: unknown, args: unknown) => {
     convexQueryCalls.push(args);
-    return { queryKey: [fn, args], queryFn: () => Promise.resolve(undefined) };
+    return { queryKey: [fn, args], queryFn: () => Promise.resolve(null) };
   },
 }));
 

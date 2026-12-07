@@ -70,6 +70,7 @@
     "@types/react-dom": "catalog:",
     "@vexcms/cli": "workspace:*",
     "@vexcms/telemetry": "workspace:*",
+    "@vexcms/test-utils": "workspace:*",
     "@vitest/coverage-v8": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
     "convex-test": "catalog:",

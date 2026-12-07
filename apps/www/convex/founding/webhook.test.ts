@@ -1,3 +1,4 @@
+import { expectConsole } from "@vexcms/test-utils/consoleGuard"
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -85,7 +86,6 @@ describe("POST /paddle/webhook", () => {
     vi.useRealTimers()
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
-    vi.restoreAllMocks()
   })
 
   it("records an active member once, however often the same event is delivered", async () => {
@@ -102,6 +102,7 @@ describe("POST /paddle/webhook", () => {
   })
 
   it("answers 500 and stores nothing for a request signed with another secret", async () => {
+    expectConsole("error", "paddle webhook: signature verification failed")
     const t = createConvexTest()
     const response = await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }), "pdl_ntfset_wrong")
 
@@ -111,6 +112,7 @@ describe("POST /paddle/webhook", () => {
   })
 
   it("answers 500 without recording the event when the seat cap isn't configured, so Paddle retries", async () => {
+    expectConsole("error", "Founding checkout is not configured")
     vi.stubEnv("FOUNDING_SEAT_CAP", "")
     const t = createConvexTest()
 
@@ -125,7 +127,13 @@ describe("POST /paddle/webhook", () => {
   })
 
   it("marks a sale over the cap overCap and refunds it through the API", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ data: { id: "adj_auto", status: "pending_approval" } }), { status: 201 }))
+    // Routed like the refund-retry test below: the email lookups for txn_1/txn_2
+    // succeed, so this test's output depends only on the over-cap path.
+    const fetchMock = vi.fn(async (url: string) =>
+      url.endsWith("/adjustments")
+        ? new Response(JSON.stringify({ data: { id: "adj_auto", status: "pending_approval" } }), { status: 201 })
+        : new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 }),
+    )
     vi.stubGlobal("fetch", fetchMock)
     const t = createConvexTest()
     await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
@@ -173,6 +181,7 @@ describe("POST /paddle/webhook", () => {
   })
 
   it("retries a failed email lookup and stores the email once Paddle answers", async () => {
+    expectConsole("error", /founding email fetch failed for/, { times: 2 })
     let calls = 0
     vi.stubGlobal(
       "fetch",
@@ -193,10 +202,10 @@ describe("POST /paddle/webhook", () => {
   })
 
   it("notifies emailFetchFailed once every email-lookup retry has failed", async () => {
+    expectConsole("error", /founding email fetch failed for/, { times: 5 })
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: { code: "forbidden" } }), { status: 403 }))
     vi.stubGlobal("fetch", fetchMock)
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined)
-    vi.spyOn(console, "error").mockImplementation(() => undefined)
     const t = createConvexTest()
 
     await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
@@ -206,9 +215,11 @@ describe("POST /paddle/webhook", () => {
     expect((await members(t))[0]?.email).toBeUndefined()
     const notified = info.mock.calls.map(([line]) => JSON.parse(String(line)) as { type: string })
     expect(notified.filter((entry) => entry.type === "emailFetchFailed")).toHaveLength(1)
+    info.mockRestore()
   })
 
   it("retries a failed over-cap refund until Paddle accepts it, without notifying a failure", async () => {
+    expectConsole("error", /founding over-cap refund failed for/, { times: 1 })
     let refundCalls = 0
     vi.stubGlobal(
       "fetch",
@@ -223,7 +234,6 @@ describe("POST /paddle/webhook", () => {
       }),
     )
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined)
-    vi.spyOn(console, "error").mockImplementation(() => undefined)
     vi.stubEnv("FOUNDING_SEAT_CAP", "1")
     const t = createConvexTest()
 
@@ -234,6 +244,7 @@ describe("POST /paddle/webhook", () => {
     expect(refundCalls).toBe(2)
     const notified = info.mock.calls.map(([line]) => JSON.parse(String(line)) as { type: string })
     expect(notified.some((entry) => entry.type === "overCapRefundFailed")).toBe(false)
+    info.mockRestore()
   })
 
   it("an approved refund marks the member refunded and removes the listing; a stale chargeback after it changes nothing", async () => {

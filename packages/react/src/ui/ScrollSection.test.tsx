@@ -1,24 +1,26 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ScrollSection } from "./ScrollSection";
 
 describe("ScrollSection", () => {
-  it("renders children without a header when title is omitted", () => {
+  it("renders children without a header when title is omitted", async () => {
     render(
       <ScrollSection>
         <div>Body</div>
       </ScrollSection>,
     );
+    await act(async () => {});
     expect(screen.getByText("Body")).toBeInTheDocument();
   });
 
-  it("renders a title and count badge", () => {
+  it("renders a title and count badge", async () => {
     render(
       <ScrollSection title="Shared" count={12}>
         <div>Body</div>
       </ScrollSection>,
     );
+    await act(async () => {});
     expect(screen.getByText("Shared")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
   });
@@ -30,6 +32,7 @@ describe("ScrollSection", () => {
         <div>Body</div>
       </ScrollSection>,
     );
+    await act(async () => {});
     expect(screen.getByText("Body")).toBeVisible();
     await user.click(screen.getByRole("button", { name: /shared/i }));
     expect(screen.queryByText("Body")).not.toBeInTheDocument();
@@ -37,12 +40,13 @@ describe("ScrollSection", () => {
     expect(screen.getByText("Body")).toBeVisible();
   });
 
-  it("starts collapsed when defaultCollapsed is true", () => {
+  it("starts collapsed when defaultCollapsed is true", async () => {
     render(
       <ScrollSection title="Shared" collapsible defaultCollapsed>
         <div>Body</div>
       </ScrollSection>,
     );
+    await act(async () => {});
     expect(screen.queryByText("Body")).not.toBeInTheDocument();
   });
 
@@ -53,6 +57,7 @@ describe("ScrollSection", () => {
         <div>Body</div>
       </ScrollSection>,
     );
+    await act(async () => {});
     await user.click(screen.getByRole("button", { name: /shared/i }));
     unmount();
 
@@ -61,16 +66,18 @@ describe("ScrollSection", () => {
         <div>Body</div>
       </ScrollSection>,
     );
+    await act(async () => {});
     expect(screen.queryByText("Body")).not.toBeInTheDocument();
     window.localStorage.removeItem("scroll-section-test");
   });
 
-  it("forwards title as the underlying ScrollArea's accessible name", () => {
+  it("forwards title as the underlying ScrollArea's accessible name", async () => {
     render(
       <ScrollSection title="Shared">
         <div>Body</div>
       </ScrollSection>,
     );
+    await act(async () => {});
     expect(screen.getByLabelText("Shared")).toBeInTheDocument();
   });
 });

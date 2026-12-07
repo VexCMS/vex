@@ -342,6 +342,9 @@ export const access = defineAccess({
       // `_creationTime` added (Part 6 — "hidden unless listed" now applies to system
       // fields too): this role's field map previously implicitly kept it visible;
       // listed explicitly here so a real signed-in `user` doesn't silently lose it.
+      // Also the playground check for core's undeclared-field warning: `_creationTime`
+      // is never a declared field, so opening Site Settings as a `user` must log no
+      // "not declared" warning in the browser or `npx convex logs`.
       // `updatedAt` is NOT a valid key on `siteSettings` — a global, not versioned
       // (confirmed via typecheck: "field map returns a field not on this resource").
       siteSettings: {

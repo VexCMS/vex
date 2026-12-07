@@ -279,6 +279,18 @@ export const fields = defineCollection({
       description: "Demonstrates select() restricted to a single value.",
     }),
 
+    // ── select() — rendered as radio buttons.
+    statusRadio: select({
+      label: "Status (radio)",
+      options: [
+        { label: "Draft", value: "draft" },
+        { label: "Published", value: "published" },
+      ],
+      admin: { display: "radio" },
+      description:
+        "Demonstrates select() with admin.display: \"radio\". Starts unselected; the first click must not log Base UI's uncontrolled→controlled warning.",
+    }),
+
     // ── select() — hasMany choice.
     tags: select({
       label: "Tags",
@@ -351,6 +363,18 @@ export const fields = defineCollection({
       collection: { slug: TABLE_SLUG_USERS },
       hasMany: true,
       description: "Demonstrates relationship() with hasMany: true.",
+    }),
+
+    // ── relationship() — hasMany, read-only. Values come from the seed
+    // (`seed:init` fills it on every Fields document), since a read-only
+    // field can't be set in the admin.
+    relatedUsersReadOnly: relationship({
+      label: "Related Users (read-only)",
+      collection: { slug: TABLE_SLUG_USERS },
+      hasMany: true,
+      admin: { readOnly: true },
+      description:
+        "Demonstrates a read-only hasMany relationship: rows render without drag handles and are not drag items.",
     }),
 
     // ── upload() — single file.

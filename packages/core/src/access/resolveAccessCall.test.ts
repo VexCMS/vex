@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { defineAccess } from "./config";
 import { defineCollection, text } from "../index";
 import { resolveAccessCall } from "./resolveAccessCall";
@@ -63,20 +64,16 @@ describe("resolveAccessCall", () => {
   });
 
   it("warns when an explicit action is not declared for the subject", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "listFeatued");
     resolveAccessCall({
       config,
       access: { action: "listFeatued" },
       defaultAction: "read",
       resource: "articles",
     });
-    expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0]?.[0]).toContain("listFeatued");
-    warn.mockRestore();
   });
 
   it("does not warn for a declared custom action, a built-in, or a draft action", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     for (const action of ["listFeatured", "publish", "read", "readDrafts"]) {
       resolveAccessCall({
         config,
@@ -85,19 +82,15 @@ describe("resolveAccessCall", () => {
         resource: "articles",
       });
     }
-    expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
   });
 
   it("warns when bypass is set but RBAC is already off", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", /access\.bypass was set for/);
     resolveAccessCall({
       config: {} as never,
       access: { bypass: true },
       defaultAction: "read",
       resource: "articles",
     });
-    expect(warn).toHaveBeenCalledOnce();
-    warn.mockRestore();
   });
 });

@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { reportClickDefault } from "@vexcms/test-utils/jsdomNavigation"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { RichTextContent } from "./RichTextContent"
@@ -45,9 +46,9 @@ describe("RichTextContent", () => {
     render(<RichTextContent content={DOCUMENT} />)
 
     const anchor = screen.getByRole("link", { name: "terms" })
-    const event = fireEvent.click(anchor, { button: 0 })
+    const { defaultPrevented } = reportClickDefault(() => fireEvent.click(anchor, { button: 0 }))
 
-    expect(event).toBe(false)
+    expect(defaultPrevented).toBe(true)
     expect(push).toHaveBeenCalledOnce()
     expect(push).toHaveBeenCalledWith("/terms")
   })
@@ -56,9 +57,9 @@ describe("RichTextContent", () => {
     render(<RichTextContent content={DOCUMENT} />)
 
     const anchor = screen.getByRole("link", { name: "terms" })
-    const event = fireEvent.click(anchor, { button: 0, ctrlKey: true })
+    const { defaultPrevented } = reportClickDefault(() => fireEvent.click(anchor, { button: 0, ctrlKey: true }))
 
-    expect(event).toBe(true)
+    expect(defaultPrevented).toBe(false)
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -66,7 +67,7 @@ describe("RichTextContent", () => {
     render(<RichTextContent content={DOCUMENT} />)
 
     const anchor = screen.getByRole("link", { name: "terms" })
-    fireEvent.click(anchor, { button: 0, metaKey: true })
+    reportClickDefault(() => fireEvent.click(anchor, { button: 0, metaKey: true }))
 
     expect(push).not.toHaveBeenCalled()
   })
@@ -75,9 +76,9 @@ describe("RichTextContent", () => {
     render(<RichTextContent content={DOCUMENT} />)
 
     const anchor = screen.getByRole("link", { name: "founding" })
-    const event = fireEvent.click(anchor, { button: 0 })
+    const { defaultPrevented } = reportClickDefault(() => fireEvent.click(anchor, { button: 0 }))
 
-    expect(event).toBe(true)
+    expect(defaultPrevented).toBe(false)
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -85,9 +86,9 @@ describe("RichTextContent", () => {
     render(<RichTextContent content={DOCUMENT} />)
 
     const anchor = screen.getByRole("link", { name: "external docs" })
-    const event = fireEvent.click(anchor, { button: 0 })
+    const { defaultPrevented } = reportClickDefault(() => fireEvent.click(anchor, { button: 0 }))
 
-    expect(event).toBe(true)
+    expect(defaultPrevented).toBe(false)
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -95,9 +96,9 @@ describe("RichTextContent", () => {
     render(<RichTextContent content={DOCUMENT} />)
 
     const anchor = screen.getByRole("link", { name: "this section" })
-    const event = fireEvent.click(anchor, { button: 0 })
+    const { defaultPrevented } = reportClickDefault(() => fireEvent.click(anchor, { button: 0 }))
 
-    expect(event).toBe(true)
+    expect(defaultPrevented).toBe(false)
     expect(push).not.toHaveBeenCalled()
   })
 

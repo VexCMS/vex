@@ -1,4 +1,5 @@
 import { describe, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { defineCollection, text } from "../index";
 import { defineAccess } from "./config";
 
@@ -329,6 +330,7 @@ describe("field maps — type level", () => {
   });
 
   it("rejects an unknown role key", () => {
+    expectConsole("warn", 'permission role "ghost" not in roles array');
     defineAccess({
       roles: ["editor"] as const,
       resources: [posts, users],

@@ -3,6 +3,8 @@ import type { CliTelemetryEvent } from "@vexcms/telemetry"
 // @vitest-environment edge-runtime
 import { describe, expect, it } from "vitest"
 
+import { expectConsole } from "@vexcms/test-utils/consoleGuard"
+
 import { TABLE_SLUG_TELEMETRY_PROJECTS } from "~/db/constants"
 import { createConvexTest } from "~/testing/createConvexTest"
 import { create, find } from "~/vexcms/api"
@@ -167,6 +169,7 @@ describe("deriveTelemetryProject", () => {
 
 describe("safeDeriveTelemetryProject", () => {
   it("returns undefined instead of throwing on malformed config", () => {
+    expectConsole("error", /Cannot read properties of null \(reading 'map'\)/)
     const patch = safeDeriveTelemetryProject({
       event: baseEvent({ config: { fields: null } as unknown as CliTelemetryEvent["config"] }),
       projectId: "project-1",

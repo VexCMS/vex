@@ -231,6 +231,7 @@ export const pages = defineTable({
   vex_activeVersion: v.optional(v.number()),
 })
   .index("by_slug", ["slug"])
+  .index("by_slug__draftStatus", ["vex_status", "slug"])
   .index("by_updatedAt", ["updatedAt"])
   .index("by_status", ["vex_status"])
   .index("by_published", ["vex_publishedId"]);
@@ -267,6 +268,7 @@ export const posts = defineTable({
   vex_activeVersion: v.optional(v.number()),
 })
   .index("by_slug", ["slug"])
+  .index("by_slug__draftStatus", ["vex_status", "slug"])
   .index("by_author", ["author"])
   .index("by_publishedAt", ["publishedAt"])
   .index("by_updatedAt", ["updatedAt"])

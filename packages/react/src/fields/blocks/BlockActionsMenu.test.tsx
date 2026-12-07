@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -116,6 +116,7 @@ describe("BlockActionsMenu", () => {
   it("shows duplicate/move/remove as header icons when wide, and leaves them out of the menu", async () => {
     const onDuplicate = vi.fn();
     render(<BlockActionsMenu {...baseProps} onDuplicate={onDuplicate} />);
+    await act(async () => {});
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: "Duplicate block 2" }));
@@ -130,8 +131,9 @@ describe("BlockActionsMenu", () => {
     expect(screen.queryByRole("menuitem", { name: "Remove" })).not.toBeInTheDocument();
   });
 
-  it("shows no header icons when compact", () => {
+  it("shows no header icons when compact", async () => {
     renderCompact(baseProps);
+    await act(async () => {});
     expect(screen.queryByRole("button", { name: "Duplicate block 2" })).not.toBeInTheDocument();
   });
 });

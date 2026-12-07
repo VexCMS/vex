@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { defineCollection, defineConfig, defineGlobal, defineServerConfig, text } from "../index";
 import { PERMISSION_MODES, WILDCARD_KEY } from "./constants";
 import { defineAccess } from "./config";
@@ -242,7 +243,6 @@ describe("defineAccess — anonRole", () => {
 
 describe("defineAccess — customResources", () => {
   it("does not warn when referencing a declared custom resource", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     withNodeEnv("development", () => {
       defineAccess({
         ...baseInput,
@@ -250,8 +250,6 @@ describe("defineAccess — customResources", () => {
         permissions: { admin: { apiKeys: { create: true } } },
       });
     });
-    expect(warnSpy).not.toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 
   it("rejects an empty actions array with VexAccessConfigError", () => {
@@ -277,7 +275,7 @@ describe("defineAccess — customResources", () => {
 
 describe("defineAccess — dev-mode warnings", () => {
   it("warns when a permission role key is not in roles", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "superuser");
     withNodeEnv("development", () => {
       defineAccess({
         ...baseInput,
@@ -287,26 +285,19 @@ describe("defineAccess — dev-mode warnings", () => {
         } as never,
       });
     });
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("superuser"));
-    warnSpy.mockRestore();
   });
 
   it("warns when a permission subject key is unknown", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "nonexistent");
     withNodeEnv("development", () => {
       defineAccess({
         ...baseInput,
         permissions: { admin: { nonexistent: true } } as never,
       });
     });
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining("nonexistent"),
-    );
-    warnSpy.mockRestore();
   });
 
   it("does not warn on the reserved adminPanel or wildcard subject keys", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     withNodeEnv("development", () => {
       defineAccess({
         ...baseInput,
@@ -318,12 +309,10 @@ describe("defineAccess — dev-mode warnings", () => {
         },
       });
     });
-    expect(warnSpy).not.toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 
   it("warns exactly once when orgCollectionSlug is empty", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "orgCollectionSlug", { times: 1 }); // once total — not once per role
     withNodeEnv("development", () => {
       defineAccess({
         ...baseInput,
@@ -335,15 +324,10 @@ describe("defineAccess — dev-mode warnings", () => {
         },
       });
     });
-    const orgWarnings = warnSpy.mock.calls.filter(([msg]) =>
-      String(msg).includes("orgCollectionSlug"),
-    );
-    expect(orgWarnings).toHaveLength(1); // once total — not once per role
-    warnSpy.mockRestore();
   });
 
   it("warns when organizations is true but orgCollectionSlug isn't set", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "organizations", { times: 1 });
     withNodeEnv("development", () => {
       defineAccess({
         ...baseInput,
@@ -351,13 +335,9 @@ describe("defineAccess — dev-mode warnings", () => {
         permissions: { admin: { [WILDCARD_KEY]: true } },
       });
     });
-    const orgWarnings = warnSpy.mock.calls.filter(([msg]) => String(msg).includes("organizations"));
-    expect(orgWarnings).toHaveLength(1);
-    warnSpy.mockRestore();
   });
 
   it("does not warn when organizations is true alongside a real orgCollectionSlug", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     withNodeEnv("development", () => {
       defineAccess({
         ...baseInput,
@@ -366,13 +346,9 @@ describe("defineAccess — dev-mode warnings", () => {
         permissions: { admin: { [WILDCARD_KEY]: true } },
       });
     });
-    const orgWarnings = warnSpy.mock.calls.filter(([msg]) => String(msg).includes("organizations: true"));
-    expect(orgWarnings).toHaveLength(0);
-    warnSpy.mockRestore();
   });
 
   it("does not warn in production even for unknown roles or subjects", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     withNodeEnv("production", () => {
       defineAccess({
         ...baseInput,
@@ -382,8 +358,6 @@ describe("defineAccess — dev-mode warnings", () => {
         } as never,
       });
     });
-    expect(warnSpy).not.toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 });
 
@@ -391,10 +365,10 @@ describe("defineAccess — type-level", () => {
   it("rejects an unknown role key in permissions", () => {
     // This is a COMPILE-time assertion — the `@ts-expect-error` below is the whole test.
     // Calling `defineAccess` still runs the real runtime path, and vitest's NODE_ENV is
-    // "test", so the dev diagnostic for the deliberately-unknown role also fires and would
-    // print to stderr. Spied and silenced the same way the "dev-mode warnings" block above
-    // does; that block is where the message itself is asserted.
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // "test", so the dev diagnostic for the deliberately-unknown role also fires and is
+    // declared the same way the "dev-mode warnings" block above does; that block is
+    // where the message itself is asserted.
+    expectConsole("warn", "superuser");
     defineAccess({
       ...baseInput,
       roles: ["admin"] as const,
@@ -405,7 +379,6 @@ describe("defineAccess — type-level", () => {
         superuser: { [WILDCARD_KEY]: true },
       },
     });
-    warnSpy.mockRestore();
   });
 
   it("rejects an unknown action for a resource subject", () => {
@@ -789,7 +762,7 @@ describe("defineAccess — degenerate configs", () => {
   // "dev warning only" is the contract — so it is spied and silenced rather than left to
   // print, matching the "dev-mode warnings" block that asserts the message text itself.
   it("does not throw for a permissions entry keyed to a role absent from `roles` (dev warning only)", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "superuser");
     expect(() =>
       withNodeEnv("development", () =>
         defineAccess({
@@ -801,12 +774,10 @@ describe("defineAccess — degenerate configs", () => {
         }),
       ),
     ).not.toThrow();
-    expect(warnSpy).toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 
   it("does not throw for a permissions subject key naming no declared resource (dev warning only)", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", "nonexistent");
     expect(() =>
       withNodeEnv("development", () =>
         defineAccess({
@@ -815,8 +786,6 @@ describe("defineAccess — degenerate configs", () => {
         }),
       ),
     ).not.toThrow();
-    expect(warnSpy).toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 
   it("enabled: false does not short-circuit hard configuration validation — a colliding customResources key still throws", () => {

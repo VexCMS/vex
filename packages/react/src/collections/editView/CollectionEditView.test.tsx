@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { fireEvent, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { convexTest } from "convex-test";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import {
@@ -55,6 +55,7 @@ describe("CollectionEditView — diff submit", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc, initialData: stored }),
       { convex: t },
     );
+    await act(async () => {});
 
     fireEvent.change(utils.container.querySelector("#title")!, { target: { value: "new title" } });
     fireEvent.submit(utils.container.querySelector("form")!);
@@ -72,6 +73,7 @@ describe("CollectionEditView — diff submit", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc, initialData: stored }),
       { convex: t },
     );
+    await act(async () => {});
 
     fireEvent.submit(utils.container.querySelector("form")!);
 
@@ -108,6 +110,7 @@ describe("CollectionEditView — diff submit", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: id, initialData: stored }),
       { convex: t, access: readGatedAccess, auth: { user: { _id: "u1", roles: "gated" } as never } },
     );
+    await act(async () => {});
 
     fireEvent.change(utils.container.querySelector("#title")!, { target: { value: "edited" } });
     fireEvent.submit(utils.container.querySelector("form")!);
@@ -133,6 +136,7 @@ describe("CollectionEditView — diff submit", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc, initialData: stored }),
       { convex: t },
     );
+    await act(async () => {});
 
     const titleInput = utils.container.querySelector("#title") as HTMLInputElement;
     fireEvent.change(titleInput, { target: { value: "new title" } });
@@ -305,23 +309,18 @@ describe("CollectionEditView — document appearing after a missing prefetch", (
   // SEPARATE instance per mount, never the SAME instance changing its own hook
   // count mid-lifecycle. This test still proves no hook-order error occurs.
   it("renders the form without a hook-order error when the client query finds the document", async () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const doc = await t.run((ctx) => ctx.db.insert("documents", { status: "b", title: "found" }));
     const utils = renderView(
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
 
     // No prefetched document: the first render suspends (the skeleton fallback), the query
-    // then finds it.
+    // then finds it. The guard fails the test on any undeclared console.error, including a
+    // hook-order error, so no explicit assertion is needed here.
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
     expect((utils.container.querySelector("#title") as HTMLInputElement).value).toBe("found");
-
-    const hookErrors = consoleError.mock.calls.filter((call) =>
-      call.some((arg) => String(arg).includes("order of Hooks")),
-    );
-    expect(hookErrors).toEqual([]);
-    consoleError.mockRestore();
   });
 });
 
@@ -371,6 +370,7 @@ describe("CollectionEditView — duplicate", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -401,6 +401,7 @@ describe("CollectionEditView — duplicate", () => {
       createElement(CollectionEditView, { collection: requiredTitleCollection.slug, documentId: doc }),
       { convex: t, config },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -436,6 +437,7 @@ describe("CollectionEditView — duplicate", () => {
       createElement(CollectionEditView, { collection: versionedCollection.slug, documentId: doc }),
       { convex: t, config },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -464,6 +466,7 @@ describe("CollectionEditView — duplicate", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -498,6 +501,7 @@ describe("CollectionEditView — header action order", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     // Duplicate/Revalidate are not rendered as standalone header buttons — only
@@ -527,6 +531,7 @@ describe("CollectionEditView — header action order", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     expect(utils.getByRole("button", { name: "Save" })).toBeDisabled();
@@ -550,6 +555,7 @@ describe("CollectionEditView — header action order", () => {
       createElement(CollectionEditView, { collection: versionedCollection.slug, documentId: doc }),
       { convex: t, config },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -575,6 +581,7 @@ describe("CollectionEditView — responsive header collapse", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     expect(utils.queryByRole("button", { name: "Delete" })).toBeNull();
@@ -594,6 +601,7 @@ describe("CollectionEditView — responsive header collapse", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -627,6 +635,7 @@ describe("CollectionEditView — responsive header collapse", () => {
       createElement(CollectionEditView, { collection: previewCollection.slug, documentId: doc }),
       { convex: t, config: previewConfig },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     expect(utils.queryByRole("button", { name: "Preview" })).toBeNull();
@@ -641,6 +650,7 @@ describe("CollectionEditView — responsive header collapse", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     expect(utils.queryByRole("button", { name: "Cancel" })).toBeNull();
@@ -672,6 +682,7 @@ describe("CollectionEditView — responsive header collapse", () => {
       }),
       { convex: t, config },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
 
     fireEvent.click(utils.getByRole("button", { name: "More actions" }));
@@ -693,6 +704,7 @@ describe("CollectionEditView — scroll restore key", () => {
       createElement(CollectionEditView, { collection: testCollection.slug, documentId: doc, initialData: stored }),
       { convex: t },
     );
+    await act(async () => {});
     await waitFor(() => expect(utils.container.querySelector("#title")).not.toBeNull());
     const scroller = utils.container.querySelector("[data-vex-scroll-key]");
     expect(scroller).not.toBeNull();

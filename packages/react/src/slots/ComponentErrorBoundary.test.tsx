@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { ComponentErrorBoundary } from "./ComponentErrorBoundary";
 
 function Throws(): never {
@@ -17,7 +18,7 @@ describe("ComponentErrorBoundary", () => {
   });
 
   it("renders an inline error naming the id when a child throws, without propagating", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     render(
       <ComponentErrorBoundary id="acme.broken">
         <Throws />
@@ -26,11 +27,10 @@ describe("ComponentErrorBoundary", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("acme.broken");
     expect(alert).toHaveTextContent("boom");
-    spy.mockRestore();
   });
 
   it("renders fallback alongside the inline error when a child throws", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expectConsole("error", /boom/);
     render(
       <ComponentErrorBoundary id="acme.broken" fallback={<span>beneath</span>}>
         <Throws />
@@ -39,6 +39,5 @@ describe("ComponentErrorBoundary", () => {
     expect(screen.getByText("beneath")).toBeInTheDocument();
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("acme.broken");
-    spy.mockRestore();
   });
 });

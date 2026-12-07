@@ -19,6 +19,7 @@
 - 2026-11-28-init-existing-app — existing-app guide + vex doctor
 - LEGAL — legal pages, /founding, /services (spec 2026-11-29-legal-pages-founding-services)
 - 2026-12-06-remove-dead-types-and-files
+- 2026-12-06-console-noise-guard
 
 ## Inbox
 ### v0.1.0 launch track — work in this order (`.agent/docs/product/v0.1.0-launch-plan.md`)

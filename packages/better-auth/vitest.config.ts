@@ -8,6 +8,7 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.ts"],
     passWithNoTests: true,
+    setupFiles: ["@vexcms/test-utils/setupConsoleGuard"],
   },
   resolve: {
     alias: {

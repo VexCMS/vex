@@ -80,7 +80,8 @@ describe("useUnsavedChangesGuard", () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    addEventListenerSpy.mockRestore();
+    removeEventListenerSpy.mockRestore();
   });
 
   it("blocks when isDirty and autosave is off", () => {

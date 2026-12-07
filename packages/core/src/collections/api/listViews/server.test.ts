@@ -1,6 +1,7 @@
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx, GenericQueryCtx } from "convex/server";
 import { describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import * as _generatedApi from "../../../db/test/convex/_generated/api";
 import schema from "../../../db/test/convex/schema";
@@ -327,6 +328,7 @@ describe("listViews (server)", () => {
 
 describe("listViews (server) — bad state rows skipped", () => {
   test("skips a row whose state is null, returning the valid rows only", async () => {
+    expectConsole("warn", /malformed "state" field/);
     const t = convexTest(schema, modules);
     await t.run(async (ctx: GenericMutationCtxLike) => {
       await ctx.db.insert("vex_views", {

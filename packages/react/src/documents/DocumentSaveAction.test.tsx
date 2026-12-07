@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { createElement } from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { convexTest } from "convex-test";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 
 import { CollectionEditView } from "../collections";
@@ -22,10 +22,6 @@ import schema, { testModules } from "../testing/convex/schema";
  * (a unique-field conflict, an access denial) would produce in production.
  */
 describe("DocumentSaveAction — non-versioned save failure", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("shows a visible error and leaves no unhandled rejection when the update mutation rejects", async () => {
     const t = convexTest(schema, testModules);
     const id = await t.run((ctx) => ctx.db.insert("documents", { status: "draft" }));
@@ -60,5 +56,6 @@ describe("DocumentSaveAction — non-versioned save failure", () => {
     // The form stays editable — isPending/isSubmitting settle back to false
     // on a rejection exactly like on success, so the user can retry.
     expect(saveButton).not.toBeDisabled();
+    toastErrorSpy.mockRestore();
   });
 });

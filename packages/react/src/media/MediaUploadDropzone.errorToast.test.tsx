@@ -6,7 +6,7 @@ import { ConvexProvider, type ConvexReactClient } from "convex/react";
 import { convexTest } from "convex-test";
 import { getFunctionName } from "convex/server";
 import { defineConfig } from "@vexcms/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 
 import { renderWithVexProviders, testCollection } from "../testing/harness/accessFixtures";
@@ -68,10 +68,6 @@ function renderWithFailingCreate() {
 }
 
 describe("MediaUploadDropzone — createMediaDocument rejection shows exactly one toast", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("shows exactly one error toast when the create mutation rejects", async () => {
     const toastErrorSpy = vi.spyOn(toast, "error");
     const { utils, onUploadComplete } = renderWithFailingCreate();
@@ -85,5 +81,6 @@ describe("MediaUploadDropzone — createMediaDocument rejection shows exactly on
     expect(toastErrorSpy).toHaveBeenCalledTimes(1);
     expect(toastErrorSpy).toHaveBeenCalledWith("Upload failed", expect.anything());
     expect(onUploadComplete).not.toHaveBeenCalled();
+    toastErrorSpy.mockRestore();
   });
 });

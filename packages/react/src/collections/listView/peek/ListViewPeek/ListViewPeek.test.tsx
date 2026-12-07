@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { convexTest } from "convex-test";
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineAccess, defineCollection, defineConfig, relationship, text, ui, type VexDocument } from "@vexcms/core";
 import { toast } from "sonner";
@@ -73,6 +73,7 @@ describe("ListViewPeek", () => {
       <ListViewPeek collection={peekCollection} peekId={id} rows={[row]} onPeekChange={() => {}} width={384} onWidthChange={() => {}} activeTab="fields" onActiveTabChange={() => {}} />,
       { convex: t, config: defineConfig({ collections: [peekCollection] }) },
     );
+    await act(async () => {});
 
     // ONE panel now ("Doc 0" appears exactly once, regardless of
     // viewport breakpoint).
@@ -706,6 +707,9 @@ describe("ListViewPeek", () => {
     fireEvent.click(within(container).getByRole("button", { name: "Next row" }));
     fireEvent.click(within(container).getByRole("tab", { name: "JSON" }));
     fireEvent.click(within(container).getByRole("button", { name: "Copy ID" }));
+    // `PeekCopyButton` flips to a "copied" confirmation state a microtask
+    // after the click (clipboard write resolves async) — flush it.
+    await act(async () => {});
     expect(onPeekChange).not.toHaveBeenCalledWith(undefined);
 
     // Only the explicit ✕ still closes it.
@@ -896,6 +900,7 @@ describe("ListViewPeek", () => {
 
       expect(screen.queryByRole("button", { name: "Reset peek width" })).not.toBeInTheDocument();
       fireEvent.mouseEnter(handle);
+      await act(async () => {});
       const resetButton = screen.getByRole("button", { name: "Reset peek width" });
       fireEvent.click(resetButton);
       expect(onWidthChange).toHaveBeenCalledWith(undefined);

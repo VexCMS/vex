@@ -21,7 +21,7 @@ export default defineConfig({
     // and importing the same specifier from inside a test file works fine.
     // Routing through a same-project relative file sidesteps that gap while
     // still running the identical side effect.
-    setupFiles: ["./src/testing/setup.ts"],
+    setupFiles: ["./src/testing/setup.ts", "@vexcms/test-utils/setupConsoleGuard"],
     coverage: {
       // Deliberately NOT `enabled: true`. Coverage belongs to the `coverage`
       // script (which passes `--coverage`) and to turbo's `coverage` task,

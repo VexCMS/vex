@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { adminCollectionCookieName, checkbox, date, defineAccess, defineCollection, defineConfig, getDataFields, parseAdminCollectionCookie, select, text, type AdminDataField } from "@vexcms/core";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import { hydrateAndAssert, renderToServerString } from "../../../testing/ssrHydration";
 import { VexConfigProvider } from "../../../config/VexConfigContext";
 import { VexAuthProvider } from "../../../auth/VexAuthContext";
@@ -28,7 +29,7 @@ const labeledFieldsCollection = defineCollection({
 });
 
 describe("ListViewFilterChips", () => {
-  it("renders nothing when where is undefined", () => {
+  it("renders nothing when where is undefined", async () => {
     const { container } = render(
       <ListViewFilterChips
         collection={collection}
@@ -38,10 +39,11 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("renders nothing when where is not in DNF form (a `not` node)", () => {
+  it("renders nothing when where is not in DNF form (a `not` node)", async () => {
     const { container } = render(
       <ListViewFilterChips
         collection={collection}
@@ -51,10 +53,11 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("renders nothing when visible is false, matching a cookie-hidden eye toggle", () => {
+  it("renders nothing when visible is false, matching a cookie-hidden eye toggle", async () => {
     const { container } = render(
       <ListViewFilterChips
         collection={collection}
@@ -64,10 +67,11 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows one chip per row in symbol+code notation, omitting the value segment for isEmpty/isNotEmpty", () => {
+  it("shows one chip per row in symbol+code notation, omitting the value segment for isEmpty/isNotEmpty", async () => {
     render(
       <ListViewFilterChips
         collection={collection}
@@ -77,10 +81,11 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     expect(screen.getByText("Title ∅ empty")).toBeInTheDocument();
   });
 
-  it("a select field's chip resolves the stored value to its option label, not the raw value, matching the FilterInput exactly", () => {
+  it("a select field's chip resolves the stored value to its option label, not the raw value, matching the FilterInput exactly", async () => {
     render(
       <ListViewFilterChips
         collection={labeledFieldsCollection}
@@ -90,6 +95,7 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     expect(screen.getByText("Source = eq G2")).toBeInTheDocument();
   });
 
@@ -105,6 +111,7 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     await user.click(screen.getByRole("button", { name: /Remove Title = eq a filter/ }));
     expect(onWhereChange).toHaveBeenCalledWith({ field: "title", op: "eq", value: "b" });
   });
@@ -121,6 +128,7 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     await user.click(screen.getByRole("button", { name: "Clear all" }));
     expect(onWhereChange).toHaveBeenCalledWith(null);
   });
@@ -137,6 +145,7 @@ describe("ListViewFilterChips", () => {
         filterValueTitles={{}}
       />
     );
+    await act(async () => {});
     await user.click(screen.getByRole("button", { name: /Remove Title = eq Hello filter/ }));
     expect(onWhereChange).toHaveBeenCalledWith(null);
   });
@@ -168,7 +177,7 @@ describe("ListViewFilterChips", () => {
     });
   });
 
-  it("hides a chip for a field the viewer can't read, keeping a sibling readable chip (access-system-fields.md decision 2b)", () => {
+  it("hides a chip for a field the viewer can't read, keeping a sibling readable chip (access-system-fields.md decision 2b)", async () => {
     const access = defineAccess({
       roles: ["viewer"] as const,
       resources: [labeledFieldsCollection],
@@ -191,11 +200,13 @@ describe("ListViewFilterChips", () => {
         </VexAuthProvider>
       </VexConfigProvider>,
     );
+    await act(async () => {});
     expect(screen.queryByText(/Source/)).not.toBeInTheDocument();
     expect(screen.getByText("Active = eq True")).toBeInTheDocument();
   });
 
-  it("hides a chip for the synthetic vex_status field when unreadable (access-system-fields.md decision 2b)", () => {
+  it("hides a chip for the synthetic vex_status field when unreadable (access-system-fields.md decision 2b)", async () => {
+    expectConsole("warn", /not declared on ".*": "vex_status"/);
     const access = defineAccess({
       roles: ["viewer"] as const,
       resources: [collection],
@@ -225,6 +236,7 @@ describe("ListViewFilterChips", () => {
         </VexAuthProvider>
       </VexConfigProvider>,
     );
+    await act(async () => {});
     expect(screen.queryByText(/Status/)).not.toBeInTheDocument();
     expect(screen.getByText("Title = eq Hello")).toBeInTheDocument();
   });
@@ -270,7 +282,7 @@ function readChipsVisible(collectionSlug: string): boolean | undefined {
 }
 
 describe("ListViewFilterVisibilityToggle", () => {
-  it("renders nothing when there is no active filter", () => {
+  it("renders nothing when there is no active filter", async () => {
     const { container } = render(
       <VexConfigProvider config={{ basePath: "/" } as Parameters<typeof VexConfigProvider>[0]["config"]}>
         <ListViewFilterVisibilityToggle
@@ -281,6 +293,7 @@ describe("ListViewFilterVisibilityToggle", () => {
         />
       </VexConfigProvider>,
     );
+    await act(async () => {});
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -297,13 +310,14 @@ describe("ListViewFilterVisibilityToggle", () => {
         />
       </VexConfigProvider>,
     );
+    await act(async () => {});
     const eyeButton = screen.getByRole("button", { name: "Hide filter chips" });
     await user.click(eyeButton);
     expect(onChipsVisibleChange).toHaveBeenCalledWith(false);
     expect(readChipsVisible("posts")).toBe(false);
   });
 
-  it("shows EyeOff (crossed eye) when an active filter's chips are hidden", () => {
+  it("shows EyeOff (crossed eye) when an active filter's chips are hidden", async () => {
     render(
       <VexConfigProvider config={{ basePath: "/" } as Parameters<typeof VexConfigProvider>[0]["config"]}>
         <ListViewFilterVisibilityToggle
@@ -314,6 +328,7 @@ describe("ListViewFilterVisibilityToggle", () => {
         />
       </VexConfigProvider>,
     );
+    await act(async () => {});
     expect(screen.getByRole("button", { name: "Show filter chips" })).toBeInTheDocument();
   });
 });

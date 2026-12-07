@@ -58,6 +58,7 @@
     "@convex-dev/better-auth": "catalog:",
     "@types/node": "catalog:",
     "@vexcms/core": "workspace:*",
+    "@vexcms/test-utils": "workspace:*",
     "@vexcms/tsconfig": "workspace:*",
     "@vitest/coverage-v8": "catalog:",
     "better-auth": "catalog:",

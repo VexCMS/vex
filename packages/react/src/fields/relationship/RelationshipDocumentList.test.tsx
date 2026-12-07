@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { defineCollection, text, type CollectionConfig, type VexDocument } from "@vexcms/core";
@@ -48,7 +48,7 @@ const collectionWithNoSearchFields = defineCollection({
 }) as CollectionConfig;
 
 describe("RelationshipDocumentList", () => {
-  it("renders skeleton rows while pending", () => {
+  it("renders skeleton rows while pending", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult({ isPending: true }));
     const { container } = render(
       <RelationshipDocumentList
@@ -59,12 +59,13 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(
       container.querySelectorAll('[data-slot="skeleton"]').length,
     ).toBeGreaterThan(0);
   });
 
-  it("sizes each pending skeleton row's shell identically to the settled button row (same flex/padding/text-size classes + hasMany checkbox box), so results loading in never resizes the list", () => {
+  it("sizes each pending skeleton row's shell identically to the settled button row (same flex/padding/text-size classes + hasMany checkbox box), so results loading in never resizes the list", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult({ isPending: true }));
     const { container } = render(
       <RelationshipDocumentList
@@ -75,6 +76,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const pendingRow = container.querySelector("button[disabled]") as HTMLElement | null;
     expect(pendingRow).not.toBeNull();
     for (const cls of [
@@ -96,7 +98,7 @@ describe("RelationshipDocumentList", () => {
     expect(pendingRow!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
   });
 
-  it("renders an error message when the query fails", () => {
+  it("renders an error message when the query fails", async () => {
     usePaginatedSearchMock.mockReturnValue(
       baseResult({ isError: true, error: new Error("boom") }),
     );
@@ -109,10 +111,11 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getAllByText("boom").length).toBeGreaterThan(0);
   });
 
-  it("renders 'No documents found' for an empty result set", () => {
+  it("renders 'No documents found' for an empty result set", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult());
     render(
       <RelationshipDocumentList
@@ -123,9 +126,10 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getAllByText("No documents found").length).toBeGreaterThan(0);
   });
-  it("focuses the search input on mount via a ref effect, not the autoFocus attribute", () => {
+  it("focuses the search input on mount via a ref effect, not the autoFocus attribute", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult());
     render(
       <RelationshipDocumentList
@@ -136,12 +140,13 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const input = screen.getByPlaceholderText(`Search ${targetCollection.labels.plural}…`);
     expect(input).not.toHaveAttribute("autofocus");
     expect(input).toHaveFocus();
   });
 
-  it("exposes an sr-only status region reporting the result count", () => {
+  it("exposes an sr-only status region reporting the result count", async () => {
     usePaginatedSearchMock.mockReturnValue(
       baseResult({ documents: [makeDoc("a", "Alpha")] }),
     );
@@ -154,12 +159,13 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByRole("status")).toHaveTextContent(
       `1 ${targetCollection.labels.plural.toLowerCase()} loaded`,
     );
   });
 
-  it("sets aria-pressed on the selected row", () => {
+  it("sets aria-pressed on the selected row", async () => {
     usePaginatedSearchMock.mockReturnValue(
       baseResult({ documents: [makeDoc("a", "Alpha"), makeDoc("b", "Bravo")] }),
     );
@@ -172,6 +178,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(screen.getByText("Alpha").closest("button")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Bravo").closest("button")).toHaveAttribute("aria-pressed", "false");
   });
@@ -191,6 +198,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={onSelectionChange}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: /alpha/i }));
     expect(onSelectionChange).toHaveBeenCalledWith(["a"]);
@@ -211,12 +219,13 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={onSelectionChange}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: /alpha/i }));
     expect(onSelectionChange).toHaveBeenCalledWith([]);
   });
 
-  it("hasMany: disables unselected rows once at max", () => {
+  it("hasMany: disables unselected rows once at max", async () => {
     usePaginatedSearchMock.mockReturnValue(
       baseResult({ documents: [makeDoc("a", "Alpha"), makeDoc("b", "Bravo")] }),
     );
@@ -233,6 +242,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
 
     expect(screen.getByRole("button", { name: /bravo/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /alpha/i })).toBeEnabled();
@@ -254,6 +264,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={onSelectionChange}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: /bravo/i }));
     expect(onSelectionChange).toHaveBeenCalledWith(["b"]);
@@ -275,6 +286,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={onSelectionChange}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: /alpha/i }));
     expect(onSelectionChange).toHaveBeenCalledWith([]);
@@ -299,12 +311,13 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
 
     await user.click(screen.getByRole("button", { name: "Load more" }));
     expect(loadMore).toHaveBeenCalledTimes(1);
   });
 
-  it("reserves the Load more button's height inside the fixed results area, instead of growing the dialog below it", () => {
+  it("reserves the Load more button's height inside the fixed results area, instead of growing the dialog below it", async () => {
     usePaginatedSearchMock.mockReturnValue(
       baseResult({ documents: [makeDoc("a", "Alpha")], hasMore: true, loadMore: vi.fn() }),
     );
@@ -317,13 +330,14 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const results = container.querySelector('[data-testid="relationship-results"]') as HTMLElement;
     expect(results.style.height).toBe("360px");
     const loadMoreButton = screen.getByRole("button", { name: "Load more" });
     expect(results.contains(loadMoreButton)).toBe(true);
   });
 
-  it("keeps the results container at the same fixed height across pending, empty, and many-result renders", () => {
+  it("keeps the results container at the same fixed height across pending, empty, and many-result renders", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult({ isPending: true }));
     const { container, rerender } = render(
       <RelationshipDocumentList
@@ -334,6 +348,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     const getHeight = () =>
       (container.querySelector('[data-testid="relationship-results"]') as HTMLElement)
         .style.height;
@@ -350,6 +365,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(getHeight()).toBe(pendingHeight);
 
     usePaginatedSearchMock.mockReturnValue(
@@ -366,10 +382,11 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(getHeight()).toBe(pendingHeight);
   });
 
-  it("hides the search input when the target collection declares no readable admin.view.state.searchFields", () => {
+  it("hides the search input when the target collection declares no readable admin.view.state.searchFields", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult());
     render(
       <RelationshipDocumentList
@@ -380,12 +397,13 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(
       screen.queryByPlaceholderText(`Search ${collectionWithNoSearchFields.labels.plural}…`),
     ).not.toBeInTheDocument();
   });
 
-  it("shows the search input when the target collection declares readable admin.view.state.searchFields", () => {
+  it("shows the search input when the target collection declares readable admin.view.state.searchFields", async () => {
     usePaginatedSearchMock.mockReturnValue(baseResult());
     render(
       <RelationshipDocumentList
@@ -396,6 +414,7 @@ describe("RelationshipDocumentList", () => {
         onSelectionChange={vi.fn()}
       />,
     );
+    await act(async () => {});
     expect(
       screen.getByPlaceholderText(`Search ${targetCollection.labels.plural}…`),
     ).toBeInTheDocument();

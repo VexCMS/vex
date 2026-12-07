@@ -1,6 +1,7 @@
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
 import { describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import { defineAccess } from "./access/config";
 import type { VexConfig } from "./config";
@@ -38,6 +39,7 @@ function makeConfig(access?: VexConfig["access"]): VexConfig {
 
 describe("createVexCallbackApi", () => {
   test("populates relationships, which a raw ctx.db read cannot", async () => {
+    expectConsole("warn", /access\.bypass was set for/);
     const t = convexTest(schema, modules);
     const post = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       const authorId = await ctx.db.insert("authors", { name: "Ada" });
@@ -100,6 +102,7 @@ describe("createVexCallbackApi", () => {
   });
 
   test("find() returns a page, not an array, when paginationOpts is supplied", async () => {
+    expectConsole("warn", /access\.bypass was set for/);
     const t = convexTest(schema, modules);
     const page = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       await ctx.db.insert("posts", { title: "One", slug: "one" });
@@ -114,6 +117,7 @@ describe("createVexCallbackApi", () => {
   });
 
   test("find() returns a single document or null when unique is true", async () => {
+    expectConsole("warn", /access\.bypass was set for/, { times: 2 });
     const t = convexTest(schema, modules);
     const { found, missing } = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       await ctx.db.insert("posts", { title: "Only", slug: "only" });

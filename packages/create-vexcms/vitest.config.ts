@@ -8,5 +8,6 @@ export default defineConfig({
     globals: true,
     exclude: ["**/node_modules/**"],
     passWithNoTests: true,
+    setupFiles: ["@vexcms/test-utils/setupConsoleGuard"],
   },
 });

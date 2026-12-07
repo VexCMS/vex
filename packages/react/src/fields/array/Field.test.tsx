@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "@tanstack/react-form";
 import {
@@ -106,6 +106,7 @@ runFieldInputContractSuite({
         const { container } = render(
           <ArrayHarness fieldDef={boundaryFieldDef} collection={collection} initialValue={["a", "b"]} />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         expect(container.querySelector(".text-destructive")?.textContent).toBeFalsy();
       });
@@ -119,6 +120,7 @@ runFieldInputContractSuite({
 
         const user = userEvent.setup();
         render(<ArrayHarness fieldDef={boundaryFieldDef} collection={collection} initialValue={["a"]} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         expect(await screen.findByText(message!)).toBeInTheDocument();
       });
@@ -128,6 +130,7 @@ runFieldInputContractSuite({
         const { container } = render(
           <ArrayHarness fieldDef={boundaryFieldDef} collection={collection} initialValue={["a", "b", "c"]} />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         expect(container.querySelector(".text-destructive")?.textContent).toBeFalsy();
       });
@@ -141,11 +144,12 @@ runFieldInputContractSuite({
 
         const user = userEvent.setup();
         render(<ArrayHarness fieldDef={boundaryFieldDef} collection={collection} initialValue={["a", "b", "c", "d"]} />);
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         expect(await screen.findByText(message!)).toBeInTheDocument();
       });
 
-      it("disables the Add button once the max item count is reached, for parity with FormBlocks' equivalent `atMax` guard", () => {
+      it("disables the Add button once the max item count is reached, for parity with FormBlocks' equivalent `atMax` guard", async () => {
         // `FormArray` computes no `atMax` guard at all today — unlike
         // `FormBlocks`, which disables its own Add button and shows a
         // "Maximum reached" message once `items.length >= fieldDef.max`. A
@@ -155,6 +159,7 @@ runFieldInputContractSuite({
         // here documents a real, currently-uncaught inconsistency between
         // the two containers, not a test bug (Change B).
         render(<ArrayHarness fieldDef={boundaryFieldDef} collection={collection} initialValue={["a", "b", "c"]} />);
+        await act(async () => {});
         expect(screen.getByRole("button", { name: `Add ${arrayItemLabel(boundaryFieldDef)}` })).toBeDisabled();
       });
 
@@ -171,6 +176,7 @@ runFieldInputContractSuite({
         const belowMin = render(
           <ArrayHarness fieldDef={customFieldDef} collection={collection} initialValue={[]} />,
         );
+        await act(async () => {});
         await user.click(within(belowMin.container).getByRole("button", { name: /submit/i }));
         expect(await within(belowMin.container).findByText("Add at least one score.")).toBeInTheDocument();
         belowMin.unmount();
@@ -178,11 +184,12 @@ runFieldInputContractSuite({
         const aboveMax = render(
           <ArrayHarness fieldDef={customFieldDef} collection={collection} initialValue={["a", "b", "c"]} />,
         );
+        await act(async () => {});
         await user.click(within(aboveMax.container).getByRole("button", { name: /submit/i }));
         expect(await within(aboveMax.container).findByText("No more than two scores.")).toBeInTheDocument();
       });
 
-      it("names each item's control by array index (`testField[0]`, `testField[1]`)", () => {
+      it("names each item's control by array index (`testField[0]`, `testField[1]`)", async () => {
         render(
           <ArrayHarness
             fieldDef={arrayFieldFixture.fieldDef}
@@ -190,6 +197,7 @@ runFieldInputContractSuite({
             initialValue={arrayFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         // `exact: false`: each item's label text is "Tag*" (required
         // asterisk appended by `FormLabel`), never a bare exact "Tag". Also
         // matches the array's OWN group label ("Tags" contains "Tag"), so
@@ -207,6 +215,7 @@ runFieldInputContractSuite({
         const { container } = render(
           <ArrayHarness fieldDef={boundaryFieldDef} collection={collection} initialValue={["a", ""]} />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: /submit/i }));
         await screen.findByText("This field is required.");
 
@@ -240,6 +249,7 @@ runFieldInputContractSuite({
             readOnly={false}
           />,
         );
+        await act(async () => {});
         // `exact: false` (asterisk in label) + filter to `<input>` (the
         // array's own "Scores" group label substring-matches "Score" too).
         const input = screen
@@ -273,6 +283,7 @@ runFieldInputContractSuite({
             initialValue={["First tag", "Second tag"]}
           />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Remove item 1 from Tags" }));
         expect(screen.getByRole("button", { name: "Remove item 1 from Tags" })).toBeInTheDocument();
         expect(
@@ -282,7 +293,7 @@ runFieldInputContractSuite({
         ).toHaveValue("Second tag");
       });
 
-      it("exposes an active drag handle per item when there is more than one, and degrades every handle to the inert affordance when the array is readOnly", () => {
+      it("exposes an active drag handle per item when there is more than one, and degrades every handle to the inert affordance when the array is readOnly", async () => {
         // The generic readOnly-cascade check in runNestedFieldContainerSuite
         // only queries "button, input, select, textarea" — DragHandle renders
         // a plain <div>, so it's invisible to that check. This fills the gap.
@@ -293,6 +304,7 @@ runFieldInputContractSuite({
             initialValue={arrayFieldFixture.valid}
           />,
         );
+        await act(async () => {});
         expect(editable.container.querySelectorAll("[data-rfd-drag-handle-draggable-id]")).toHaveLength(2);
         editable.unmount();
 
@@ -304,6 +316,7 @@ runFieldInputContractSuite({
             readOnly
           />,
         );
+        await act(async () => {});
         expect(readOnly.container.querySelectorAll("[data-rfd-drag-handle-draggable-id]")).toHaveLength(0);
       });
 
@@ -322,6 +335,7 @@ runFieldInputContractSuite({
             compact
           />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Item 1 actions" }));
         const menu = await screen.findByRole("menu", { name: "Item 1 actions" });
         expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
@@ -349,6 +363,7 @@ runFieldInputContractSuite({
         render(
           <ArrayHarness fieldDef={groupArrayFieldDef} collection={collection} initialValue={seeded} />,
         );
+        await act(async () => {});
 
         // Both items start collapsed; open only the first ("First").
         await user.click(screen.getByRole("button", { name: "[1] - Entry 1 field" }));
@@ -402,6 +417,7 @@ describe("array: min error association on the role=group wrapper", () => {
       label: "Tags",
     });
     const { container } = render(<ArrayHarness fieldDef={fieldDef} initialValue={["one"]} />);
+    await act(async () => {});
     const group = container.querySelector('[aria-labelledby="testField-label"]') as HTMLElement;
     expect(group.getAttribute("aria-describedby")).toBeFalsy();
 
@@ -431,6 +447,7 @@ describe("array: null-toggle restore rule", () => {
   it("unchecking after typing restores the value typed before Null was checked", async () => {
     const user = userEvent.setup();
     render(<NullableArrayHarness initialValue={["typed value"]} />);
+    await act(async () => {});
     await user.click(screen.getByRole("checkbox", { name: /Set Tags to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Tags to null/i }));
@@ -440,6 +457,7 @@ describe("array: null-toggle restore rule", () => {
   it("a page loaded with the field already null falls back to the field's empty default when unchecked", async () => {
     const user = userEvent.setup();
     render(<NullableArrayHarness initialValue={null} />);
+    await act(async () => {});
     expect(screen.getByTestId("value-probe")).toHaveTextContent("null");
     await user.click(screen.getByRole("checkbox", { name: /Set Tags to null/i }));
     expect(screen.getByTestId("value-probe")).toHaveTextContent(JSON.stringify([]));

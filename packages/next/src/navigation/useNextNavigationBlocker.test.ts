@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
@@ -10,6 +10,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { COVERING_ROUTE_LINK_ATTRIBUTE } from "@vexcms/react";
+import { reportClickDefault } from "@vexcms/test-utils/jsdomNavigation";
+
 import { useNextNavigationBlocker } from "./useNextNavigationBlocker";
 
 /**
@@ -29,7 +31,7 @@ function clickAnchor(props: {
   download?: boolean;
   ctrlKey?: boolean;
   coveringRoute?: boolean;
-}): MouseEvent {
+}): { defaultPrevented: boolean } {
   const anchor = document.createElement("a");
   anchor.href = props.href;
   if (props.target) anchor.target = props.target;
@@ -41,11 +43,25 @@ function clickAnchor(props: {
     cancelable: true,
     ctrlKey: props.ctrlKey ?? false,
   });
-  act(() => {
-    anchor.dispatchEvent(event);
-  });
-  anchor.remove();
-  return event;
+  try {
+    return reportClickDefault(() => {
+      act(() => {
+        anchor.dispatchEvent(event);
+      });
+    });
+  } finally {
+    anchor.remove();
+  }
+}
+
+const trackedSpies: MockInstance[] = [];
+
+/** `vi.spyOn` scoped for cleanup: restored in `afterEach` instead of `vi.restoreAllMocks()`,
+ * which would also restore the console guard's own spies. */
+function trackedSpyOn<T extends object, K extends keyof T>(object: T, method: K): MockInstance {
+  const spy = vi.spyOn(object, method as never);
+  trackedSpies.push(spy);
+  return spy;
 }
 
 beforeEach(() => {
@@ -55,7 +71,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  for (const spy of trackedSpies.splice(0)) spy.mockRestore();
 });
 
 describe("useNextNavigationBlocker", () => {
@@ -81,7 +97,7 @@ describe("useNextNavigationBlocker", () => {
 
   it("pushes a same-URL sentinel when blocking starts after mount", () => {
     const onBlock = vi.fn();
-    const pushStateSpy = vi.spyOn(window.history, "pushState");
+    const pushStateSpy = trackedSpyOn(window.history, "pushState");
     const { rerender } = renderHook(
       (props: { when: boolean }) => useNextNavigationBlocker({ when: props.when, onBlock }),
       { initialProps: { when: false } },
@@ -95,8 +111,8 @@ describe("useNextNavigationBlocker", () => {
   });
 
   it("never traverses history on unmount, even with the sentinel still current", () => {
-    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
-    const goSpy = vi.spyOn(window.history, "go").mockImplementation(() => {});
+    const backSpy = trackedSpyOn(window.history, "back").mockImplementation(() => {});
+    const goSpy = trackedSpyOn(window.history, "go").mockImplementation(() => {});
     // The edit view unmounts while the URL stays put (the document query returned
     // null after Delete) — a traversal here would cancel Delete's own redirect.
     const { unmount } = renderHook(() =>
@@ -189,7 +205,7 @@ describe("useNextNavigationBlocker", () => {
   });
 
   it("leaves a blocked back/forward with exactly one history.go(-2) — past the sentinel and the guarded entry", () => {
-    const goSpy = vi.spyOn(window.history, "go").mockImplementation(() => {});
+    const goSpy = trackedSpyOn(window.history, "go").mockImplementation(() => {});
     const onBlock = vi.fn();
     renderHook(() => useNextNavigationBlocker({ when: true, onBlock }));
     backOffSentinel();

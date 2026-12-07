@@ -54,19 +54,21 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
 
   if (only.includes("DataTable")) {
     describe("DataTable", () => {
-      it("renders the header label and every row's cell", () => {
+      it("renders the header label and every row's cell", async () => {
         render(<DataTable data={ROWS} columns={COLUMNS} />);
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).toBeInTheDocument();
         for (const row of ROWS) {
           expect(screen.getByRole("cell", { name: row.title })).toBeInTheDocument();
         }
       });
 
-      it("applies the column's meta.align to both the header cell and every row's data cell", () => {
+      it("applies the column's meta.align to both the header cell and every row's data cell", async () => {
         const alignedColumns: ColumnDef<Row>[] = [
           { accessorKey: "title", header: "Title", meta: { align: "right" } },
         ];
         render(<DataTable data={ROWS} columns={alignedColumns} />);
+        await act(async () => {});
 
         expect(screen.getByRole("columnheader", { name: "Title" })).toHaveClass("text-right");
         for (const row of ROWS) {
@@ -90,14 +92,16 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           { accessorKey: "title", header: "Title", enableSorting: true, meta: { label: "Title" } },
         ];
         render(<DataTable data={ROWS} columns={sortableColumns} onSortChange={onSortChange} />);
+        await act(async () => {});
 
         const sortButton = screen.getByRole("button", { name: "Title" });
         await user.click(sortButton);
         expect(onSortChange).toHaveBeenCalledWith({ field: "title", order: "asc" });
       });
 
-      it("renders plain, unclickable header text for a column whose columnDef leaves enableSorting unset or false", () => {
+      it("renders plain, unclickable header text for a column whose columnDef leaves enableSorting unset or false", async () => {
         render(<DataTable data={ROWS} columns={COLUMNS} onSortChange={vi.fn()} />);
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /Title/ })).not.toBeInTheDocument();
       });
@@ -105,13 +109,14 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
       // Polish review WARN: a sortable `<th>` must report its own sort state
       // via `aria-sort` (WAI-ARIA grid convention — on the header CELL
       // itself, not the inner sort button), not just a visual icon.
-      it("sets aria-sort on a sortable column's header: none when unsorted/not the active field, ascending/descending when it IS the active field", () => {
+      it("sets aria-sort on a sortable column's header: none when unsorted/not the active field, ascending/descending when it IS the active field", async () => {
         const sortableColumns: ColumnDef<Row>[] = [
           { accessorKey: "title", header: "Title", enableSorting: true, meta: { label: "Title" } },
         ];
         const { rerender } = render(
           <DataTable data={ROWS} columns={sortableColumns} onSortChange={vi.fn()} />,
         );
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).toHaveAttribute("aria-sort", "none");
 
         rerender(
@@ -122,6 +127,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onSortChange={vi.fn()}
           />,
         );
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).toHaveAttribute("aria-sort", "ascending");
 
         rerender(
@@ -132,15 +138,17 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onSortChange={vi.fn()}
           />,
         );
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).toHaveAttribute("aria-sort", "descending");
       });
 
-      it("omits aria-sort entirely on a non-sortable column's header", () => {
+      it("omits aria-sort entirely on a non-sortable column's header", async () => {
         render(<DataTable data={ROWS} columns={COLUMNS} onSortChange={vi.fn()} />);
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).not.toHaveAttribute("aria-sort");
       });
 
-      it("every sortable column reports aria-sort=none while search is active (sort parked) — even one that was the active sort field a moment ago", () => {
+      it("every sortable column reports aria-sort=none while search is active (sort parked) — even one that was the active sort field a moment ago", async () => {
         const sortableColumns: ColumnDef<Row>[] = [
           { accessorKey: "title", header: "Title", enableSorting: true, meta: { label: "Title" } },
         ];
@@ -152,6 +160,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onSortChange={vi.fn()}
           />,
         );
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).toHaveAttribute("aria-sort", "ascending");
 
         // `ListViewLayout.tsx`'s own `sort={urlState.q ? undefined : urlState.sort}`
@@ -168,6 +177,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onSortChange={vi.fn()}
           />,
         );
+        await act(async () => {});
         expect(screen.getByRole("columnheader", { name: "Title" })).toHaveAttribute("aria-sort", "none");
       });
 
@@ -193,7 +203,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           { field: "fieldD", pinned: "right" as const },
         ];
 
-        it("the select column's own border-r is the ONLY divider against the first (pinned-left) column — no border-l doubling it", () => {
+        it("the select column's own border-r is the ONLY divider against the first (pinned-left) column — no border-l doubling it", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -204,10 +214,11 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           expect(screen.getByRole("columnheader", { name: "Field A" })).not.toHaveClass("border-l");
         });
 
-        it("no doubled divider at the pinned-left/center boundary — the last pinned-left column's own border-r is the only line, the next (center) column draws no border-l", () => {
+        it("no doubled divider at the pinned-left/center boundary — the last pinned-left column's own border-r is the only line, the next (center) column draws no border-l", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -218,11 +229,12 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           expect(screen.getByRole("columnheader", { name: "Field A" })).toHaveClass("border-r");
           expect(screen.getByRole("columnheader", { name: "Field B" })).not.toHaveClass("border-l");
         });
 
-        it("draws a NEW divider between two adjacent UNPINNED center columns (the reported gap)", () => {
+        it("draws a NEW divider between two adjacent UNPINNED center columns (the reported gap)", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -233,10 +245,11 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           expect(screen.getByRole("columnheader", { name: "Field C" })).toHaveClass("border-l");
         });
 
-        it("the first right-pinned column's own border-l (existing boundary rule) isn't duplicated by the generic rule, and the spacer before it draws NO border of its own (an earlier round's spacer border-l drew a SECOND line at this boundary)", () => {
+        it("the first right-pinned column's own border-l (existing boundary rule) isn't duplicated by the generic rule, and the spacer before it draws NO border of its own (an earlier round's spacer border-l drew a SECOND line at this boundary)", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -247,6 +260,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           expect(screen.getByRole("columnheader", { name: "Field D" })).toHaveClass("border-l");
           const spacer = document.querySelector('th[aria-hidden="true"]');
           expect(spacer).not.toBeNull();
@@ -254,7 +268,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           expect(spacer).not.toHaveClass("border-r");
         });
 
-        it("the very first cell in the row draws no leading border-l when row selection is disabled (no select column, no left neighbour at all)", () => {
+        it("the very first cell in the row draws no leading border-l when row selection is disabled (no select column, no left neighbour at all)", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -263,10 +277,11 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           expect(screen.getByRole("columnheader", { name: "Field A" })).not.toHaveClass("border-l");
         });
 
-        it("every data cell in a settled body row mirrors the SAME divider placement as its own header cell", () => {
+        it("every data cell in a settled body row mirrors the SAME divider placement as its own header cell", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -277,6 +292,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           const cells = screen.getAllByRole("cell", { name: "c" });
           expect(cells[0]).toHaveClass("border-l");
         });
@@ -296,7 +312,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         // `fieldD` is real and resizable, so it owns this divider
         // directly and fieldC's grip is suppressed entirely, not
         // relocated.
-        it("does not relocate into the spacer when the pinned-right boundary column is itself resizable — it already owns this divider", () => {
+        it("does not relocate into the spacer when the pinned-right boundary column is itself resizable — it already owns this divider", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -307,6 +323,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           // fieldC (the last unpinned column before the spacer) draws no grip at
           // all — not at its own edge, not relocated — fieldD (pinned right, real,
           // resizable) already owns this divider via its own left-0 grip.
@@ -334,11 +351,14 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={onColumnEntriesChange}
             />,
           );
+          await act(async () => {});
           const fieldDHeader = screen.getByRole("columnheader", { name: "Field D" });
           const ownHandle = fieldDHeader.querySelector('[role="separator"]')!;
-          ownHandle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: 100 }));
-          document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 60 }));
-          document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: 60 }));
+          act(() => {
+            ownHandle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: 100 }));
+            document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 60 }));
+            document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: 60 }));
+          });
           expect(onColumnEntriesChange).toHaveBeenCalledWith(
             expect.arrayContaining([expect.objectContaining({ field: "fieldD", width: 190 })]),
           );
@@ -361,7 +381,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             });
           }
 
-          function renderFieldD(onColumnEntriesChange = vi.fn()) {
+          async function renderFieldD(onColumnEntriesChange = vi.fn()) {
             render(
               <DataTable
                 data={ROWS}
@@ -372,23 +392,26 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
                 onColumnEntriesChange={onColumnEntriesChange}
               />,
             );
+            // Base UI's `ScrollAreaViewport` settles its thumb position a
+            // microtask after mount.
+            await act(async () => {});
             return screen.getByRole("columnheader", { name: "Field D" }).querySelector('[role="separator"]')!;
           }
 
-          it("exposes the width as aria-valuenow, 60 as aria-valuemin and the unmeasured default 960 as aria-valuemax", () => {
-            const handle = renderFieldD();
+          it("exposes the width as aria-valuenow, 60 as aria-valuemin and the unmeasured default 960 as aria-valuemax", async () => {
+            const handle = await renderFieldD();
             expect(handle).toHaveAttribute("aria-valuenow", "150");
             expect(handle).toHaveAttribute("aria-valuemin", "60");
             expect(handle).toHaveAttribute("aria-valuemax", "960");
           });
 
-          it("derives aria-valuemax from 90% of the measured table container width", () => {
+          it("derives aria-valuemax from 90% of the measured table container width", async () => {
             stubContainerWidth({ value: 1000 });
-            const handle = renderFieldD();
+            const handle = await renderFieldD();
             expect(handle).toHaveAttribute("aria-valuemax", "900");
           });
 
-          it("recomputes aria-valuemax when the table container resizes", () => {
+          it("recomputes aria-valuemax when the table container resizes", async () => {
             const width = { value: 1000 };
             stubContainerWidth(width);
             const callbacks: ResizeObserverCallback[] = [];
@@ -400,7 +423,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               unobserve() {}
               disconnect() {}
             } as unknown as typeof ResizeObserver;
-            const handle = renderFieldD();
+            const handle = await renderFieldD();
             width.value = 500;
             act(() => {
               for (const callback of callbacks) callback([], {} as ResizeObserver);
@@ -408,10 +431,10 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             expect(handle).toHaveAttribute("aria-valuemax", "450");
           });
 
-          it("End commits the maximum width and Home commits the 60px minimum", () => {
+          it("End commits the maximum width and Home commits the 60px minimum", async () => {
             stubContainerWidth({ value: 1000 });
             const onColumnEntriesChange = vi.fn();
-            const handle = renderFieldD(onColumnEntriesChange);
+            const handle = await renderFieldD(onColumnEntriesChange);
             fireEvent.keyDown(handle, { key: "End" });
             expect(onColumnEntriesChange).toHaveBeenLastCalledWith(
               expect.arrayContaining([expect.objectContaining({ field: "fieldD", width: 900 })]),
@@ -422,25 +445,28 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             );
           });
 
-          it("a drag past the maximum commits the maximum, not the raw pointer width", () => {
+          it("a drag past the maximum commits the maximum, not the raw pointer width", async () => {
             stubContainerWidth({ value: 400 });
             const onColumnEntriesChange = vi.fn();
-            const handle = renderFieldD(onColumnEntriesChange);
-            handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: 600 }));
-            document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 0 }));
-            document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: 0 }));
+            const handle = await renderFieldD(onColumnEntriesChange);
+            act(() => {
+              handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: 600 }));
+              document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 0 }));
+              document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: 0 }));
+            });
             expect(onColumnEntriesChange).toHaveBeenCalledWith(
               expect.arrayContaining([expect.objectContaining({ field: "fieldD", width: 360 })]),
             );
           });
         });
 
-        it("when there's no pinned-right group at all (no spacer), the last column's own grip stays at its own edge, unrelocated", () => {
+        it("when there's no pinned-right group at all (no spacer), the last column's own grip stays at its own edge, unrelocated", async () => {
           const unpinnedOnlyColumns: ColumnDef<Row>[] = [
             { id: "fieldA", header: "Field A", cell: () => "a", size: 150, enableHiding: true },
             { id: "fieldB", header: "Field B", cell: () => "b", size: 150, enableHiding: true },
           ];
           render(<DataTable data={ROWS} columns={unpinnedOnlyColumns} />);
+          await act(async () => {});
           expect(document.querySelector('th[aria-hidden="true"]')).toBeNull();
           const fieldBHeader = screen.getByRole("columnheader", { name: "Field B" });
           expect(fieldBHeader.querySelector('[role="separator"]')).not.toBeNull();
@@ -452,7 +478,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         // handle" — `actions` is NEVER resizable. No real pinned-right
         // DATA column in this fixture (just `actions`), so there's
         // nothing to flush the grip against anyway.
-        it("does NOT relocate the last unpinned column's grip when the pinned-right group is EXCLUSIVELY the actions column (nothing ends up adjacent to actions)", () => {
+        it("does NOT relocate the last unpinned column's grip when the pinned-right group is EXCLUSIVELY the actions column (nothing ends up adjacent to actions)", async () => {
           const actionsOnlyColumns: ColumnDef<Row>[] = [
             { id: "fieldA", header: "Field A", cell: () => "a", size: 150, enableHiding: true },
             { id: "fieldB", header: "Field B", cell: () => "b", size: 150, enableHiding: true },
@@ -460,6 +486,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             { id: "actions", header: "", cell: () => "⋯", enableHiding: false },
           ];
           render(<DataTable data={ROWS} columns={actionsOnlyColumns} />);
+          await act(async () => {});
           const actionsHeader = screen.getByRole("columnheader", { name: "" });
           expect(actionsHeader.querySelector('[role="separator"]')).toBeNull();
 
@@ -471,7 +498,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           expect(fieldCHeader.querySelector('[role="separator"]')).not.toBeNull();
         });
 
-        it("a real pinned-right data column owns the divider directly even when actions is ALSO pinned right after it (not just the actions-only case)", () => {
+        it("a real pinned-right data column owns the divider directly even when actions is ALSO pinned right after it (not just the actions-only case)", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -482,6 +509,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           const spacer = document.querySelector('th[aria-hidden="true"]')!;
           expect(spacer.querySelector('[role="separator"]')).toBeNull();
           const fieldDHeader = screen.getByRole("columnheader", { name: "Field D" });
@@ -495,12 +523,13 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         // `select`/`actions` — a column whose own `columnDef.enableResizing`
         // is explicitly `false` (a standard TanStack `ColumnDef` option)
         // still got a grip.
-        it("never renders a grip for a column whose own enableResizing is false", () => {
+        it("never renders a grip for a column whose own enableResizing is false", async () => {
           const columnsWithNonResizable: ColumnDef<Row>[] = [
             { id: "fieldA", header: "Field A", cell: () => "a", size: 150, enableHiding: true },
             { id: "fieldB", header: "Field B", cell: () => "b", size: 150, enableResizing: false, enableHiding: true },
           ];
           render(<DataTable data={ROWS} columns={columnsWithNonResizable} />);
+          await act(async () => {});
           expect(
             screen.getByRole("columnheader", { name: "Field B" }).querySelector('[role="separator"]'),
           ).toBeNull();
@@ -510,7 +539,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           ).not.toBeNull();
         });
 
-        it("suppresses the preceding column's grip entirely (no relocation either) even with NO actions column at all — a real pinned-right data field alone already owns the boundary", () => {
+        it("suppresses the preceding column's grip entirely (no relocation either) even with NO actions column at all — a real pinned-right data field alone already owns the boundary", async () => {
           const pinnedRightNoActions: ColumnDef<Row>[] = [
             { id: "fieldA", header: "Field A", cell: () => "a", size: 150, enableHiding: true },
             { id: "fieldB", header: "Field B", cell: () => "b", size: 150, enableHiding: true },
@@ -524,6 +553,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           const fieldBHeader = screen.getByRole("columnheader", { name: "Field B" });
           expect(fieldBHeader.querySelector('[role="separator"]')).toBeNull();
           const spacer = document.querySelector('th[aria-hidden="true"]')!;
@@ -535,7 +565,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           );
         });
 
-        it("does not relocate a non-resizable column's own (non-existent) grip into the spacer, even when it's the column right before a real pinned-right group", () => {
+        it("does not relocate a non-resizable column's own (non-existent) grip into the spacer, even when it's the column right before a real pinned-right group", async () => {
           const nonResizableBeforePinned: ColumnDef<Row>[] = [
             { id: "fieldA", header: "Field A", cell: () => "a", size: 150, enableHiding: true },
             { id: "fieldB", header: "Field B", cell: () => "b", size: 150, enableResizing: false, enableHiding: true },
@@ -549,6 +579,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           const spacer = document.querySelector('th[aria-hidden="true"]');
           expect(spacer?.querySelector('[role="separator"]')).toBeFalsy();
         });
@@ -572,7 +603,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           { id: "fieldC", header: "Field C", cell: () => "c", size: 150, enableHiding: true },
         ];
 
-        it("the pinned-right boundary has exactly one grip, not two — the preceding unpinned column's own grip is suppressed", () => {
+        it("the pinned-right boundary has exactly one grip, not two — the preceding unpinned column's own grip is suppressed", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -581,6 +612,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           // fieldB sits immediately before fieldC (pinned right) — its own
           // grip is suppressed entirely, not relocated to the spacer either.
           expect(
@@ -598,7 +630,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           ]);
         });
 
-        it("the mirror pinned-LEFT boundary still has exactly one grip (unaffected, no regression) — the pinned-left column's own grip, on its own right edge, is already the sole owner", () => {
+        it("the mirror pinned-LEFT boundary still has exactly one grip (unaffected, no regression) — the pinned-left column's own grip, on its own right edge, is already the sole owner", async () => {
           render(
             <DataTable
               data={ROWS}
@@ -607,6 +639,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           const allSeparators = screen.getAllByRole("separator");
           // One grip per divider: fieldA↔fieldB (fieldA's own, on its right
           // edge — pinned-left columns are NOT inverted, same side as an
@@ -623,7 +656,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           ]);
         });
 
-        it("the degenerate case — a pinned-left column directly followed by a pinned-right column, no center column at all — still has exactly one grip at that shared boundary", () => {
+        it("the degenerate case — a pinned-left column directly followed by a pinned-right column, no center column at all — still has exactly one grip at that shared boundary", async () => {
           const twoColumnFixture: ColumnDef<Row>[] = [
             { id: "fieldA", header: "Field A", cell: () => "a", size: 150, enableHiding: true },
             { id: "fieldC", header: "Field C", cell: () => "c", size: 150, enableHiding: true },
@@ -639,12 +672,13 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={vi.fn()}
             />,
           );
+          await act(async () => {});
           const allSeparators = screen.getAllByRole("separator");
           expect(allSeparators).toHaveLength(1);
           expect(allSeparators[0]).toHaveAttribute("aria-label", "Resize fieldC column");
         });
 
-        it("dragging the pinned-right column's own grip resizes IT, never the suppressed preceding column", () => {
+        it("dragging the pinned-right column's own grip resizes IT, never the suppressed preceding column", async () => {
           const onColumnEntriesChange = vi.fn();
           render(
             <DataTable
@@ -654,13 +688,16 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
               onColumnEntriesChange={onColumnEntriesChange}
             />,
           );
+          await act(async () => {});
           const handle = screen.getByRole("separator", { name: "Resize fieldC column" });
           // Pinned-right columns resize inverted (drag LEFT to grow, anchored
           // to the frame's right edge) — same mechanics the live "Status"
           // column repro confirmed (80px left drag → +80px width).
-          handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: 200 }));
-          document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 120 }));
-          document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: 120 }));
+          act(() => {
+            handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, clientX: 200 }));
+            document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 120 }));
+            document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: 120 }));
+          });
           expect(onColumnEntriesChange).toHaveBeenCalledWith(
             expect.arrayContaining([expect.objectContaining({ field: "fieldC", width: 230 })]),
           );
@@ -675,11 +712,12 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
       // resizable at all — a small, ALWAYS-VISIBLE grip mark fixes that,
       // deliberately a single isolated element/class (`RESIZE_GRIP_CLASS`
       // in `DataTable.tsx`) so a later removal is trivial.
-      it("renders an always-visible grip mark on a resizable column's header, with no hover/focus/drag needed", () => {
+      it("renders an always-visible grip mark on a resizable column's header, with no hover/focus/drag needed", async () => {
         const sortableColumns: ColumnDef<Row>[] = [
           { accessorKey: "title", header: "Title", enableSorting: false, meta: { label: "Title" } },
         ];
         render(<DataTable data={ROWS} columns={sortableColumns} />);
+        await act(async () => {});
         const handle = screen.getByRole("separator", { name: "Resize Title column" });
         const grip = handle.querySelector("div[aria-hidden='true']");
         expect(grip).not.toBeNull();
@@ -695,6 +733,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
           { accessorKey: "title", header: "Title", enableSorting: false, meta: { label: "Title" } },
         ];
         render(<DataTable data={ROWS} columns={sortableColumns} />);
+        await act(async () => {});
         const handle = screen.getByRole("separator", { name: "Resize Title column" });
 
         const headerCell = screen.getByRole("columnheader", { name: "Title" });
@@ -719,7 +758,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
       // low z-index (`z-[1]`/`z-[2]`) for an unpinned column, the
       // EXISTING higher one (`z-10`/`z-20`, safe — `position: sticky`
       // always isolates its own stacking context) for a pinned one.
-      it("gives an UNPINNED column's resize handle a LOW z-index, below a PINNED column's own (which keeps its existing z-20)", () => {
+      it("gives an UNPINNED column's resize handle a LOW z-index, below a PINNED column's own (which keeps its existing z-20)", async () => {
         const dividerColumns: ColumnDef<Row>[] = [
           { id: "fieldA", header: "Field A", cell: () => "a", size: 150, enableHiding: true },
           { id: "fieldB", header: "Field B", cell: () => "b", size: 150, enableHiding: true },
@@ -732,6 +771,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onColumnEntriesChange={vi.fn()}
           />,
         );
+        await act(async () => {});
         const pinnedHandle = screen.getByRole("separator", { name: "Resize fieldA column" });
         const unpinnedHandle = screen.getByRole("separator", { name: "Resize fieldB column" });
         expect(pinnedHandle).toHaveClass("z-20");
@@ -744,33 +784,40 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         const { rerender } = render(
           <DataTable data={ROWS} columns={COLUMNS} isDone={false} onLoadMore={onLoadMore} pageSize={25} />,
         );
+        await act(async () => {});
         await user.click(screen.getByRole("button", { name: "Load 25 more" }));
         expect(onLoadMore).toHaveBeenCalledTimes(1);
 
         rerender(<DataTable data={ROWS} columns={COLUMNS} isDone />);
+        await act(async () => {});
         expect(screen.queryByRole("button", { name: "Load 25 more" })).not.toBeInTheDocument();
       });
 
-      it("shows the capped-count footer status line and 'That's everything' once done", () => {
+      it("shows the capped-count footer status line and 'That's everything' once done", async () => {
         const { rerender } = render(
           <DataTable data={ROWS} columns={COLUMNS} isDone totalCount={42} />,
         );
+        await act(async () => {});
         expect(screen.getByText(/Showing 3 of 42/)).toBeInTheDocument();
         expect(screen.getByText("That's everything")).toBeInTheDocument();
 
         rerender(<DataTable data={ROWS} columns={COLUMNS} isDone totalDocsCapped totalCount={1000} />);
+        await act(async () => {});
         expect(screen.getByText(/Showing 3 of 1,000\+/)).toBeInTheDocument();
 
         rerender(<DataTable data={ROWS} columns={COLUMNS} isDone />);
+        await act(async () => {});
         expect(screen.getByText(`Showing ${ROWS.length}`)).toBeInTheDocument();
       });
 
       it("adds a checkbox column only when enableRowSelection is true, and reflects the controlled selectedIds prop", async () => {
         const user = userEvent.setup();
         const { rerender, container } = render(<DataTable data={ROWS} columns={COLUMNS} />);
+        await act(async () => {});
         expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
 
         rerender(<DataTable data={ROWS} columns={COLUMNS} enableRowSelection selectedIds={[]} />);
+        await act(async () => {});
         // Header "select all" + one per row.
         const checkboxes = screen.getAllByRole("checkbox");
         expect(checkboxes).toHaveLength(ROWS.length + 1);
@@ -791,11 +838,13 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         rerender(
           <DataTable data={ROWS} columns={COLUMNS} enableRowSelection selectedIds={["doc_1"]} />,
         );
+        await act(async () => {});
         expect(screen.getAllByRole("checkbox")[1]).toBeChecked();
       });
 
-      it("names the select-all header checkbox and names each row checkbox by its row id", () => {
+      it("names the select-all header checkbox and names each row checkbox by its row id", async () => {
         render(<DataTable data={ROWS} columns={COLUMNS} enableRowSelection selectedIds={[]} />);
+        await act(async () => {});
         expect(screen.getByRole("checkbox", { name: "Select all rows" })).toBeInTheDocument();
         expect(screen.getByRole("checkbox", { name: "Select row doc_1" })).toBeInTheDocument();
         expect(screen.getByRole("checkbox", { name: "Select row doc_2" })).toBeInTheDocument();
@@ -826,6 +875,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onSelectionChange={onSelectionChange}
           />,
         );
+        await act(async () => {});
         await selectFirstRow(container, user);
         expect(onSelectionChange).toHaveBeenLastCalledWith(["doc_1"]);
       });
@@ -842,6 +892,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onSelectionChange={onSelectionChange}
           />,
         );
+        await act(async () => {});
         // `doc_3` isn't in `data` — it renders no row, so there is nothing stale to show
         // checked at the wrong index; `doc_1`'s own row renders checked correctly.
         expect(screen.getAllByRole("row")).toHaveLength(2); // header + 1 data row
@@ -856,6 +907,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             onSelectionChange={onSelectionChange}
           />,
         );
+        await act(async () => {});
         // Deselecting `doc_1` reports the remaining selection, `doc_3` included — this
         // table has no opinion on whether `doc_3` is still a real row; `ListViewLayout`'s own
         // `selectedDocs` filter (and each built-in's own post-mutation cleanup) is what
@@ -864,7 +916,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         expect(onSelectionChange).toHaveBeenLastCalledWith(["doc_3"]);
       });
 
-      it("spreads getRowProps onto each row's <tr>, including onDoubleClick (this prop was declared but never wired at all)", () => {
+      it("spreads getRowProps onto each row's <tr>, including onDoubleClick (this prop was declared but never wired at all)", async () => {
         const onPointerEnter = vi.fn();
         const onDoubleClick = vi.fn();
         render(
@@ -877,6 +929,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             })}
           />,
         );
+        await act(async () => {});
         const firstDataRow = screen.getAllByRole("row")[1]!; // [0] is the header row
         fireEvent.pointerEnter(firstDataRow);
         fireEvent.doubleClick(firstDataRow);
@@ -884,19 +937,21 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         expect(onDoubleClick).toHaveBeenCalledWith("doc_1");
       });
 
-      it("sets data-state=\"highlighted\" on the row matching highlightedRowId, cleared when it no longer matches", () => {
+      it("sets data-state=\"highlighted\" on the row matching highlightedRowId, cleared when it no longer matches", async () => {
         const { rerender } = render(
           <DataTable data={ROWS} columns={COLUMNS} highlightedRowId="doc_1" />,
         );
+        await act(async () => {});
         const rows = screen.getAllByRole("row").slice(1); // drop the header row
         expect(rows[0]).toHaveAttribute("data-state", "highlighted");
         expect(rows[1]).not.toHaveAttribute("data-state");
 
         rerender(<DataTable data={ROWS} columns={COLUMNS} highlightedRowId={undefined} />);
+        await act(async () => {});
         expect(screen.getAllByRole("row").slice(1)[0]).not.toHaveAttribute("data-state");
       });
 
-      it("selected takes precedence over highlighted — a row both selected and highlighted reports data-state=\"selected\"", () => {
+      it("selected takes precedence over highlighted — a row both selected and highlighted reports data-state=\"selected\"", async () => {
         render(
           <DataTable
             data={ROWS}
@@ -907,6 +962,7 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
             highlightedRowId="doc_1"
           />,
         );
+        await act(async () => {});
         const firstDataRow = screen.getAllByRole("row")[1]!;
         expect(firstDataRow).toHaveAttribute("data-state", "selected");
       });
@@ -964,12 +1020,14 @@ export function runDataTableSuite(options?: DataTableSuiteOptions): void {
         expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
       });
 
-      it("singularizes at 1 and pluralizes above", () => {
+      it("singularizes at 1 and pluralizes above", async () => {
         const { rerender } = render(
           <DataTableBulkActions selectedCount={1} onDelete={vi.fn()} onClear={vi.fn()} />,
         );
+        await act(async () => {});
         expect(screen.getByText("1 item selected")).toBeInTheDocument();
         rerender(<DataTableBulkActions selectedCount={3} onDelete={vi.fn()} onClear={vi.fn()} />);
+        await act(async () => {});
         expect(screen.getByText("3 items selected")).toBeInTheDocument();
       });
 

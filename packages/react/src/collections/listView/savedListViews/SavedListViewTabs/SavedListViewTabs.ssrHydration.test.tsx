@@ -1,5 +1,5 @@
 import { createElement, type ReactElement, type ReactNode } from "react";
-import { within } from "@testing-library/react";
+import { act, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { convexQuery } from "@convex-dev/react-query";
 import { describe, expect, it, vi } from "vitest";
@@ -101,7 +101,9 @@ function baseProps(): Omit<SavedListViewTabsProps, "initialViews"> {
 
 describe("SavedListViewTabs — SSR-then-hydrate with a pending-then-resolving listViews query (streaming regression)", () => {
   it("hydrates with 0 errors from a resolved-but-empty listViews cache, then updating it to the real shared views also triggers 0 errors", async () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, queryFn: () => new Promise<never>(() => {}) } },
+    });
     // `@convex-dev/react-query`'s real `convexQuery(vexConvexApi.listViews, { collection })`
     // (NOT mocked here — `convexQuery` itself is a pure key/queryFn builder, no live Convex
     // client needed to call it) produces the SAME key `useSavedListViews`'s own `listViews({
@@ -118,10 +120,30 @@ describe("SavedListViewTabs — SSR-then-hydrate with a pending-then-resolving l
       // The live query resolving post-hydration (a real Convex subscription update, or
       // this cache update standing in for one) — an ordinary TanStack Query cache update,
       // not a hydration-mismatch risk on its own.
-      queryClient.setQueryData(queryKey, [
-        { viewId: "shared-late", name: "Shared Late", collection: "posts", createdBy: "user1", state: {} },
-      ] as VexStoredView[]);
-      await within(container).findByRole("tab", { name: "Shared Late" });
+      // Wrapped in `act()` rather than awaited via `findByRole`: Testing
+      // Library's `findBy*`/`waitFor` polling intentionally runs with
+      // `IS_REACT_ACT_ENVIRONMENT` set `false` (so it doesn't double-wrap a
+      // caller-managed act scope), which left the newly-mounted tab's own
+      // Base UI `TabsList`/`MenuTrigger` measurement (a microtask after
+      // commit, same class of deferred update as `ScrollAreaViewport`'s)
+      // uncaught by any act scope — reported as both "not wrapped in act"
+      // and "not configured to support act". `act()` flushes the cache
+      // update AND the resulting commit synchronously instead.
+      await act(async () => {
+        queryClient.setQueryData(queryKey, [
+          { viewId: "shared-late", name: "Shared Late", collection: "posts", createdBy: "user1", state: {} },
+        ] as VexStoredView[]);
+        // TanStack Query's subscriber notification is scheduled via
+        // `notifyManager`'s microtask batching, but the component's OWN
+        // re-render from that notification lands a tick later still — one
+        // more microtask turn isn't enough, so yield a full macrotask.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      // The newly-mounted tab's own Base UI `TabsList`/`MenuTrigger`
+      // measure themselves a microtask after THEIR OWN commit (one render
+      // behind the query update above) — flush that too.
+      await act(async () => {});
+      expect(within(container).getByRole("tab", { name: "Shared Late" })).toBeInTheDocument();
     });
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
@@ -39,7 +39,7 @@ runFieldCellContractSuite({
     const collection = options.collection ?? testCollection;
 
     describe("upload: own rendering", () => {
-      it("renders a full-width skeleton (not Loading...) before an unpopulated fallback row's media document resolves", () => {
+      it("renders a full-width skeleton (not Loading...) before an unpopulated fallback row's media document resolves", async () => {
         const queryClient = new QueryClient({
           defaultOptions: { queries: { queryFn: () => new Promise<never>(() => {}) } },
         });
@@ -58,16 +58,17 @@ runFieldCellContractSuite({
             </QueryClientProvider>,
           ),
         );
+        await act(async () => {});
         expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
         expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
       });
 
-      it("renders the filename and a +N badge straight from populated row data — no query fired", () => {
+      it("renders the filename and a +N badge straight from populated row data — no query fired", async () => {
         const mediaDoc = makeMediaDoc();
         // No queryFn at all: a populated row must render from row data alone,
         // never issue a query — this queryClient would throw/log if one fired.
         const queryClient = new QueryClient({
-          defaultOptions: { queries: { enabled: false } },
+          defaultOptions: { queries: { enabled: false, queryFn: () => new Promise<never>(() => {}) } },
         });
         const value = [mediaDoc, makeMediaDoc({ _id: "images_2" })];
         const row = makeCellRow<TDocument>({ fieldKey: "field", value });
@@ -85,11 +86,12 @@ runFieldCellContractSuite({
             </QueryClientProvider>,
           ),
         );
+        await act(async () => {});
         expect(screen.getByText(mediaDoc.filename)).toBeInTheDocument();
         expect(screen.getByText("+1")).toBeInTheDocument();
       });
 
-      it("shows the resolved filename and a +N badge once an unpopulated fallback row's media document is cached", () => {
+      it("shows the resolved filename and a +N badge once an unpopulated fallback row's media document is cached", async () => {
         const mediaDoc = makeMediaDoc();
         // A never-settling default `queryFn`, same as the skeleton case above:
         // the seeded cache entry is what this test asserts on, but an enabled query
@@ -118,13 +120,14 @@ runFieldCellContractSuite({
             </QueryClientProvider>,
           ),
         );
+        await act(async () => {});
         expect(screen.getByText(mediaDoc.filename)).toBeInTheDocument();
         expect(screen.getByText("+1")).toBeInTheDocument();
       });
 
-      it("renders AccessDeniedItemRow's lock for a single HiddenDocument placeholder (populateDocs denied target) instead of crashing FilePreview", () => {
+      it("renders AccessDeniedItemRow's lock for a single HiddenDocument placeholder (populateDocs denied target) instead of crashing FilePreview", async () => {
         const queryClient = new QueryClient({
-          defaultOptions: { queries: { enabled: false } },
+          defaultOptions: { queries: { enabled: false, queryFn: () => new Promise<never>(() => {}) } },
         });
         const value = [{ _id: "images_1", code: "ACCESS_DENIED", resource: "images", action: "read" }];
         const row = makeCellRow<TDocument>({ fieldKey: "field", value });
@@ -142,10 +145,11 @@ runFieldCellContractSuite({
             </QueryClientProvider>,
           ),
         );
+        await act(async () => {});
         expect(screen.getByRole("button", { name: "Requires images/read" })).toBeInTheDocument();
       });
 
-      it("renders a full-width skeleton for a scalar (non-array) unpopulated id — schema.validator storage", () => {
+      it("renders a full-width skeleton for a scalar (non-array) unpopulated id — schema.validator storage", async () => {
         const queryClient = new QueryClient({
           defaultOptions: { queries: { queryFn: () => new Promise<never>(() => {}) } },
         });
@@ -164,12 +168,15 @@ runFieldCellContractSuite({
             </QueryClientProvider>,
           ),
         );
+        await act(async () => {});
         expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
       });
 
-      it("renders the filename straight from a populated scalar (non-array) row value — no query fired", () => {
+      it("renders the filename straight from a populated scalar (non-array) row value — no query fired", async () => {
         const mediaDoc = makeMediaDoc();
-        const queryClient = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+        const queryClient = new QueryClient({
+          defaultOptions: { queries: { enabled: false, queryFn: () => new Promise<never>(() => {}) } },
+        });
         const row = makeCellRow<TDocument>({ fieldKey: "field", value: mediaDoc });
         render(
           withCellConfig(
@@ -185,6 +192,7 @@ runFieldCellContractSuite({
             </QueryClientProvider>,
           ),
         );
+        await act(async () => {});
         expect(screen.getByText(mediaDoc.filename)).toBeInTheDocument();
       });
     });

@@ -20,6 +20,7 @@
   "updateInternalDependencies": "patch",
   "ignore": [
     "@vexcms/tsconfig",
+    "@vexcms/test-utils",
     "test",
     "docs"
   ],

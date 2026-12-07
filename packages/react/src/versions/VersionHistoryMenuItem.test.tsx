@@ -86,7 +86,7 @@ const runtimeState: DocumentEditRuntimeState = {
  * `VexDocumentProvider` value WITHOUT unmounting the dialog, reproducing the real scenario: a
  * live `vex_activeVersion` change landing while the History dialog stays open.
  */
-function renderMenu(initialActiveVersion: number) {
+async function renderMenu(initialActiveVersion: number) {
   function Harness({ activeVersion }: { activeVersion: number }) {
     return (
       <VexConfigProvider config={config}>
@@ -105,9 +105,10 @@ function renderMenu(initialActiveVersion: number) {
   }
 
   const view = render(<Harness activeVersion={initialActiveVersion} />);
+  await act(async () => {});
   return {
-    setActiveVersion: (activeVersion: number) => {
-      act(() => {
+    setActiveVersion: async (activeVersion: number) => {
+      await act(async () => {
         view.rerender(<Harness activeVersion={activeVersion} />);
       });
     },
@@ -130,7 +131,7 @@ describe("VersionHistoryMenuItem", () => {
   });
 
   it("moves the shown (green) row when vex_activeVersion changes while the dialog stays open", async () => {
-    const { setActiveVersion } = renderMenu(1);
+    const { setActiveVersion } = await renderMenu(1);
     await openHistoryDialog();
 
     // Pointer starts at version 1 — its row is the shown/green one.
@@ -140,7 +141,7 @@ describe("VersionHistoryMenuItem", () => {
     // The live document's `vex_activeVersion` advances (another publish) WITHOUT the dialog
     // closing — before the fix, `openHistory()` froze `activeVersion` into the dialog element's
     // props at click time, so this never moved the green row.
-    setActiveVersion(3);
+    await setActiveVersion(3);
 
     expect(screen.getByText("Version 3")).toHaveClass("text-green-600");
     expect(screen.getByText("Version 1")).not.toHaveClass("text-green-600");

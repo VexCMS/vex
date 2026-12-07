@@ -1,7 +1,8 @@
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
 import { CommitTsPlaceholder, ConvexError, type GenericId } from "convex/values";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import * as _generatedApi from "../../../db/test/convex/_generated/api";
 import schema from "../../../db/test/convex/schema";
@@ -559,6 +560,10 @@ describe("publish (server) — null unsets an optional, non-nullable field", () 
 });
 
 describe("publish (server) — regression: publish must not collide with its own row (Fix D follow-up)", () => {
+  beforeEach(() => {
+    expectConsole("warn", /access\.bypass was set for/);
+  });
+
   test("first publish of a brand-new draft succeeds (the draft's own unlinked row must exclude itself)", async () => {
     const t = convexTest(schema, modules);
     await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {

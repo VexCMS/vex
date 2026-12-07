@@ -63,6 +63,12 @@ the slice you personally touched and leave the rest dirty.
      cold-start reader must be able to tell recollection from evidence.
    - Only sections you truly cannot reconstruct get a one-line `(not captured this
      session)`. Append into today's file only — never rewrite an earlier day's entry body.
+   - **Every entry fills `**Tested in:**`** (under `**Commit:**`): for each feature or fix,
+     where it is exercised in the `apps/test` playground: route or admin URL, collection and
+     field or block, and the config file. Find it from the diff (`apps/test/src/vexcms/**`,
+     `apps/test/convex/seed.ts`) or by grepping `apps/test` for the touched option. A
+     user-facing change with no playground surface gets `none — add <what> to apps/test`,
+     and the step-11 summary lists it under "Needs your attention".
    - Load `references/session-log-format.md` for the entry format.
 5. **High-care projects:** if `workflow.default_tier` is "high-care" and code changed since
    the last sync-spec run, add a "consider running sync-spec" line to the final summary. Do

@@ -8,8 +8,6 @@ Work top to bottom. A section that ends in `close` ends the review.
 - **Title** is `type(scope): description` (the `PR title` check shows it).
 - **Anchor**: `Fixes #N` on a bug issue, or a link to an Ideas discussion labeled `accepted`.
   Typo and broken-link fixes need neither. No anchor → `close`, pointing at CONTRIBUTING.
-- **Claim**: the bug issue has the author's claim comment; a `good first issue` is assigned to
-  the author. Assigned to someone else → `close`, naming the assignee.
 - **Big change** (public API, more than one package, a new field type, a new dependency): the
   discussion holds a plan the developer approved; otherwise `request-changes` asking for it.
 - **Changeset** for a `packages/*` behavior or type change: `patch`; a breaking change carries
@@ -19,7 +17,7 @@ Work top to bottom. A section that ends in `close` ends the review.
 
 ## 2. Spam and farming
 Signs: it promotes a tool or site; the diff doesn't address the linked issue; the description
-claims things the diff doesn't contain; it's a drive-by on an issue assigned to someone else.
+claims things the diff doesn't contain.
 → `close` with a one-line reason. Reference case: #70, an `llms.txt` "validated with" a
 third-party AI-readiness suite, opened against #56, which asked for something else.
 

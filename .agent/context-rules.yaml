@@ -28,7 +28,7 @@ rules:
       - docs/standards/core/hkt-adapter-architecture.md
       - docs/standards/core/type-generation-strategy.md
   - id: std-testing
-    when: ["packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx", "packages/*/vitest.config.ts", "packages/better-auth/src/**/*.test.ts", "packages/core/src/*/api/**/*.test.ts", "packages/core/src/fields/**/*.test.ts", "packages/file-storage-convex/src/**/*.test.ts", "packages/react/src/components/fields/**/Input.test.tsx", "packages/react/src/components/fields/*/testFixture.ts", "packages/react/src/testing/**"]
+    when: ["apps/*/convex/**/*.test.ts", "apps/*/src/**/*.test.ts", "apps/*/src/**/*.test.tsx", "apps/*/vitest.config.ts", "packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx", "packages/*/src/testing/**", "packages/*/vitest.config.ts", "packages/better-auth/src/**/*.test.ts", "packages/core/src/*/api/**/*.test.ts", "packages/core/src/fields/**/*.test.ts", "packages/file-storage-convex/src/**/*.test.ts", "packages/react/src/components/fields/**/Input.test.tsx", "packages/react/src/components/fields/*/testFixture.ts", "packages/react/src/testing/**"]
     inject:
       - docs/standards/testing/README.md
       - docs/standards/testing/convex-integration-testing.md

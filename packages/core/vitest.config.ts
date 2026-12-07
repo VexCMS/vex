@@ -13,6 +13,7 @@ export default defineConfig({
     environment: "edge-runtime",
     include: ["src/**/*.test.ts"],
     passWithNoTests: true,
+    setupFiles: ["@vexcms/test-utils/setupConsoleGuard"],
     server: {
       deps: {
         // convex-test ships ESM only; inline so vitest doesn't externalize.

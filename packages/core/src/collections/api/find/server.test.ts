@@ -1,7 +1,8 @@
 import { MAX_RAW_ROWS_PER_CALL } from "../../query/takeReadable";
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import type { VexConfig } from "../../../config";
 import type { VexWhere } from "../../../db/queryArgs";
@@ -743,7 +744,7 @@ describe("find (server) — access constraints", () => {
     // reports ("Access index ... cannot be applied: this query already uses ..."), so the
     // warning firing is part of the contract under test, not incidental output. Spied and
     // asserted below instead of left to print on stderr.
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", 'Access index "by_featured" cannot be applied');
     const t = convexTest(schema, modules);
     const docs = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       // Insertion/slug order deliberately interleaves non-featured docs
@@ -780,10 +781,6 @@ describe("find (server) — access constraints", () => {
     expect(docs).toHaveLength(3);
     expect(docs.every((d: any) => d.featured)).toBe(true);
     expect(docs.map((d: any) => d.slug)).toEqual(["c", "d", "e"]);
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Access index "by_featured" cannot be applied'),
-    );
-    warnSpy.mockRestore();
   });
 });
 
@@ -1785,6 +1782,7 @@ describe("find (server) — versioned collection status filtering", () => {
    * `access.bypass`, since the status constraint is data integrity, not RBAC.
    */
   test("a public read, including access: { bypass: true }, returns no draft rows and no duplicate logical documents", async () => {
+    expectConsole("warn", /access\.bypass was set for/);
     const t = convexTest(schema, modules);
     const { publishedId, unfiltered, bypassed } = await t.run(
       async (ctx: GenericMutationCtx<GenericDataModel>) => {
@@ -1979,6 +1977,7 @@ describe("find (server) — versioned collection status filtering", () => {
    * `withIndex` slot is already taken and `by_slug` declares no `draftStatus`.
    */
   test("a caller-supplied withIndex still gets the status filter via .filter()", async () => {
+    expectConsole("warn", /read through index "by_slug" for a published-only query/);
     const t = convexTest(schema, modules);
     const { publishedId, result } = await t.run(
       async (ctx: GenericMutationCtx<GenericDataModel>) => {
@@ -2278,7 +2277,7 @@ describe("find (server) — per-index draftStatus composition", () => {
    * correct behavior case 4 of `composeStatusQueryConstraint` chooses.
    */
   test("drafts: true on a draftStatus: true index drops the range and falls back to .filter(), with a dev warning", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expectConsole("warn", /with drafts: true, but that index declares \{ draftStatus: true \}/);
     const t = convexTest(schema, modules);
     const { result } = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       await ctx.db.insert("posts", {
@@ -2309,8 +2308,6 @@ describe("find (server) — per-index draftStatus composition", () => {
     // editor role's `readDrafts` grant here has no index-shaped constraint
     // of its own to fall back to.
     expect(result).toHaveLength(2);
-    expect(warnSpy).toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 
   /**
@@ -2319,7 +2316,7 @@ describe("find (server) — per-index draftStatus composition", () => {
    * suggesting one.
    */
   test("a published-only read on an index with no draftStatus still filters, and warns once", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expectConsole("warn", /read through index "by_excerpt" for a published-only query/);
     const t = convexTest(schema, modules);
     const { publishedId, result } = await t.run(
       async (ctx: GenericMutationCtx<GenericDataModel>) => {
@@ -2351,8 +2348,6 @@ describe("find (server) — per-index draftStatus composition", () => {
     );
     expect(result).toHaveLength(1);
     expect((result[0] as any)._id).toBe(publishedId);
-    expect(warnSpy).toHaveBeenCalled();
-    warnSpy.mockRestore();
   });
 });
 
@@ -2725,7 +2720,7 @@ describe("find (server) — sort competes for the index slot like withIndex", ()
   const pushdownContributorAuth = { user: { _id: "u1", roles: "contributor" } };
 
   test("sort names a DIFFERENT field than the access index: sort's resolved index wins the slot, access still filters", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expectConsole("warn", 'Access index "by_featured" cannot be applied');
     const t = convexTest(schema, modules);
     const docs: any = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       await ctx.db.insert("posts", { title: "a", slug: "a", featured: false });
@@ -2746,8 +2741,6 @@ describe("find (server) — sort competes for the index slot like withIndex", ()
       } as any);
     });
     expect(docs.map((d: any) => d.slug)).toEqual(["b", "c"]);
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Access index "by_featured" cannot be applied'));
-    warnSpy.mockRestore();
   });
 });
 

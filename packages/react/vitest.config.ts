@@ -10,7 +10,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     // Installs jest-dom's matchers and the jsdom polyfills the shared test kit
     // needs. Same module consumers point their own `setupFiles` at.
-    setupFiles: ["./src/testing/setup.ts"],
+    setupFiles: ["./src/testing/setup.ts", "@vexcms/test-utils/setupConsoleGuard"],
     passWithNoTests: true,
     // Above `setup.ts`'s 3000ms `asyncUtilTimeout` so a wait that never settles
     // fails with Testing Library's message naming the element it could not find,

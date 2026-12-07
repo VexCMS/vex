@@ -21,8 +21,8 @@ pointer to Ideas.
 
 Every pull request starts from one of these:
 
-- **A bug fix** links its issue. Comment on the issue to say you're taking it. On a
-  `good first issue`, wait until I assign it to you, so two people don't build the same fix.
+- **A bug fix** links its issue. No need to ask first or wait to be assigned: open the pull
+  request. If two land for the same issue, I merge the one that's ready first.
 - **A feature** links an Ideas discussion labeled `accepted`. If it changes a public API,
   touches more than one package, adds a field type, or adds a dependency, post a plan in that
   discussion first — what changes, the public API, and the alternatives you considered — and

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
@@ -7,6 +7,7 @@ import { useForm } from "@tanstack/react-form";
 import { Toaster } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { adminFieldToInputSchema, defineConfig, text } from "@vexcms/core";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 import type {
   BaseFieldMeta,
   FieldComponentProps,
@@ -151,10 +152,11 @@ runFieldInputContractSuite({
     });
 
     describe("upload field: empty vs. filled render branches", () => {
-      it("renders the empty-state dropzone when there is no value, and the filled-state item list when there is", () => {
+      it("renders the empty-state dropzone when there is no value, and the filled-state item list when there is", async () => {
         const empty = render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         expect(empty.getByText("Drop files here or click to browse")).toBeInTheDocument();
         expect(empty.container.querySelectorAll('button[title="Remove"]')).toHaveLength(0);
 
@@ -166,11 +168,12 @@ runFieldInputContractSuite({
         const filled = render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.valid} />,
         );
+        await act(async () => {});
         expect(filled.queryByText("Drop files here or click to browse")).not.toBeInTheDocument();
         expect(filled.container.querySelectorAll('button[title="Remove"]')).toHaveLength(2);
       });
 
-      it("[finding] shows a static '—' placeholder for a read-only field with no files, instead of the interactive dropzone", () => {
+      it("[finding] shows a static '—' placeholder for a read-only field with no files, instead of the interactive dropzone", async () => {
         // `Input.tsx` builds this exact JSX for `readOnly && value.length === 0`
         // — `<div className="text-sm text-muted-foreground">—</div>` — inside an
         // `if (readOnly) { <>...</>; }` block that never `return`s it. Execution
@@ -179,32 +182,30 @@ runFieldInputContractSuite({
         render(
           <Harness fieldDef={fixture.fieldDef} readOnly={true} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         expect(screen.getByText("—")).toBeInTheDocument();
       });
 
-      it("throws the config guard's exact message when fieldDef.to doesn't match any configured media collection", () => {
-        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      it("throws the config guard's exact message when fieldDef.to doesn't match any configured media collection", async () => {
+        expectConsole("error", /Media collection "does-not-exist" not found in config\./);
         const orphanFieldDef = {
           ...fixture.fieldDef,
           to: "does-not-exist",
         } as unknown as UploadField;
-        try {
-          expect(() =>
-            render(
-              <Harness fieldDef={orphanFieldDef} readOnly={false} initialValue={fixture.empty} />,
-            ),
-          ).toThrow('Media collection "does-not-exist" not found in config.');
-        } finally {
-          consoleError.mockRestore();
-        }
+        expect(() =>
+          render(
+            <Harness fieldDef={orphanFieldDef} readOnly={false} initialValue={fixture.empty} />,
+          ),
+        ).toThrow('Media collection "does-not-exist" not found in config.');
       });
     });
 
     describe("upload field: dropzone accept/reject + file count", () => {
-      it("declares the configured accept type on the dropzone", () => {
+      it("declares the configured accept type on the dropzone", async () => {
         const editable = render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         const editableInput = editable.container.querySelector('input[type="file"]');
         expect(editableInput).toHaveAttribute("accept", fixture.fieldDef.accept);
         expect(editableInput).not.toBeDisabled();
@@ -220,6 +221,7 @@ runFieldInputContractSuite({
         render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
 
         fireEvent.change(fileInput, { target: { files: [makeFile("cover.png")] } });
@@ -240,6 +242,7 @@ runFieldInputContractSuite({
         render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
         const dropzone = fileInput.parentElement as HTMLElement;
         const mismatchedFile = makeFile("document.pdf", "application/pdf");
@@ -262,6 +265,7 @@ runFieldInputContractSuite({
           max: [1, "Must be no more than 1 file."] as const,
         };
         render(<Harness fieldDef={singleFieldDef} readOnly={false} initialValue={undefined} />);
+        await act(async () => {});
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
 
         fireEvent.change(fileInput, {
@@ -274,10 +278,11 @@ runFieldInputContractSuite({
     });
 
     describe("upload field: filled-state file management", () => {
-      it("disables 'Select …' once mediaIds.length reaches fieldDef.max, and shows the exact n/max count", () => {
+      it("disables 'Select …' once mediaIds.length reaches fieldDef.max, and shows the exact n/max count", async () => {
         const belowLimit = render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.valid} />,
         );
+        await act(async () => {});
         expect(belowLimit.getByRole("button", { name: "Select Images" })).not.toBeDisabled();
         expect(belowLimit.getByText("2/3")).toBeInTheDocument();
 
@@ -291,36 +296,41 @@ runFieldInputContractSuite({
             initialValue={["images_1", "images_2", "images_3"]}
           />,
         );
+        await act(async () => {});
         expect(atLimit.getByRole("button", { name: "Select Images" })).toBeDisabled();
         expect(atLimit.getByText("3/3")).toBeInTheDocument();
       });
 
-      it("opens the picker via the single-mode 'Replace' button when hasMany is false", () => {
+      it("opens the picker via the single-mode 'Replace' button when hasMany is false", async () => {
         const singleFieldDef = { ...fixture.fieldDef, hasMany: false };
         render(<Harness fieldDef={singleFieldDef} readOnly={false} initialValue={["images_1"]} />);
+        await act(async () => {});
 
         expect(screen.queryByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Replace" }));
+        await act(async () => {});
 
         expect(screen.getByRole("heading", { name: /Select Image/ })).toBeInTheDocument();
       });
 
-      it("removes a single already-uploaded file via its row's Remove button, keeping the rest", () => {
+      it("removes a single already-uploaded file via its row's Remove button, keeping the rest", async () => {
         const { container } = render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.valid} />,
         );
+        await act(async () => {});
         expect(screen.getByText("2/3")).toBeInTheDocument();
         const removeButtons = container.querySelectorAll('button[title="Remove"]');
         expect(removeButtons).toHaveLength(2);
 
         fireEvent.click(removeButtons[0]);
+        await act(async () => {});
 
         expect(screen.getByText("1/3")).toBeInTheDocument();
         expect(container.querySelectorAll('button[title="Remove"]')).toHaveLength(1);
       });
 
-      it("clears every file via the multi-mode 'Clear' button, and the empty-state dropzone reappears", () => {
+      it("clears every file via the multi-mode 'Clear' button, and the empty-state dropzone reappears", async () => {
         // `Clear` calls `fieldApi.setValue([])` directly — it never goes through
         // `Input.tsx`'s own `handleRemove(undefined)` "remove all" branch, which
         // is unreachable dead code as a result (nothing else calls `onRemove()`
@@ -328,9 +338,11 @@ runFieldInputContractSuite({
         render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.valid} />,
         );
+        await act(async () => {});
         expect(screen.queryByText("Drop files here or click to browse")).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+        await act(async () => {});
 
         expect(screen.getByText("Drop files here or click to browse")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Browse Images" })).toBeInTheDocument();
@@ -365,6 +377,7 @@ runFieldInputContractSuite({
         render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
         fireEvent.change(fileInput, { target: { files: [makeFile("cover.png")] } });
 
@@ -418,6 +431,7 @@ runFieldInputContractSuite({
         render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
         fireEvent.change(fileInput, { target: { files: [makeFile("cover.png")] } });
 
@@ -460,6 +474,7 @@ runFieldInputContractSuite({
         render(
           <Harness fieldDef={fixture.fieldDef} readOnly={false} initialValue={fixture.empty} />,
         );
+        await act(async () => {});
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
         fireEvent.change(fileInput, {
           target: { files: [makeFile("manual.pdf", "application/pdf")] },
@@ -490,6 +505,7 @@ runFieldInputContractSuite({
             <Toaster />
           </>,
         );
+        await act(async () => {});
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
         fireEvent.change(fileInput, { target: { files: [makeFile("cover.png")] } });
 
@@ -515,15 +531,17 @@ runFieldInputContractSuite({
     describe("upload field: scalar storage (schema.validator set)", () => {
       const scalarFieldDef: UploadField = { ...fixture.fieldDef, hasMany: false, schema: { validator: "id" } };
 
-      it("renders exactly one item row for a bare-string initial value — no array wrapper needed", () => {
+      it("renders exactly one item row for a bare-string initial value — no array wrapper needed", async () => {
         const { container } = render(
           <Harness fieldDef={scalarFieldDef} readOnly={false} initialValue="images_1" />,
         );
+        await act(async () => {});
         expect(container.querySelectorAll('button[title="Remove"]')).toHaveLength(1);
       });
 
-      it("renders the empty dropzone for an undefined scalar value", () => {
+      it("renders the empty dropzone for an undefined scalar value", async () => {
         render(<Harness fieldDef={scalarFieldDef} readOnly={false} initialValue={undefined} />);
+        await act(async () => {});
         expect(screen.getByText("Drop files here or click to browse")).toBeInTheDocument();
       });
     });
