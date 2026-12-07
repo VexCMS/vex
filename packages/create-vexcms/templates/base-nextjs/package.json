@@ -20,6 +20,7 @@
     "@better-auth/api-key": "1.7.18",
     "@better-auth/core": "1.7.18",
     "@better-auth/passkey": "1.7.18",
+    "@better-auth/utils": "0.5.1",
     "@captchafox/react": "1.13.0",
     "@convex-dev/better-auth": "0.13.0",
     "@convex-dev/react-query": "0.1.0",
