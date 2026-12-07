@@ -1,5 +1,19 @@
 # @vexcms/core
 
+## 0.1.0-alpha.46
+
+### Patch Changes
+
+- 9b16544: Fix three warnings that pointed at real defects. A `SelectField` rendered as radios no longer
+  switches Base UI's radio group from uncontrolled to controlled on the first selection. A
+  read-only hasMany relationship no longer registers its rows as drag items without a drag handle.
+  A field-permission map that gates `_creationTime` no longer warns that the field is undeclared.
+  Scaffolded versioned collections declare `draftStatus` on their `by_slug` index, so published-only
+  reads by slug no longer fall back to `.filter()`.
+- cfffb31: Remove internal modules nothing imported: unused media client-args types in `@vexcms/core`, an
+  orphaned drag-and-drop context and pagination primitive in `@vexcms/react`, and leftover barrel
+  files in all three packages. No public export changes; the published packages ship fewer files.
+
 ## 0.1.0-alpha.45
 
 ### Patch Changes

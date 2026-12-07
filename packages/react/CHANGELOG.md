@@ -1,5 +1,33 @@
 # @vexcms/ui
 
+## 0.1.0-alpha.46
+
+### Patch Changes
+
+- 9b16544: Fix three warnings that pointed at real defects. A `SelectField` rendered as radios no longer
+  switches Base UI's radio group from uncontrolled to controlled on the first selection. A
+  read-only hasMany relationship no longer registers its rows as drag items without a drag handle.
+  A field-permission map that gates `_creationTime` no longer warns that the field is undeclared.
+  Scaffolded versioned collections declare `draftStatus` on their `by_slug` index, so published-only
+  reads by slug no longer fall back to `.filter()`.
+- 9b16544: `@vexcms/react/testing`: the nested-container, data-table, media, admin-layout and RBAC-state
+  suites now await their renders, so suites run in your project no longer print React `act()`
+  warnings from Base UI's deferred measurements, a suspended layout, or a mocked query settling
+  after a sync render returned.
+
+  The setup also stops jsdom's "Not implemented: HTMLCanvasElement.prototype.getContext" message
+  that every accessibility check printed when the optional `canvas` package isn't installed. When
+  `canvas` is installed in your project (or next to `@vexcms/react`), the real implementation is
+  kept.
+
+- cfffb31: Remove internal modules nothing imported: unused media client-args types in `@vexcms/core`, an
+  orphaned drag-and-drop context and pagination primitive in `@vexcms/react`, and leftover barrel
+  files in all three packages. No public export changes; the published packages ship fewer files.
+- Updated dependencies [9b16544]
+- Updated dependencies [cfffb31]
+  - @vexcms/core@0.1.0-alpha.46
+  - @vexcms/better-auth@0.1.0-alpha.46
+
 ## 0.1.0-alpha.45
 
 ### Patch Changes
