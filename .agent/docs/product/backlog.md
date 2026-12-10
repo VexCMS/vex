@@ -2251,3 +2251,79 @@ feature pool has a product-side pointer.
 
 **Detail.** Business plan §7 "Price steps and the feature pool" and the decision log's D15
 series (git-ignored, `.agent/docs/business/plan/`).
+
+---
+
+## Convex Pro exception reporting for www
+
+**What.** Upgrade the www Convex team to Pro and connect exception reporting (Sentry, PostHog or
+Datadog) and, if useful, a log stream, so a failing Convex function in production alerts someone.
+
+**Why.** Today nothing alerts on a failing www/Convex function: UptimeRobot only catches outages,
+and Vercel and Convex email only deploy failures and spend. A broken webhook or seed function
+would go unnoticed until a user reports it.
+
+**Lift.** Small: a plan change and a dashboard integration (Deployment Settings → Integrations),
+plus routing the tool's alerts (Sentry's own alert rules, or a Discord webhook) and one
+production test.
+
+**Blockers.** Exception reporting and log streams are Pro-only
+(https://docs.convex.dev/production/integrations/exception-reporting, fetched 2026-12-09).
+
+**Why deferred.** Developer, 2026-12-09: wait for the Convex for Open Source application
+(final sprint § 7), which may cover Pro.
+
+**Detail.** `.agent/docs/specs/2026-12-09-launch-notifications/spec.md` Design Decision 14.
+
+---
+
+## Founding Member Discord role
+
+**What.** Give founding-pack buyers the `Founding Member` role on the VexCMS Discord server, so
+members are recognizable once the server opens to the community.
+
+**Why.** Founding members get perks the community should see; the role already exists, empty.
+
+**Lift.** Medium. The purchase must first be tied to a www user (the founding sign-in spec), then
+that user links a Discord account: a Discord OAuth link on a www account page plus a bot call that
+adds the role, or Discord Linked Roles (an OAuth2 app with `role_connections.write` and a
+verification URL). Either way the Discord user ID becomes personal data tied to a purchase, so
+/privacy must name Discord for it.
+
+**Blockers.** The founding sign-in work (final sprint § 8 prompt); a privacy-notice change.
+
+**Why deferred.** Developer, 2026-12-09: create the role now, build the assignment before the
+server opens publicly.
+
+**Detail.** `.agent/docs/specs/2026-12-09-launch-notifications/vendor-setup.md` § 1;
+`sources.md` (Linked Roles).
+
+---
+
+## Styled GitHub notifications through a Convex relay
+
+**What.** Replace the three GitHub repo webhooks that post to Discord's `/github` endpoint with
+one webhook into a www Convex HTTP route (`/github/webhook`). The route verifies
+`X-Hub-Signature-256` against `GITHUB_WEBHOOK_SECRET`, formats each event as a card that matches
+the other notify posts (colour by event, linked title, author, labels, excerpt), and routes it to
+`#github`, `#github-activity` or `#releases` through `notify/discord.ts`.
+
+**Why.** Discord's `/github` rendering is fixed and doesn't match the other cards. It also can't
+show failed workflow runs, Dependabot alerts or repository security advisories; a relay can post
+them, page on the urgent ones, and drop or demote bot activity.
+
+**Lift.** Medium: one HTTP route, a formatter per event type (issues, issue comments, pull
+requests and reviews, Discussions and their comments, watch/star, fork, release, `workflow_run`,
+`dependabot_alert`, `repository_advisory`), and tests. It reuses `scheduleDiscordMessage` and its
+retries.
+
+**Blockers.** None. Open decisions: which new events @mention (suggested: security advisories
+and failed workflows on `master`), and whether bot-authored activity is skipped or posted
+without a mention.
+
+**Why deferred.** Developer, 2026-12-10: the native webhooks work. Revisit after the production
+rollout. Trade-off to keep in mind: GitHub doesn't retry a failed delivery on its own, so a relay
+outage loses events unless they're redelivered by hand.
+
+**Detail.** `.agent/docs/specs/2026-12-09-launch-notifications/vendor-setup.md` § 3 (current
+setup); the card helpers in `apps/www/convex/notify/discord.ts`.

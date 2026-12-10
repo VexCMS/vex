@@ -6,6 +6,9 @@ import { create, find, update } from "~/vexcms/api"
 
 import type { MutationCtx } from "../_generated/server"
 
+import { adminUrl } from "../notify/adminUrl"
+import { DISCORD_COLORS, scheduleDiscordMessage } from "../notify/discord"
+import { NOTIFY_RATE_LIMIT_NAMES } from "../notify/rateLimits"
 import { vexInternalMutation } from "../vex"
 import { safeDeriveTelemetryProject } from "./deriveTelemetryProject"
 import { cliEventArgs, runtimeEventArgs } from "./validators"
@@ -64,7 +67,9 @@ async function upsertTelemetryDeployment(props: {
  * link when `event.deploymentId` is present. Ported from apps/test's `ingest` —
  * `safeDeriveTelemetryProject` (never throws) keeps a malformed `config` from
  * rolling back the raw insert that already landed earlier in this same
- * (atomic) mutation.
+ * (atomic) mutation. A project's first row schedules a #telemetry post with
+ * the event, its outcome, framework and package manager, and an admin link;
+ * never the project ID.
  */
 export const ingestCliEvent = vexInternalMutation({
   args: cliEventArgs,
@@ -125,11 +130,31 @@ export const ingestCliEvent = vexInternalMutation({
         id: existing._id,
       })
     } else {
-      await create({
+      const id = await create({
         access: { bypass: true },
         collection: TABLE_SLUG_TELEMETRY_PROJECTS,
         ctx,
         data: patch,
+      })
+      const link = adminUrl({ collection: TABLE_SLUG_TELEMETRY_PROJECTS, id })
+      await scheduleDiscordMessage({
+        ctx,
+        message: {
+          channel: "telemetry",
+          embed: {
+            color: outcome.status === "failed" ? DISCORD_COLORS.red : DISCORD_COLORS.blurple,
+            ...(link ? { description: `[Open in admin](${link})` } : {}),
+            fields: [
+              { inline: true, name: "Event", value: `\`${event.event}\` ${outcome.status}` },
+              { inline: true, name: "Framework", value: event.environment.framework },
+              { inline: true, name: "Package manager", value: event.environment.packageManager },
+            ],
+            ...(event.isCi ? { footer: { text: "Ran in CI" } } : {}),
+            timestamp: new Date().toISOString(),
+            title: "🆕 New VexCMS project",
+          },
+        },
+        rateLimit: { name: NOTIFY_RATE_LIMIT_NAMES.newProjectPost },
       })
     }
   },

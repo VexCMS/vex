@@ -18,7 +18,7 @@
 | www | `https://vexcms.dev` | Keyword | `The content backend for everything Convex.` | Mobile app push |
 | docs | `https://docs.vexcms.dev` | Keyword | `VexCMS` | Mobile app push |
 | admin | `https://vexcms.dev/admin` | Keyword | `Dashboard` | Mobile app push |
-| Convex auth | `https://usable-bee-730.convex.site/api/auth/ok` | HTTP | — | Mobile app push |
+| Convex auth | `https://trustworthy-dog-995.convex.site/api/auth/ok` | HTTP | — | Mobile app push |
 
 Test alert sent: ___ (date, confirmed received).
 
@@ -29,7 +29,7 @@ later change to either text breaks its monitor; update the monitor in the same c
 ## Convex
 
 Plan, deployment class, and usage thresholds are recorded in `sizing.md` (step 9) — this file
-doesn't duplicate them. `usable-bee-730` is www's production deployment.
+doesn't duplicate them. `trustworthy-dog-995` is www's production deployment.
 
 ## Who receives alerts
 

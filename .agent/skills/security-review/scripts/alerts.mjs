@@ -3,13 +3,15 @@
  * Dependabot pull requests on the repo were reviewed, and which need a
  * review now.
  *
- * `pending` prints `{ securityUpdates, alerts, overdue, pullRequests }` as JSON:
+ * `pending` prints `{ securityUpdates, alerts, unresolved, pullRequests }` as JSON:
  * - `securityUpdates`: whether the repo's "Dependabot security updates"
  *   setting is on (when off, no alert ever gets an automatic pull request).
  * - `alerts`: open alerts never reviewed (`reason: "new"`), or reviewed
  *   before their advisory last changed (`reason: "advisory updated"`).
- * - `overdue`: open alerts recorded as `fix` more than `OVERDUE_DAYS` ago —
- *   the plan said fix, and the alert is still open.
+ * - `unresolved`: every other open alert that has a review. An open alert
+ *   means the review's plan was not applied yet (fix not on `master`,
+ *   dismissal not done), so these are listed on every run and never go
+ *   silent. `overdue` marks `fix` verdicts older than `OVERDUE_DAYS`.
  * - `pullRequests`: open pull requests authored by Dependabot that were never
  *   reviewed, or whose head moved since their review.
  *
@@ -88,18 +90,30 @@ export function findPendingAlerts(props) {
 }
 
 /**
- * Finds open alerts whose review said `fix` more than `OVERDUE_DAYS` ago.
+ * Lists the open alerts that were reviewed and are not pending again: the
+ * alert is still open, so the review's plan is still outstanding.
  *
  * @param {{ alerts: object[], ledger: object, now: number }} props - Summarized open alerts, the ledger, and the current time in ms.
- * @returns {object[]} One row per overdue alert.
+ * @returns {object[]} One row per reviewed open alert, `overdue` when a `fix` verdict is older than `OVERDUE_DAYS`.
  */
-export function findOverdue(props) {
+export function findUnresolved(props) {
   const { alerts, ledger, now } = props;
   return alerts.flatMap((alert) => {
     const entry = ledger.items[`alert#${alert.number}`];
-    if (entry?.verdict !== "fix") return [];
+    if (!entry || Date.parse(alert.advisoryUpdatedAt) > Date.parse(entry.reviewedAt)) return [];
     const days = Math.floor((now - Date.parse(entry.reviewedAt)) / DAY_MS);
-    return days > OVERDUE_DAYS ? [{ number: alert.number, package: alert.package, days, report: entry.report }] : [];
+    return [
+      {
+        number: alert.number,
+        package: alert.package,
+        severity: alert.severity,
+        ghsa: alert.ghsa,
+        verdict: entry.verdict,
+        days,
+        overdue: entry.verdict === "fix" && days > OVERDUE_DAYS,
+        report: entry.report,
+      },
+    ];
   });
 }
 
@@ -178,7 +192,7 @@ function pending() {
   const result = {
     securityUpdates: JSON.parse(gh(["api", `repos/${repo}/automated-security-fixes`])).enabled,
     alerts: findPendingAlerts({ alerts, ledger }),
-    overdue: findOverdue({ alerts, ledger, now: Date.now() }),
+    unresolved: findUnresolved({ alerts, ledger, now: Date.now() }),
     pullRequests: findPendingPullRequests({ pullRequests, ledger }),
   };
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

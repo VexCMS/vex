@@ -6,7 +6,9 @@ This runbook takes the founding checkout live and follows Paddle's go-live check
 every step. All `--env live` commands ask for a typed confirmation on a TTY.
 
 Inputs:
-- the Convex production deployment `usable-bee-730`, site `https://usable-bee-730.convex.site`;
+- the Convex production deployment `trustworthy-dog-995`, site `https://trustworthy-dog-995.convex.site`.
+  Until local dev moves to the new Convex account, every `--prod` command here needs
+  `CONVEX_DEPLOY_KEY=<prod key>` in front (`production-cutover.md` Part 2, Convex step 2);
 - the Vercel production project for `apps/www`.
 
 ## 0. Sandbox audit snapshot (2026-12-02, `scripts/paddle.mjs audit --env sandbox`)
@@ -32,7 +34,7 @@ Production runs on the sandbox through the review, then switches to live by env 
   - `FOUNDING_SEAT_CAP 30`;
   - the sandbox runtime key `PADDLE_API_KEY`.
 - [ ] Vercel production env: the sandbox `test_…` token and `NEXT_PUBLIC_PADDLE_ENV=sandbox`.
-- [ ] `… destination --env sandbox --url https://usable-bee-730.convex.site/paddle/webhook --prod`.
+- [ ] `… destination --env sandbox --url https://trustworthy-dog-995.convex.site/paddle/webhook --prod`.
       The script keeps **one** destination per account (it matches on its description), so this
       moves the sandbox destination from dev to prod. To point it back at dev, rerun it without
       `--url`/`--prod`. The secret is the same, so the env on both deployments stays valid.
@@ -95,7 +97,7 @@ before the first event.
    (`foundingMembers`, `foundingListings`, `paddleEvents`), the `POST /paddle/webhook` route, and the
    `founding/*` functions.
 2. [ ] Run `seed:reinit` on prod (P-021). It ships the `founding_checkout` block on `/founding`.
-3. [ ] `… scripts/paddle.mjs destination --env live --url https://usable-bee-730.convex.site/paddle/webhook --prod`.
+3. [ ] `… scripts/paddle.mjs destination --env live --url https://trustworthy-dog-995.convex.site/paddle/webhook --prod`.
    This creates the live destination with traffic `platform` and pipes the secret into
    `convex env set PADDLE_WEBHOOK_SECRET --prod`. The secret is never printed.
 4. [ ] Deploy www to Vercel production with the new env.

@@ -16,8 +16,11 @@ import { create, find, remove, update } from "~/vexcms/api"
 import type { MutationCtx } from "../_generated/server"
 
 import { internalQuery, query } from "../_generated/server"
+import { scheduleDiscordMessage } from "../notify/discord"
+import { NOTIFY_RATE_LIMIT_NAMES } from "../notify/rateLimits"
 import { vexInternalMutation, vexMutation } from "../vex"
 import { findListings, findMember } from "./lookup"
+import { formatFoundingListingEmbed } from "./notify"
 
 /**
  * Deletes every listing row of one transaction.
@@ -42,7 +45,9 @@ export async function deleteListings(props: { ctx: MutationCtx; transactionId: s
 /**
  * Stores a founding member's details: the GitHub username on the member row,
  * the display name as their listing entry (created, or renamed). `null`
- * values are left untouched. Callers have already validated both.
+ * values are left untouched. Callers have already validated both. A new or
+ * changed display name schedules a #sales post so the developer can review
+ * it; re-saving the same name changes nothing.
  *
  * @param props.ctx - Mutation context.
  * @param props.transactionId - The member's checkout.
@@ -64,6 +69,9 @@ export async function saveMemberDetails(props: { ctx: MutationCtx; details: Foun
   }
   if (details.listingName) {
     const [listing] = await findListings({ ctx, transactionId })
+    if (listing?.displayName === details.listingName) {
+      return
+    }
     if (listing) {
       await update({
         access: { bypass: true },
@@ -80,6 +88,11 @@ export async function saveMemberDetails(props: { ctx: MutationCtx; details: Foun
         data: { displayName: details.listingName, transactionId },
       })
     }
+    await scheduleDiscordMessage({
+      ctx,
+      message: { channel: "sales", embed: formatFoundingListingEmbed({ change: listing ? "renamed" : "added" }) },
+      rateLimit: { key: transactionId, name: NOTIFY_RATE_LIMIT_NAMES.foundingListingPost },
+    })
   }
 }
 
