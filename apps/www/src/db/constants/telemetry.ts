@@ -37,6 +37,9 @@ export const TELEMETRY_ERROR_CODES = [
 /** Mirrors `@vexcms/telemetry`'s `TELEMETRY_MAX_BODY_BYTES`. */
 export const TELEMETRY_MAX_BODY_BYTES = 524_288
 
+/** Host of `@vexcms/telemetry`'s `DEFAULT_TELEMETRY_ENDPOINT`; `next.config.ts` rewrites every request on it to `/api/telemetry`. */
+export const TELEMETRY_HOST = "telemetry.vexcms.dev"
+
 /**
  * `telemetryDeploymentDays.editorIds` cap: `ingestRuntimeEvent` stops adding
  * new distinct editor hashes to a day row once it holds this many, so one

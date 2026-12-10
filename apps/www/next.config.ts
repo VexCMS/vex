@@ -3,6 +3,7 @@ import type { NextConfig } from "next"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 
+import { TELEMETRY_HOST } from "./src/db/constants/telemetry"
 import { env } from "./src/env.mjs"
 import { buildContentSecurityPolicy } from "./src/lib/csp"
 
@@ -183,6 +184,19 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return securityHeaders.length > 0 ? [{ source: "/:path*", headers: securityHeaders }] : []
+  },
+  async rewrites() {
+    return {
+      afterFiles: [],
+      beforeFiles: [
+        {
+          destination: "/api/telemetry",
+          has: [{ type: "host", value: TELEMETRY_HOST }],
+          source: "/:path*",
+        },
+      ],
+      fallback: [],
+    }
   },
 }
 
