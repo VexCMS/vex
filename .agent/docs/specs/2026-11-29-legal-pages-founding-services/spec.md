@@ -70,8 +70,8 @@ partner-gated and wasn't readable.
 6. **The old `privacy` page row is gone.** The seed stops writing it, and the Step 3 wipe removes
    it from dev. Prod loses it in the phase-E wipe. The static `/privacy` route would shadow
    `[slug]` either way.
-7. **Legal entity: `VexCMS LLC`** (developer, 2026-11-29; replaces "UIFoundry LLC until the
-   rename"), held in one seed constant (`LEGAL_ENTITY_NAME`) with the registered agent address
+7. **Legal entity: `VexCMS LLC`** (developer, 2026-11-29; rename confirmed
+   2026-12-07), held in one seed constant (`LEGAL_ENTITY_NAME`) with the registered agent address
    (`LEGAL_ENTITY_ADDRESS`). The pages name the post-rename entity now, so nothing changes when the
    rename lands. Consequence: the LLC-2 rename must be confirmed by the state, and Paddle's name of
    record updated, before the domain goes to Paddle's review, which checks this name.
