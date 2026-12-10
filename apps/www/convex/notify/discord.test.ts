@@ -128,9 +128,9 @@ describe("postDiscordMessage", () => {
   it("treats a post Discord doesn't answer within 10 s as a network error and retries it after 1 min", async () => {
     const fetchMock = discordFetch()
     fetchMock.mockImplementationOnce(async (_url, init) => {
-      const { promise, reject } = Promise.withResolvers<Response>()
-      init.signal?.addEventListener("abort", () => reject(init.signal?.reason))
-      return promise
+      return new Promise<Response>((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(init.signal?.reason))
+      })
     })
     const t = createConvexTest()
     const now = Date.now()

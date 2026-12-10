@@ -287,9 +287,9 @@ describe("postDigest", () => {
     const fetchMock = vi.fn(async (url: string | URL, init?: RequestInit) => {
       const href = new URL(String(url))
       if (href.hostname === "api.github.com") {
-        const { promise, reject } = Promise.withResolvers<Response>()
-        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason))
-        return promise
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(init.signal?.reason))
+        })
       }
       if (href.hostname === "api.npmjs.org") {
         return new Response(JSON.stringify({ downloads: 0 }), { status: 200 })
