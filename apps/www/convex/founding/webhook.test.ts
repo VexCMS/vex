@@ -1,6 +1,7 @@
 import { expectConsole } from "@vexcms/test-utils/consoleGuard"
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import * as z from "zod"
 
 import "../vex"
 
@@ -11,6 +12,21 @@ import { api, internal } from "../_generated/api"
 
 const SECRET = "pdl_ntfset_test_secret"
 const PRODUCT = "pro_founding"
+const SALES_WEBHOOK = "https://discord.test/api/webhooks/1/sales-token"
+
+const discordRequestSchema = z.object({ body: z.string() })
+const discordBodySchema = z.object({
+  content: z.string().optional(),
+  embeds: z.array(
+    z.object({
+      color: z.number(),
+      description: z.string(),
+      footer: z.object({ text: z.string() }),
+      timestamp: z.string(),
+      title: z.string(),
+    }),
+  ),
+})
 
 function adjustmentEvent(props: { action: string; eventId: string; occurredAt: string; status?: string; transactionId: string; }) {
   return {
@@ -60,6 +76,16 @@ async function rows<TCollection extends "foundingListings" | "foundingMembers" |
   collection: TCollection,
 ) {
   return t.run((ctx) => find({ access: { bypass: true }, collection, ctx }))
+}
+
+function salesPosts(fetchMock: { mock: { calls: unknown[][] } }) {
+  return fetchMock.mock.calls.flatMap(([url, init]) => {
+    if (!String(url).startsWith(SALES_WEBHOOK)) {
+      return []
+    }
+    const body = discordBodySchema.parse(JSON.parse(discordRequestSchema.parse(init).body))
+    return body.embeds.map(({ color, description, footer, title }) => ({ color, description, footer: footer.text, mention: body.content ?? null, title }))
+  })
 }
 
 async function signedPost(t: ReturnType<typeof createConvexTest>, body: unknown, secret = SECRET) {
@@ -203,37 +229,37 @@ describe("POST /paddle/webhook", () => {
 
   it("notifies emailFetchFailed once every email-lookup retry has failed", async () => {
     expectConsole("error", /founding email fetch failed for/, { times: 5 })
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: { code: "forbidden" } }), { status: 403 }))
+    vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
+    const fetchMock = vi.fn(async (url: string | URL) =>
+      String(url).startsWith(SALES_WEBHOOK)
+        ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ error: { code: "forbidden" } }), { status: 403 }),
+    )
     vi.stubGlobal("fetch", fetchMock)
-    const info = vi.spyOn(console, "info").mockImplementation(() => undefined)
     const t = createConvexTest()
 
     await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
     await t.finishAllScheduledFunctions(vi.runAllTimers)
 
-    expect(fetchMock).toHaveBeenCalledTimes(5)
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).startsWith("https://sandbox-api.paddle.com"))).toHaveLength(5)
     expect((await members(t))[0]?.email).toBeUndefined()
-    const notified = info.mock.calls.map(([line]) => JSON.parse(String(line)) as { type: string })
-    expect(notified.filter((entry) => entry.type === "emailFetchFailed")).toHaveLength(1)
-    info.mockRestore()
+    expect(salesPosts(fetchMock).filter((post) => post.title.includes("email lookup failed"))).toHaveLength(1)
   })
 
   it("retries a failed over-cap refund until Paddle accepts it, without notifying a failure", async () => {
     expectConsole("error", /founding over-cap refund failed for/, { times: 1 })
+    vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
     let refundCalls = 0
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string) => {
-        if (url.endsWith("/adjustments")) {
-          refundCalls++
-          return refundCalls === 1
-            ? new Response(JSON.stringify({ error: { code: "internal_error" } }), { status: 503 })
-            : new Response(JSON.stringify({ data: { id: "adj_auto", status: "pending_approval" } }), { status: 201 })
-        }
-        return new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 })
-      }),
-    )
-    const info = vi.spyOn(console, "info").mockImplementation(() => undefined)
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      if (String(url).endsWith("/adjustments")) {
+        refundCalls++
+        return refundCalls === 1
+          ? new Response(JSON.stringify({ error: { code: "internal_error" } }), { status: 503 })
+          : new Response(JSON.stringify({ data: { id: "adj_auto", status: "pending_approval" } }), { status: 201 })
+      }
+      return new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 })
+    })
+    vi.stubGlobal("fetch", fetchMock)
     vi.stubEnv("FOUNDING_SEAT_CAP", "1")
     const t = createConvexTest()
 
@@ -242,9 +268,94 @@ describe("POST /paddle/webhook", () => {
     await t.finishAllScheduledFunctions(vi.runAllTimers)
 
     expect(refundCalls).toBe(2)
-    const notified = info.mock.calls.map(([line]) => JSON.parse(String(line)) as { type: string })
-    expect(notified.some((entry) => entry.type === "overCapRefundFailed")).toBe(false)
-    info.mockRestore()
+    expect(salesPosts(fetchMock).some((post) => post.title.includes("refund failed"))).toBe(false)
+  })
+
+  it("posts a sandbox sale to #sales with its amount and dashboard links, mentioning the developer, never the buyer's email", async () => {
+    vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
+    vi.stubEnv("DISCORD_MENTION_USER_ID", "4242")
+    vi.stubEnv("SITE_URL", "https://vexcms.dev")
+    const fetchMock = vi.fn(async (url: string | URL) =>
+      String(url).startsWith(SALES_WEBHOOK)
+        ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+
+    await signedPost(t, completedEvent({ customData: { listingName: "Ada" }, eventId: "evt_1", transactionId: "txn_1" }))
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+    const posts = salesPosts(fetchMock)
+    expect(posts).toContainEqual({
+      color: 0x57f287,
+      description:
+        "**$10.00**\n`txn_1`\n[Paddle](https://sandbox-vendors.paddle.com/transactions-v2/txn_1) · [Admin](https://vexcms.dev/admin/collections/foundingMembers)",
+      footer: "🧪 Paddle sandbox",
+      mention: "<@4242>",
+      title: "💰 Founding sale",
+    })
+    expect(posts).toContainEqual({
+      color: 0x99aab5,
+      description: "A public name changed on /founding. [Review it](https://vexcms.dev/admin/collections/foundingListings)",
+      footer: "🧪 Paddle sandbox",
+      mention: null,
+      title: "📝 Founding listing added",
+    })
+    expect(JSON.stringify(posts).includes("buyer@example.com") || JSON.stringify(posts).includes("Ada")).toBe(false)
+  })
+
+  it("posts disputes and refunds, a reversed dispute without a mention, and no sandbox prefix in production", async () => {
+    vi.stubEnv("PADDLE_ENV", "production")
+    vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
+    vi.stubEnv("DISCORD_MENTION_USER_ID", "4242")
+    const fetchMock = vi.fn(async (url: string | URL) =>
+      String(url).startsWith(SALES_WEBHOOK)
+        ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+
+    for (const event of [
+      completedEvent({ eventId: "evt_1", transactionId: "txn_1" }),
+      adjustmentEvent({ action: "chargeback", eventId: "evt_2", occurredAt: "2026-12-01T10:30:00Z", transactionId: "txn_1" }),
+      adjustmentEvent({ action: "chargeback_reverse", eventId: "evt_3", occurredAt: "2026-12-01T11:00:00Z", transactionId: "txn_1" }),
+      adjustmentEvent({ action: "refund", eventId: "evt_4", occurredAt: "2026-12-01T12:00:00Z", transactionId: "txn_1" }),
+    ]) {
+      await signedPost(t, event)
+      await t.finishAllScheduledFunctions(vi.runAllTimers)
+    }
+
+    const description = "**$10.00**\n`txn_1`\n[Paddle](https://vendors.paddle.com/transactions-v2/txn_1)"
+    expect(salesPosts(fetchMock)).toEqual([
+      { color: 0x57f287, description, footer: "Paddle live", mention: "<@4242>", title: "💰 Founding sale" },
+      { color: 0xe67e22, description, footer: "Paddle live", mention: "<@4242>", title: "⚠️ Founding dispute opened" },
+      { color: 0x57f287, description, footer: "Paddle live", mention: null, title: "✅ Founding dispute reversed" },
+      { color: 0xfee75c, description, footer: "Paddle live", mention: "<@4242>", title: "↩️ Founding refund" },
+    ])
+  })
+
+  it("posts a listing when its name is added or changed, not when the same name is saved again", async () => {
+    vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
+    const fetchMock = vi.fn(async (url: string | URL) =>
+      String(url).startsWith(SALES_WEBHOOK)
+        ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
+
+    for (const displayName of ["Ada", "Ada", "Ada Lovelace"]) {
+      await t.mutation(api.founding.listing.saveDetails, { displayName, transactionId: "txn_1" })
+    }
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+    expect(salesPosts(fetchMock).flatMap((post) => (post.title.includes("📝") ? [post.title] : []))).toEqual([
+      "📝 Founding listing added",
+      "📝 Founding listing renamed",
+    ])
   })
 
   it("an approved refund marks the member refunded and removes the listing; a stale chargeback after it changes nothing", async () => {
@@ -268,6 +379,26 @@ describe("POST /paddle/webhook", () => {
     expect(await members(t)).toEqual([
       expect.objectContaining({ customerId: "ctm_txn_1", purchasedAt: Date.parse("2026-12-01T10:00:00Z"), status: "refunded" }),
     ])
+  })
+
+  it("posts at most 3 listing changes per checkout per hour; further renames still save", async () => {
+    vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
+    const fetchMock = vi.fn(async (url: string | URL) =>
+      String(url).startsWith(SALES_WEBHOOK)
+        ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
+
+    for (const displayName of ["One", "Two", "Three", "Four", "Five"]) {
+      await t.mutation(api.founding.listing.saveDetails, { displayName, transactionId: "txn_1" })
+    }
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+    expect(salesPosts(fetchMock).filter((post) => post.title.includes("📝"))).toHaveLength(3)
+    await expect(t.query(internal.founding.listing.readme, {})).resolves.toEqual(["Five"])
   })
 })
 

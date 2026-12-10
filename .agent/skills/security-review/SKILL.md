@@ -40,9 +40,18 @@ harness_model_role: default
 ## Steps
 1. **List the work.** `node .agent/skills/security-review/scripts/alerts.mjs pending` prints JSON:
    `securityUpdates` (repo setting), `alerts` (new, or advisory updated since its review),
-   `overdue` (recorded `fix` > 7 days ago, alert still open), `pullRequests` (open Dependabot
-   PRs, new or with new commits). All of `alerts`, `overdue`, `pullRequests` empty → report
-   "nothing new" and stop. `securityUpdates: true` → flag it: it contradicts the policy above.
+   `unresolved` (every other open alert with a review — its plan was never applied; `overdue`
+   when a `fix` verdict is older than 7 days), `pullRequests` (open Dependabot PRs, new or with
+   new commits). `securityUpdates: true` → flag it: it contradicts the policy above.
+   - **Unresolved alerts are never "nothing new".** For each one, check whether its plan was
+     applied: `fix` → is the patched version in `dev`'s `pnpm-lock.yaml` (then it only waits on
+     the release to `master`), or was the patch never committed; `dismiss`/`blocked`/`no-fix` →
+     the dismissal was never run. Re-list the outstanding commands from its report. Re-triage
+     only when the report's reasoning no longer holds (a newly published patched version, a
+     dependency bump that changed the chain).
+   - `alerts` and `pullRequests` empty → skip steps 2–6 and report only the unresolved table
+     (alert, package, verdict, days since review, applied? yes/no, outstanding command). All
+     three lists empty → report "nothing open" and stop.
 2. **Triage each alert** with `references/triage.md`: is the advisory real, which exposure class
    the package reaches, is the vulnerable path reachable, verdict. Group alerts that share a
    package; they share one fix.

@@ -46,9 +46,23 @@ Binding for NOTIFY, phase E and Release. Details: `.agent/docs/specs/2026-12-01-
 
 | # | Topic | Decision | Specs that change |
 |---|---|---|---|
-| P1 | NOTIFY hook | `apps/www/convex/founding/notify.ts` `notifyFoundingEvent` (internal action) is the single hook. The webhook schedules it fire-and-forget on a status change. Its payload is `{ type, transactionId, amount, currency }`, with `type` one of `sale`, `refund`, `partialRefund`, `dispute`, `disputeReversed`, `disputeWarning` or `overCapRefundFailed`. It never carries a name or email (L3). Today it logs one JSON line; NOTIFY replaces the body with its Discord post. | NOTIFY |
+| P1 | NOTIFY hook | `apps/www/convex/founding/notify.ts` `notifyFoundingEvent` (internal action) is the single hook. The webhook schedules it fire-and-forget on a status change. Its payload is `{ type, transactionId, amount, currency }`, with `type` one of `sale`, `refund`, `partialRefund`, `dispute`, `disputeReversed`, `disputeWarning`, `overCapRefundFailed` or `emailFetchFailed`. It never carries a name or email (L3). Since NOTIFY it posts to `#sales` (N1–N4). | NOTIFY |
 | P2 | Environment switch | Production runs on the sandbox until Release. The switch is env only: the Convex vars `PADDLE_ENV`, `PADDLE_API_KEY` (runtime, `customer.read` + `adjustment.write`), `PADDLE_WEBHOOK_SECRET`, `PADDLE_FOUNDING_PRODUCT_ID`, `PADDLE_FOUNDING_PRICE_ID` and `FOUNDING_SEAT_CAP`, plus Vercel `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`/`NEXT_PUBLIC_PADDLE_ENV`. The order is in `go-live.md`. | phase E, Release |
 | P3 | Webhook URL | `https://<deployment>.convex.site/paddle/webhook` (a Convex HTTP action, not a www route). `scripts/paddle.mjs destination` owns its creation and the secret. | phase E, Release |
 | P4 | CSP | `apps/www/src/lib/csp.ts` allows the Paddle CDN (`script-src`/`style-src`/`connect-src`) and the `buy` frames (`frame-src`), both sandbox and live, as measured on a prod build. | REVIEW |
 | P5 | Privacy promise | Paddle.js loads only when a buyer opens a checkout, so there's no PricePreview. Any later pricing UI must keep this. | REVIEW, NOTIFY |
 | P6 | What founding membership sells | Developer, 2026-12-02 (revised the same day). Until Pro launches, members get priority on their own **bug reports** (feature requests excluded), and their votes on roadmap and feature-request discussions count **10×**. When Pro launches, the bug priority ends and members get Pro free for their own projects. The free Pro licence is a stated thank-you, not the purchase. The GitHub username and the optional README display name are collected **before payment** on `/founding` and sent as Paddle checkout `customData`; the webhook re-validates them and stores them (`foundingMembers.githubUsername`, `foundingListings`). Payment-link checkouts get the same form after paying. The 2027-12-31 "nothing shipped" refund clause is removed; the 14-day refund remains. Changed: `/founding`, Terms, Refunds, Privacy (Paddle carries the username and display name), and the Paddle product copy. Still open: `04-pricing.md`; Paddle's written answer on the pre-order question and the tax category (`go-live.md` § 1); how the 10× votes are tallied. | REVIEW, Release |
+
+## NOTIFY (2026-12-09)
+
+Binding for REVIEW, Release and any later spec that posts to Discord. Details:
+`.agent/docs/specs/2026-12-09-launch-notifications/`.
+
+| # | Topic | Decision | Specs that change |
+|---|---|---|---|
+| N1 | Posting from code | Only through `apps/www/convex/notify/discord.ts`: `scheduleDiscordMessage` from mutations, `sendDiscordMessage` from actions; every post is an embed card. Channels are the `DISCORD_CHANNELS` map; each reads its webhook URL from Convex env, and an unset var posts nothing. Posts that public traffic can trigger spend a `notify/rateLimits.ts` cap (20 new-project posts per hour; 3 listing posts per checkout per hour). | any |
+| N2 | Personal data | L3 holds for every source: no names, emails, listing display names or telemetry project IDs in Discord; the Gmail relay posts counts only. Tying purchases to users doesn't change this. | REVIEW, founding sign-in |
+| N3 | Paging | Every OPS channel is "All messages" at launch. Money and failure posts also @mention `DISCORD_MENTION_USER_ID`, so they still push after a channel is scaled back. | — |
+| N4 | Sandbox | Production posts sandbox events into the real channels; their cards' footer reads `🧪 Paddle sandbox` (the digest's Founding field is titled `· 🧪 sandbox`). Both follow `PADDLE_ENV`, so Release needs no NOTIFY change. | Release |
+| N5 | Release posts | GitHub releases post to the public `#releases` announcement channel; publishing to followers is a manual Publish. | Release |
+| N6 | Founding Member role | The Discord role exists but stays empty until a purchase is tied to a user and that user links a Discord ID (backlog). | founding sign-in |

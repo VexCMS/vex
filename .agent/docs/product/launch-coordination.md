@@ -18,6 +18,7 @@ they coordinate. It's the only file every session writes to. Binding together wi
 | SK      | `.agent/docs/specs/2026-11-22-project-init-agent-skill/` | SK-*                  |
 | LEGAL   | `.agent/docs/specs/2026-11-29-legal-pages-founding-services/` | LEGAL-*       |
 | PAY     | `.agent/docs/specs/2026-12-01-paddle-founding-checkout/` | PAY-*         |
+| NOTIFY  | `.agent/docs/specs/2026-12-09-launch-notifications/`    | NOTIFY-*              |
 
 ## Rules
 
@@ -355,6 +356,23 @@ CSP check, stopped afterwards; :3030 and its deployment untouched.
 | PAY-8 | Go-live audit + `go-live.md`                           | PAY-7                                       | done        | sandbox audit + phase-E and live runbook |
 | PAY-9 | Records + manual checklist                             | PAY-8                                       | done        | cross-spec P1–P5, final sprint §§ 6/7/11, tech-stack, naming rule, backlog entry; `manual-checklist.md` |
 
+### NOTIFY — launch notifications (Discord hub)
+
+Agent-implemented (developer, 2026-12-09). Spec `2026-12-09-launch-notifications/`. Webhook URLs
+live only in Convex env and vendor settings; never in this board or any tracked file.
+
+| Row      | Step                                                   | Waits for                                  | Status      | Notes |
+| -------- | ------------------------------------------------------ | ------------------------------------------ | ----------- | ----- |
+| NOTIFY-0 | Interview + spec                                       | —                                          | done        | |
+| NOTIFY-1 | Discord post helper (`convex/notify/discord.ts`)       | NOTIFY-0                                   | done        | 7 tests: payload, mention, unset env, 429 `retry_after`, 5xx/network backoff then drop, 4xx drop |
+| NOTIFY-2 | PAY events + listing posts → #sales                    | NOTIFY-1                                   | done        | `notifyFoundingEvent` posts; listing add/rename posts; webhook tests read the posts |
+| NOTIFY-3 | TEL new-project posts → #telemetry                     | NOTIFY-1                                   | done        | first `telemetryProjects` row only; no project ID |
+| NOTIFY-4 | Daily + weekly digest → #digest                        | NOTIFY-1                                   | done        | crons 16:00 UTC daily, Sunday 16:05 UTC weekly; paged telemetry reads |
+| NOTIFY-5 | Vendor checklist, production tests, records            | NOTIFY-4; backlog lock                     | done        | `vendor-setup.md`, `production-tests.md`, `sources.md`; cross-spec N1–N6; env manifest; backlog ×2; final sprint § 8 + SIGNIN prompt |
+| NOTIFY-6 | Live posts from dev                                    | NOTIFY-5; human: Discord server + dev env  | human       | dev `strong-anteater-637` still runs the pre-NOTIFY functions (www `convex dev` isn't running) |
+| NOTIFY-7 | Production rollout + per-source production tests       | NOTIFY-6; human: merge, prod env, vendors  | human       | `production-tests.md` |
+| NOTIFY-8 | Manual checklist                                       | NOTIFY-6                                   | in-progress | written from the code as built; live rows ☐ until NOTIFY-6 |
+
 ## Human queue
 
 Append-only. Format: `- [ ] <session>-<step>: <what to do> → unblocks <rows>`.
@@ -416,6 +434,8 @@ Append-only. Format: `- [ ] <session>-<step>: <what to do> → unblocks <rows>`.
 - [x] LEGAL-8 (2026-11-29): start `next dev` for www on :3030, then the agent runs Step 8 → done. Still yours: read the seeded copy on `/terms`, `/refunds`, `/privacy`, `/founding` and `/services` before Paddle sees it; make sure support@, agency@ and business@ deliver before prod (§ 5)
 - [ ] PAY-10 (2026-12-02): founding offer changed (cross-spec P6). Read the reseeded `/founding`, `/terms`, `/refunds` and `/privacy` (LAWYER REVIEW markers); update `04-pricing.md` to match. Ask Paddle in writing whether the free Pro promise still counts as a pre-order and which tax category fits priority support (`go-live.md` § 1). Also decide how GitHub usernames are tracked when buyers send them → unblocks Release gate
 - [ ] PAY-11 (2026-12-02): offer revised again (cross-spec P6): bug-report priority (not feature requests) until Pro, then Pro free; 10× roadmap votes. GitHub username and display name are now collected before payment, so the "decide how usernames are tracked" part of PAY-10 is done. Still yours: read the reseeded copy; decide how the 10× votes are tallied (GitHub reactions can't be weighted, so this means a manual count against `foundingMembers.githubUsername`) and whether that perk also ends at Pro; then the Paddle questions from PAY-10 → unblocks Release gate
+- [ ] NOTIFY-6 (2026-12-09): create the Discord server and its `#dev-test` webhook (`2026-12-09-launch-notifications/vendor-setup.md` § 1), set the dev Convex env (§ 2: the three `DISCORD_WEBHOOK_*` → `#dev-test`, `DISCORD_MENTION_USER_ID`), and have www's `convex dev` running so dev gets the notify functions; then tell NOTIFY → unblocks NOTIFY-6, NOTIFY-8's live rows
+- [ ] NOTIFY-7 (2026-12-09): the rest of `vendor-setup.md`; commit, merge `dev` → `master`; prod Convex env with the prod deploy key; then `production-tests.md` row by row → closes NOTIFY-7
 
 ## Log
 
@@ -534,3 +554,4 @@ deviation.
   - **Write:** `replace` (server-only), `system.get`/`system.find` over `_storage`/`_scheduled_functions`, and `undefined` unsets in `update` (explicit and tested).
   - **Admin:** `admin.hidden` hides a collection from the admin. Every app table is already a vex collection.
   - **Checks:** workspace typecheck/lint/tests, `check:vercel`, dev reinit and the sandbox webhook are all green.
+- 2026-12-09 NOTIFY: NOTIFY-0…5 done. Discord notify helper in www Convex (`convex/notify/`), PAY + listing → `#sales`, new telemetry projects → `#telemetry`, daily/weekly digest → `#digest`; vendor checklist, production tests, cross-spec N1–N6. `backlog.md` lock taken and released. www typecheck green; www convex tests 16 files / 127 passed (15 new). NOTIFY-6/7 wait on the human queue.

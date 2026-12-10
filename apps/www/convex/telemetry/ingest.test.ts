@@ -1,13 +1,14 @@
 // @vitest-environment edge-runtime
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import * as z from "zod"
 
 import "../vex"
 
-import { internal } from "../_generated/api"
-
-import { TABLE_SLUG_TELEMETRY_DEPLOYMENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENT_DAYS, TABLE_SLUG_TELEMETRY_PROJECTS, TABLE_SLUG_TELEMETRY_CLI_EVENTS, TELEMETRY_DAY_EDITOR_CAP } from "~/db/constants"
+import { TABLE_SLUG_TELEMETRY_CLI_EVENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENT_DAYS, TABLE_SLUG_TELEMETRY_DEPLOYMENTS, TABLE_SLUG_TELEMETRY_PROJECTS, TELEMETRY_DAY_EDITOR_CAP } from "~/db/constants"
 import { createConvexTest } from "~/testing/createConvexTest"
 import { find } from "~/vexcms/api"
+
+import { internal } from "../_generated/api"
 
 const baseEnvironment = {
   vexVersions: { "@vexcms/core": "0.1.0-alpha.41" },
@@ -155,5 +156,83 @@ describe("ingestRuntimeEvent", () => {
     expect(days).toHaveLength(1)
     expect(days[0]?.editorCount).toBe(TELEMETRY_DAY_EDITOR_CAP)
     expect(days[0]?.adminInitCount).toBe(TELEMETRY_DAY_EDITOR_CAP + 1)
+  })
+})
+
+describe("new project notification", () => {
+  const TELEMETRY_WEBHOOK = "https://discord.test/api/webhooks/2/telemetry-token"
+  const discordBodySchema = z.object({ embeds: z.array(z.unknown()) })
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.stubEnv("DISCORD_WEBHOOK_TELEMETRY", TELEMETRY_WEBHOOK)
+    vi.stubEnv("SITE_URL", "https://vexcms.dev")
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  it("posts a project's first event to #telemetry once, without its project ID", async () => {
+    const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) => new Response("{}", { status: 200 }))
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+    const event = {
+      schemaVersion: 2,
+      machineId: "machine-1",
+      projectId: "project-secret-id",
+      isCi: false,
+      sentAt: new Date().toISOString(),
+      environment: baseEnvironment,
+      outcome: { status: "ok" },
+    } as const
+
+    await t.mutation(internal.telemetry.ingest.ingestCliEvent, { ...event, event: "create" })
+    await t.mutation(internal.telemetry.ingest.ingestCliEvent, { ...event, event: "dev" })
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+    const [project] = await t.run((ctx) => find({ access: { bypass: true }, collection: TABLE_SLUG_TELEMETRY_PROJECTS, ctx }))
+    const posted = fetchMock.mock.calls.map(([, init]) => discordBodySchema.parse(JSON.parse(String(init.body))).embeds)
+    expect(posted).toEqual([
+      [
+        {
+          color: 0x5865f2,
+          description: `[Open in admin](https://vexcms.dev/admin/collections/telemetryProjects/${project?._id})`,
+          fields: [
+            { inline: true, name: "Event", value: "`create` ok" },
+            { inline: true, name: "Framework", value: "next" },
+            { inline: true, name: "Package manager", value: "pnpm" },
+          ],
+          timestamp: expect.any(String),
+          title: "🆕 New VexCMS project",
+        },
+      ],
+    ])
+    expect(JSON.stringify(posted)).not.toContain("project-secret-id")
+  })
+
+  it("posts at most 20 new projects per hour; the rest are still stored", async () => {
+    const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) => new Response("{}", { status: 200 }))
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+
+    for (let index = 0; index < 25; index++) {
+      await t.mutation(internal.telemetry.ingest.ingestCliEvent, {
+        schemaVersion: 2,
+        event: "create",
+        machineId: "machine-1",
+        projectId: `flood-${index}`,
+        isCi: false,
+        sentAt: new Date().toISOString(),
+        environment: baseEnvironment,
+        outcome: { status: "ok" },
+      })
+    }
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+    expect(fetchMock).toHaveBeenCalledTimes(20)
+    await expect(t.run((ctx) => find({ access: { bypass: true }, collection: TABLE_SLUG_TELEMETRY_PROJECTS, ctx }))).resolves.toHaveLength(25)
   })
 })

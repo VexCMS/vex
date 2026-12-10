@@ -114,12 +114,17 @@ You start at `none`, read the reports for a few weeks to confirm that only Googl
      50/75/100 %, SMS at 100 %. Record the numbers in `operations.md`.
   7. DNS stays at Namecheap, so mail is unaffected. Still, send one test email afterwards.
 - [ ] **Convex** (LI-9):
-  1. Sign in as `zaye@` and create the team **vexcms** → Billing → upgrade to **Starter** (a transfer
-     needs one paid team).
-  2. Invite your old account as an admin.
-  3. From the old account: www project → **Project Settings → Transfer** to `vexcms`. Production
-     `usable-bee-730` keeps its URL, data, env vars and deploy keys, so nothing downstream changes,
-     including the future Paddle webhook URL `https://usable-bee-730.convex.site/paddle/webhook`.
+  1. ~~Transfer~~ Done differently (2026-12-06): a new Convex account on `zaye@` with a new www
+     project. Production is `trustworthy-dog-995` (`https://trustworthy-dog-995.convex.site`);
+     every Vercel deployment and CI secret already points at it. The old production
+     `usable-bee-730` still runs on the old account.
+  2. **Local CLI still links the old account** until local dev moves over. Until then a bare
+     `convex … --prod` (and `scripts/paddle.mjs … --prod`) targets the old project's empty prod,
+     not production. Prefix production commands with the new prod deploy key from the Convex
+     dashboard: `CONVEX_DEPLOY_KEY=<prod key> pnpm --filter www exec convex …`. Check the target
+     first with `… convex data pages --limit 1`: production returns a seeded page, the wrong
+     deployment returns none.
+  3. Delete `usable-bee-730` once nothing on it is needed.
   4. **Spending limits:** a warning threshold (e.g. $20/mo) and a disable threshold (e.g. $100/mo).
      Usage email alerts go to `billing@`.
   5. Delete the leftover test projects listed in the human queue (LI 2026-11-10, SK-3, PM-3).
@@ -142,10 +147,10 @@ You start at `none`, read the reports for a few weeks to confirm that only Googl
        ```
        printf '' > /tmp/empty.jsonl && pnpm --filter www exec convex import --prod --table pages --replace -y /tmp/empty.jsonl
        ```
-       (Or: Convex dashboard → `usable-bee-730` → Data → `pages` → Clear table.) Public pages 404
+       (Or: Convex dashboard → `trustworthy-dog-995` → Data → `pages` → Clear table.) Public pages 404
        until step 5.
 4. [ ] **Merge `dev` → `master`.** Vercel builds the workspace packages (including `@vexcms/paddle`),
-       runs `convex deploy` to `usable-bee-730`, then `next build`.
+       runs `convex deploy` to `trustworthy-dog-995`, then `next build`.
 5. [ ] **Reseed production:** `pnpm --filter www exec convex run seed:reinit --prod`. Check that `/`,
        `/founding`, `/terms`, `/refunds` and `/privacy` render.
 6. [ ] **Docs:** production deploy on the new Vercel team.
@@ -166,7 +171,7 @@ You start at `none`, read the reports for a few weeks to confirm that only Googl
      shows "The founding checkout isn't open yet." until Release.
    - Optional one-off test: set the sandbox token and `NEXT_PUBLIC_PADDLE_ENV=sandbox` in Vercel
      and redeploy. Then run
-     `node --env-file=apps/www/.env.local scripts/paddle.mjs destination --env sandbox --url https://usable-bee-730.convex.site/paddle/webhook --prod`
+     `node --env-file=apps/www/.env.local scripts/paddle.mjs destination --env sandbox --url https://trustworthy-dog-995.convex.site/paddle/webhook --prod`
      (this moves the sandbox webhook from dev to prod). Buy once with card `4242 4242 4242 4242`,
      check `pnpm --filter www exec convex data foundingMembers --prod`, then refund it with
      `… scripts/paddle.mjs refund --env sandbox <txn_id>`. Finally remove the token, redeploy,
