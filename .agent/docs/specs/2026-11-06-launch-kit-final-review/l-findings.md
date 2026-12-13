@@ -31,6 +31,7 @@
 | L-012 | live GitHub labels (step 19) | backlog | live-only `planned`, `roadmap: p0–p2`, `type: feature`, `javascript` vs `labels.yml`; clears with the queued `sync-labels.mjs --prune` (DEP-7 / CW-8) |  |  |  |
 | L-013 | banned-term sweep hits in example data (steps 14, 16) | backlog — developer's call | `fields/select.mdx:60` "Enterprise" option; www + apps/test seeds `plan: free/pro/enterprise` union and "Wayne Enterprises"; apps/test seed "Maprios" case study (customer name; PP-15 decision) |  |  |  |
 | L-014 | site copy voice: Roadmap block default + template seed "What we've shipped…", "where we're headed" (steps 16, 18) | backlog until ruled | VW-005 covers maintainer copy ("I"); site copy saying "we" is unruled |  |  |  |
+| L-015 | docs `dev/adding-a-field-type.mdx:57` (REVIEW, docs.vexcms.dev) | blocker | links `github.com/VexCMS/vex/blob/main/.agent/docs/standards/core/adding-a-field-type.md`, which 404s because the default branch is `master` (REVIEW `link-check.mjs prod`, 2026-12-10) |  |  |  |
 
 ## Fix loop
 

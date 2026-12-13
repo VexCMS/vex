@@ -21,6 +21,7 @@
 - 2026-12-06-remove-dead-types-and-files
 - 2026-12-06-console-noise-guard
 - 2026-12-09-launch-notifications
+- Pre-launch review (REVIEW, phase G)
 
 ## Inbox
 ### v0.1.0 launch track — work in this order (`.agent/docs/product/v0.1.0-launch-plan.md`)

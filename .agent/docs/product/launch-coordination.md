@@ -72,6 +72,8 @@ they coordinate. It's the only file every session writes to. Binding together wi
 | `apps/www/vitest.config.ts`                                                    | free |
 | `.agent/docs/product/v0.1.0-launch-plan.md` + `backlog.md` | free |
 | `.agent/docs/specs/2026-11-06-launch-kit-final-review/media-session.md` + `launch-kit.md` | free |
+| `.agent/docs/standards/docs/voice-and-wording.md` + `standards/anti-patterns.md` + `standards/preferences.md` | free |
+| `.agent/docs/specs/2026-11-06-public-presence/public-copy.md`                  | free |
 
 ## Status
 
@@ -373,6 +375,26 @@ live only in Convex env and vendor settings; never in this board or any tracked 
 | NOTIFY-7 | Production rollout + per-source production tests       | NOTIFY-6; human: merge, prod env, vendors  | human       | `production-tests.md` |
 | NOTIFY-8 | Manual checklist                                       | NOTIFY-6                                   | in-progress | written from the code as built; live rows ☐ until NOTIFY-6 |
 
+### REVIEW — pre-launch review (phase G)
+
+Spec `2026-12-10-pre-launch-review/`. It supersedes L pass 1 and LK Design Decision 14: it reads
+**production**. It owns `l-findings.md`, `surface-review.md` and `l-prepass.md`. The developer
+reads and ticks; the lead agent applies feedback in batches. Agents do no git writes and have no
+prod CLI access, and deploys happen when the developer asks.
+
+| Row      | Step                                              | Waits for                         | Status      | Notes |
+| -------- | ------------------------------------------------- | --------------------------------- | ----------- | ----- |
+| REVIEW-0 | Interview + spec                                  | —                                 | done        | developer decisions in spec Design Decisions 1–19 |
+| REVIEW-1 | Board rows, locks, human queue                    | REVIEW-0                          | done        | |
+| REVIEW-2 | Inventory from commands                           | REVIEW-0                          | done        | `inventory.md` |
+| REVIEW-3 | `review-checklist.md`                             | REVIEW-2                          | done        | |
+| REVIEW-4 | `interaction-checklist.md`                        | REVIEW-2                          | done        | |
+| REVIEW-5 | Link check                                        | REVIEW-3, REVIEW-4                | done        | negative tests pass; the watcher was removed 2026-12-12 (manual trigger) |
+| REVIEW-6 | Review loop (batches)                             | REVIEW-5; human: the read         | human       | the developer names reviewed sections → one batch each; changes spread only to unreviewed sections; reviewed ones change only with the developer's approval |
+| REVIEW-7 | Review alpha + package re-checks                  | REVIEW-6; human: publish          | todo        | one alpha near the end (developer) |
+| REVIEW-8 | Consistency matrix + findings closure             | REVIEW-6, REVIEW-7                | todo        | |
+| REVIEW-9 | `pass-1-summary.md` + bookkeeping                 | REVIEW-8                          | todo        | unblocks LK-25 → LK-6 |
+
 ## Human queue
 
 Append-only. Format: `- [ ] <session>-<step>: <what to do> → unblocks <rows>`.
@@ -436,6 +458,12 @@ Append-only. Format: `- [ ] <session>-<step>: <what to do> → unblocks <rows>`.
 - [ ] PAY-11 (2026-12-02): offer revised again (cross-spec P6): bug-report priority (not feature requests) until Pro, then Pro free; 10× roadmap votes. GitHub username and display name are now collected before payment, so the "decide how usernames are tracked" part of PAY-10 is done. Still yours: read the reseeded copy; decide how the 10× votes are tallied (GitHub reactions can't be weighted, so this means a manual count against `foundingMembers.githubUsername`) and whether that perk also ends at Pro; then the Paddle questions from PAY-10 → unblocks Release gate
 - [ ] NOTIFY-6 (2026-12-09): create the Discord server and its `#dev-test` webhook (`2026-12-09-launch-notifications/vendor-setup.md` § 1), set the dev Convex env (§ 2: the three `DISCORD_WEBHOOK_*` → `#dev-test`, `DISCORD_MENTION_USER_ID`), and have www's `convex dev` running so dev gets the notify functions; then tell NOTIFY → unblocks NOTIFY-6, NOTIFY-8's live rows
 - [ ] NOTIFY-7 (2026-12-09): the rest of `vendor-setup.md`; commit, merge `dev` → `master`; prod Convex env with the prod deploy key; then `production-tests.md` row by row → closes NOTIFY-7
+- [ ] REVIEW-6 (2026-12-10, updated 2026-12-12): read `2026-12-10-pre-launch-review/review-checklist.md` and `interaction-checklist.md`, writing feedback under each entry. Tell the agent which sections you've reviewed ("process <section>") to start a batch; it asks before changing any other reviewed section. Ask for a deploy when you want to re-check → closes REVIEW-6
+- [ ] REVIEW (2026-12-10, **before reading vexcms.dev**): run `pnpm --filter www exec convex run seed:reinit --prod`. Production still renders `github.com/ianyimi/vex` links, but `apps/www/convex/seed.ts` on `master` has `VexCMS/vex` (12×), so prod content predates the current seed. `reinit` patches seeded docs in place and deletes nothing → unblocks the vexcms.dev domain of `review-checklist.md`
+- [ ] REVIEW (2026-12-10): tell REVIEW the second GitHub account's username (contributor rows I-NN need it for fork-only checks) → unblocks the Contributor rows of `interaction-checklist.md`
+- [ ] CW-8 (2026-12-10, found by REVIEW): live rulesets differ from the contributor-workflow spec. `master` requires `axe` + `lighthouse` but not `CI`; `dev` requires `axe` + `lighthouse` + `Release`, not `CI` alone; the squash default message is "commit messages", not "Pull request title and description", so `Fixes #N` in a PR description won't close issues → closes CW-8 and the PR interaction row's prerequisite
+- [ ] LI-9 (2026-12-10, REVIEW): still open; blocks the Convex usage/spend alert interaction row
+- [ ] REVIEW cleanup (at the Paddle live switch, `go-live.md` § 2–5): in the Convex dashboard for prod, clear `foundingMembers`, `foundingListings` and `paddleEvents`. Every row there is a sandbox test (rows don't record the environment). Also delete the review's telemetry projects (`deleteTelemetryProject`) and plus-address users, and restore `FOUNDING_SEAT_CAP` → the Founding members list is empty at launch
 
 ## Log
 
@@ -555,3 +583,5 @@ deviation.
   - **Admin:** `admin.hidden` hides a collection from the admin. Every app table is already a vex collection.
   - **Checks:** workspace typecheck/lint/tests, `check:vercel`, dev reinit and the sandbox webhook are all green.
 - 2026-12-09 NOTIFY: NOTIFY-0…5 done. Discord notify helper in www Convex (`convex/notify/`), PAY + listing → `#sales`, new telemetry projects → `#telemetry`, daily/weekly digest → `#digest`; vendor checklist, production tests, cross-spec N1–N6. `backlog.md` lock taken and released. www typecheck green; www convex tests 16 files / 127 passed (15 new). NOTIFY-6/7 wait on the human queue.
+- 2026-12-10 REVIEW: REVIEW-0…5 done. Spec `2026-12-10-pre-launch-review` (reads production, supersedes LK DD14); inventory, `review-checklist.md`, `interaction-checklist.md`, `watch-review.mjs` + `link-check.mjs` (negative tests pass). Lock rows added for the rule logs and `public-copy.md`. Found: the repo moved to `VexCMS/vex` (`ianyimi/vex` 301s); CW-8 ruleset drift; LI-9 open. Developer reports NOTIFY-7, LI-15, PP-8 and LI-8 done on production (their owners' rows are not edited here).
+- 2026-12-12 REVIEW: processing trigger is now manual (developer names reviewed sections); `watch-review.mjs` deleted. Feedback spreads only to sections not yet reviewed; changes to other reviewed sections need the developer's approval (spec Design Decisions 9–10).
