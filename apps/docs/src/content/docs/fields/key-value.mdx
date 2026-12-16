@@ -17,7 +17,7 @@ supported here; use `group()` for that shape instead.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `value` | `AdminDataField` | — | **Required.** The nested data field describing every value's shape — any VexCMS data field, including containers (`group()`, `array()`, `blocks()`, another `keyValue()`, …). It is always resolved as required internally (a record's values can't be optional in Convex), independent of `value`'s own `required`; its own `nullable` still applies. |
+| `value` | `AdminDataField` | — | **Required.** The nested data field describing every value's shape — any Vex data field, including containers (`group()`, `array()`, `blocks()`, another `keyValue()`, …). It is always resolved as required internally (a record's values can't be optional in Convex), independent of `value`'s own `required`; its own `nullable` still applies. |
 | `keys.collection.slug` | `CollectionSlug` | — | When set, keys are `v.id("slug")` instead of `v.string()`, and the admin key input becomes a relationship-style picker scoped to that collection. |
 | `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |

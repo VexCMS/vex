@@ -21,7 +21,7 @@ Intro: Everything below is free and lands in the Apache-2.0 core. It ships in th
 2. **Plugin launch** — The extension points 0.1.0 ships become a supported plugin API for collections, fields, hooks, access rules and admin views. It launches with a plugin marketplace and a free agent plugin.
 3. **Form builder, SEO fields and localization** — Forms for site visitors with generated validation and stored submissions; meta title, description, Open Graph image, canonical URL and redirects; per-field locale values with locale-aware drafts.
 4. **Brownfield adoption** — Add VexCMS to an existing Convex app table by table, without migrating the data it already holds. Until then, [adopt a table by hand](https://docs.vexcms.dev/guides/adopt-existing-tables/).
-5. **Voted features** — Ordered by votes in the [roadmap vote](https://github.com/ianyimi/vex/discussions/97) on GitHub Discussions.
+5. **Voted features** — Ordered by votes in the [roadmap vote](https://github.com/VexCMS/vex/discussions/97) on GitHub Discussions.
    - **Scheduled publishing** — Publish and unpublish at a set time, on Convex's scheduler.
    - **TanStack Start adapter** — The admin panel and the caching helpers on a second framework.
    - **Outbound webhooks** — Notify other services when content changes.
@@ -47,7 +47,7 @@ Empty state (README `### Founding members`, until the first founding member): No
 
 ## Support channels
 
-Questions and ideas go to [GitHub Discussions](https://github.com/ianyimi/vex/discussions). Bugs go to [issues](https://github.com/ianyimi/vex/issues/new/choose). Security reports go to [private vulnerability reporting](https://github.com/ianyimi/vex/security/advisories/new) or security@vexcms.dev — never a public issue.
+Questions and ideas go to [GitHub Discussions](https://github.com/VexCMS/vex/discussions). Bugs go to [issues](https://github.com/VexCMS/vex/issues/new/choose). Security reports go to [private vulnerability reporting](https://github.com/VexCMS/vex/security/advisories/new) or security@vexcms.dev — never a public issue.
 
 ## Contact
 
@@ -91,13 +91,13 @@ The canonical order of the www footer (`footers` doc `Main Footer`, block `main-
 | 3 | Docs | `https://docs.vexcms.dev` | existing |
 | 4 | Quickstart | `https://docs.vexcms.dev/guides/quickstart/` | existing |
 | 5 | Admin | `/admin` | existing (relabelled by the developer, 2026-11-29) |
-| 6 | Discussions | `https://github.com/ianyimi/vex/discussions` | public-presence step 10 |
+| 6 | Discussions | `https://github.com/VexCMS/vex/discussions` | public-presence step 10 |
 | 7 | Newsletter | `https://buttondown.com/vexcms` | public-presence step 10 (relabelled by the developer, 2026-11-29) |
 | 8 | Sponsor | `https://github.com/sponsors/ianyimi` | public-presence step 10 |
 | 9 | Buy Me a Coffee | `https://buymeacoffee.com/zaye` | public-presence step 10 |
 | 10 | Brand | `/brand` | public-presence step 13 |
 | 11 | npm | `https://www.npmjs.com/package/@vexcms/core` | existing |
-| 12 | Licence | `https://github.com/ianyimi/vex/blob/master/LICENSE` | existing |
+| 12 | Licence | `https://github.com/VexCMS/vex/blob/master/LICENSE` | existing |
 | 13 | Terms | `/terms` | legal-pages step 5 |
 | 14 | Refunds | `/refunds` | legal-pages step 5 |
 | 15 | Privacy | `/privacy` | launch-infrastructure step 13 |
@@ -110,7 +110,7 @@ The canonical order of the www footer (`footers` doc `Main Footer`, block `main-
 
 | # | platform | href | icon | Inserted by |
 |---|---|---|---|---|
-| 1 | GitHub | `https://github.com/ianyimi/vex` | `Github` | existing |
+| 1 | GitHub | `https://github.com/VexCMS/vex` | `Github` | existing |
 | 2 | GitHub Sponsors | `https://github.com/sponsors/ianyimi` | `Heart` | public-presence step 10 |
 
 ## Privacy contact

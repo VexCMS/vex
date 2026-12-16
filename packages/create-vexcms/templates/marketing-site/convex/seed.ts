@@ -683,7 +683,7 @@ export const init = vexInternalMutation({
                 badgeLink: "https://www.npmjs.com/package/@vexcms/core",
                 heading: "The CMS that thinks in types.",
                 subheading:
-                  "A headless CMS built natively on Convex. Declare your collections in TypeScript and VexCMS generates the Convex schema and the types — the read and write functions ship in the packages. Every edit reaches every subscriber in milliseconds.",
+                  "A headless CMS built natively on Convex. Declare your collections in TypeScript and Vex generates the Convex schema and the types. The Local API keeps every read and write type-safe, and Convex delivers every edit to every subscriber in milliseconds.",
                 primaryCtaLabel: "Read the docs",
                 primaryCtaHref: "https://docs.vexcms.dev/guides/quickstart/",
                 secondaryCtaLabel: "View on GitHub",
@@ -731,7 +731,7 @@ export const init = vexInternalMutation({
                   {
                     title: "Convex-native codegen",
                     description:
-                      "vex dev writes your Convex schema, TypeScript interfaces, and Zod validators straight from defineCollection(). There is no hand-maintained schema.ts",
+                      "vex dev writes your Convex schema, TypeScript interfaces, and Zod validators straight from defineCollection(). You never maintain schema.ts by hand",
                     icon: "Wand",
                   },
                   {
@@ -803,7 +803,7 @@ export const init = vexInternalMutation({
 })`,
                   },
                   {
-                    label: "VexCMS generates",
+                    label: "Vex generates",
                     filename: "convex/vex.schema.ts",
                     language: ["ts"],
                     authored: ["generated"],
@@ -835,7 +835,7 @@ export const articles = defineTable({
                 blockType: BLOCK_SLUG_HOW_IT_WORKS,
                 blockName: "How It Works",
                 id: "home-how-it-works",
-                heading: "From zero to a live CMS in four steps.",
+                heading: "From nothing to a live app and its admin panel in four steps.",
                 subheading:
                   "No boilerplate and no config files to wrestle with — the scaffolder wires Convex, auth, and the admin panel for you.",
                 steps: [
@@ -871,10 +871,10 @@ export const articles = defineTable({
                 id: "home-roadmap",
                 heading: "Roadmap",
                 subheading:
-                  "What we've shipped and what's coming next. VexCMS is actively developed and everything ships as 0.1.0-alpha.",
+                  "What we've shipped and what's coming next. Vex is actively developed and everything ships as 0.1.0-alpha.",
                 items: [
                   {
-                    feature: "20 Field Types",
+                    feature: "20 field types",
                     description:
                       "text, url, color, number, checkbox, date, select, relationship, array, group, blocks, upload, richtext, json, email, textarea, keyValue, bytes, variant, and commitTs.",
                     status: ["shipped"],
@@ -886,13 +886,13 @@ export const articles = defineTable({
                     status: ["shipped"],
                   },
                   {
-                    feature: "Real-Time Admin Panel",
+                    feature: "Real-time admin panel",
                     description:
                       "DataTable with pagination, live totalDocs, and bulk operations — every list view is a Convex subscription.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Media Library",
+                    feature: "Media library",
                     description:
                       "Convex file storage adapter with a searchable, paginated media picker built into every upload field.",
                     status: ["shipped"],
@@ -904,31 +904,31 @@ export const articles = defineTable({
                     status: ["shipped"],
                   },
                   {
-                    feature: "Custom Theme System",
+                    feature: "Custom theme system",
                     description:
                       "Database-driven themes with light/dark mode, 32 shadcn tokens per mode, and OKLCH color support — live-updates with zero page reload.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Better Auth Integration",
+                    feature: "Better Auth integration",
                     description:
                       "Email/password and OAuth out of the box, with organizations and API keys as opt-in plugins.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "CLI & Scaffolder",
+                    feature: "CLI & scaffolder",
                     description:
                       "vex dev, vex generate, and create-vexcms for instant project setup — bare or full marketing-site templates.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Live Preview",
+                    feature: "Live preview",
                     description:
                       "Unsaved form state, streamed onto your real route — the preview is your production page, not a parallel render path. Origin-allowlisted and gated per request.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Versioning & Drafts",
+                    feature: "Versioning & drafts",
                     description: "Draft/publish workflow with autosave, version history, restore, and unpublish.",
                     status: ["shipped"],
                   },
@@ -939,7 +939,7 @@ export const articles = defineTable({
                     status: ["shipped"],
                   },
                   {
-                    feature: "Field Input Consistency Pass",
+                    feature: "Field input consistency pass",
                     description:
                       "Touch-ups across field inputs — relationship, upload, array, and blocks — for consistent interaction patterns in the admin panel.",
                     status: ["shipped"],
@@ -976,7 +976,7 @@ export const articles = defineTable({
                     question: "What is VexCMS?",
                     answer: [
                       paragraph(
-                        "A headless CMS that runs inside your Convex backend. You define collections in TypeScript. VexCMS generates the Convex schema and types, exports typed read and write functions, and gives your team a real-time admin panel."
+                        "A headless content management system that runs inside your Convex backend. You define collections in TypeScript. Vex generates the Convex schema and types and exports typed read and write functions, giving you and your team a real-time data management solution."
                       ),
                     ],
                   },
@@ -985,7 +985,7 @@ export const articles = defineTable({
                       "How is this different from other headless CMS platforms?",
                     answer: [
                       paragraph(
-                        "Most of them put a REST or GraphQL API in front of a database you configure and pay for separately. VexCMS has neither. Convex is the database and your schema is code. Every read is a live subscription, not a request."
+                        "If you build on Convex, other headless CMSs keep your content in a second database, so that content loses Convex's real-time updates and scaling. Vex keeps your content with your application data. Convex is the database and your schema is code. Every read is a live subscription, not a request."
                       ),
                     ],
                   },
@@ -993,7 +993,7 @@ export const articles = defineTable({
                     question: "Does it generate my queries?",
                     answer: [
                       paragraph(
-                        "No. vex dev generates the Convex schema, the TypeScript types, and the Zod validators. The read and write functions — find, get, create, update, remove — ship in the packages. You call them inside your own Convex functions, or through the local API from a server component. Your query layer stays yours."
+                        "No. vex dev generates the Convex schema, the TypeScript types, and the Zod validators. You write your own queries and mutations and call the Local API (find, get, create, update, remove) inside them. Vex only steps into a query when access control is on: then the Local API returns only the documents the caller is allowed to read, and rejects writes they aren't allowed to make."
                       ),
                     ],
                   },
@@ -1001,7 +1001,7 @@ export const articles = defineTable({
                     question: "I already use Payload. Why would I switch?",
                     answer: [
                       paragraph(
-                        "The config is familiar, so your content modelling transfers. You drop the database to operate, the adapter layer, and the cache invalidation. You pick up everything Convex ships: live queries, transactions, scheduling, file storage, and search."
+                        "For Convex. Convex is more than a database: it's a backend platform that scales with your users, where every read is a live subscription and every mutation is a transaction. Your content gets all of that, plus Convex's scheduling, file storage, and search, and you drop the database to operate, the adapter layer, and the cache invalidation. See the features page for what Vex adds on top. The config will also feel familiar, so your content modelling carries over."
                       ),
                     ],
                   },
@@ -1017,7 +1017,7 @@ export const articles = defineTable({
                     question: "Is it production ready?",
                     answer: [
                       paragraph(
-                        "Not yet. A handful of specs stand between the current alpha and the 0.1.0 tag, in a published order. Lifecycle hooks with server-side validation, live preview, versioning and drafts, the richtext/json/email/textarea fields, the edit-view and list-view overhauls, and the field input consistency pass have all landed; the remaining big one is a responsive pass. The roadmap page has the full list."
+                        "Not yet. Already done: 20 field types, schema and type generation, the real-time admin panel, document- and field-level access control, lifecycle hooks with server-side validation, live preview, versioning and drafts, the list-view and edit-view overhauls, and a responsive pass. 0.1.0 is the first release meant for production. The roadmap has what's left."
                       ),
                     ],
                   },
@@ -1025,7 +1025,7 @@ export const articles = defineTable({
                     question: "Which frameworks does it support?",
                     answer: [
                       paragraph(
-                        "The data layer works with any Convex client. The admin panel is Next.js today, through @vexcms/next and @vexcms/react. Those packages also ship prerendering, sitemap and robots helpers, and cache purging on save. A TanStack Start adapter is on the post-launch list."
+                        "The data layer works with any Convex client. The admin panel runs on Next.js today, through @vexcms/next and @vexcms/react. Those packages also ship prerendering, sitemap and robots helpers, and cache purging on save. A TanStack Start adapter is on the roadmap. Add your vote in the roadmap vote on GitHub Discussions to move it up the list."
                       ),
                     ],
                   },
@@ -1033,15 +1033,15 @@ export const articles = defineTable({
                     question: "What does it cost?",
                     answer: [
                       paragraph(
-                        "The core is Apache-2.0 and stays that way: every field type, the admin panel, the CLI, RBAC, drafts, live preview, and hooks. You pay Convex for usage, and Convex has a free tier. Paid add-ons will come later, as separate packages. The core stays Apache-2.0, and nothing free becomes paid."
+                        "Every field type, the admin panel, the CLI, RBAC, drafts, live preview, and hooks are in the Apache-2.0 core. You pay Convex for usage, and Convex has a free tier. Paid add-ons may come later, as separate packages. The core stays Apache-2.0, and nothing free becomes paid."
                       ),
                     ],
                   },
                   {
-                    question: "Who builds VexCMS?",
+                    question: "Who builds Vex?",
                     answer: [
                       paragraph(
-                        "VexCMS is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week; how fast a fix lands depends on its severity and on sponsorship. Sponsorship pays for time on the free core: faster bug fixes first, then the free roadmap."
+                        "VexCMS is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week; how fast a fix lands depends on its severity and on sponsorship. Sponsoring buys more of that time, which goes to bug fixes first and then the free roadmap."
                       ),
                     ],
                   },
@@ -1120,7 +1120,7 @@ export const articles = defineTable({
                   {
                     title: "Type-Safe Schemas",
                     description:
-                      "Define your collections with TypeScript. VexCMS generates Convex schemas and Zod validators; the typed read and write functions ship in the packages.",
+                      "Define your collections with TypeScript. Vex generates Convex schemas and Zod validators; the Local API keeps every read and write type-safe.",
                     icon: "Shield",
                   },
                   {
@@ -1149,7 +1149,7 @@ export const articles = defineTable({
                     icon: "Code",
                     title: "Define your schema",
                     description:
-                      "Use defineCollection() and field helpers to declare your content model in TypeScript. VexCMS generates your Convex schema, types, and Zod validators automatically.",
+                      "Use defineCollection() and field helpers to declare your content model in TypeScript. Vex generates your Convex schema, types, and Zod validators automatically.",
                   },
                   {
                     icon: "LayoutGrid",
@@ -1217,7 +1217,7 @@ export const articles = defineTable({
                 variant: ["compact"],
                 heading: "Shipped, in progress, and being explored.",
                 subheading:
-                  "VexCMS is under active development. Everything ships as 0.1.0-alpha until the core feature set is stable enough for a v0.1.0 release. This page is edited from the admin panel, not from a source file.",
+                  "Vex is under active development. Everything ships as 0.1.0-alpha until the core feature set is stable enough for a v0.1.0 release. This page is edited from the admin panel, not from a source file.",
                 primaryCtaLabel: "Read the docs",
                 primaryCtaHref: "https://docs.vexcms.dev/guides/quickstart/",
               },
@@ -1227,10 +1227,10 @@ export const articles = defineTable({
                 id: "roadmap-roadmap",
                 heading: "Roadmap",
                 subheading:
-                  "What's shipped and what's coming next. VexCMS is actively developed — this page tracks the real status.",
+                  "What's shipped and what's coming next. Vex is actively developed — this page tracks the real status.",
                 items: [
                   {
-                    feature: "20 Field Types",
+                    feature: "20 field types",
                     description:
                       "text, url, color, number, checkbox, date, select, relationship, array, group, blocks, upload, richtext, json, email, textarea, keyValue, bytes, variant, and commitTs.",
                     status: ["shipped"],
@@ -1242,13 +1242,13 @@ export const articles = defineTable({
                     status: ["shipped"],
                   },
                   {
-                    feature: "Real-Time Admin Panel",
+                    feature: "Real-time admin panel",
                     description:
                       "DataTable with pagination, live totalDocs, and bulk operations — every list view is a Convex subscription.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Media Library",
+                    feature: "Media library",
                     description:
                       "Convex file storage adapter with a searchable, paginated media picker built into every upload field.",
                     status: ["shipped"],
@@ -1260,31 +1260,31 @@ export const articles = defineTable({
                     status: ["shipped"],
                   },
                   {
-                    feature: "Custom Theme System",
+                    feature: "Custom theme system",
                     description:
                       "Database-driven themes with light/dark mode, 32 shadcn tokens per mode, and OKLCH color support — live-updates with zero page reload.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Better Auth Integration",
+                    feature: "Better Auth integration",
                     description:
                       "Email/password and OAuth out of the box, with organizations and API keys as opt-in plugins.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "CLI & Scaffolder",
+                    feature: "CLI & scaffolder",
                     description:
                       "vex dev, vex generate, and create-vexcms for instant project setup — bare or full marketing-site templates.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Live Preview",
+                    feature: "Live preview",
                     description:
                       "Unsaved form state, streamed onto your real route — the preview is your production page, not a parallel render path. Origin-allowlisted and gated per request.",
                     status: ["shipped"],
                   },
                   {
-                    feature: "Versioning & Drafts",
+                    feature: "Versioning & drafts",
                     description: "Draft/publish workflow with autosave, version history, restore, and unpublish.",
                     status: ["shipped"],
                   },
@@ -1295,7 +1295,7 @@ export const articles = defineTable({
                     status: ["shipped"],
                   },
                   {
-                    feature: "Field Input Consistency Pass",
+                    feature: "Field input consistency pass",
                     description:
                       "Touch-ups across field inputs — relationship, upload, array, and blocks — for consistent interaction patterns in the admin panel.",
                     status: ["shipped"],

@@ -23,23 +23,23 @@ becomes paid.
 | Real-time admin | Every list view is a Convex subscription — two editors on one collection see each other's writes live[^7] | "Multi-Player Editing" listed Coming Soon under Enterprise, not shipped[^p7] | Real-time editing and multiplayer presence, on all plans including Free[^s7] | No real-time/presence feature found; an open, unimplemented feedback request exists for basic edit-locking[^st7] |
 | Live preview of unsaved edits | Streams the form's current (unsaved) values onto the real public route via `postMessage` + `BroadcastChannel`, no draft save required[^8] | Core OSS Live Preview (iframe, `postMessage`, real-time); the separate drag-and-drop "Visual Editor" is Coming Soon under Enterprise[^p8] | Live Preview and Visual Editing (click-to-edit Presentation tool), on all plans including Free[^s8] | Not on Community (free); available on Growth ($45/month) and Enterprise[^st8] |
 | Drafts + version history | One published row plus at most one draft row sharing its `_id`; every distinct content state recorded as an immutable `vex_versions` snapshot; restore and unpublish included[^9] | Core OSS Versions/Drafts system with version history[^p9] | Review Changes retention: 3 days (Free), 90 days (Growth), 365 days (Enterprise)[^s9] | Draft & Publish is core/free; Content History (version history UI) is Growth (14 days) or Enterprise (custom), not on Community[^st9] |
-| Scheduled publishing | After 0.1.0 (roadmap) | Core OSS — `versions.drafts.schedulePublish` on the base Versions config[^p10] | Growth plan ($15/seat/month) and up, not on Free[^s10] | "Releases" feature — not on Community, unlimited on Growth and Enterprise[^st10] |
-| Localization | After 0.1.0 (roadmap) | Core OSS, unlimited locales, field-level, with fallback and RTL[^p11] | Unlimited locales on all plans, no extra charge[^s11] | i18n plugin, free, 500+ preset locales, all plans (disabled by default)[^st11] |
-| Access control (document/field level, applied in the query) | `defineAccess()`: role → subject → check, enforced on the server; a `withIndex`/`where` check compiles directly into the Convex query itself, not a post-filter[^12] | Function-based access control (not fixed roles), Collection/Global/Field level, core OSS[^p12] | Fixed roles (2 on Free, 5 on Growth); custom roles and GROQ-filtered resources are Enterprise-only[^s12] | RBAC free/core: custom admin roles plus field/locale-level permission conditions[^st12] |
+| Scheduled publishing | After 0.1.0 (roadmap)[^10] | Core OSS — `versions.drafts.schedulePublish` on the base Versions config[^p10] | Growth plan ($15/seat/month) and up, not on Free[^s10] | "Releases" feature — not on Community, unlimited on Growth and Enterprise[^st10] |
+| Localization | After 0.1.0 (roadmap)[^11] | Core OSS, unlimited locales, field-level, with fallback and RTL[^p11] | Unlimited locales on all plans, no extra charge[^s11] | i18n plugin, free, 500+ preset locales, all plans (disabled by default)[^st11] |
+| Access control (document/field level, applied in the query) | `defineAccess()`: role → subject → check, enforced by the Local API; a `withIndex`/`where` check compiles directly into the Convex query itself, not a post-filter[^12] | Function-based access control (not fixed roles), Collection/Global/Field level, core OSS[^p12] | Fixed roles (2 on Free, 5 on Growth); custom roles and GROQ-filtered resources are Enterprise-only[^s12] | RBAC free/core: custom admin roles plus field/locale-level permission conditions[^st12] |
 | Hooks + server validation | `beforeChange`/`beforeDelete`/`afterChange`/`afterDelete` collection hooks, plus an async server-only field `validate()` that runs after the generated Zod schema and can read the database[^13] | Core OSS Collection/Global/Field hooks (`beforeChange`, `afterChange`, etc.)[^p13] | GROQ-powered webhooks plus serverless Functions, included on Free and Growth[^s13] | Lifecycle hooks (model-level) plus webhooks, selectable per entry event[^st13] |
 | Rich text | Plate.js, via `@vexcms/richtext-plate`, with inline images from the media library[^14] | Lexical, via `@payloadcms/richtext-lexical`[^p14] | Portable Text (structured JSON format)[^s14] | Legacy Markdown editor, or a block-based Blocks editor[^st14] |
 | Blocks/page building | `blocks()` field: ordered, typed arrays of named block shapes, with cross-document/cross-collection clipboard copy/paste[^15] | Core OSS "Blocks" field type[^p15] | Presentation tool/page-building, on all plans[^s15] | Dynamic Zones (ordered zones of reusable Components)[^st15] |
 | Media storage | Convex file storage ships as the default adapter; other backends plug in through the storage-adapter interface[^16] | Local disk by default, `disableLocalStorage` for CDN offload via official `@payloadcms/storage-*` adapters (S3, R2, Vercel Blob, Azure, GCS)[^p16] | Built-in asset pipeline (resize/crop/hotspot, CDN-delivered); 100GB on Free/Growth[^s16] | Media Library: Local by default, official S3 and Cloudinary providers, extensible for others[^st16] |
 | Admin extension | Experimental: per-field/per-type component overrides, plus additive action-menu contributions on `blocks()`/`array()` fields — the built-in UI is registered through the same mechanism[^17] | React component swapping via `admin.components.*`, plus Custom Views[^p17] | `studio.components`/`form.components`, middleware/`renderDefault` composition, `definePlugin`[^s17] | Plugin system plus admin-customization/extension APIs[^st17] |
-| Frameworks | Next.js (via `@vexcms/next`); a second framework (TanStack Start) is after 0.1.0 (roadmap) | Runs inside a Next.js app — admin panel is itself a generated Next.js app[^p19] | Frontend-agnostic: Studio deploys separately, content fetched via API/SDKs into any frontend[^s19] | Frontend-agnostic headless API, promoted alongside Next.js/Vercel deployment[^st19] |
+| Frameworks | Next.js (via `@vexcms/next`); a second framework (TanStack Start) is after 0.1.0 (roadmap)[^19] | Runs inside a Next.js app — admin panel is itself a generated Next.js app[^p19] | Frontend-agnostic: Studio deploys separately, content fetched via API/SDKs into any frontend[^s19] | Frontend-agnostic headless API, promoted alongside Next.js/Vercel deployment[^st19] |
 | APIs | Local API only: typed `get`/`find`/`search`/`create`/`update`/`remove`/`globals` functions called directly inside your own Convex functions — no separate REST/GraphQL hop[^18] | REST, GraphQL, and a Local API (in-process, no network hop), all generated from the same config[^p20] | GROQ (primary, with Vision playground and typegen) plus GraphQL (CLI-deployed) plus a Live Content API[^s20] | REST API (auto-generated CRUD per content-type) plus GraphQL API, both free[^st20] |
 | List views (search/filters/saved views) | Per-collection search, an AND/OR filter builder, column visibility/order/pinning/resizing, page size, and local + shared saved views (`admin.view`/`admin.views`), server-prerendered[^20] | Core "Query Presets" — save/share filters, columns, and sort orders for the List View, no plan-gating language found[^p21] | Structure Builder's Document List is live-updated and GROQ-filter-based, but filtering/grouping is developer-defined in code, not a saveable per-user UI filter[^s21] | Search plus combinable Filters, configurable per content-type by an admin; no per-user saved-views feature found[^st21] |
 
 ## When to pick something else
 
-VexCMS runs on Convex, so its scope is Convex's scope. If Convex doesn't fit your problem, pick a
-CMS that runs on a database that does. Convex's [limits page](https://docs.convex.dev/production/state/limits)
-lists the boundaries. If your app runs on Convex, VexCMS is the content layer built for it.
+Vex runs on [Convex](https://convex.dev), so its scope is Convex's scope. If Convex doesn't fit your
+problem, pick a CMS that runs on a database that does. Convex's [limits page](https://docs.convex.dev/production/state/limits)
+lists the boundaries. If your app runs on Convex, Vex is the content layer built for it.
 
 ## Sources
 
@@ -55,6 +55,8 @@ publish date.
 [^7]: VexCMS docs — [Roadmap](/roadmap/) ("Real-time admin panel")
 [^8]: VexCMS docs — [Live Preview](/guides/live-preview/)
 [^9]: VexCMS docs — [Versioning & Drafts](/guides/versioning-and-drafts/)
+[^10]: VexCMS docs — [Roadmap](/roadmap/) ("Scheduled publishing", after 0.1.0)
+[^11]: VexCMS docs — [Roadmap](/roadmap/) ("Form builder, SEO fields and localization", after 0.1.0)
 [^12]: VexCMS docs — [Access Control (RBAC)](/guides/access-control/)
 [^13]: VexCMS docs — [Lifecycle hooks](/guides/lifecycle-hooks/)
 [^14]: VexCMS docs — [Roadmap](/roadmap/) (Plate.js via `@vexcms/richtext-plate`)
@@ -62,6 +64,7 @@ publish date.
 [^16]: VexCMS docs — [Custom storage adapter](/guides/custom-storage-adapter/)
 [^17]: VexCMS docs — [Admin Customization](/guides/admin-customization/)
 [^18]: VexCMS docs — [Local API](/guides/local-api/)
+[^19]: VexCMS docs — [Framework adapters](/guides/framework-adapters/), [Roadmap](/roadmap/)
 [^20]: VexCMS docs — [List views](/guides/list-views/)
 
 [^p1]: https://payloadcms.com/docs/getting-started/what-is-payload (fetched 2026-11-06)
@@ -76,11 +79,11 @@ publish date.
 [^p10]: https://payloadcms.com/docs/versions/overview (fetched 2026-11-06)
 [^p11]: https://payloadcms.com/docs/configuration/localization (fetched 2026-11-06)
 [^p12]: https://payloadcms.com/docs/access-control/overview (fetched 2026-11-06)
-[^p13]: https://payloadcms.com/docs/typescript/overview (fetched 2026-11-06)
+[^p13]: https://payloadcms.com/docs/hooks/overview (fetched 2026-12-15)
 [^p14]: https://payloadcms.com/docs/rich-text/overview (fetched 2026-11-06)
-[^p15]: https://payloadcms.com/docs/configuration/localization (fetched 2026-11-06)
+[^p15]: https://payloadcms.com/docs/fields/blocks (fetched 2026-12-15)
 [^p16]: https://payloadcms.com/docs/upload/storage-adapters (fetched 2026-11-06)
-[^p17]: https://payloadcms.com/docs/upload/overview (fetched 2026-11-06)
+[^p17]: https://payloadcms.com/docs/custom-components/overview (fetched 2026-12-15)
 [^p19]: https://payloadcms.com/docs/getting-started/what-is-payload (fetched 2026-11-06)
 [^p20]: https://payloadcms.com/docs/getting-started/what-is-payload ; https://payloadcms.com/docs/local-api/overview (fetched 2026-11-06)
 [^p21]: https://payloadcms.com/docs/query-presets/overview (fetched 2026-11-06)

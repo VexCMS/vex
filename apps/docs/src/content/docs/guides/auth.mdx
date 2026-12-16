@@ -3,7 +3,7 @@ title: Authentication
 description: Integrate Better Auth with VexCMS to manage users, sessions, accounts, and verification tokens as standard collections.
 ---
 
-VexCMS supports authentication via **auth adapters**. An auth adapter
+Vex supports authentication via **auth adapters**. An auth adapter
 introspects your auth provider's schema and converts it into standard Vex
 collections that are merged with your user-defined collections.
 
@@ -15,7 +15,7 @@ Auth adapters implement the `VexAuthAdapter` interface. They expose:
 - `collections` — auth collections (user, session, account, verification, etc.)
 - `userCollection` — the slug of the collection that stores user documents
 
-VexCMS configuration is split into a client-safe `vex.config.ts` and a server-only
+Vex configuration is split into a client-safe `vex.config.ts` and a server-only
 `vex.config.server.ts` — the same split the [Upload field guide](/fields/upload/#media-collections-and-storage-adapters)
 documents for storage adapters. A live auth adapter instance closes over your real plugin
 factories (secrets, mailers, database calls), so it is registered only on the **server**
@@ -109,7 +109,7 @@ Use Better Auth's [admin plugin](https://www.better-auth.com/docs/plugins/admin)
 server-side, or the client's `authClient.admin.createUser(...)`) to create a
 user with a real, working login — it hashes the password and wires up
 everything `/sign-up/email` would, without going through the admin panel's
-generic create form. VexCMS has no admin-panel control for this yet.
+generic create form. Vex has no admin-panel control for this yet.
 
 
 ### Creating accounts from a script

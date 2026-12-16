@@ -14,7 +14,7 @@ export const featuresBlock = defineBlock({
     subheading: text({
       label: "Subheading",
       defaultValue:
-        "Built on Convex's real-time infrastructure with a developer experience that doesn't compromise on power.",
+        "Built on Convex, so every read is real-time and your content lives with your app data.",
     }),
     features: array({
       label: "Features",
@@ -32,21 +32,21 @@ export const featuresBlock = defineBlock({
       }),
       defaultValue: [
         {
-          title: "Real-Time by Default",
+          title: "Real-time by default",
           description:
-            "Every query is live. Content updates appear instantly across all connected clients — no polling, no webhooks.",
+            "Every query is a live subscription, so content changes reach every connected client without polling or webhooks.",
           icon: "Zap",
         },
         {
-          title: "Type-Safe Schemas",
+          title: "Type-safe schemas",
           description:
-            "Define your collections with TypeScript. VexCMS generates Convex schemas and Zod validators; the typed read and write functions ship in the packages.",
+            "Define your collections in TypeScript. Vex generates the Convex schema and Zod validators, and the typed read and write functions ship in the packages.",
           icon: "Shield",
         },
         {
-          title: "Developer First",
+          title: "Code first",
           description:
-            "Code-first configuration, CLI tooling, and a clean API. Build with the tools you already know and love.",
+            "Configuration lives in TypeScript, and the vex CLI generates the schema, types, and validators from it.",
           icon: "Code",
         },
       ],

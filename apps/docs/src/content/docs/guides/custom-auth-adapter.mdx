@@ -5,7 +5,7 @@ description: The contract the VexCMS admin panel and Convex API expect from an a
 
 import ScaffoldFile from '../../../components/ScaffoldFile.astro';
 
-VexCMS ships one auth integration, `@vexcms/better-auth`. An app that signs people in with
+Vex ships one auth integration, `@vexcms/better-auth`. An app that signs people in with
 something else, such as Clerk or Convex Auth, connects it by providing the same seven pieces
 `@vexcms/better-auth` provides. This page lists each piece, what it has to do, and how the Better
 Auth integration does it. The examples are the files a new project gets from `create-vexcms`,
@@ -31,8 +31,8 @@ about it.
 [`VexAuthAdapter`](/api/core/src/interfaces/vexauthadapter/):
 
 - `name` — a provider id, used in errors and telemetry.
-- `collections` — the auth provider's tables as VexCMS collections (`AuthCollectionConfig[]`).
-  VexCMS generates their schema, lists them in the admin, and merges them with your own
+- `collections` — the auth provider's tables as Vex collections (`AuthCollectionConfig[]`).
+  Vex generates their schema, lists them in the admin, and merges them with your own
   collections. Mark fields the provider owns `locked`, and set `protected` on tables users must
   not redefine (see [Authentication](/guides/auth/)).
 - `userCollection` — the slug of the collection holding user documents.
@@ -73,7 +73,7 @@ an additional field with `input: false`, so sign-up can't set it, and the templa
 
 ## 4. Convex `getAuth`
 
-Every Convex function VexCMS builds (`collectionsApi`, globals, media, versions, `vexServerApi`)
+Every Convex function Vex builds (`collectionsApi`, globals, media, versions, `vexServerApi`)
 takes a `getAuth(ctx)` that returns `{ user, organization? }` ([`VexApiAuth`](/api/core/src/type-aliases/vexapiauth/)).
 `user` is the caller's user document, or `null` when signed out; `organization` is needed only
 when `access` has an `orgCollectionSlug`.
@@ -92,7 +92,7 @@ token's subject and return it.
 `getAuth` only sees a caller when the Convex client sends their token. Better Auth uses
 `ConvexBetterAuthProvider` from `@convex-dev/better-auth/react`. Other providers have their own
 (`ConvexProviderWithClerk`, `ConvexAuthProvider`), or you call
-`ConvexReactClient.setAuth`. The same file wraps the tree in VexCMS's `AuthTransitionProvider`,
+`ConvexReactClient.setAuth`. The same file wraps the tree in Vex's `AuthTransitionProvider`,
 which keeps lists from flashing another identity's data while a sign-in or sign-out settles:
 
 <ScaffoldFile path="src/components/providers/convex.tsx" />

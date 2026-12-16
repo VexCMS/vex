@@ -1,6 +1,6 @@
 import { array, defineBlock, group, richtext, text } from "@vexcms/core"
 
-import { paragraph } from "~/lib/richTextNodes"
+import { link, paragraph } from "~/lib/richTextNodes"
 
 import { BLOCK_SLUG_FAQ } from "../constants"
 
@@ -11,12 +11,12 @@ export const faqBlock = defineBlock({
     heading: text({
       label: "Heading",
       required: true,
-      defaultValue: "Frequently Asked Questions",
+      defaultValue: "Frequently asked questions",
     }),
     subheading: text({
       label: "Subheading",
       defaultValue:
-        "Everything you need to know about VexCMS and building with Convex.",
+        "Common questions about Vex and building with Convex.",
     }),
     supportLink: text({
       label: "Support Link",
@@ -38,7 +38,7 @@ export const faqBlock = defineBlock({
           question: "What is VexCMS?",
           answer: [
             paragraph(
-              "A headless CMS that runs inside your Convex backend. You define collections in TypeScript. VexCMS generates the Convex schema and types, exports typed read and write functions, and gives your team a real-time admin panel."
+              "A headless content management system that runs inside your Convex backend. You define collections in TypeScript. Vex generates the Convex schema and types and exports typed read and write functions, giving you and your team a real-time data management solution."
             ),
           ],
         },
@@ -46,7 +46,7 @@ export const faqBlock = defineBlock({
           question: "How is this different from other headless CMS platforms?",
           answer: [
             paragraph(
-              "Most of them put a REST or GraphQL API in front of a database you configure and pay for separately. VexCMS has neither. Convex is the database and your schema is code. Every read is a live subscription, not a request."
+              "If you build on Convex, other headless CMSs keep your content in a second database, so that content loses Convex's real-time updates and scaling. Vex keeps your content with your application data. Convex is the database and your schema is code. Every read is a live subscription, not a request."
             ),
           ],
         },
@@ -54,7 +54,9 @@ export const faqBlock = defineBlock({
           question: "Does it generate my queries?",
           answer: [
             paragraph(
-              "No. vex dev generates the Convex schema, the TypeScript types, and the Zod validators. The read and write functions — find, get, create, update, remove — ship in the packages. You call them inside your own Convex functions, or through the local API from a server component. Your query layer stays yours."
+              "No. vex dev generates the Convex schema, the TypeScript types, and the Zod validators. You write your own queries and mutations and call the ",
+              link({ url: "https://docs.vexcms.dev/guides/local-api/", text: "Local API" }),
+              " (find, get, create, update, remove) inside them. Vex only steps into a query when access control is on: then the Local API returns only the documents the caller is allowed to read, and rejects writes they aren't allowed to make."
             ),
           ],
         },
@@ -67,10 +69,12 @@ export const faqBlock = defineBlock({
           ],
         },
         {
-          question: "Who builds VexCMS?",
+          question: "Who builds Vex?",
           answer: [
             paragraph(
-              "VexCMS is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week; how fast a fix lands depends on its severity and on sponsorship. Sponsorship pays for time on the free core: faster bug fixes first, then the free roadmap."
+              "VexCMS is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week; how fast a fix lands depends on its severity and on sponsorship. ",
+              link({ url: "https://github.com/sponsors/ianyimi", text: "Sponsoring" }),
+              " buys more of that time, which goes to bug fixes first and then the free roadmap."
             ),
           ],
         },

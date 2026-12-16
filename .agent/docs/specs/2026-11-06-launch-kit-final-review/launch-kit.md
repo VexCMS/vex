@@ -55,7 +55,7 @@ From `public-copy.md`'s Canonical URLs section plus the launch-week routes this 
 | Comparison (docs)                             | https://docs.vexcms.dev/compare/                               |
 | Live demo                                     | https://vexcms.dev/admin                                       |
 | Quickstart (docs)                             | https://docs.vexcms.dev/guides/quickstart/                     |
-| Repository                                    | https://github.com/ianyimi/vex                                 |
+| Repository                                    | https://github.com/VexCMS/vex                                 |
 | Feature post — real-time admin + live preview | https://vexcms.dev/posts/real-time-admin-and-live-preview      |
 | Feature post — one config → schema + types    | https://vexcms.dev/posts/one-config-schema-and-types           |
 | Feature post — RBAC + hooks and validation    | https://vexcms.dev/posts/access-control-hooks-validation       |
@@ -165,7 +165,7 @@ Limits (`sources.md` §2.3):
 - Pricing: Free.
 - Launch tags: up to 3.
 - Maker comment: up to 5,000 characters, posted and pinned at launch.
-- Open-source field: link https://github.com/ianyimi/vex.
+- Open-source field: link https://github.com/VexCMS/vex.
 
 What the post must contain: the fields above, built from the fact sheet's "What VexCMS is" and
 packages facts, plus the repo link in the open-source field.
@@ -442,7 +442,7 @@ could move before Release.
 | Live demo      | https://vexcms.dev/admin, anonymous, read-only                                                             | `apps/www` production                                                                                                           |
 | Quickstart     | `pnpm create vexcms` (after Release; `@alpha` until then) to a signed-in admin panel in under five minutes | `apps/docs/src/content/docs/guides/quickstart.mdx` (re-check in step 13 — launch-infrastructure may update this page's content) |
 | Scaffold flags | `--bare`, `--orgs`, `--monorepo`, `--yes`                                                                  | `packages/create-vexcms/README.md` (re-check in step 13)                                                                        |
-| Repository     | https://github.com/ianyimi/vex                                                                             | —                                                                                                                               |
+| Repository     | https://github.com/VexCMS/vex                                                                             | —                                                                                                                               |
 
 ### Day facts
 
@@ -609,7 +609,7 @@ No tier name, no price, no feature list for anything paid, no date.
 - `public-copy.md` "Licence line" is the verbatim answer.
 - Full text lives in `LICENSE` (repo root); `NOTICE` carries the copyright line: "VexCMS /
   Copyright 2026 Isaiah Anyimi / This product includes software developed as part of the
-  VexCMS project (https://github.com/ianyimi/vex)." — `NOTICE`.
+  VexCMS project (https://github.com/VexCMS/vex)." — `NOTICE`.
 
 #### Verbatim
 
@@ -617,7 +617,7 @@ No tier name, no price, no feature list for anything paid, no date.
 
 #### Links
 
-- https://github.com/ianyimi/vex/blob/master/LICENSE
+- https://github.com/VexCMS/vex/blob/master/LICENSE
 
 #### Don't say
 
@@ -644,7 +644,7 @@ response window.
 
 #### Links
 
-- https://github.com/ianyimi/vex/discussions
+- https://github.com/VexCMS/vex/discussions
 - https://github.com/sponsors/ianyimi
 
 #### Don't say
@@ -781,7 +781,7 @@ Every slot below is empty — filled by the developer in step 6. Nothing here is
 
 **For the developer (2026-11-10, updated 2026-11-27; Design Decisions 26, 27):** no slot links
 a `planned` issue or asks readers to 👍 one — those issues are deleted. The roadmap's one
-discussion is the roadmap vote, https://github.com/ianyimi/vex/discussions/97 (`public-copy.md`
+discussion is the roadmap vote, https://github.com/VexCMS/vex/discussions/97 (`public-copy.md`
 § Roadmap item 5); linking it is your call, but on HN and Product Hunt it must not read as vote
 solicitation. Link https://docs.vexcms.dev/roadmap/ for the roadmap itself. Feature ideas go to
 Discussions → Ideas (VW-016); contributing lines quote the PR response window verbatim. You
@@ -911,8 +911,8 @@ recorded as reviewed.
 - [ ] Each npm page's README renders (no broken Markdown): open `https://www.npmjs.com/package/<pkg>` for each of the 8 packages above and check the Readme tab renders.
 - [ ] GitHub `master` serves the real README: `curl -s https://raw.githubusercontent.com/ianyimi/vex/master/README.md | head -5` shows the slimmed landing-page content, not the alpha banner.
 - [ ] Community profile complete: `gh api repos/ianyimi/vex/community/profile --jq .health_percentage` prints `100`.
-- [ ] Issue chooser shows the two forms: open `https://github.com/ianyimi/vex/issues/new/choose` and confirm the bug and docs forms, the Discussions and security contact links, and no blank-issue option.
-- [ ] Sponsor button renders: open `https://github.com/ianyimi/vex` and confirm the "Sponsor" button is present in the repo header.
+- [ ] Issue chooser shows the two forms: open `https://github.com/VexCMS/vex/issues/new/choose` and confirm the bug and docs forms, the Discussions and security contact links, and no blank-issue option.
+- [ ] Sponsor button renders: open `https://github.com/VexCMS/vex` and confirm the "Sponsor" button is present in the repo header.
 - [ ] `v0.1.0` release is Latest: `gh release view v0.1.0 --json isLatest --jq .isLatest` prints `true`.
 
 ### D1, 05:30 PT

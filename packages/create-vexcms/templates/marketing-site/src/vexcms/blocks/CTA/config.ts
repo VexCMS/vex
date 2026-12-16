@@ -9,12 +9,12 @@ export const ctaBlock = defineBlock({
     heading: text({
       label: "Heading",
       required: true,
-      defaultValue: "Ready to build with VexCMS?",
+      defaultValue: "Ready to build with Vex?",
     }),
     subheading: text({
       label: "Subheading",
       defaultValue:
-        "Get started in minutes with create-vexcms. Real-time content management powered by Convex.",
+        "Scaffold a project with create-vexcms. Your content lives in Convex and updates in real time.",
     }),
     actions: array({
       label: "Actions",
@@ -26,7 +26,7 @@ export const ctaBlock = defineBlock({
         },
       }),
       defaultValue: [
-        { label: "Get Started", href: "https://docs.vexcms.dev/guides/quickstart/" },
+        { label: "Get started", href: "https://docs.vexcms.dev/guides/quickstart/" },
         { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
       ],
     }),

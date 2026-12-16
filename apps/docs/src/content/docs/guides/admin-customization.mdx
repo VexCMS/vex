@@ -15,13 +15,13 @@ directly under `admin.components` in `defineConfig()` or a field's own
 `admin.components`.
 :::
 
-VexCMS's admin panel exposes a small set of **extension points (slots)** a
+Vex's admin panel exposes a small set of **extension points (slots)** a
 project can hook into without forking a component: per-field/per-type
 component overrides, and additive action-menu contributions on `blocks()` and
 `array()` fields. The built-in UI (duplicate/move/remove buttons, block
 copy/paste, …) is itself registered through this same mechanism, with
 `vex.`-prefixed ids — there is no private rendering path reserved for
-VexCMS's own actions, so hiding a built-in and adding your own use identical
+Vex's own actions, so hiding a built-in and adding your own use identical
 config shapes.
 
 ## Two kinds of slot
@@ -129,7 +129,7 @@ own `renderDefault` reaches the built-in directly.
 ## Hiding a built-in action
 
 `blocks.item.actions`, `blocks.header.actions`, and `array.item.actions` are
-additive lists seeded with VexCMS's own built-ins, registered under stable
+additive lists seeded with Vex's own built-ins, registered under stable
 `vex.`-prefixed ids from `BUILTIN_CONTRIBUTION_IDS`:
 
 ```ts
@@ -332,7 +332,7 @@ Save (Draft)/Publish-or-Unpublish/Cancel (and, for a non-versioned resource,
 Save/Cancel) are ALWAYS rendered — greyed out (disabled) when not applicable
 (no permission, no unsaved changes, viewing a read-only version), never hidden
 by state. Hiding any of these by state would shift every button after it on
-every edit; a project that genuinely wants one gone uses a `hidden` directive
+every edit; a project that wants one gone uses a `hidden` directive
 (below) instead, an explicit opt-in rather than a side effect of document
 state.
 

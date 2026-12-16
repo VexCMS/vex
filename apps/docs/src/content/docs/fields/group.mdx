@@ -6,7 +6,7 @@ description: Stores a named set of sub-fields as a single nested Convex object �
 A `group()` field stores a named set of sub-fields as a single nested Convex
 `v.object({...})`. Each sub-field respects its own `required` setting —
 required sub-fields emit bare validators (e.g. `v.string()`), optional ones
-emit `v.optional(v.string())`. Sub-fields accept any VexCMS field builder,
+emit `v.optional(v.string())`. Sub-fields accept any Vex field builder,
 including nested `group()` or `array()` fields, for arbitrarily deep structures.
 
 Common uses: SEO metadata, address blocks, settings panels, and any set of
@@ -18,7 +18,7 @@ for sub-structure inside `blocks()` block definitions and `array()` items.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `fields` | `Record<string, AdminField>` | — | **Required.** Sub-fields that form the object's shape. Accepts any VexCMS field builder, including nested `group()` or `array()`. |
+| `fields` | `Record<string, AdminField>` | — | **Required.** Sub-fields that form the object's shape. Accepts any Vex field builder, including nested `group()` or `array()`. |
 | `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `Record<string, unknown>` | `{}` | Pre-filled object shown in the admin form when creating a new document. |
@@ -96,7 +96,7 @@ const posts = defineCollection({
 
 ## Nesting inside blocks
 
-Sub-fields are ordinary VexCMS fields, so a `group()` nests inside a
+Sub-fields are ordinary Vex fields, so a `group()` nests inside a
 `defineBlock()` the same way it nests inside a collection:
 
 ```ts

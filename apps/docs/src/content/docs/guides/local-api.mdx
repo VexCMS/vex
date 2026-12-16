@@ -3,11 +3,12 @@ title: Local API
 description: Direct, typed server-side data access inside your own Convex functions — the same get/find/search/create/update/remove/globals surface the admin panel runs on, with RBAC enforced on every call.
 ---
 
-The **Local API** is VexCMS's server-side data layer — typed `get`/`find`/`search`/
-`create`/`update`/`remove`/`globals` functions you call directly inside your own Convex
-query and mutation handlers. There's no HTTP hop and no separate REST/GraphQL surface: it's
-the same functions the admin panel itself calls, bound once around your project's config and
-auth resolver.
+The **Local API** is the set of typed server functions your project binds once with
+`vexServerApi()` (see [Setup](#setup)): `get`/`find`/`search`/`create`/`update`/`remove`/`globals`
+and the rest, called directly inside your own Convex query and mutation handlers. There's no
+HTTP hop and no REST or GraphQL layer in between: they're the same functions the admin panel
+calls, bound once around your project's config and auth resolver, and when `config.access` is
+set they check your access rules on every call.
 
 ## How it works
 

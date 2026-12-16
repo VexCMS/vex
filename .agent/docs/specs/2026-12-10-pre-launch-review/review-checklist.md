@@ -7,6 +7,7 @@
 - [ ] reviewed
 - https://vexcms.dev/
 
+> pre-applied: homepage copy feedback + humanizer pass — VW-017–VW-023, AP-036 — apps/www/convex/seed.ts, blocks/*/config.ts (+ apps/test, marketing-site template). Not applied: buttons, package-manager dropdown, inline-code richtext, redesign prompt, "1 command" options. Needs `seed:reinit`.
 ### Feedback
 
 header block subtext: 'define collections in TS, Vex (not VexCMS) generates the convex schema and collection types. The server functions in the core package provide full typesafety while handling data. You and your clients get a real-time admin panel. No API layer. No second database'

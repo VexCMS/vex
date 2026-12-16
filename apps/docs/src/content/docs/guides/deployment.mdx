@@ -8,7 +8,7 @@ sidebar:
 import PmCommand from '../../../components/PmCommand.astro';
 import PmTabs from '../../../components/PmTabs.astro';
 
-This guide covers the two deploys a VexCMS project needs for production: pushing your schema
+This guide covers the two deploys a Vex project needs for production: pushing your schema
 and functions to a Convex production deployment, and deploying the Next.js app to Vercel with
 the right build command and environment variables.
 
@@ -90,7 +90,7 @@ that app's own Client ID/Secret pair set on the matching Convex deployment via `
 set ... --prod`/`--preview-name <name>` (bare, with no flag, for dev). An OAuth app's
 registered callback URL is exact-matched against the request; one app registered against your
 dev domain rejects the callback from your production domain (and vice versa) with a provider
-error before VexCMS ever sees the response. Reusing one app's credentials across environments
+error before Vex ever sees the response. Reusing one app's credentials across environments
 by pointing its single registered callback URL at whichever domain you deployed last works
 only until two environments need to accept a sign-in at the same time.
 

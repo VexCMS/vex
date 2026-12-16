@@ -31,7 +31,7 @@ the counts, the commands and what the passes turned up.
 
 Every item is attached to the checklist entry it belongs to. They're repeated here so none gets lost.
 
-1. **Repo moved to `VexCMS/vex`.** `github.com/ianyimi/vex` 301s (repo root, issues, Discussions,
+1. **Repo moved to `VexCMS/vex`.** `github.com/VexCMS/vex` 301s (repo root, issues, Discussions,
    #97, advisories, LICENSE blob). `public-copy.md` and the skill install command
    (`npx skills add ianyimi/vex`) still use `ianyimi/vex`. `apps/www/convex/seed.ts` already uses
    `VexCMS/vex` (12×, 0× `ianyimi`), but **production still renders `ianyimi/vex`** (curl of `/`,

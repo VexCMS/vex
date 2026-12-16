@@ -35,7 +35,7 @@ export const heroBlock = defineBlock({
     subheading: text({
       label: "Subheading",
       defaultValue:
-        "A headless CMS built natively on Convex. Declare your collections in TypeScript and VexCMS generates the Convex schema and the types — the read and write functions ship in the packages. Every edit reaches every subscriber in milliseconds.",
+        "A headless CMS built natively on Convex. Declare your collections in TypeScript and Vex generates the Convex schema and types. The typed read and write functions ship in the packages, and every edit reaches every subscriber in real time.",
     }),
     installCommand: text({
       label: "Install Command",
