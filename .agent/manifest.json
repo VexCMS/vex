@@ -14,8 +14,8 @@
     "default_tier": "high-care",
     "importance": "high",
     "developer_implements": true,
-    "post_implement_polish": true,
-    "commit_mode": "message-only"
+    "commit_mode": "message-only",
+    "review": "auto"
   },
   "modules": {
     "specs": true,

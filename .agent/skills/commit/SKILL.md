@@ -1,9 +1,10 @@
 ---
 name: commit
 description: Generate commit messages from the full set of outstanding changes and update
-  project documents at the end of a work session. Reviews every uncommitted change — not just
-  the current session's — clusters them into commits, reconstructs log entries for sessions
-  that never logged, and renames all affected sessions. Runnable from any agent session.
+  project documents at the end of a work session. Reviews every uncommitted change — not
+  just the current session's — auto-syncs the implemented spec when one matches the dirty
+  paths, clusters the changes into commits, reconstructs log entries for sessions that
+  never logged, and renames all affected sessions. Runnable from any agent session.
   Triggers on "commit", "/commit", "generate commit message", "wrap up this session". Honors
   manifest.json#workflow.commit_mode — "message-only" presents messages for lazygit;
   "agent-commits" stages and commits after confirmation.
@@ -30,6 +31,9 @@ the slice you personally touched and leave the rest dirty.
 3. Run `harness state` and read the output.
 4. Run `git status --porcelain` and `git diff` (staged + unstaged, plus untracked files).
    This is the authoritative work list for the whole run.
+5. `manifest.json#repo.type` is `bare-git-worktrees`? The harness is a SEPARATE worktree on
+   the `agents` branch (linked as `.agent`) and never appears in this worktree's status. Also
+   run `git -C .agent status --porcelain` — its changes are part of this run.
 
 ## Steps
 
@@ -70,9 +74,13 @@ the slice you personally touched and leave the rest dirty.
      user-facing change with no playground surface gets `none — add <what> to apps/test`,
      and the step-11 summary lists it under "Needs your attention".
    - Load `references/session-log-format.md` for the entry format.
-5. **High-care projects:** if `workflow.default_tier` is "high-care" and code changed since
-   the last sync-spec run, add a "consider running sync-spec" line to the final summary. Do
-   not pause to ask — continue immediately.
+5. **Sync the implemented spec (automatic).** An `in-progress` spec (`harness spec list` /
+   `harness state`) whose `touches` globs or `.implement-state.json` match the dirty paths →
+   run the sync-spec skill NOW, autonomously: the match IS the identification (skip its
+   confirm step); its spec/standards edits are harness bookkeeping and ride the LAST cluster
+   (step 6), and its report folds into the final summary. No match → continue. Several
+   plausible matches → sync each against its own paths when the split is clean, else skip
+   and add "consider running sync-spec for <slugs>" to the final summary. Never ask.
 6. **Generate + format one message per cluster.** Run `harness log commit-msg`. It writes
    the raw `.commit.md` (machine source for `git commit -F`) and the day's ledger
    `.agent/docs/commits/MM-DD-YYYY.md`. **It reads only the LAST log entry and emits one
@@ -90,7 +98,10 @@ the slice you personally touched and leave the rest dirty.
      note that the lists are disjoint and must be committed separately.
    - **Harness bookkeeping rides the LAST cluster** — session log, ledger, standards,
      `state.md`, `tasks.md`, `.sync-manifest.json`, `directory-structure.md`. It spans the
-     whole run and cannot be split cleanly by file.
+     whole run and cannot be split cleanly by file. Bare-worktree repos: these paths live in
+     the `agents` worktree instead — they become ONE extra ledger entry with a
+     `git -C .agent add -A && git -C .agent commit -F …` block (agent-commits mode: run it
+     after the last code cluster), never a cluster of this worktree.
    - Then make sure each entry contains its session's decisions (add them if missing) and,
      at the END of that entry, leave a single link to the ledger as the "committed up to
      here" marker — never paste a full message into the log.

@@ -17,3 +17,5 @@
 | VERCEL_ANALYTICS_PROJECT_WWW | no | Convex env (www, prod only): the www Vercel project's name or ID |
 | VERCEL_ANALYTICS_TOKEN_DOCS | no | Convex env (www, prod only): project-scoped Vercel token for the docs project. Needs `VERCEL_ANALYTICS_PROJECT_DOCS` |
 | VERCEL_ANALYTICS_PROJECT_DOCS | no | Convex env (www, prod only): the docs Vercel project's name or ID |
+| GITHUB_CLIENT_ID | no | Convex env (www, dev + prod): GitHub OAuth app client ID. Optional: unset hides nothing, GitHub sign-in errors |
+| GITHUB_CLIENT_SECRET | no | Convex env (www, dev + prod): GitHub OAuth app client secret. Optional: unset hides nothing, GitHub sign-in errors |

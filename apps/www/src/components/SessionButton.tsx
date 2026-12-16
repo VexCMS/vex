@@ -38,6 +38,10 @@ import { Button } from "./ui/button";
  * client-only sign-out would clear the client's session state while the
  * server-rendered tree (and anything gated on it) kept showing the old user
  * until the next natural navigation.
+ *
+ * A signed-in user also sees an "Account" link to `/account` before "Sign
+ * out", in a fragment: the bar is right-aligned, so only that slot grows
+ * leftward, the same reasoning as the loading/signed-out states above.
  */
 export function SessionButton({
   className,
@@ -88,45 +92,50 @@ export function SessionButton({
   }
 
   return (
-    <Button
-      aria-busy={isSigningOut}
-      className={classes}
-      disabled={isSigningOut}
-      onClick={() => {
-        setIsSigningOut(true);
-        // Clears any stale live-preview cookies left over from this tab or
-        // the pop-out preview tab — see `disableLivePreview`'s own doc
-        // comment. Fire-and-forget: it never throws, so it cannot block
-        // sign-out either way.
-        void disableLivePreview();
-        // Clears every persisted edit-view scroll offset, so a different
-        // identity signing in on this same tab never inherits this one's
-        // remembered scroll positions.
-        clearEditScrollStorage();
-        signOut()
-          .then(() => {
-            router.refresh();
-          })
-          .catch(() => {
-            // A failed sign-out that leaves a stale client cache is worse
-            // than a redundant refresh, so refresh either way.
-            router.refresh();
-          })
-          .finally(() => {
-            setIsSigningOut(false);
-          });
-      }}
-      title="Sign out and return to browsing anonymously"
-      type="button"
-      variant="ghost"
-    >
-      {isSigningOut ? (
-        <LoaderCircle className="animate-spin" size={14} />
-      ) : (
-        <LogOut size={14} />
-      )}
-      Sign out
-    </Button>
+    <>
+      <Link className={classes} href="/account" title="Manage your account">
+        Account
+      </Link>
+      <Button
+        aria-busy={isSigningOut}
+        className={classes}
+        disabled={isSigningOut}
+        onClick={() => {
+          setIsSigningOut(true);
+          // Clears any stale live-preview cookies left over from this tab or
+          // the pop-out preview tab — see `disableLivePreview`'s own doc
+          // comment. Fire-and-forget: it never throws, so it cannot block
+          // sign-out either way.
+          void disableLivePreview();
+          // Clears every persisted edit-view scroll offset, so a different
+          // identity signing in on this same tab never inherits this one's
+          // remembered scroll positions.
+          clearEditScrollStorage();
+          signOut()
+            .then(() => {
+              router.refresh();
+            })
+            .catch(() => {
+              // A failed sign-out that leaves a stale client cache is worse
+              // than a redundant refresh, so refresh either way.
+              router.refresh();
+            })
+            .finally(() => {
+              setIsSigningOut(false);
+            });
+        }}
+        title="Sign out and return to browsing anonymously"
+        type="button"
+        variant="ghost"
+      >
+        {isSigningOut ? (
+          <LoaderCircle className="animate-spin" size={14} />
+        ) : (
+          <LogOut size={14} />
+        )}
+        Sign out
+      </Button>
+    </>
   );
 }
 

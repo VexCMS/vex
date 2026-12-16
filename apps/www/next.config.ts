@@ -179,8 +179,12 @@ const nextConfig: NextConfig = {
   },
   images: {
     // Additional remote image hosts (e.g. an external CMS or CDN) can be
-    // added here alongside the auto-derived Convex hostname above.
-    remotePatterns: convexImageRemotePatterns,
+    // added here alongside the auto-derived Convex hostname above. GitHub
+    // avatars are the `image` of users who sign in with GitHub.
+    remotePatterns: [
+      ...(convexImageRemotePatterns ?? []),
+      { protocol: "https", hostname: "avatars.githubusercontent.com", pathname: "/u/**" },
+    ],
   },
   async headers() {
     return securityHeaders.length > 0 ? [{ source: "/:path*", headers: securityHeaders }] : []

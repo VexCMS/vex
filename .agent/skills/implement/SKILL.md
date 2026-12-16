@@ -26,7 +26,8 @@ harness_model_role: default
       claims are binding design, and listed bugs are known terrain, not new discoveries.
    b. Explore the current codebase state, especially files written by prior groups.
    c. Implement every step in order, following the spec exactly. All names must follow
-      naming-conventions.md. Never deviate from the spec without asking.
+      naming-conventions.md. Change only what the step requires — every hunk must trace
+      to a spec step or edge case (R-8). Never deviate from the spec without asking.
    d. Steps tagged `[dev]` are the developer's: never write them — stop, say exactly what to
       implement, and wait for confirmation before continuing.
    e. Run `harness implement <slug> verify <Tn>`. On failure load
@@ -37,10 +38,11 @@ harness_model_role: default
    `.agent/skills/dev-spec/references/manual-checklist.md`. Specs written before this rule have
    no checklist group; write it anyway. Build it from the code as built, run every row an
    agent can run against the developer's running app (never start servers, P-024), mark
-   ✅/❌/☐, then present its path plus every ❌ and ☐ row. If importance is "high" and
-   `manifest.json#workflow.post_implement_polish` is true, suggest running the polish skill.
-   Run `harness tasks move "<spec slug>" --to done` (modules.tasks; noop-safe). Then hand off to
-   the commit skill.
+   ✅/❌/☐, then present its path plus every ❌ and ☐ row. Then, if
+   `manifest.json#workflow.review` is not `off`, load `references/review-loop.md` and run the
+   loop (`auto`: unattended end to end; `ask`: present round-1 findings to the developer
+   before fixing anything). Run `harness tasks move "<spec slug>" --to done` (modules.tasks;
+   noop-safe). Then hand off to the commit skill.
 
 ## Platform note
 Claude Code / pi: task groups run serially. Between groups, re-run `status` and read the fresh

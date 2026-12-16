@@ -30,14 +30,14 @@ const FOUNDING_NOTIFICATION_STYLES: Record<FoundingNotification["type"], { color
 }
 
 /**
- * The #sales card when a founding member's public listing name is added or
- * changed, so the developer can check it on the admin list. The name itself
- * stays out of Discord.
+ * The #sales card when a founding member's public listing name is added,
+ * changed, or removed by self-service opt-out, so the developer can check
+ * it on the admin list. The name itself stays out of Discord.
  *
- * @param props.change - Whether the listing is new or renamed.
+ * @param props.change - Whether the listing is new, renamed, or removed.
  * @returns The card.
  */
-export function formatFoundingListingEmbed(props: { change: "added" | "renamed" }): DiscordEmbed {
+export function formatFoundingListingEmbed(props: { change: "added" | "removed" | "renamed" }): DiscordEmbed {
   const reviewUrl = adminUrl({ collection: TABLE_SLUG_FOUNDING_LISTINGS })
   return {
     color: DISCORD_COLORS.grey,

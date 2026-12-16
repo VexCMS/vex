@@ -500,7 +500,7 @@ const LEGAL_ENTITY_NAME = "VexCMS LLC";
 const LEGAL_ENTITY_ADDRESS = "2108 N St, Ste N, Sacramento, CA 95816";
 
 /** "Last updated" on every policy: the date their text last changed. Bump it with any wording change. */
-const POLICIES_LAST_UPDATED = Date.UTC(2026, 11, 2);
+const POLICIES_LAST_UPDATED = Date.UTC(2026, 11, 12);
 
 const PADDLE_BUYER_TERMS_URL = "https://www.paddle.com/legal/checkout-buyer-terms";
 const PADDLE_PRIVACY_URL = "https://www.paddle.com/legal/privacy";
@@ -537,10 +537,15 @@ const termsBody: RichTextDocument = [
     link({ url: "/refunds", text: "refund policy" }),
     " explains when you can get your money back.",
   ),
+  heading({ level: 2, text: "Your account" }),
+  // LAWYER REVIEW: account required, one membership per account
+  paragraph(
+    "Buying founding membership requires a vexcms.dev account. Keep your sign-in details safe: you're responsible for what happens under your account. A founding membership belongs to the account that bought it, one per account, and can't be transferred. Deleting your account doesn't refund a purchase; the refund policy covers that.",
+  ),
   heading({ level: 2, text: "Founding membership" }),
   // LAWYER REVIEW: what founding membership sells
   paragraph(
-    "Founding membership is a one-time payment. Until Pro launches, it gives you priority on your own bug reports: we triage and fix bugs you report before others. Feature requests aren't bugs and get no priority. Your votes on roadmap and feature-request discussions also carry extra weight, with no end date. Both use the GitHub username you give at checkout, which is optional.",
+    "Founding membership is a one-time payment. Until Pro launches, it gives you priority on your own bug reports: we triage and fix bugs you report before others. Feature requests aren't bugs and get no priority. Your votes on roadmap and feature-request discussions also carry extra weight, with no end date. Both use the GitHub username from your GitHub sign-in, or the one you enter at checkout, which is optional.",
   ),
   paragraph(
     "When Pro launches, bug-report priority ends, your extra vote weight stays, and founding members get Pro free, as described below.",
@@ -688,11 +693,16 @@ const privacyBody: RichTextDocument = [
     link({ url: "https://buttondown.com/legal/privacy", text: "Buttondown's privacy policy" }),
     ".",
   ),
+  heading({ level: 3, text: "Your account" }),
+  // LAWYER REVIEW: account record and deletion
+  paragraph(
+    "Buying founding membership needs a vexcms.dev account; browsing, the docs and the read-only demo still don't. Your account stores your name and email address, and either a hashed password or, if you sign in with GitHub, your GitHub user id, username, profile picture address and an encrypted GitHub access token used only to sign you in. Each session stores a token, its expiry and your browser's user agent; we don't record your IP address. Legal basis: performing our contract with you. You can delete your account on your account page at any time; deletion is permanent.",
+  ),
   heading({ level: 3, text: "Founding member purchases" }),
   paragraph(
     "Purchases go through Paddle, our reseller and merchant of record. Paddle collects your payment and billing details as an independent controller under ",
     link({ url: PADDLE_PRIVACY_URL, text: "its own privacy notice" }),
-    "; we never see your card details. From Paddle we receive your email address, name, country, and Paddle's customer and transaction ids. If you enter a GitHub username or a README display name before paying, it travels with your checkout through Paddle and we store it with your purchase record. We use these to prioritise your bug reports, weight your roadmap votes, honour the free Pro licence, answer support requests and handle refunds. Legal basis: performing our contract with you.",
+    "; we never see your card details. From Paddle we receive your email address, name, country, and Paddle's customer and transaction ids. Your checkout carries your account id to Paddle, and we keep your purchase record tied to your account. If you signed in with GitHub we use that username; otherwise you can enter one before paying. A README display name you choose travels the same way. Deleting your account removes the tie; the purchase record itself stays as long as tax and accounting law requires. We use these to prioritise your bug reports, weight your roadmap votes, honour the free Pro licence, answer support requests and handle refunds. Legal basis: performing our contract with you.",
   ),
   // LAWYER REVIEW: listing consent
   heading({ level: 3, text: "The Founding members list" }),
@@ -735,6 +745,7 @@ const privacyBody: RichTextDocument = [
   bulletItem("Convex: the database behind the site, the live demo and telemetry"),
   bulletItem("Buttondown: release emails"),
   bulletItem("Google Workspace: email"),
+  bulletItem("GitHub: signing in with GitHub, as an independent controller"),
   bulletItem("Paddle: purchases, as merchant of record and an independent controller"),
   bulletItem("Stripe: services invoices"),
   bulletItem("Professional advisers, and authorities where the law requires it"),
@@ -746,6 +757,7 @@ const privacyBody: RichTextDocument = [
   heading({ level: 2, text: "How long we keep it" }),
   bulletItem("Analytics: as Vercel's policies describe"),
   bulletItem("Anonymous demo accounts: 24 hours"),
+  bulletItem("Accounts: until you delete yours"),
   bulletItem("CLI and runtime telemetry: until you ask us to delete it"),
   bulletItem(
     "Purchase records: while the founding membership exists, then as long as tax and accounting law requires",
@@ -2174,7 +2186,23 @@ export const testimonials = defineTable({
           listedBody: "You're on the list. Your name appears at the next README update.",
           overCapBody:
             "The last founding seat sold just before your payment went through, so we've refunded it in full. Paddle emails you when the refund is processed.",
+          signInButtonLabel: "Sign in to buy",
+          signInNote:
+            "Founding membership belongs to your vexcms.dev account. Sign in or create one, and you'll come back here.",
+          githubFromAccountHint: "From your GitHub sign-in.",
+          memberActiveLabel: "You're a founding member. Thank you.",
+          memberDisputedLabel: "Your payment is under review, so your listing is hidden for now.",
+          memberSaveLabel: "Save",
+          listingRemoveLabel: "Remove me from the list",
           items: [
+            {
+              question: "Do I need an account?",
+              answer: [
+                paragraph(
+                  "Yes. Founding membership belongs to your vexcms.dev account, so you sign in or create one before paying. Sign in with GitHub and your username is filled in for you.",
+                ),
+              ],
+            },
             {
               question: "What do I get?",
               // LAWYER REVIEW: what founding membership sells
@@ -2183,7 +2211,7 @@ export const testimonials = defineTable({
                   "Until Pro launches, priority on your own bug reports: open them on GitHub as usual and we triage and fix them before others. Feature requests aren't bugs and get no priority — instead, your votes on roadmap and feature-request discussions carry extra weight, for as long as we hold those votes.",
                 ),
                 paragraph(
-                  "Both work through the GitHub username you can enter before paying. When Pro launches, bug-report priority ends, your extra vote weight stays, and you get Pro free for your own projects.",
+                  "Both work through your GitHub username: sign in with GitHub, or enter it before paying. When Pro launches, bug-report priority ends, your extra vote weight stays, and you get Pro free for your own projects.",
                 ),
                 paragraph("Founding member — $795, one time."),
                 paragraph(

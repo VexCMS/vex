@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { expectNoA11yViolations } from "@vexcms/react/testing"
 
@@ -79,6 +79,43 @@ describe("www Dialog", () => {
     // Closing the last dialog unlocks #main.
     rerender(<></>)
     expect(main).not.toHaveAttribute("inert")
+
+    main.remove()
+  })
+
+  it("leaves #main interactive while a mounted dialog is closed, and unlocks it on close", async () => {
+    document.body.insertAdjacentHTML("afterbegin", '<main id="main"></main>')
+    const main = document.getElementById("main")!
+
+    const { rerender } = render(
+      <Dialog open={false}>
+        <DialogContent>
+          <DialogTitle>Closed</DialogTitle>
+          <DialogDescription>Closed dialog.</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    )
+    expect(main).not.toHaveAttribute("inert")
+
+    rerender(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Closed</DialogTitle>
+          <DialogDescription>Closed dialog.</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    )
+    expect(main).toHaveAttribute("inert")
+
+    rerender(
+      <Dialog open={false}>
+        <DialogContent>
+          <DialogTitle>Closed</DialogTitle>
+          <DialogDescription>Closed dialog.</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    )
+    await waitFor(() => expect(main).not.toHaveAttribute("inert"))
 
     main.remove()
   })

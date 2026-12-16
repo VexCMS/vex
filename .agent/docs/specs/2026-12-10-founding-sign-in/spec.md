@@ -1,5 +1,5 @@
 ---
-status: draft
+status: in-progress
 spec_id: 2026-12-10-founding-sign-in
 touches:
   - .agent/docs/specs/2026-12-10-founding-sign-in/**
@@ -89,12 +89,19 @@ role stays unbuilt, with Linked Roles recorded as its path.
    `http://localhost:3030`, prod `https://vexcms.dev`) → human queue. Preview deployments can't
    use GitHub sign-in; email/password still works there. Why: GitHub proves the username P6's
    perks hang on, and email/password stays for the admin and buyers without GitHub.
-2. **`user.githubUsername`, server-owned.** It's a Better Auth `additionalFields` entry
-   (`type: "string"`, `required: false`, `input: false`, per AP-027). The provider's
-   `mapProfileToUser` sets it from `profile.login`, and `overrideUserInfoOnSignIn: true`
-   refreshes it (plus name and image) on every GitHub sign-in, so a GitHub rename follows. It
-   reaches the users collection through `authSchema`. A password user's value stays `undefined`.
-   Why: the username comes from the account and is read-only on `/founding` (Q6).
+2. **`user.githubUsername`, written only by a GitHub sign-in.** It's a Better Auth
+   `additionalFields` entry (`type: "string"`, `required: false`) **without** `input: false`:
+   Better Auth drops `input: false` fields from what `mapProfileToUser` returns
+   (`parseAdditionalUserInputFromProviderProfile`), so the flag kept the login from ever being
+   stored (the developer saw "GitHub @null" on `/account`). Instead `convex/auth/userHooks.ts`
+   (`userDatabaseHooks`, chained after `anonRoleDatabaseHook`) strips `githubUsername` from every
+   user create/update except the GitHub OAuth callback (`ctx.path === "/callback/:id"`,
+   `ctx.params.id === "github"`), which covers `/sign-up/email`, `/update-user`, the admin
+   plugin and any later endpoint. The provider's `mapProfileToUser` sets it from
+   `profile.login`, and `overrideUserInfoOnSignIn: true` refreshes it (plus name and image) on
+   every GitHub sign-in. A password user's value stays `undefined`. Why: the username comes from
+   the account and is read-only on `/founding` (Q6); the hook keeps AP-027's guarantee at the
+   one choke point every user write passes (developer, fix 1).
 3. **OAuth tokens encrypted at rest** (`account.encryptOAuthTokens: true`). Nothing uses the
    token after sign-in. Why: the token is the most sensitive field the new path stores.
 4. **One link field, two link sources.** `foundingMembers.userId` (text, `by_userId`) holds the
@@ -113,8 +120,10 @@ role stays unbuilt, with Linked Roles recorded as its path.
    `linkUser`).
 5. **GitHub username source.** When the linked user has `githubUsername`, the webhook stores
    that value on the member. Otherwise it stores the re-validated `customData.githubUsername`
-   (PAY decision 12). `saveDetails` ignores a `githubUsername` argument for a user whose account
-   carries one. Why: a verified handle beats a typed one (Q6).
+   (PAY decision 12). In `saveDetails` a GitHub account's username always wins and any argument
+   is ignored; for a password account an omitted `githubUsername` leaves the stored one alone,
+   and an explicitly empty one clears it (developer amendment 1a). Why: a verified handle beats
+   a typed one (Q6), and a typed one must be correctable.
 6. **The session replaces the transaction-ID credential (Q2).**
    - `listing.status` (keyed by `transactionId`) is deleted.
    - `founding.membership.mine` (session-keyed) replaces it.
@@ -136,15 +145,21 @@ role stays unbuilt, with Linked Roles recorded as its path.
    - Signed in: it calls `founding.checkout.claimTransaction({ transactionId })`, then opens the
      overlay.
    - The claim is rejected when the caller is anonymous, already holds a seat, the transaction
-     already has a member row, or another user claimed it (same user: no-op).
+     already has a member row, another user claimed it (same user: no-op), or the caller already
+     has `FOUNDING_CLAIMS_PER_USER_MAX` (5) unconsumed claims (claims whose transaction has no
+     member row; developer amendment 2b, "Too many open checkouts. Finish or contact
+     support@vexcms.dev.").
 
    Why: Paddle.js can't add `customData` to an existing transaction, and an email match is unsafe
    while password emails are unverified.
-9. **Access.** `user` reads its own `user` row in full and every other row's `name` only:
-   `read: ({ data, user }) => (data._id === user?._id ? { "*": true } : { name: true })`. A
-   sessionless caller has no `_id`, so it keeps `name` only. Nothing else changes for `user`.
+9. **Access (amended by the developer, 2026-12-15).** `user` reads its own `user` row without
+   the ban and role fields (`banned`, `banExpires`, `banReason`, `role`, `roles`), and is denied
+   every other user row, signed-out callers included, so no one sees who else has an account;
+   relationship cells pointing at a user show the access-denied placeholder for this role. The
+   original decision gave everyone every user's `name`. Nothing else changes for `user`.
    `foundingClaims` is admin `read`/`readViews` only, like the other founding collections (PAY
-   decision 13). Why: the prompt's one allowed difference; the rest of the matrix stays as it is.
+   decision 13). A field map naming an auth-adapter field no longer warns "not declared": core's
+   `defineConfig` now hands `access` the auth-merged collections.
 10. **Deletion (Q5, Q9).**
     - **Self-service.** `/account` → `DeleteAccountDialog` → `authClient.deleteUser`.
       `beforeDelete` (wired in `createAuth`, which has the action `ctx`) runs
@@ -218,6 +233,30 @@ role stays unbuilt, with Linked Roles recorded as its path.
     - The member panel → the sold-out notice's grid-cell overlay.
     - `/account` guard → `/admin`'s `redirect("/auth/sign-in?redirectTo=…")`.
     - The delete cleanup → `SessionButton`'s sign-out.
+21. **Built beyond the spec (synced 2026-12-15).** Each came from a developer request or a
+    review-loop finding during implementation:
+    - **Avatar host.** `next.config.ts` `images.remotePatterns` allows
+      `https://avatars.githubusercontent.com/u/**`: a GitHub sign-in's `user.image` is rendered
+      by the admin's `next/image` and crashed it otherwise. The image is optimized through
+      same-origin `/_next/image`, so the CSP `img-src` is unchanged.
+    - **Full-height site layout.** `(site)/layout.tsx` wraps the header, `main` and footer in a
+      `flex min-h-svh flex-col` column with `main` as `flex flex-1 flex-col`, so the footer sits
+      at the bottom of short pages; `/account` centers its content in that space.
+    - **`/account` loading state.** `account/loading.tsx` and the `null` case render
+      `AccountSkeleton`, which shares the frame, heading, row labels and button slot with
+      `AccountContent`, so the settled page replaces it without movement (footer top measured
+      equal in both states).
+    - **Membership link.** The status text ("None", "Active", "Under review") is itself the
+      `/founding` link on every status, styled `text-primary underline underline-offset-4` with
+      `title="Manage your founding membership"`: non-members buy there, members manage their
+      username and listing there.
+    - **Dialog inert.** `components/ui/dialog.tsx` set `#main` inert whenever `DialogContent`
+      rendered, even closed, which made `/account` (whose delete dialog is always rendered)
+      permanently unclickable. The effect now lives in an `InertMain` child of the popup, which
+      Base UI mounts only while open. Mirrored to `apps/test` and the `base-nextjs` template.
+    - **`foundingClaims`** carries `timestamps: false`, like the other founding collections.
+    - **`membership.mine`** returns `guest` for a session whose user row no longer exists as well
+      as for an anonymous one; both route to the sign-in gate.
 
 ## Edge cases
 
@@ -346,7 +385,18 @@ Verify: `pnpm --filter www typecheck`; `pnpm --filter www exec vitest run convex
 
 #### apps/www/convex/auth/schema.ts
 
-`user.additionalFields.githubUsername: { type: "string", required: false, input: false }`.
+`user.additionalFields.githubUsername: { type: "string", required: false }`, with no
+`input: false` (decision 2).
+
+#### apps/www/convex/auth/userHooks.ts (new)
+
+`userDatabaseHooks` (`databaseHooks.user`): `create.before` runs `anonRoleDatabaseHook`'s stamp,
+then both `create.before` and `update.before` drop `githubUsername` unless the write comes from
+the GitHub OAuth callback (`isGithubCallback`: `ctx.path === "/callback/:id"` and
+`ctx.params.id === "github"`). `options.ts` wires it as `databaseHooks.user`.
+`userHooks.test.ts`: GitHub sign-up and re-sign-in keep it; `/sign-up/email`, `/update-user`,
+another provider's callback and a write outside an endpoint drop it; anonymous users still get
+the `user` role.
 
 #### apps/www/convex/auth/options.ts
 
@@ -371,18 +421,18 @@ returns the Convex `_id` as Better Auth's `id`; `members.test.ts` pins that by d
 
 #### apps/www/src/auth/access.ts
 
-Replaces the `user` resource entry of `[USER_ROLES.user]` and its comment ("Users: every field of
-your own row; the name of everyone else's, so relationship cells resolve their title."):
+Replaces the `user` resource entry of `[USER_ROLES.user]` and its comment, as amended by the
+developer (decision 9):
 
 ```ts
 user: {
   "*": false,
-  read: ({ data, user }) => (data._id === user?._id ? { "*": true } : { name: true }),
+  read: ({ data, user }) =>
+    data._id === user?._id
+      ? { "*": true, banned: false, banExpires: false, banReason: false, role: false, roles: false }
+      : false,
 },
 ```
-
-If the callback's `user` type is non-nullable and lint flags the `?.`, that's a library type bug
-(the runtime passes `null` for a sessionless caller). Per P-030/P-023, report it, don't cast.
 
 #### apps/www/src/vexcms/collections/users.ts
 
@@ -432,9 +482,9 @@ Tests:
   without one, also 25 h old, is deleted in the same run → `{ deleted: 1 }`.
 - `convex/auth/userAccess.test.ts` (new, harness of `readOnlyAccess.test.ts`): two users A and B
   via `insertTestUser`.
-  - As A, `vex:get` on A returns `email` and `roles`.
-  - As A, `vex:get` on B returns `name` and no `email`.
-  - Unauthenticated, `vex:get` on A returns `name` only.
+  - As A, `vex:get` on A returns `email` and `name`, and no `roles`, `role` or `banned`.
+  - As A, `vex:get` on B throws `ACCESS_DENIED`.
+  - Unauthenticated, `vex:get` on A throws `ACCESS_DENIED`.
 - `convex/founding/members.test.ts` (new):
   - `resolveBuyer`: a real user → their ID; an anonymous one → `null`; a malformed ID → `null`;
     a deleted ID → `null`.
@@ -492,13 +542,15 @@ Adds:
  * Records that the signed-in caller is about to pay a Paddle payment-link transaction, so the
  * webhook links the purchase to them. Calling it again as the same user is a no-op.
  * @throws ConvexError when signed out or a guest, already a member, the ID isn't `txn_…`, the
- * transaction is already complete, or another account claimed it.
+ * transaction is already complete, another account claimed it, or the caller already holds
+ * `FOUNDING_CLAIMS_PER_USER_MAX` unconsumed claims.
  */
 export const claimTransaction = vexMutation({ args: { transactionId: v.string() }, returns: v.null(), handler })
 ```
 
 Messages: "Sign in to continue" · "You're already a founding member" · "That isn't a Paddle
-checkout" · "This checkout is already complete" · "Another account has claimed this checkout".
+checkout" · "This checkout is already complete" · "Another account has claimed this checkout" ·
+"Too many open checkouts. Finish or contact support@vexcms.dev.".
 
 #### apps/www/convex/founding/ingest.ts
 
@@ -520,12 +572,12 @@ Inside `applyPaddleEvent`, for `event.kind === "transactionCompleted"` with a `r
   used only when the buyer has none from GitHub. The validation messages are unchanged.
 - `removeListing` (new, `vexMutation`, no args, returns `v.number()`): `requireBuyer`, then deletes
   the listings of the caller's `pickMembership` row and schedules the
-  `formatFoundingListingMessage({ change: "removed" })` post when more than 0 rows are deleted.
+  `formatFoundingListingEmbed({ change: "removed" })` post when more than 0 rows are deleted.
 - `removeByEmail`, `readme`: unchanged.
 
 #### apps/www/convex/founding/notify.ts
 
-`formatFoundingListingMessage`'s `change` gains `"removed"`. No other change (no personal data).
+`formatFoundingListingEmbed`'s `change` gains `"removed"`. No other change (no personal data).
 
 Tests:
 
@@ -749,7 +801,7 @@ Attach to the developer's :3030 (P-024); Paddle sandbox test card `4242 4242 424
 | 3 | Sandbox purchase as the new user → success panel settles; `convex data foundingMembers` row has that `userId`; #sales/log line carries no user ID |
 | 4 | Reload → member panel; Save a display name → listed; Remove → unlisted |
 | 5 | Payment link: `scripts/paddle.mjs` sandbox transaction → open `/founding?_ptxn=…` signed out → full-page sign-in → back, claim row created, overlay opens; pay → linked |
-| 6 | `/admin/collections/user` as that user: own row shows email, others name only |
+| 6 | `/admin/collections/user` as that user: own row shows email without the ban and role fields; another user's row is denied (relationship cells show the access-denied placeholder) |
 | 7 | `/account`: dialog shows IRREVERSIBLE; delete → `/`; member row `userId` empty, purchase kept |
 | 8 | Layout: `/founding` left column height equal (±1 px) across signed out, user, member at 390 and 1280 px; CLS 0 on `/account` |
 | 9 | axe 0 violations on `/founding` (member panel) and `/account` (dialog open), light + dark |

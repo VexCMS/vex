@@ -1,9 +1,10 @@
-import { LISTING_DISPLAY_NAME_MAX_LENGTH } from "./constants";
+import { FOUNDING_USER_ID_MAX_LENGTH, LISTING_DISPLAY_NAME_MAX_LENGTH } from "./constants";
 
 /** Keys of the founding details the page sends with a checkout as Paddle `customData`. */
 export const FOUNDING_CHECKOUT_DATA_KEYS = {
   githubUsername: "githubUsername",
   listingName: "listingName",
+  userId: "userId",
 } as const;
 
 /** GitHub's username rule: 1–39 letters, digits or single inner hyphens. */
@@ -13,6 +14,7 @@ const GITHUB_USERNAME_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,
 export interface FoundingCheckoutData {
   githubUsername: string | null;
   listingName: string | null;
+  userId: string | null;
 }
 
 /**
@@ -58,12 +60,14 @@ export function normalizeListingName(input: string): string | null {
  * @param props.githubUsername - The username field, raw.
  * @param props.listingName - The display name field, raw.
  * @param props.listingConsent - Whether the buyer ticked the listing checkbox.
+ * @param props.userId - The signed-in buyer's host-app user ID, or `null` when signed out.
  * @returns The `customData` object, with only the valid, consented values.
  */
 export function buildFoundingCheckoutData(props: {
   githubUsername: string;
   listingConsent: boolean;
   listingName: string;
+  userId: string | null;
 }): Record<string, string> {
   const data: Record<string, string> = {};
   const githubUsername = normalizeGithubUsername(props.githubUsername);
@@ -73,6 +77,10 @@ export function buildFoundingCheckoutData(props: {
   const listingName = props.listingConsent ? normalizeListingName(props.listingName) : null;
   if (listingName) {
     data[FOUNDING_CHECKOUT_DATA_KEYS.listingName] = listingName;
+  }
+  const userId = props.userId?.trim() ?? "";
+  if (userId.length > 0 && userId.length <= FOUNDING_USER_ID_MAX_LENGTH) {
+    data[FOUNDING_CHECKOUT_DATA_KEYS.userId] = userId;
   }
   return data;
 }
@@ -89,8 +97,11 @@ export function readFoundingCheckoutData(customData: Record<string, string>): Fo
   const rawUsername = customData[FOUNDING_CHECKOUT_DATA_KEYS.githubUsername];
   const githubUsername = rawUsername === undefined ? "" : normalizeGithubUsername(rawUsername);
   const rawName = customData[FOUNDING_CHECKOUT_DATA_KEYS.listingName];
+  const rawUserId = customData[FOUNDING_CHECKOUT_DATA_KEYS.userId];
+  const userId = rawUserId?.trim() ?? "";
   return {
     githubUsername: isValidGithubUsername(githubUsername) ? githubUsername : null,
     listingName: rawName === undefined ? null : normalizeListingName(rawName),
+    userId: userId.length > 0 && userId.length <= FOUNDING_USER_ID_MAX_LENGTH ? userId : null,
   };
 }

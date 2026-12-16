@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as auth_anonymousUsers from "../auth/anonymousUsers.js";
 import type * as auth_api from "../auth/api.js";
 import type * as auth_db from "../auth/db.js";
@@ -16,6 +17,7 @@ import type * as auth_options from "../auth/options.js";
 import type * as auth_plugins_index from "../auth/plugins/index.js";
 import type * as auth_rateLimits from "../auth/rateLimits.js";
 import type * as auth_sessions from "../auth/sessions.js";
+import type * as auth_userHooks from "../auth/userHooks.js";
 import type * as crons from "../crons.js";
 import type * as footers from "../footers.js";
 import type * as founding_checkout from "../founding/checkout.js";
@@ -23,6 +25,8 @@ import type * as founding_env from "../founding/env.js";
 import type * as founding_ingest from "../founding/ingest.js";
 import type * as founding_listing from "../founding/listing.js";
 import type * as founding_lookup from "../founding/lookup.js";
+import type * as founding_members from "../founding/members.js";
+import type * as founding_membership from "../founding/membership.js";
 import type * as founding_notify from "../founding/notify.js";
 import type * as founding_paddleApi from "../founding/paddleApi.js";
 import type * as founding_seats from "../founding/seats.js";
@@ -59,6 +63,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   "auth/anonymousUsers": typeof auth_anonymousUsers;
   "auth/api": typeof auth_api;
   "auth/db": typeof auth_db;
@@ -67,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   "auth/plugins/index": typeof auth_plugins_index;
   "auth/rateLimits": typeof auth_rateLimits;
   "auth/sessions": typeof auth_sessions;
+  "auth/userHooks": typeof auth_userHooks;
   crons: typeof crons;
   footers: typeof footers;
   "founding/checkout": typeof founding_checkout;
@@ -74,6 +80,8 @@ declare const fullApi: ApiFromModules<{
   "founding/ingest": typeof founding_ingest;
   "founding/listing": typeof founding_listing;
   "founding/lookup": typeof founding_lookup;
+  "founding/members": typeof founding_members;
+  "founding/membership": typeof founding_membership;
   "founding/notify": typeof founding_notify;
   "founding/paddleApi": typeof founding_paddleApi;
   "founding/seats": typeof founding_seats;

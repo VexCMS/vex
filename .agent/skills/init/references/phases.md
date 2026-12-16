@@ -6,6 +6,11 @@ Ask only what inference (see inference.md) could not answer.
 ## Phase 1 — Project Identity
 
 Detect first, confirm: project name, one-line description, primary language, repo type.
+`harness install` auto-detects a bare + worktrees layout: it creates the central harness as a
+worktree on the dedicated `agents` branch (`<container>/agents`, linked as `.agent`) and
+prints "bare worktree layout detected" — confirm `repo_type` from that output rather than
+asking cold. A project with an EXISTING in-tree `.agent` directory migrates with
+`harness promote` instead.
 Data: `{ "project": "<kebab-name>", "description": "<one line>", "language": "<lang>", "repo_type": "standard" | "bare-git-worktrees" }`
 
 ## Phase 2 — Project Purpose + Team
@@ -38,14 +43,14 @@ Data: `{ "dependencies": [{ "package": "<npm name>", "version": "<pin>", "repo":
 
 ## Phase 7 — Workflow + Modules + Manifest
 
-Ask: developer implements all code (high-care) or agent implements (low-care)? High-importance
-(enables polish)? Commit mode? Propose modules by project type. This phase assembles and writes
-manifest.json.
+Ask: developer implements all code (high-care) or agent implements (low-care)? Importance
+level? Review mode (`auto`/`ask`/`off`, default `ask`)? Commit mode? Propose modules by
+project type. This phase assembles and writes manifest.json.
 Data:
 ```json
 {
   "platforms": { "active": ["omp", "claude"] },
-  "workflow": { "default_tier": "high-care", "importance": "medium", "developer_implements": true, "post_implement_polish": false, "commit_mode": "message-only" },
+  "workflow": { "default_tier": "high-care", "importance": "medium", "developer_implements": true, "review": "ask", "commit_mode": "message-only" },
   "modules": { "specs": true, "tasks": true, "session_log": true, "roadmap": false, "design": false, "decisions": true, "research": true, "env_manifest": true, "naming_conventions": true }
 }
 ```

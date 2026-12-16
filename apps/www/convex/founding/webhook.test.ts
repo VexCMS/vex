@@ -1,12 +1,14 @@
 import { expectConsole } from "@vexcms/test-utils/consoleGuard"
+import { TABLE_SLUG_FOUNDING_CLAIMS } from "@vexcms/paddle/collections"
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import * as z from "zod"
 
 import "../vex"
 
-import { createConvexTest } from "~/testing/createConvexTest"
-import { find } from "~/vexcms/api"
+import { TABLE_SLUG_USERS, USER_ROLES } from "~/db/constants"
+import { createConvexTest, insertTestUser } from "~/testing/createConvexTest"
+import { create, find, update } from "~/vexcms/api"
 
 import { api, internal } from "../_generated/api"
 
@@ -28,7 +30,7 @@ const discordBodySchema = z.object({
   ),
 })
 
-function adjustmentEvent(props: { action: string; eventId: string; occurredAt: string; status?: string; transactionId: string; }) {
+function adjustmentEvent(props: { action: string; eventId: string; occurredAt: string; status?: string; transactionId: string }) {
   return {
     data: {
       action: props.action,
@@ -46,11 +48,11 @@ function adjustmentEvent(props: { action: string; eventId: string; occurredAt: s
 }
 
 function completedEvent(props: {
-  customData?: Record<string, string>;
-  eventId: string;
-  occurredAt?: string;
-  productId?: string;
-  transactionId: string;
+  customData?: Record<string, string>
+  eventId: string
+  occurredAt?: string
+  productId?: string
+  transactionId: string
 }) {
   return {
     data: {
@@ -114,15 +116,16 @@ describe("POST /paddle/webhook", () => {
     vi.unstubAllGlobals()
   })
 
-  it("records an active member once, however often the same event is delivered", async () => {
+  it("records an active member once, however often the same event is delivered, and links it once", async () => {
     const t = createConvexTest()
-    const event = completedEvent({ eventId: "evt_1", transactionId: "txn_1" })
+    const { userId } = await insertTestUser({ email: "buyer@test.local", roles: [USER_ROLES.user], t })
+    const event = completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" })
 
     expect((await signedPost(t, event)).status).toBe(200)
     expect((await signedPost(t, event)).status).toBe(200)
 
     expect(await members(t)).toEqual([
-      expect.objectContaining({ customerId: "ctm_txn_1", status: "active", transactionId: "txn_1" }),
+      expect.objectContaining({ customerId: "ctm_txn_1", status: "active", transactionId: "txn_1", userId: String(userId) }),
     ])
     expect(await rows(t, "paddleEvents")).toHaveLength(1)
   })
@@ -152,7 +155,48 @@ describe("POST /paddle/webhook", () => {
     expect(await members(t)).toHaveLength(0)
   })
 
-  it("marks a sale over the cap overCap and refunds it through the API", async () => {
+  it("links a purchase to the buyer named in customData.userId", async () => {
+    const t = createConvexTest()
+    const { userId } = await insertTestUser({ email: "buyer@test.local", roles: [USER_ROLES.user], t })
+
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
+
+    expect((await members(t))[0]?.userId).toBe(String(userId))
+  })
+
+  it("leaves the row unlinked for an anonymous or unknown customData.userId", async () => {
+    const t = createConvexTest()
+    const { userId: anonId } = await insertTestUser({ email: "anon@test.local", isAnonymous: true, roles: [USER_ROLES.user], t })
+
+    await signedPost(t, completedEvent({ customData: { userId: String(anonId) }, eventId: "evt_1", transactionId: "txn_1" }))
+    await signedPost(t, completedEvent({ customData: { userId: "k570000000000000000000000000" }, eventId: "evt_2", transactionId: "txn_2" }))
+
+    expect((await members(t)).every((member) => member.userId === undefined)).toBe(true)
+  })
+
+  it("links to the claimant when customData carries no userId but a foundingClaims row does", async () => {
+    const t = createConvexTest()
+    const { userId } = await insertTestUser({ email: "buyer@test.local", roles: [USER_ROLES.user], t })
+    await t.run((ctx) =>
+      create({ access: { bypass: true }, collection: TABLE_SLUG_FOUNDING_CLAIMS, ctx, data: { transactionId: "txn_1", userId: String(userId) } }),
+    )
+
+    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
+
+    expect((await members(t))[0]?.userId).toBe(String(userId))
+  })
+
+  it("stores the linked user's verified GitHub username over a typed one", async () => {
+    const t = createConvexTest()
+    const { userId } = await insertTestUser({ email: "buyer@test.local", roles: [USER_ROLES.user], t })
+    await t.run((ctx) => update({ access: { bypass: true }, collection: TABLE_SLUG_USERS, ctx, data: { githubUsername: "verified-handle" }, id: userId }))
+
+    await signedPost(t, completedEvent({ customData: { githubUsername: "typed", userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
+
+    expect((await members(t))[0]?.githubUsername).toBe("verified-handle")
+  })
+
+  it("marks a sale over the cap overCap, links it to its real-user buyer without storing details, and refunds it through the API", async () => {
     // Routed like the refund-retry test below: the email lookups for txn_1/txn_2
     // succeed, so this test's output depends only on the over-cap path.
     const fetchMock = vi.fn(async (url: string) =>
@@ -162,17 +206,26 @@ describe("POST /paddle/webhook", () => {
     )
     vi.stubGlobal("fetch", fetchMock)
     const t = createConvexTest()
+    const { userId: overCapUserId } = await insertTestUser({ email: "overcap@test.local", roles: [USER_ROLES.user], t })
     await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
     await signedPost(t, completedEvent({ eventId: "evt_2", transactionId: "txn_2" }))
     fetchMock.mockClear()
 
-    await signedPost(t, completedEvent({ customData: { githubUsername: "late", listingName: "Late" }, eventId: "evt_3", transactionId: "txn_3" }))
+    await signedPost(
+      t,
+      completedEvent({
+        customData: { githubUsername: "late", listingName: "Late", userId: String(overCapUserId) },
+        eventId: "evt_3",
+        transactionId: "txn_3",
+      }),
+    )
     await t.finishAllScheduledFunctions(vi.runAllTimers)
     expect(await rows(t, "foundingListings")).toHaveLength(0)
-    expect((await members(t)).find((member) => member.transactionId === "txn_3")?.githubUsername).toBeUndefined()
-
-    expect((await members(t)).find((member) => member.transactionId === "txn_3")?.status).toBe("overCap")
-    expect((await members(t)).find((member) => member.transactionId === "txn_3")?.email).toBeUndefined()
+    const overCapMember = (await members(t)).find((member) => member.transactionId === "txn_3")
+    expect(overCapMember?.githubUsername).toBeUndefined()
+    expect(overCapMember?.status).toBe("overCap")
+    expect(overCapMember?.userId).toBe(String(overCapUserId))
+    expect(overCapMember?.email).toBeUndefined()
     expect(fetchMock).toHaveBeenCalledWith(
       "https://sandbox-api.paddle.com/adjustments",
       expect.objectContaining({
@@ -181,7 +234,6 @@ describe("POST /paddle/webhook", () => {
       }),
     )
     await expect(t.query(api.founding.checkout.availability, {})).resolves.toEqual({ priceId: "pri_founding", status: "soldOut" })
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_3" })).resolves.toEqual({ githubUsername: null, state: "overCap" })
   })
 
   it("stores the GitHub username and listing name the buyer entered before paying, re-validating them", async () => {
@@ -193,7 +245,6 @@ describe("POST /paddle/webhook", () => {
     expect(rows.find((member) => member.transactionId === "txn_1")?.githubUsername).toBe("octocat")
     expect(rows.find((member) => member.transactionId === "txn_2")?.githubUsername).toBeUndefined()
     await expect(t.query(internal.founding.listing.readme, {})).resolves.toEqual(["Octo Studio"])
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_1" })).resolves.toEqual({ githubUsername: "octocat", state: "listed" })
   })
 
   it("fetches and stores the buyer's email after the sale", async () => {
@@ -271,7 +322,7 @@ describe("POST /paddle/webhook", () => {
     expect(salesPosts(fetchMock).some((post) => post.title.includes("refund failed"))).toBe(false)
   })
 
-  it("posts a sandbox sale to #sales with its amount and dashboard links, mentioning the developer, never the buyer's email", async () => {
+  it("posts a sandbox sale to #sales with its amount and dashboard links, mentioning the developer, never the buyer's email or user ID", async () => {
     vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
     vi.stubEnv("DISCORD_MENTION_USER_ID", "4242")
     vi.stubEnv("SITE_URL", "https://vexcms.dev")
@@ -282,8 +333,9 @@ describe("POST /paddle/webhook", () => {
     )
     vi.stubGlobal("fetch", fetchMock)
     const t = createConvexTest()
+    const { userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
 
-    await signedPost(t, completedEvent({ customData: { listingName: "Ada" }, eventId: "evt_1", transactionId: "txn_1" }))
+    await signedPost(t, completedEvent({ customData: { listingName: "Ada", userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
     await t.finishAllScheduledFunctions(vi.runAllTimers)
 
     const posts = salesPosts(fetchMock)
@@ -302,7 +354,9 @@ describe("POST /paddle/webhook", () => {
       mention: null,
       title: "📝 Founding listing added",
     })
-    expect(JSON.stringify(posts).includes("buyer@example.com") || JSON.stringify(posts).includes("Ada")).toBe(false)
+    const serialized = JSON.stringify(posts)
+    expect(serialized.includes("buyer@example.com") || serialized.includes("Ada")).toBe(false)
+    expect(serialized.includes(String(userId))).toBe(false)
   })
 
   it("posts disputes and refunds, a reversed dispute without a mention, and no sandbox prefix in production", async () => {
@@ -345,10 +399,11 @@ describe("POST /paddle/webhook", () => {
     )
     vi.stubGlobal("fetch", fetchMock)
     const t = createConvexTest()
-    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
 
     for (const displayName of ["Ada", "Ada", "Ada Lovelace"]) {
-      await t.mutation(api.founding.listing.saveDetails, { displayName, transactionId: "txn_1" })
+      await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName })
     }
     await t.finishAllScheduledFunctions(vi.runAllTimers)
 
@@ -360,15 +415,15 @@ describe("POST /paddle/webhook", () => {
 
   it("an approved refund marks the member refunded and removes the listing; a stale chargeback after it changes nothing", async () => {
     const t = createConvexTest()
-    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
-    await t.mutation(api.founding.listing.saveDetails, { displayName: "Ada", transactionId: "txn_1" })
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
+    await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "Ada" })
 
     await signedPost(t, adjustmentEvent({ action: "refund", eventId: "evt_2", occurredAt: "2026-12-01T11:00:00Z", transactionId: "txn_1" }))
     await signedPost(t, adjustmentEvent({ action: "chargeback", eventId: "evt_3", occurredAt: "2026-12-01T10:30:00Z", transactionId: "txn_1" }))
 
     expect((await members(t))[0]?.status).toBe("refunded")
     expect(await rows(t, "foundingListings")).toHaveLength(0)
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_1" })).resolves.toEqual({ githubUsername: null, state: "ineligible" })
   })
 
   it("keeps a refund that arrived before its transaction", async () => {
@@ -390,10 +445,11 @@ describe("POST /paddle/webhook", () => {
     )
     vi.stubGlobal("fetch", fetchMock)
     const t = createConvexTest()
-    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
 
     for (const displayName of ["One", "Two", "Three", "Four", "Five"]) {
-      await t.mutation(api.founding.listing.saveDetails, { displayName, transactionId: "txn_1" })
+      await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName })
     }
     await t.finishAllScheduledFunctions(vi.runAllTimers)
 
@@ -415,38 +471,55 @@ describe("founding listing", () => {
     vi.unstubAllEnvs()
   })
 
-  it("is pending before the webhook, eligible after it, and listed after opting in", async () => {
+  it("rejects saving details with no active membership, then saves and lists after the purchase", async () => {
     const t = createConvexTest()
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_1" })).resolves.toEqual({ githubUsername: null, state: "pending" })
-    await expect(t.mutation(api.founding.listing.saveDetails, { displayName: "Ada", transactionId: "txn_1" })).rejects.toThrow(
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+
+    await expect(t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "Ada" })).rejects.toThrow(
       "No active founding membership",
     )
 
-    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_1" })).resolves.toEqual({ githubUsername: null, state: "eligible" })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
+    expect((await members(t))[0]).toEqual(expect.objectContaining({ status: "active", userId: String(userId) }))
 
-    await t.mutation(api.founding.listing.saveDetails, { displayName: "  Ada Lovelace  ", transactionId: "txn_1" })
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_1" })).resolves.toEqual({ githubUsername: null, state: "listed" })
+    await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "  Ada Lovelace  " })
+    expect(await rows(t, "foundingListings")).toEqual([expect.objectContaining({ displayName: "Ada Lovelace" })])
     await expect(t.query(internal.founding.listing.readme, {})).resolves.toEqual(["Ada Lovelace"])
   })
 
   it("rejects empty details, an over-long display name and an invalid GitHub username; saves a username alone", async () => {
     const t = createConvexTest()
-    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
 
-    await expect(t.mutation(api.founding.listing.saveDetails, { displayName: "   ", transactionId: "txn_1" })).rejects.toThrow("Enter a GitHub username")
-    await expect(t.mutation(api.founding.listing.saveDetails, { displayName: "x".repeat(61), transactionId: "txn_1" })).rejects.toThrow("1–60")
-    await expect(t.mutation(api.founding.listing.saveDetails, { githubUsername: "no spaces", transactionId: "txn_1" })).rejects.toThrow("GitHub username")
+    await expect(t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "   " })).rejects.toThrow(
+      "Enter a GitHub username",
+    )
+    await expect(t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "x".repeat(61) })).rejects.toThrow("1–60")
+    await expect(t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { githubUsername: "no spaces" })).rejects.toThrow(
+      "GitHub username",
+    )
 
-    await t.mutation(api.founding.listing.saveDetails, { githubUsername: "@octocat", transactionId: "txn_1" })
+    await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { githubUsername: "@octocat" })
     expect((await members(t))[0]?.githubUsername).toBe("octocat")
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_1" })).resolves.toEqual({ githubUsername: "octocat", state: "eligible" })
+  })
+
+  it("ignores a typed GitHub username for a buyer whose account already carries one", async () => {
+    const t = createConvexTest()
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await t.run((ctx) => update({ access: { bypass: true }, collection: TABLE_SLUG_USERS, ctx, data: { githubUsername: "verified-handle" }, id: userId }))
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
+
+    await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { githubUsername: "typed-over" })
+
+    expect((await members(t))[0]?.githubUsername).toBe("verified-handle")
   })
 
   it("hides a disputed member from the README until the dispute is reversed", async () => {
     const t = createConvexTest()
-    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
-    await t.mutation(api.founding.listing.saveDetails, { displayName: "Ada", transactionId: "txn_1" })
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
+    await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "Ada" })
 
     await signedPost(t, adjustmentEvent({ action: "chargeback", eventId: "evt_2", occurredAt: "2026-12-01T11:00:00Z", transactionId: "txn_1" }))
     await expect(t.query(internal.founding.listing.readme, {})).resolves.toEqual([])
@@ -455,14 +528,38 @@ describe("founding listing", () => {
     await expect(t.query(internal.founding.listing.readme, {})).resolves.toEqual(["Ada"])
   })
 
+  it("self-service removeListing deletes the listing and posts a removed card", async () => {
+    vi.stubEnv("DISCORD_WEBHOOK_SALES", SALES_WEBHOOK)
+    vi.stubEnv("PADDLE_API_KEY", "pdl_sdbx_runtime")
+    vi.stubEnv("PADDLE_ENV", "sandbox")
+    const fetchMock = vi.fn(async (url: string | URL) =>
+      String(url).startsWith(SALES_WEBHOOK)
+        ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ data: { email: "buyer@example.com" } }), { status: 200 }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
+    await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "Ada" })
+
+    const removed = await t.withIdentity(identity).mutation(api.founding.listing.removeListing, {})
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+    expect(removed).toBe(1)
+    expect(await rows(t, "foundingListings")).toHaveLength(0)
+    expect(salesPosts(fetchMock).some((post) => post.title === "📝 Founding listing removed")).toBe(true)
+  })
+
   it("removes a listing by the member's email, case-insensitively", async () => {
     const t = createConvexTest()
-    await signedPost(t, completedEvent({ eventId: "evt_1", transactionId: "txn_1" }))
+    const { identity, userId } = await insertTestUser({ email: "ada@test.local", roles: [USER_ROLES.user], t })
+    await signedPost(t, completedEvent({ customData: { userId: String(userId) }, eventId: "evt_1", transactionId: "txn_1" }))
     await t.mutation(internal.founding.ingest.setMemberEmail, { email: "Ada@Example.com", transactionId: "txn_1" })
-    await t.mutation(api.founding.listing.saveDetails, { displayName: "Ada", transactionId: "txn_1" })
+    await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "Ada" })
 
     await expect(t.mutation(internal.founding.listing.removeByEmail, { email: "ada@example.com" })).resolves.toBe(1)
-    await expect(t.query(api.founding.listing.status, { transactionId: "txn_1" })).resolves.toEqual({ githubUsername: null, state: "eligible" })
+    expect(await rows(t, "foundingListings")).toHaveLength(0)
   })
 })
 

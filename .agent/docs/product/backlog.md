@@ -2284,19 +2284,44 @@ members are recognizable once the server opens to the community.
 
 **Why.** Founding members get perks the community should see; the role already exists, empty.
 
-**Lift.** Medium. The purchase must first be tied to a www user (the founding sign-in spec), then
-that user links a Discord account: a Discord OAuth link on a www account page plus a bot call that
-adds the role, or Discord Linked Roles (an OAuth2 app with `role_connections.write` and a
-verification URL). Either way the Discord user ID becomes personal data tied to a purchase, so
-/privacy must name Discord for it.
+**Lift.** Medium. Founding sign-in (done) ties every purchase to a www user
+(`foundingMembers.userId`) and supplies a GitHub username when the buyer signed in with GitHub,
+but builds no Discord link. The path is **Discord Linked Roles**: register an OAuth2 app with
+`role_connections.write` and a verification URL on www; a member opens it, signs in (or is
+already signed in), and a new route reads their `foundingMembers.userId` row and pushes
+`is_founding_member` through `PUT /users/@me/applications/{app}/role-connection` — no bot token,
+no stored Discord OAuth tokens beyond what Linked Roles itself requires. The join key
+(`foundingMembers.userId`) already exists; what's missing is the Discord OAuth app, a stored
+Discord user ID (personal data, so /privacy must name Discord for it) and the route.
 
-**Blockers.** The founding sign-in work (final sprint § 8 prompt); a privacy-notice change.
+**Blockers.** A Discord OAuth app (developer); a privacy-notice change naming Discord.
 
 **Why deferred.** Developer, 2026-12-09: create the role now, build the assignment before the
 server opens publicly.
 
 **Detail.** `.agent/docs/specs/2026-12-09-launch-notifications/vendor-setup.md` § 1;
 `sources.md` (Linked Roles).
+
+## Link GitHub to a password account
+
+**What.** Let a signed-in password-account user add a GitHub sign-in to the same account, from
+`/account`, instead of ending up with two separate accounts.
+
+**Why.** Better Auth's implicit account linking requires `requireLocalEmailVerified` (default
+`true`), and this app has no mailer, so an unverified email/password account never auto-links to
+a GitHub sign-in with the same email — it fails with `account not linked` (founding sign-in
+spec's edge cases). A buyer who signed up with email/password, then tries GitHub, hits that error
+with no way through except a second account.
+
+**Lift.** Small. Better Auth's client already ships `linkSocial` (`authClient.linkSocial({
+provider: "github" })`) for an authenticated session; the work is a button on `/account` and a
+callback redirect, not new server logic. Out of scope for founding sign-in (decision, Out of
+Scope) because the spec's own buyers reach `/founding` fine either way.
+
+**Blockers.** None.
+
+**Detail.** `.agent/docs/specs/2026-12-10-founding-sign-in/spec.md` § Verified facts (Better Auth
+1.7.18), § Edge cases, § Out of Scope.
 
 ---
 

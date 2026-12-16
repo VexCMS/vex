@@ -148,7 +148,11 @@ You start at `none`, read the reports for a few weeks to confirm that only Googl
        printf '' > /tmp/empty.jsonl && pnpm --filter www exec convex import --prod --table pages --replace -y /tmp/empty.jsonl
        ```
        (Or: Convex dashboard → `trustworthy-dog-995` → Data → `pages` → Clear table.) Public pages 404
-       until step 5.
+       until step 5. The wipe also clears the SIGNIN `founding_checkout` block's required label
+       fields (the push otherwise fails because the existing `page:founding` doesn't have them).
+       If production's `pages` were already reseeded before SIGNIN merges, repeat this step for
+       that merge — the same emptying is needed whenever a merge adds a required field to a block
+       already seeded in production.
 4. [ ] **Merge `dev` → `master`.** Vercel builds the workspace packages (including `@vexcms/paddle`),
        runs `convex deploy` to `trustworthy-dog-995`, then `next build`.
 5. [ ] **Reseed production:** `pnpm --filter www exec convex run seed:reinit --prod`. Check that `/`,

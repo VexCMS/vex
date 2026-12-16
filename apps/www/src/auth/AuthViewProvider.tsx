@@ -11,8 +11,8 @@ import { authClient } from "~/auth/client"
  * Mounts `@daveyplate/better-auth-ui`'s `AuthUIProvider` around `AuthView`
  * only, at the two places it renders (`(frontend)/auth/[pathname]/view.tsx`,
  * the `@auth` intercepted sign-in modal) — not at the app root. `AuthView`
- * reads its form config (credentials, navigation) from this provider's context;
- * nothing else in the app needs it.
+ * reads its form config (credentials, navigation, GitHub social sign-in)
+ * from this provider's context; nothing else in the app needs it.
  *
  * `navigate`/`replace` hard-navigate (`window.location.href`/`.replace`, a full
  * document load) instead of `router.push`/`router.replace`. The library's own
@@ -44,6 +44,7 @@ export default function AuthViewProvider({ children }: { children: ReactNode }) 
       replace={(href) => {
         window.location.replace(href)
       }}
+      social={{ providers: ["github"] }}
     >
       {children}
     </AuthUIProvider>

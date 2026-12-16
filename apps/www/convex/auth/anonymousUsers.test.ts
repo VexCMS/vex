@@ -1,5 +1,6 @@
 // @vitest-environment edge-runtime
 import { internal } from "@convex/_generated/api"
+import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TABLE_SLUG_ACCOUNTS, TABLE_SLUG_API_KEYS, TABLE_SLUG_SESSIONS, TABLE_SLUG_USERS, USER_ROLES } from "~/db/constants"
@@ -87,6 +88,28 @@ describe("purgeExpired", () => {
 
     expect(result).toEqual({ deleted: 0, rescheduled: false })
     expect(await t.run((ctx) => get({ access: { bypass: true }, collection: TABLE_SLUG_USERS, ctx, id: userId }))).not.toBeNull()
+  })
+
+  it("keeps an anonymous user aged 25h who owns a foundingMembers row, and purges a second who doesn't in the same run", async () => {
+    vi.setSystemTime(new Date("2026-11-06T00:00:00Z"))
+    const t = createConvexTest()
+    const { userId: buyerId } = await insertTestUser({ t, email: "buyer@test.local", isAnonymous: true, roles: [USER_ROLES.user] })
+    const { userId: otherId } = await insertTestUser({ t, email: "other@test.local", isAnonymous: true, roles: [USER_ROLES.user] })
+    await t.run((ctx) =>
+      create({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        data: { lastEventAt: Date.now(), status: "active", transactionId: "txn_buyer", userId: String(buyerId) },
+      }),
+    )
+
+    vi.setSystemTime(new Date("2026-11-07T01:00:00Z"))
+    const result = await t.mutation(internal.auth.anonymousUsers.purgeExpired, {})
+
+    expect(result).toEqual({ deleted: 1, rescheduled: false })
+    expect(await t.run((ctx) => get({ access: { bypass: true }, collection: TABLE_SLUG_USERS, ctx, id: buyerId }))).not.toBeNull()
+    expect(await t.run((ctx) => get({ access: { bypass: true }, collection: TABLE_SLUG_USERS, ctx, id: otherId }))).toBeNull()
   })
 
   it("reschedules itself when 201 expired anonymous users exceed one batch, and finishes draining both runs", async () => {

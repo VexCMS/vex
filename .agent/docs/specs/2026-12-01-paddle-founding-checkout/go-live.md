@@ -91,8 +91,14 @@ Production runs on the sandbox through the review, then switches to live by env 
 ## 5. Deploy code, then the webhook destination
 
 Order matters. The route must exist before Paddle sends to it, and the secret must be in place
-before the first event.
+before the first event. Any deploy that adds a required field to an already-seeded block needs
+`production-cutover.md` Part 3 step 3 (empty `pages`, deploy, reseed) first, or the schema push
+fails.
 
+0. [ ] Delete the sandbox founding rows on prod (`foundingMembers`, `foundingListings`,
+   `foundingClaims`, `paddleEvents`) with
+   `convex import --table <t> --replace --yes /tmp/empty.jsonl --prod`, so sandbox buyers from the
+   review period don't hold live seats.
 1. [ ] Deploy Convex prod (`pnpm --filter www exec convex deploy`). This brings the schema
    (`foundingMembers`, `foundingListings`, `paddleEvents`), the `POST /paddle/webhook` route, and the
    `founding/*` functions.
@@ -107,6 +113,8 @@ Until step 4, the page shows `unavailableLabel` wherever the client token is mis
 ## 6. Live smoke test (real card, then refund)
 
 - [ ] Check that `/founding` on vexcms.dev makes **no** `paddle.com` request before the click, and that the overlay opens on click.
+- [ ] Sign in with GitHub first; the member row shows your `userId` (`pnpm --filter www exec
+      convex data foundingMembers --prod`).
 - [ ] Check DevTools: no CSP violations through a full purchase. The policy was measured on the PAY-7 prod build:
   - `script-src`, `style-src` and `connect-src` allow `cdn` + `sandbox-cdn`;
   - `frame-src` allows `buy` + `sandbox-buy`.

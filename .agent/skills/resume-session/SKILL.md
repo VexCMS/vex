@@ -24,8 +24,10 @@ this skill is the return path — find those sessions, compact them, continue un
    (`## … — <title>` lines) for the given name — exact first, then similar (same feature
    words, comma-joined names containing it, `vN`-suffixed variants). Also search the
    commits ledger (`.agent/docs/commits/`) for the title, and pull the matching-day
-   `.commit.md` / `.handoff.md` files. Nothing found → say so, list the nearest titles,
-   stop.
+   `.commit*.md` / `.handoff.md` files — a day with several commits numbers them
+   `.commit.md`, `.commit.2.md`, `.commit.3.md`, and the ledger's `## HH:MM — <title>`
+   section says which one belongs to this name. Nothing found → say so, list the nearest
+   titles, stop.
 2. **Read newest-first and compact.** From every matching entry keep only what the next
    session needs: decisions made (with their why), problems hit + resolutions, "Where I
    left off", the driving spec path, and files touched. Reference, never copy — cite

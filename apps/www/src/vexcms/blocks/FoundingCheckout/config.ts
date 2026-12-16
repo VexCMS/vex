@@ -132,6 +132,41 @@ export const foundingCheckoutBlock = defineBlock({
       required: true,
       defaultValue: "The last founding seat sold just before your payment went through, so we've refunded it in full. Paddle emails you when the refund is processed.",
     }),
+    signInButtonLabel: text({
+      label: "Sign-in Button Label",
+      required: true,
+      defaultValue: "Sign in to buy",
+    }),
+    signInNote: text({
+      label: "Sign-in Note",
+      required: true,
+      defaultValue: "Founding membership belongs to your vexcms.dev account. Sign in or create one, and you'll come back here.",
+    }),
+    githubFromAccountHint: text({
+      label: "GitHub From Account Hint",
+      required: true,
+      defaultValue: "From your GitHub sign-in.",
+    }),
+    memberActiveLabel: text({
+      label: "Member Active Label",
+      required: true,
+      defaultValue: "You're a founding member. Thank you.",
+    }),
+    memberDisputedLabel: text({
+      label: "Member Disputed Label",
+      required: true,
+      defaultValue: "Your payment is under review, so your listing is hidden for now.",
+    }),
+    memberSaveLabel: text({
+      label: "Member Save Label",
+      required: true,
+      defaultValue: "Save",
+    }),
+    listingRemoveLabel: text({
+      label: "Listing Remove Label",
+      required: true,
+      defaultValue: "Remove me from the list",
+    }),
   },
   admin: {
     icon: "BadgeCheck",

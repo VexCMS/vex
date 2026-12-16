@@ -18,6 +18,7 @@ export const user = defineTable({
   isAnonymous: v.optional(v.boolean()),
   userId: v.optional(v.string()),
   roles: v.array(v.string()),
+  githubUsername: v.optional(v.string()),
 })
   .index("by_email_name", ["email", "name"])
   .index("by_name", ["name"])
@@ -219,6 +220,13 @@ export const pages = defineTable({
           savedBody: v.string(),
           githubSavedLabel: v.string(),
           overCapBody: v.string(),
+          signInButtonLabel: v.string(),
+          signInNote: v.string(),
+          githubFromAccountHint: v.string(),
+          memberActiveLabel: v.string(),
+          memberDisputedLabel: v.string(),
+          memberSaveLabel: v.string(),
+          listingRemoveLabel: v.string(),
         })
       )
     )
@@ -721,6 +729,7 @@ export const foundingMembers = defineTable({
   customerId: v.optional(v.string()),
   email: v.optional(v.string()),
   githubUsername: v.optional(v.string()),
+  userId: v.optional(v.string()),
   status: v.union(
     v.literal("active"),
     v.literal("overCap"),
@@ -734,6 +743,7 @@ export const foundingMembers = defineTable({
   .index("by_customerId", ["customerId"])
   .index("by_email", ["email"])
   .index("by_githubUsername", ["githubUsername"])
+  .index("by_userId", ["userId"])
   .index("by_status", ["status"])
   .index("by_purchasedAt", ["purchasedAt"])
   .index("by_lastEventAt", ["lastEventAt"])
@@ -750,6 +760,13 @@ export const foundingListings = defineTable({
   transactionId: v.string(),
   displayName: v.string(),
 }).index("by_transactionId", ["transactionId"])
+
+export const foundingClaims = defineTable({
+  transactionId: v.string(),
+  userId: v.string(),
+})
+  .index("by_transactionId", ["transactionId"])
+  .index("by_userId", ["userId"])
 
 export const paddleEvents = defineTable({
   eventId: v.string(),

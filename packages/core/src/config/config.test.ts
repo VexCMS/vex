@@ -4,6 +4,7 @@ import {
   defineServerConfig,
   defineCollection,
   defineAccess,
+  resolveFieldPermissions,
   text,
   upload,
   richtext,
@@ -375,6 +376,58 @@ describe("defineConfig — collection merge order", () => {
     const slugs = config.collections.map((c) => c.slug);
     expect(slugs.slice(0, 2)).toEqual(["posts", "users"]);
     expect(config.authCollections).toEqual([authCollection]);
+  });
+});
+
+describe("defineConfig — access resources", () => {
+  const userCollection = defineCollection({ slug: "users", fields: { name: text() } });
+  const authUsers = defineCollection({
+    slug: "users",
+    fields: { email: text(), banned: text() },
+  });
+  const hiddenAuthFields: Record<string, boolean> = { banned: false };
+  const access = defineAccess({
+    roles: ["user"],
+    resources: [userCollection],
+    userCollectionSlug: "users",
+    userRolesField: "roles",
+    permissions: {
+      user: {
+        users: { read: () => ({ "*": true, ...hiddenAuthFields }) },
+      },
+    },
+  });
+
+  it("lists the auth-merged collection, so adapter fields count as declared", () => {
+    const config = defineConfig({ access, authCollections: [authUsers] as never, collections: [userCollection] });
+    const users = config.access?.resources.find((resource) => resource.slug === "users");
+    expect(Object.keys(users?.fields ?? {})).toEqual(expect.arrayContaining(["name", "email", "banned"]));
+  });
+
+  it("hides an adapter field without warning that it isn't declared (the console guard fails on any warning)", () => {
+    const config = defineConfig({ access, authCollections: [authUsers] as never, collections: [userCollection] });
+    const map = resolveFieldPermissions({
+      access: config.access,
+      action: "read",
+      data: { _id: "u1", banned: "no", email: "a@example.com", name: "Ada" },
+      resource: "users",
+      user: { _id: "u1", roles: ["user"] },
+    });
+    expect(map).toMatchObject({ fields: { banned: false }, wildcard: true });
+  });
+
+  it("keeps a non-auth resource entry as written even when a collection shares its slug", () => {
+    const declaredUsers = defineCollection({ slug: "users", fields: { name: text(), slug: text() } });
+    const accessWithDeclared = defineAccess({
+      roles: ["user"],
+      resources: [declaredUsers],
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: { user: { users: { read: true } } },
+    });
+    const config = defineConfig({ access: accessWithDeclared, collections: [userCollection] });
+    const users = config.access?.resources.find((resource) => resource.slug === "users");
+    expect(Object.keys(users?.fields ?? {})).toContain("slug");
   });
 });
 

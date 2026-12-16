@@ -17,14 +17,13 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
-function DialogContent({
-  children,
-  className,
-  showCloseButton = true,
-  ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean
-}) {
+/**
+ * Marks `#main` inert while it is mounted. Rendered inside the popup, which
+ * Base UI mounts only while the dialog is open, so a closed dialog that stays
+ * in the tree never leaves the page inert. A count keeps `#main` inert until
+ * the last of several stacked dialogs closes.
+ */
+function InertMain() {
   React.useEffect(() => {
     const main = document.getElementById("main")
     openDialogCount += 1
@@ -36,7 +35,17 @@ function DialogContent({
       }
     }
   }, [])
+  return null
+}
 
+function DialogContent({
+  children,
+  className,
+  showCloseButton = true,
+  ...props
+}: DialogPrimitive.Popup.Props & {
+  showCloseButton?: boolean
+}) {
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -49,6 +58,7 @@ function DialogContent({
         data-slot="dialog-content"
         {...props}
       >
+        <InertMain />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

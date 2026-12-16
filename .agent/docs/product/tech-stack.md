@@ -45,7 +45,7 @@ left unbackticked for the same reason as the workspace table above.
 | Next.js 16 | Admin host framework (App Router, React 19) |
 | React 19 | UI runtime (React Compiler via babel plugin) |
 | Convex (catalog 1.49.0, exact) | Real-time DB, serverless functions, file storage |
-| Better Auth >=1.7.16 <1.8.0 (+ @convex-dev/better-auth) | Auth (OAuth, sessions) |
+| Better Auth >=1.7.16 <1.8.0 (+ @convex-dev/better-auth) | Auth (OAuth, sessions). www: email/password plus Better Auth's GitHub social provider (enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set), the verified username founding membership's perks hang on (founding sign-in spec) |
 | TanStack Query (+ @convex-dev/react-query) | Server state with Convex subscriptions |
 | TanStack Form | Form state in admin |
 | TanStack Table | Admin data tables |

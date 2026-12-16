@@ -36,6 +36,12 @@ export const authSchema = {
         required: true,
         input: false,
       },
+      // Accepted from a provider profile; `userDatabaseHooks` drops it from
+      // every write except the GitHub OAuth callback, so no client can set it.
+      githubUsername: {
+        type: "string",
+        required: false,
+      },
     },
   },
   verification: { modelName: TABLE_SLUG_VERIFICATIONS },

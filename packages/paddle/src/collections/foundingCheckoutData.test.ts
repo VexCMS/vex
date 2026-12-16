@@ -4,17 +4,24 @@ import { buildFoundingCheckoutData, readFoundingCheckoutData } from "./foundingC
 
 describe("founding checkout data", () => {
   it("normalizes a pasted @handle or profile URL and drops the listing name without consent", () => {
-    expect(buildFoundingCheckoutData({ githubUsername: " @octo-cat ", listingConsent: false, listingName: "Octo" })).toEqual({
+    expect(
+      buildFoundingCheckoutData({ githubUsername: " @octo-cat ", listingConsent: false, listingName: "Octo", userId: null }),
+    ).toEqual({
       githubUsername: "octo-cat",
     });
     expect(
-      buildFoundingCheckoutData({ githubUsername: "https://github.com/octocat/", listingConsent: true, listingName: "  Octo   Studio " }),
+      buildFoundingCheckoutData({
+        githubUsername: "https://github.com/octocat/",
+        listingConsent: true,
+        listingName: "  Octo   Studio ",
+        userId: null,
+      }),
     ).toEqual({ githubUsername: "octocat", listingName: "Octo Studio" });
   });
 
   it("omits usernames GitHub would reject and empty fields", () => {
     for (const githubUsername of ["-octo", "octo-", "oc--to", "octo_cat", "a".repeat(40), ""]) {
-      expect(buildFoundingCheckoutData({ githubUsername, listingConsent: true, listingName: " " })).toEqual({});
+      expect(buildFoundingCheckoutData({ githubUsername, listingConsent: true, listingName: " ", userId: null })).toEqual({});
     }
   });
 
@@ -22,11 +29,24 @@ describe("founding checkout data", () => {
     expect(readFoundingCheckoutData({ githubUsername: "bad name", listingName: "x".repeat(61) })).toEqual({
       githubUsername: null,
       listingName: null,
+      userId: null,
     });
     expect(readFoundingCheckoutData({ githubUsername: "octocat", listingName: "Octo" })).toEqual({
       githubUsername: "octocat",
       listingName: "Octo",
+      userId: null,
     });
-    expect(readFoundingCheckoutData({})).toEqual({ githubUsername: null, listingName: null });
+    expect(readFoundingCheckoutData({})).toEqual({ githubUsername: null, listingName: null, userId: null });
+  });
+
+  it("carries the user ID through build and read", () => {
+    const data = buildFoundingCheckoutData({ githubUsername: "", listingConsent: false, listingName: "", userId: "k57abc" });
+    expect(data).toEqual({ userId: "k57abc" });
+    expect(readFoundingCheckoutData(data)).toEqual({ githubUsername: null, listingName: null, userId: "k57abc" });
+  });
+
+  it("drops an empty or oversize user ID", () => {
+    expect(buildFoundingCheckoutData({ githubUsername: "", listingConsent: false, listingName: "", userId: " " })).toEqual({});
+    expect(readFoundingCheckoutData({ userId: "x".repeat(65) }).userId).toBeNull();
   });
 });

@@ -1,8 +1,29 @@
 import { defineAccess } from "@vexcms/core";
-import { foundingListings, foundingMembers, paddleEvents } from "@vexcms/paddle/collections";
+import {
+  foundingClaims,
+  foundingListings,
+  foundingMembers,
+  paddleEvents,
+} from "@vexcms/paddle/collections";
 
 import { TABLE_SLUG_USERS, USER_ROLES } from "~/db/constants";
-import { footers, headers, images, leads, pages, policies, posts, products, telemetryCliEvents, telemetryDeploymentDays, telemetryDeployments, telemetryProjects, testimonials, themes, users } from "~/vexcms/collections";
+import {
+  footers,
+  headers,
+  images,
+  leads,
+  pages,
+  policies,
+  posts,
+  products,
+  telemetryCliEvents,
+  telemetryDeploymentDays,
+  telemetryDeployments,
+  telemetryProjects,
+  testimonials,
+  themes,
+  users,
+} from "~/vexcms/collections";
 import { siteSettings } from "~/vexcms/globals";
 
 const readOnly = {
@@ -53,6 +74,7 @@ export const access = defineAccess({
     telemetryDeploymentDays,
     foundingMembers,
     foundingListings,
+    foundingClaims,
     paddleEvents,
   ],
   permissions: {
@@ -86,6 +108,11 @@ export const access = defineAccess({
         readViews: true,
       },
       foundingListings: {
+        "*": false,
+        read: true,
+        readViews: true,
+      },
+      foundingClaims: {
         "*": false,
         read: true,
         readViews: true,
@@ -138,11 +165,22 @@ export const access = defineAccess({
         read: () => ({ "*": true, email: false, score: false, internalNotes: false }),
         readViews: true,
       },
-      // Users: name only, so `contributorId` relationship cells resolve their title
-      // (`useAsTitle: "name"`) without exposing emails or any other Better Auth field.
+      // Users: your own row only, without the ban and role fields. Every other user's row
+      // is denied, signed-out callers included, so no one sees who else has an account;
+      // relationship cells pointing at a user render the access-denied placeholder.
       user: {
         "*": false,
-        read: () => ({ name: true }),
+        read: ({ data, user }) =>
+          data._id === user?._id
+            ? {
+                "*": true,
+                banned: false,
+                banExpires: false,
+                banReason: false,
+                role: false,
+                roles: false,
+              }
+            : false,
       },
       // `_creationTime` added (Part 6 — "hidden unless listed" now applies to system
       // fields too): this role's field map previously implicitly kept it visible;

@@ -25,6 +25,7 @@ export interface UserDocument extends VexDocumentShape {
   isAnonymous?: boolean
   userId?: string
   roles: string[]
+  githubUsername?: string
 }
 export type HeroBlock = {
   blockType: "hero"
@@ -201,6 +202,13 @@ export type FoundingCheckoutBlock = {
   savedBody: string
   githubSavedLabel: string
   overCapBody: string
+  signInButtonLabel: string
+  signInNote: string
+  githubFromAccountHint: string
+  memberActiveLabel: string
+  memberDisputedLabel: string
+  memberSaveLabel: string
+  listingRemoveLabel: string
 }
 
 export type PageBlock =
@@ -706,6 +714,7 @@ export interface FoundingMember extends VexDocumentShape {
   customerId?: string
   email?: string
   githubUsername?: string
+  userId?: string
   status: FoundingMemberStatusOption
   purchasedAt?: number
   lastEventAt: number
@@ -715,6 +724,12 @@ export interface FoundingListing extends VexDocumentShape {
   _id: Id<"foundingListings">
   transactionId: string
   displayName: string
+}
+
+export interface FoundingClaim extends VexDocumentShape {
+  _id: Id<"foundingClaims">
+  transactionId: string
+  userId: string
 }
 
 export interface PaddleEvent extends VexDocumentShape {
@@ -867,6 +882,7 @@ export type CollectionSlug =
   | "telemetryDeploymentDays"
   | "foundingMembers"
   | "foundingListings"
+  | "foundingClaims"
   | "paddleEvents"
   | "session"
   | "account"
@@ -898,6 +914,7 @@ export type DocumentBySlug = {
   telemetryDeploymentDays: TelemetryDeploymentDay
   foundingMembers: FoundingMember
   foundingListings: FoundingListing
+  foundingClaims: FoundingClaim
   paddleEvents: PaddleEvent
   session: SessionDocument
   account: AccountDocument
@@ -930,6 +947,7 @@ declare module "@vexcms/core" {
       | "telemetryDeploymentDays"
       | "foundingMembers"
       | "foundingListings"
+      | "foundingClaims"
       | "paddleEvents"
       | "session"
       | "account"
@@ -957,6 +975,7 @@ declare module "@vexcms/core" {
       telemetryDeploymentDays: TelemetryDeploymentDay
       foundingMembers: FoundingMember
       foundingListings: FoundingListing
+      foundingClaims: FoundingClaim
       paddleEvents: PaddleEvent
       session: SessionDocument
       account: AccountDocument
@@ -970,7 +989,7 @@ declare module "@vexcms/core" {
     }
     CollectionsFieldTypeMap: {
       user: {
-        text: "name" | "email" | "image" | "role" | "banReason" | "userId"
+        text: "name" | "email" | "image" | "role" | "banReason" | "userId" | "githubUsername"
         checkbox: "emailVerified" | "banned" | "isAnonymous"
         date: "createdAt" | "updatedAt" | "banExpires"
         array: "roles"
@@ -1113,13 +1132,16 @@ declare module "@vexcms/core" {
         select: "hostKinds"
       }
       foundingMembers: {
-        text: "transactionId" | "customerId" | "githubUsername"
+        text: "transactionId" | "customerId" | "githubUsername" | "userId"
         email: "email"
         select: "status"
         date: "purchasedAt" | "lastEventAt"
       }
       foundingListings: {
         text: "transactionId" | "displayName"
+      }
+      foundingClaims: {
+        text: "transactionId" | "userId"
       }
       paddleEvents: {
         text: "eventId" | "eventType"
@@ -1213,6 +1235,7 @@ declare module "@vexcms/core" {
       telemetryDeploymentDays: {}
       foundingMembers: {}
       foundingListings: {}
+      foundingClaims: {}
       paddleEvents: {}
       session: { userId: { kind: "relationship"; target: "user"; scalar: true } }
       account: { userId: { kind: "relationship"; target: "user"; scalar: true } }
@@ -1286,11 +1309,16 @@ declare module "@vexcms/core" {
         by_customerId: readonly ["customerId"]
         by_email: readonly ["email"]
         by_githubUsername: readonly ["githubUsername"]
+        by_userId: readonly ["userId"]
         by_status: readonly ["status"]
         by_purchasedAt: readonly ["purchasedAt"]
         by_lastEventAt: readonly ["lastEventAt"]
       }
       foundingListings: { by_transactionId: readonly ["transactionId"] }
+      foundingClaims: {
+        by_transactionId: readonly ["transactionId"]
+        by_userId: readonly ["userId"]
+      }
       paddleEvents: { by_eventId: readonly ["eventId"]; by_occurredAt: readonly ["occurredAt"] }
       session: {
         by_expiresAt: readonly ["expiresAt"]

@@ -2,1630 +2,1300 @@
 
 # vexcms.dev
 
-## https://vexcms.dev/
+## 1/180 · https://vexcms.dev/
 
 - [ ] reviewed
 - https://vexcms.dev/
 
 ### Feedback
 
+header block subtext: 'define collections in TS, Vex (not VexCMS) generates the convex schema and collection types. The server functions in the core package provide full typesafety while handling data. You and your clients get a real-time admin panel. No API layer. No second database'
+i want to refer to the project as Vex generally though the official name is VexCMS so that it gives some idea of what the product is from the name alone, but the docs and site will refer to it as simply 'vex' where the official name is not required.
 
+i may want to come up with something better than 1 command to a running CMS but its fine for now. maybe show me some options.
+0 api layers to maintain: '...no REST or GraphQL layer (replace 'tier') in between'
 
-## https://vexcms.dev/features
+'One config. Your entire backend'
+'`vex.config.ts` is the only place you write your content model. Vex maintains the convex tables, Zod validators, admin forms, and Typescript types from your config'
+
+'`vex dev` watches your config files' it would be nice to have commands and code snippets highlighted or formatted in some way like with an inline codeblock or something. maybe we need to turn these blocks into richtext to make this work, which is fine.
+'access control that runs in the query' for this description we need a better way to say that these things are enforced in hte server functions provided by the core package. we need a name for these api functions. does convex have a name we can use? payload calls them the local api, we could use that name as well but we need to come up with a term to refer to them by so it can be used here.
+
+'built on convex' this section incorrectly shows code importing the find function directly from the core/server location, when in reality it would be imported from the projects convex/vex file where the createServerApi function would be called to create and export the server functions for use in the users project that are typesafe to the users project. these functions dont require the config to be passed in so the config would not need to be imported here either. 'Vex (replace VexCMS) is built for Convex and nothing else. In return, none of the guarantees... They are from Convex, arriving by default. See (convex.dev)[https://convex.dev] for more.' linking to a features page here would be nice as well.
+
+'From nothing to a live deployment in four simple steps' we dont need to say CMS here, its the users project, they are not thinking of it like a CMS, to them, it is whatever their project is, the wording here could be better, the point is that they can build what they want as well as the tools behind it for them to manage it very quickly.
+
+'questions we keep getting' 'What is VexCMS?' 'a headless content management system that runs... and write functions, giving you and your team a real-time data management solution'
+'how is this different form other headless...' 'If you are building on convex, all other solutions require a second database to house your content, meaning you forfeit the realtime and scaling benefits of convex when interacting with this content. Vex keeps your content with your application data. Convex is the database and your schema is code. Every read...'
+'does it generate my queries?' 'No....' this needs some rewording, should maybe mention the only time it interferes with queries is with access control enabled. so it only returns results permitted by access control based on the user calling the function.
+'i already use payload...' needs better wording, a payload user would switch for the scaling benefits of convex. we can lean fully into convex marketing here on scalability and real-time, etc. convex is more than just a database, it is a backend platform that scales with users demands. it can also mention the similar config but that is a footnote as to why someone would switch.
+'is it production ready' this answer needs updating. the answer is still no, but many of these things are already done, and this answer will need to be changed when we actually release 0.1.0
+'what frameworks...' 'A tanstack start adapter is on the roadmap. add your vote in the github feature discussion to bump it higher up the list of priorities'
+'who builds VexCMS?' the last sentence doesnt read well, update it to be consistent with the other chagnes listed here
+
+'scaffold it and see' add another note in the subtext telling them they can explore the admin panel on this same site, and add a button to the admin panel. remove the get started button, show the command copy with dropdown again for hte package manager that is synced with the other one on the top
+
+i also feel like some of these sections of the homepage are a bit redundant, the site is also very rudimentary in terms of spacing, layout, and design. i want to build something that looks much better with my design agent, so i need a prompt to send to my design agent for a redesign, i want it to be on the level of the convex.dev site or the vercel marketing site or somethign like posthog, though it doesnt need to be on the level of posthog, they have a very intricate site, but it should not look like generic slop in the way is does now. the site should be very cool in interesting to look at. and invoke some feeling of what is possible with the tool itself, since this is built on vexcms, we should make it look as nice as possible so it completes the high end nature of the brand and puts trust in the idea of this being a top quality product. additionally analyze and get familiar with how i gave feedback, quoting sections as i go down the page. i will be doing this on all pages going forward
+
+## 2/180 · https://vexcms.dev/features
 
 - [ ] reviewed
 - https://vexcms.dev/features
 
 ### Feedback
 
-
-
-## https://vexcms.dev/roadmap
+## 3/180 · https://vexcms.dev/roadmap
 
 - [ ] reviewed
 - https://vexcms.dev/roadmap
 
 ### Feedback
 
-
-
-## https://vexcms.dev/founding
+## 4/180 · https://vexcms.dev/founding
 
 - [ ] reviewed
 - https://vexcms.dev/founding
 
 ### Feedback
 
-
-
-## https://vexcms.dev/services
+## 5/180 · https://vexcms.dev/services
 
 - [ ] reviewed
 - https://vexcms.dev/services
 
 ### Feedback
 
-
-
-## https://vexcms.dev/tour
+## 6/180 · https://vexcms.dev/tour
 
 - [ ] reviewed
 - https://vexcms.dev/tour
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin
+## 7/180 · https://vexcms.dev/admin
 
 - [ ] reviewed
 - https://vexcms.dev/admin
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/footers
+## 8/180 · https://vexcms.dev/admin/collections/footers
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/footers
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/headers
+## 9/180 · https://vexcms.dev/admin/collections/headers
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/headers
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/images
+## 10/180 · https://vexcms.dev/admin/collections/images
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/images
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/leads
+## 11/180 · https://vexcms.dev/admin/collections/leads
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/leads
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/pages
+## 12/180 · https://vexcms.dev/admin/collections/pages
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/pages
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/policies
+## 13/180 · https://vexcms.dev/admin/collections/policies
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/policies
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/posts
+## 14/180 · https://vexcms.dev/admin/collections/posts
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/posts
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/products
+## 15/180 · https://vexcms.dev/admin/collections/products
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/products
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/testimonials
+## 16/180 · https://vexcms.dev/admin/collections/testimonials
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/testimonials
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/themes
+## 17/180 · https://vexcms.dev/admin/collections/themes
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/themes
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/collections/user
+## 18/180 · https://vexcms.dev/admin/collections/user
 
 - [ ] reviewed
 - https://vexcms.dev/admin/collections/user
 
 ### Feedback
 
-
-
-## https://vexcms.dev/admin/globals/siteSettings
+## 19/180 · https://vexcms.dev/admin/globals/siteSettings
 
 - [ ] reviewed
 - https://vexcms.dev/admin/globals/siteSettings
 
 ### Feedback
 
-
-
-## https://vexcms.dev/brand
+## 20/180 · https://vexcms.dev/brand
 
 - [ ] reviewed
 - https://vexcms.dev/brand
 
 ### Feedback
 
-
-
-## https://vexcms.dev/accessibility
+## 21/180 · https://vexcms.dev/accessibility
 
 - [ ] reviewed
 - https://vexcms.dev/accessibility
 
 ### Feedback
 
-
-
-## https://vexcms.dev/founding — the policy modal variant
+## 22/180 · https://vexcms.dev/founding — the policy modal variant
 
 - [ ] reviewed
 - https://vexcms.dev/founding
 
 ### Feedback
 
-
-
-## https://vexcms.dev/terms
+## 23/180 · https://vexcms.dev/terms
 
 - [ ] reviewed
 - https://vexcms.dev/terms
 
 ### Feedback
 
-
-
-## https://vexcms.dev/refunds
+## 24/180 · https://vexcms.dev/refunds
 
 - [ ] reviewed
 - https://vexcms.dev/refunds
 
 ### Feedback
 
-
-
-## https://vexcms.dev/privacy
+## 25/180 · https://vexcms.dev/privacy
 
 - [ ] reviewed
 - https://vexcms.dev/privacy
 
 ### Feedback
 
-
-
-## https://vexcms.dev/auth/sign-in
+## 26/180 · https://vexcms.dev/auth/sign-in
 
 - [ ] reviewed
 - https://vexcms.dev/auth/sign-in
 
 ### Feedback
 
-
-
-## https://vexcms.dev/auth/sign-up
+## 27/180 · https://vexcms.dev/auth/sign-up
 
 - [ ] reviewed
 - https://vexcms.dev/auth/sign-up
 
 ### Feedback
 
-
-
-## https://vexcms.dev/auth/forgot-password
+## 28/180 · https://vexcms.dev/auth/forgot-password
 
 - [ ] reviewed
 - https://vexcms.dev/auth/forgot-password
 
 ### Feedback
 
-
-
-## https://vexcms.dev/unauthorized
+## 29/180 · https://vexcms.dev/unauthorized
 
 - [ ] reviewed
 - https://vexcms.dev/unauthorized
 
 ### Feedback
 
-
-
-## 404 (https://vexcms.dev/a-page-that-does-not-exist)
+## 30/180 · 404 (https://vexcms.dev/a-page-that-does-not-exist)
 
 - [ ] reviewed
 - 404 (https://vexcms.dev/a-page-that-does-not-exist)
 
 ### Feedback
 
-
-
-## https://vexcms.dev/sitemap.xml + robots.txt
+## 31/180 · https://vexcms.dev/sitemap.xml + robots.txt
 
 - [ ] reviewed
 - https://vexcms.dev/sitemap.xml + robots.txt
 
 ### Feedback
 
-
-
-## https://vexcms.dev/ — header and footer (every page)
+## 32/180 · https://vexcms.dev/ — header and footer (every page)
 
 - [ ] reviewed
 - https://vexcms.dev/
 
 ### Feedback
 
-
-
 # docs.vexcms.dev
 
-## https://docs.vexcms.dev/
+## 33/180 · https://docs.vexcms.dev/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/quickstart/
+## 34/180 · https://docs.vexcms.dev/guides/quickstart/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/quickstart/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/deployment/
+## 35/180 · https://docs.vexcms.dev/guides/deployment/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/deployment/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/caching-and-seo/
+## 36/180 · https://docs.vexcms.dev/guides/caching-and-seo/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/caching-and-seo/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/roadmap/
+## 37/180 · https://docs.vexcms.dev/roadmap/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/roadmap/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/compare/
+## 38/180 · https://docs.vexcms.dev/compare/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/compare/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/accessibility/
+## 39/180 · https://docs.vexcms.dev/accessibility/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/accessibility/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/access-control/
+## 40/180 · https://docs.vexcms.dev/guides/access-control/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/access-control/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/add-to-existing-app/
+## 41/180 · https://docs.vexcms.dev/guides/add-to-existing-app/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/add-to-existing-app/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/admin-cookies/
+## 42/180 · https://docs.vexcms.dev/guides/admin-cookies/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/admin-cookies/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/admin-customization/
+## 43/180 · https://docs.vexcms.dev/guides/admin-customization/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/admin-customization/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/adopt-existing-tables/
+## 44/180 · https://docs.vexcms.dev/guides/adopt-existing-tables/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/adopt-existing-tables/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/agent-skills/
+## 45/180 · https://docs.vexcms.dev/guides/agent-skills/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/agent-skills/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/auth/
+## 46/180 · https://docs.vexcms.dev/guides/auth/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/auth/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/config-errors/
+## 47/180 · https://docs.vexcms.dev/guides/config-errors/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/config-errors/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/conditional-fields-and-masks/
+## 48/180 · https://docs.vexcms.dev/guides/conditional-fields-and-masks/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/conditional-fields-and-masks/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/custom-auth-adapter/
+## 49/180 · https://docs.vexcms.dev/guides/custom-auth-adapter/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/custom-auth-adapter/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/custom-storage-adapter/
+## 50/180 · https://docs.vexcms.dev/guides/custom-storage-adapter/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/custom-storage-adapter/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/framework-adapters/
+## 51/180 · https://docs.vexcms.dev/guides/framework-adapters/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/framework-adapters/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/globals/
+## 52/180 · https://docs.vexcms.dev/guides/globals/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/globals/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/lifecycle-hooks/
+## 53/180 · https://docs.vexcms.dev/guides/lifecycle-hooks/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/lifecycle-hooks/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/list-views/
+## 54/180 · https://docs.vexcms.dev/guides/list-views/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/list-views/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/live-preview/
+## 55/180 · https://docs.vexcms.dev/guides/live-preview/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/live-preview/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/local-api/
+## 56/180 · https://docs.vexcms.dev/guides/local-api/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/local-api/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/migrate-convex-better-auth/
+## 57/180 · https://docs.vexcms.dev/guides/migrate-convex-better-auth/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/migrate-convex-better-auth/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/pagination/
+## 58/180 · https://docs.vexcms.dev/guides/pagination/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/pagination/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/telemetry/
+## 59/180 · https://docs.vexcms.dev/guides/telemetry/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/telemetry/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/testing/
+## 60/180 · https://docs.vexcms.dev/guides/testing/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/testing/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/theming/
+## 61/180 · https://docs.vexcms.dev/guides/theming/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/theming/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/guides/versioning-and-drafts/
+## 62/180 · https://docs.vexcms.dev/guides/versioning-and-drafts/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/versioning-and-drafts/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/array/
+## 63/180 · https://docs.vexcms.dev/fields/array/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/array/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/blocks/
+## 64/180 · https://docs.vexcms.dev/fields/blocks/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/blocks/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/bytes/
+## 65/180 · https://docs.vexcms.dev/fields/bytes/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/bytes/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/checkbox/
+## 66/180 · https://docs.vexcms.dev/fields/checkbox/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/checkbox/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/collapsible/
+## 67/180 · https://docs.vexcms.dev/fields/collapsible/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/collapsible/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/color/
+## 68/180 · https://docs.vexcms.dev/fields/color/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/color/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/date/
+## 69/180 · https://docs.vexcms.dev/fields/date/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/date/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/email/
+## 70/180 · https://docs.vexcms.dev/fields/email/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/email/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/group/
+## 71/180 · https://docs.vexcms.dev/fields/group/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/group/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/json/
+## 72/180 · https://docs.vexcms.dev/fields/json/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/json/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/key-value/
+## 73/180 · https://docs.vexcms.dev/fields/key-value/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/key-value/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/number/
+## 74/180 · https://docs.vexcms.dev/fields/number/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/number/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/relationship/
+## 75/180 · https://docs.vexcms.dev/fields/relationship/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/relationship/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/richtext/
+## 76/180 · https://docs.vexcms.dev/fields/richtext/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/richtext/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/row/
+## 77/180 · https://docs.vexcms.dev/fields/row/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/row/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/select/
+## 78/180 · https://docs.vexcms.dev/fields/select/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/select/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/tabs/
+## 79/180 · https://docs.vexcms.dev/fields/tabs/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/tabs/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/text/
+## 80/180 · https://docs.vexcms.dev/fields/text/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/text/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/textarea/
+## 81/180 · https://docs.vexcms.dev/fields/textarea/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/textarea/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/ui/
+## 82/180 · https://docs.vexcms.dev/fields/ui/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/ui/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/upload/
+## 83/180 · https://docs.vexcms.dev/fields/upload/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/upload/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/url/
+## 84/180 · https://docs.vexcms.dev/fields/url/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/url/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/fields/variant/
+## 85/180 · https://docs.vexcms.dev/fields/variant/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/fields/variant/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/dev/adding-a-field-type/
+## 86/180 · https://docs.vexcms.dev/dev/adding-a-field-type/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/dev/adding-a-field-type/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/dev/contributing/
+## 87/180 · https://docs.vexcms.dev/dev/contributing/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/dev/contributing/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/dev/naming-conventions/
+## 88/180 · https://docs.vexcms.dev/dev/naming-conventions/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/dev/naming-conventions/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/dev/package-layout/
+## 89/180 · https://docs.vexcms.dev/dev/package-layout/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/dev/package-layout/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/dev/project-structure/
+## 90/180 · https://docs.vexcms.dev/dev/project-structure/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/dev/project-structure/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/dev/testing-and-code-style/
+## 91/180 · https://docs.vexcms.dev/dev/testing-and-code-style/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/dev/testing-and-code-style/
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/llms.txt
+## 92/180 · https://docs.vexcms.dev/llms.txt
 
 - [ ] reviewed
 - https://docs.vexcms.dev/llms.txt
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/llms-full.txt
+## 93/180 · https://docs.vexcms.dev/llms-full.txt
 
 - [ ] reviewed
 - https://docs.vexcms.dev/llms-full.txt
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/llms-small.txt
+## 94/180 · https://docs.vexcms.dev/llms-small.txt
 
 - [ ] reviewed
 - https://docs.vexcms.dev/llms-small.txt
 
 ### Feedback
 
-
-
-## apps/docs/src/content/docs/agent-setup.md (served as /agent-setup.md)
+## 95/180 · apps/docs/src/content/docs/agent-setup.md (served as /agent-setup.md)
 
 - [ ] reviewed
 - apps/docs/src/content/docs/agent-setup.md (served as /agent-setup.md)
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/a-page-that-does-not-exist/ (404 page)
+## 96/180 · https://docs.vexcms.dev/a-page-that-does-not-exist/ (404 page)
 
 - [ ] reviewed
 - https://docs.vexcms.dev/a-page-that-does-not-exist/ (404 page)
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/robots.txt (missing — 404)
+## 97/180 · https://docs.vexcms.dev/robots.txt (missing — 404)
 
 - [ ] reviewed
 - https://docs.vexcms.dev/robots.txt (missing
 
 ### Feedback
 
-
-
-## https://docs.vexcms.dev/ — header and sidebar (every page)
+## 98/180 · https://docs.vexcms.dev/ — header and sidebar (every page)
 
 - [ ] reviewed
 - https://docs.vexcms.dev/
 
 ### Feedback
 
-
-
 # GitHub
 
-## https://github.com/VexCMS/vex
+## 99/180 · https://github.com/VexCMS/vex
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex — About, topics, social preview
+## 100/180 · https://github.com/VexCMS/vex — About, topics, social preview
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/blob/master/CONTRIBUTING.md
+## 101/180 · https://github.com/VexCMS/vex/blob/master/CONTRIBUTING.md
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/blob/master/CONTRIBUTING.md
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/blob/master/CODE_OF_CONDUCT.md
+## 102/180 · https://github.com/VexCMS/vex/blob/master/CODE_OF_CONDUCT.md
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/blob/master/CODE_OF_CONDUCT.md
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/blob/master/SECURITY.md
+## 103/180 · https://github.com/VexCMS/vex/blob/master/SECURITY.md
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/blob/master/SECURITY.md
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/blob/master/LICENSE and NOTICE
+## 104/180 · https://github.com/VexCMS/vex/blob/master/LICENSE and NOTICE
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/blob/master/LICENSE and NOTICE
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/issues/new/choose
+## 105/180 · https://github.com/VexCMS/vex/issues/new/choose
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/issues/new/choose
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/issues/new?template=1-bug_report.yml
+## 106/180 · https://github.com/VexCMS/vex/issues/new?template=1-bug_report.yml
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/issues/new?template=1-bug_report.yml
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/issues/new?template=2-docs_issue.yml
+## 107/180 · https://github.com/VexCMS/vex/issues/new?template=2-docs_issue.yml
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/issues/new?template=2-docs_issue.yml
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/blob/master/.github/PULL_REQUEST_TEMPLATE.md
+## 108/180 · https://github.com/VexCMS/vex/blob/master/.github/PULL_REQUEST_TEMPLATE.md
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/blob/master/.github/PULL_REQUEST_TEMPLATE.md
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex (FUNDING.yml — Sponsor button)
+## 109/180 · https://github.com/VexCMS/vex (FUNDING.yml — Sponsor button)
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex (FUNDING.yml
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/discussions
+## 110/180 · https://github.com/VexCMS/vex/discussions
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/discussions
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/discussions/66
+## 111/180 · https://github.com/VexCMS/vex/discussions/66
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/discussions/66
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/discussions/97
+## 112/180 · https://github.com/VexCMS/vex/discussions/97
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/discussions/97
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/issues?q=label%3A%22good+first+issue%22
+## 113/180 · https://github.com/VexCMS/vex/issues?q=label%3A%22good+first+issue%22
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/issues?q=label%3A%22good+first+issue%22
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/labels
+## 114/180 · https://github.com/VexCMS/vex/labels
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/labels
 
 ### Feedback
 
-
-
-## https://github.com/VexCMS/vex/security/advisories/new
+## 115/180 · https://github.com/VexCMS/vex/security/advisories/new
 
 - [ ] reviewed
 - https://github.com/VexCMS/vex/security/advisories/new
 
 ### Feedback
 
-
-
-## https://github.com/sponsors/ianyimi
+## 116/180 · https://github.com/sponsors/ianyimi
 
 - [ ] reviewed
 - https://github.com/sponsors/ianyimi
 
 ### Feedback
 
-
-
-## https://buymeacoffee.com/zaye
+## 117/180 · https://buymeacoffee.com/zaye
 
 - [ ] reviewed
 - https://buymeacoffee.com/zaye
 
 ### Feedback
 
-
-
-## https://buttondown.com/vexcms
+## 118/180 · https://buttondown.com/vexcms
 
 - [ ] reviewed
 - https://buttondown.com/vexcms
 
 ### Feedback
 
-
-
-## https://raw.githubusercontent.com/VexCMS/vex/master/skills/README.md
+## 119/180 · https://raw.githubusercontent.com/VexCMS/vex/master/skills/README.md
 
 - [ ] reviewed
 - https://raw.githubusercontent.com/VexCMS/vex/master/skills/README.md
 
 ### Feedback
 
-
-
-## https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/SKILL.md
+## 120/180 · https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/SKILL.md
 
 - [ ] reviewed
 - https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/SKILL.md
 
 ### Feedback
 
-
-
-## https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/references/content-model.md
+## 121/180 · https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/references/content-model.md
 
 - [ ] reviewed
 - https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/references/content-model.md
 
 ### Feedback
 
-
-
-## https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/references/existing-app.md
+## 122/180 · https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/references/existing-app.md
 
 - [ ] reviewed
 - https://raw.githubusercontent.com/VexCMS/vex/master/skills/vexcms-project-init/references/existing-app.md
 
 ### Feedback
 
-
-
 # npmjs.com
 
-## https://www.npmjs.com/package/@vexcms/core
+## 123/180 · https://www.npmjs.com/package/@vexcms/core
 
 - [ ] reviewed
 - https://www.npmjs.com/package/@vexcms/core
 
 ### Feedback
 
-
-
-## https://www.npmjs.com/package/@vexcms/react
+## 124/180 · https://www.npmjs.com/package/@vexcms/react
 
 - [ ] reviewed
 - https://www.npmjs.com/package/@vexcms/react
 
 ### Feedback
 
-
-
-## https://www.npmjs.com/package/@vexcms/next
+## 125/180 · https://www.npmjs.com/package/@vexcms/next
 
 - [ ] reviewed
 - https://www.npmjs.com/package/@vexcms/next
 
 ### Feedback
 
-
-
-## https://www.npmjs.com/package/@vexcms/cli
+## 126/180 · https://www.npmjs.com/package/@vexcms/cli
 
 - [ ] reviewed
 - https://www.npmjs.com/package/@vexcms/cli
 
 ### Feedback
 
-
-
-## https://www.npmjs.com/package/@vexcms/better-auth
+## 127/180 · https://www.npmjs.com/package/@vexcms/better-auth
 
 - [ ] reviewed
 - https://www.npmjs.com/package/@vexcms/better-auth
 
 ### Feedback
 
-
-
-## https://www.npmjs.com/package/@vexcms/file-storage-convex
+## 128/180 · https://www.npmjs.com/package/@vexcms/file-storage-convex
 
 - [ ] reviewed
 - https://www.npmjs.com/package/@vexcms/file-storage-convex
 
 ### Feedback
 
-
-
-## https://www.npmjs.com/package/@vexcms/richtext-plate
+## 129/180 · https://www.npmjs.com/package/@vexcms/richtext-plate
 
 - [ ] reviewed
 - https://www.npmjs.com/package/@vexcms/richtext-plate
 
 ### Feedback
 
-
-
-## https://www.npmjs.com/package/create-vexcms
+## 130/180 · https://www.npmjs.com/package/create-vexcms
 
 - [ ] reviewed
 - https://www.npmjs.com/package/create-vexcms
 
 ### Feedback
 
-
-
 # create-vexcms output
 
-## my-app/README.md (base-nextjs & marketing-site, shared)
+## 131/180 · my-app/README.md (base-nextjs & marketing-site, shared)
 
 - [ ] reviewed
 - my-app/README.md (base-nextjs & marketing-site, shared)
 
 ### Feedback
 
-
-
-## create-vexcms/README.md (npm package page)
+## 132/180 · create-vexcms/README.md (npm package page)
 
 - [ ] reviewed
 - create-vexcms/README.md (npm package page)
 
 ### Feedback
 
-
-
-## create-vexcms CLI transcript — prompts, flags, next-steps message (base-nextjs & marketing-site)
+## 133/180 · create-vexcms CLI transcript — prompts, flags, next-steps message (base-nextjs & marketing-site)
 
 - [ ] reviewed
 - create-vexcms CLI transcript
 
 ### Feedback
 
-
-
-## my-app/.env.example (base-nextjs & marketing-site, shared)
+## 134/180 · my-app/.env.example (base-nextjs & marketing-site, shared)
 
 - [ ] reviewed
 - my-app/.env.example (base-nextjs & marketing-site, shared)
 
 ### Feedback
 
-
-
-## my-app/package.json (base-nextjs)
+## 135/180 · my-app/package.json (base-nextjs)
 
 - [ ] reviewed
 - my-app/package.json (base-nextjs)
 
 ### Feedback
 
-
-
-## my-app/src/vex.config.ts (base-nextjs, as a new user opens it)
+## 136/180 · my-app/src/vex.config.ts (base-nextjs, as a new user opens it)
 
 - [ ] reviewed
 - my-app/src/vex.config.ts (base-nextjs, as a new user opens it)
 
 ### Feedback
 
-
-
-## my-app/src/vex.config.server.ts (base-nextjs & marketing-site, shared)
+## 137/180 · my-app/src/vex.config.server.ts (base-nextjs & marketing-site, shared)
 
 - [ ] reviewed
 - my-app/src/vex.config.server.ts (base-nextjs & marketing-site, shared)
 
 ### Feedback
 
-
-
-## my-app `vex dev` first-run console output (base-nextjs & marketing-site, shared)
+## 138/180 · my-app `vex dev` first-run console output (base-nextjs & marketing-site, shared)
 
 - [ ] reviewed
 - my-app `vex dev` first-run console output (base-nextjs & marketing-site, shared)
 
 ### Feedback
 
-
-
-## http://localhost:3010/ — first run, no admin yet (base-nextjs)
+## 139/180 · http://localhost:3010/ — first run, no admin yet (base-nextjs)
 
 - [ ] reviewed
 - http://localhost:3010/
 
 ### Feedback
 
-
-
-## http://localhost:3010/auth/sign-up — first user becomes admin (base-nextjs)
+## 140/180 · http://localhost:3010/auth/sign-up — first user becomes admin (base-nextjs)
 
 - [ ] reviewed
 - http://localhost:3010/auth/sign-up
 
 ### Feedback
 
-
-
-## http://localhost:3010/admin — dashboard after first sign-up (base-nextjs)
+## 141/180 · http://localhost:3010/admin — dashboard after first sign-up (base-nextjs)
 
 - [ ] reviewed
 - http://localhost:3010/admin
 
 ### Feedback
 
-
-
-## http://localhost:3010/admin/collections/posts — example posts collection (base-nextjs)
+## 142/180 · http://localhost:3010/admin/collections/posts — example posts collection (base-nextjs)
 
 - [ ] reviewed
 - http://localhost:3010/admin/collections/posts
 
 ### Feedback
 
-
-
-## my-app/package.json (marketing-site delta)
+## 143/180 · my-app/package.json (marketing-site delta)
 
 - [ ] reviewed
 - my-app/package.json (marketing-site delta)
 
 ### Feedback
 
-
-
-## http://localhost:3010/ — first run, seeded home page (marketing-site)
+## 144/180 · http://localhost:3010/ — first run, seeded home page (marketing-site)
 
 - [ ] reviewed
 - http://localhost:3010/
 
 ### Feedback
 
-
-
-## http://localhost:3010/ — header, footer and FAQ (marketing-site, every page)
+## 145/180 · http://localhost:3010/ — header, footer and FAQ (marketing-site, every page)
 
 - [ ] reviewed
 - http://localhost:3010/
 
 ### Feedback
 
-
-
-## http://localhost:3010/features — seeded page (marketing-site)
+## 146/180 · http://localhost:3010/features — seeded page (marketing-site)
 
 - [ ] reviewed
 - http://localhost:3010/features
 
 ### Feedback
 
-
-
-## http://localhost:3010/roadmap — seeded page (marketing-site)
+## 147/180 · http://localhost:3010/roadmap — seeded page (marketing-site)
 
 - [ ] reviewed
 - http://localhost:3010/roadmap
 
 ### Feedback
 
-
-
-## http://localhost:3010/auth/sign-up — lands on `/`, not `/admin` (marketing-site)
+## 148/180 · http://localhost:3010/auth/sign-up — lands on `/`, not `/admin` (marketing-site)
 
 - [ ] reviewed
 - http://localhost:3010/auth/sign-up
 
 ### Feedback
 
-
-
-## http://localhost:3010/admin — dashboard after first sign-up (marketing-site)
+## 149/180 · http://localhost:3010/admin — dashboard after first sign-up (marketing-site)
 
 - [ ] reviewed
 - http://localhost:3010/admin
 
 ### Feedback
 
-
-
-## my-app `pnpm seed` output (marketing-site)
+## 150/180 · my-app `pnpm seed` output (marketing-site)
 
 - [ ] reviewed
 - my-app `pnpm seed` output (marketing-site)
 
 ### Feedback
 
-
-
 # Template and site code
 
-## apps/www · config and collections
+## 151/180 · apps/www · config and collections
 
 - [ ] reviewed
 - apps/www · config and collections
 
 ### Feedback
 
-
-
-## apps/www · convex functions
+## 152/180 · apps/www · convex functions
 
 - [ ] reviewed
 - apps/www · convex functions
 
 ### Feedback
 
-
-
-## apps/www · app routes
+## 153/180 · apps/www · app routes
 
 - [ ] reviewed
 - apps/www · app routes
 
 ### Feedback
 
-
-
-## apps/www · components
+## 154/180 · apps/www · components
 
 - [ ] reviewed
 - apps/www · components
 
 ### Feedback
 
-
-
-## apps/www · lib
+## 155/180 · apps/www · lib
 
 - [ ] reviewed
 - apps/www · lib
 
 ### Feedback
 
-
-
-## apps/www · blocks (`src/vexcms/blocks/*`)
+## 156/180 · apps/www · blocks (`src/vexcms/blocks/*`)
 
 - [ ] reviewed
 - apps/www · blocks (`src/vexcms/blocks/*`)
 
 ### Feedback
 
-
-
-## apps/www · tests
+## 157/180 · apps/www · tests
 
 - [ ] reviewed
 - apps/www · tests
 
 ### Feedback
 
-
-
-## apps/www · other
+## 158/180 · apps/www · other
 
 - [ ] reviewed
 - apps/www · other
 
 ### Feedback
 
-
-
-## apps/test · config and collections
+## 159/180 · apps/test · config and collections
 
 - [ ] reviewed
 - apps/test · config and collections
 
 ### Feedback
 
-
-
-## apps/test · convex functions
+## 160/180 · apps/test · convex functions
 
 - [ ] reviewed
 - apps/test · convex functions
 
 ### Feedback
 
-
-
-## apps/test · app routes
+## 161/180 · apps/test · app routes
 
 - [ ] reviewed
 - apps/test · app routes
 
 ### Feedback
 
-
-
-## apps/test · components
+## 162/180 · apps/test · components
 
 - [ ] reviewed
 - apps/test · components
 
 ### Feedback
 
-
-
-## apps/test · lib
+## 163/180 · apps/test · lib
 
 - [ ] reviewed
 - apps/test · lib
 
 ### Feedback
 
-
-
-## apps/test · tests
+## 164/180 · apps/test · tests
 
 - [ ] reviewed
 - apps/test · tests
 
 ### Feedback
 
-
-
-## apps/test · other
+## 165/180 · apps/test · other
 
 - [ ] reviewed
 - apps/test · other
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/base-nextjs · config and collections
+## 166/180 · packages/create-vexcms/templates/base-nextjs · config and collections
 
 - [ ] reviewed
 - packages/create-vexcms/templates/base-nextjs · config and collections
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/base-nextjs · convex functions
+## 167/180 · packages/create-vexcms/templates/base-nextjs · convex functions
 
 - [ ] reviewed
 - packages/create-vexcms/templates/base-nextjs · convex functions
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/base-nextjs · app routes
+## 168/180 · packages/create-vexcms/templates/base-nextjs · app routes
 
 - [ ] reviewed
 - packages/create-vexcms/templates/base-nextjs · app routes
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/base-nextjs · components
+## 169/180 · packages/create-vexcms/templates/base-nextjs · components
 
 - [ ] reviewed
 - packages/create-vexcms/templates/base-nextjs · components
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/base-nextjs · lib
+## 170/180 · packages/create-vexcms/templates/base-nextjs · lib
 
 - [ ] reviewed
 - packages/create-vexcms/templates/base-nextjs · lib
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/marketing-site · config and collections
+## 171/180 · packages/create-vexcms/templates/marketing-site · config and collections
 
 - [ ] reviewed
 - packages/create-vexcms/templates/marketing-site · config and collections
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/marketing-site · convex functions
+## 172/180 · packages/create-vexcms/templates/marketing-site · convex functions
 
 - [ ] reviewed
 - packages/create-vexcms/templates/marketing-site · convex functions
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/marketing-site · app routes
+## 173/180 · packages/create-vexcms/templates/marketing-site · app routes
 
 - [ ] reviewed
 - packages/create-vexcms/templates/marketing-site · app routes
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/marketing-site · components
+## 174/180 · packages/create-vexcms/templates/marketing-site · components
 
 - [ ] reviewed
 - packages/create-vexcms/templates/marketing-site · components
 
 ### Feedback
 
-
-
-## packages/create-vexcms/templates/marketing-site · lib
+## 175/180 · packages/create-vexcms/templates/marketing-site · lib
 
 - [ ] reviewed
 - packages/create-vexcms/templates/marketing-site · lib
 
 ### Feedback
 
-
-
 # Release notes
 
-## .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Title and intro
+## 176/180 · .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Title and intro
 
 - [ ] reviewed
 - .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Title and intro
 
 ### Feedback
 
-
-
-## .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Highlights
+## 177/180 · .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Highlights
 
 - [ ] reviewed
 - .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Highlights
 
 ### Feedback
 
-
-
-## .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Breaking changes since the alphas
+## 178/180 · .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Breaking changes since the alphas
 
 - [ ] reviewed
 - .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Breaking changes since the alphas
 
 ### Feedback
 
-
-
-## .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Upgrade notes
+## 179/180 · .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Upgrade notes
 
 - [ ] reviewed
 - .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Upgrade notes
 
 ### Feedback
 
-
-
-## .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Full changelog
+## 180/180 · .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Full changelog
 
 - [ ] reviewed
 - .agent/docs/specs/2026-11-06-public-presence/release-notes.md § Full changelog

@@ -46,9 +46,13 @@ export default async function SiteLayout({
         Skip to content
       </a>
       <IconNodeProvider nodes={iconNodes}>
-        <SiteHeader initialData={headerData} />
-        <main id="main">{children}</main>
-        <SiteFooter initialData={footerData} />
+        <div className="flex min-h-svh flex-col">
+          <SiteHeader initialData={headerData} />
+          <main className="flex flex-1 flex-col" id="main">
+            {children}
+          </main>
+          <SiteFooter initialData={footerData} />
+        </div>
       </IconNodeProvider>
     </>
   )

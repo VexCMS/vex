@@ -1,6 +1,15 @@
+import { FOUNDING_MEMBER_STATUSES } from "@vexcms/paddle/collections"
 import { v } from "convex/values"
 
 const nullableString = v.union(v.string(), v.null())
+
+/** Convex validator for {@link FOUNDING_MEMBER_STATUSES}. */
+export const foundingMemberStatusValidator = v.union(
+  v.literal(FOUNDING_MEMBER_STATUSES.active),
+  v.literal(FOUNDING_MEMBER_STATUSES.disputed),
+  v.literal(FOUNDING_MEMBER_STATUSES.overCap),
+  v.literal(FOUNDING_MEMBER_STATUSES.refunded),
+)
 
 /** Convex validator for `@vexcms/paddle/server`'s `PaddleEvent`. */
 export const paddleEventValidator = v.union(
