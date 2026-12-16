@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VexCMS · Redesign — Live Wire (round 5)</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="redesign.css">
+</head>
+<body>
+<a class="skip" href="#r5">Skip to content</a>
+
+<div class="doc-bar">
+  <span class="brand"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8 L16 24 L28 8" stroke="var(--primary)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>VexCMS redesign</span>
+  <nav aria-label="Sections">
+    <a href="#r5">R5 Changes</a><a href="#r4">R4</a><a href="#r3">R3</a><a href="#r2">R2</a><a href="#s00">00 Audit</a><a href="#s01">01 Order</a><a href="#s02">02 Direction</a><a href="#s03">03 Concepts</a><a href="#s04">04 Pages</a><a href="#s05">05 Specs</a><a href="#s06">06 Fields</a>
+  </nav>
+  <span class="ctl">Theme <span class="seg" data-ctl="theme"><button type="button" data-v="dark" aria-pressed="true">Dark</button><button type="button" data-v="light" aria-pressed="false">Light</button></span></span>
+  <span class="ctl">Motion <span class="seg" data-ctl="motion"><button type="button" data-v="full" aria-pressed="true">On</button><button type="button" data-v="reduce" aria-pressed="false">Reduced</button></span></span>
+  <span class="ctl">Zoom <span class="seg" data-ctl="zoom"><button type="button" data-v="fit" aria-pressed="true">Fit</button><button type="button" data-v="big" aria-pressed="false">100%</button></span></span>
+</div>
+
+<main class="doc">
+
+<!-- ============================================================ R5 -->
+<section class="doc-sec" id="r5">
+  <header><span class="doc-num">R5 / CHANGES</span><div>
+    <h2>Round 5: what changed</h2>
+    <p>The hero demo now shows a file that compiles at every frame. The field explorer and the hero form are interactive. A copy pass ran over every composition, with the owner-approved copy, legal strings and code left untouched. Below that are the small corrections and the open questions that are left.</p>
+  </div></header>
+  <div class="indent">
+    <table class="t"><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody>
+      <tr><td>Hero demo · left pane</td><td>Starts as a complete, compiling file (<code>slug</code>, <code>admin: { useAsTitle: "title" }</code>, an empty <code>fields: { }</code>, closing braces present). Each field is typed as one whole line ending in a comma, then saved: “✓ Saved” flashes and the status reads <code>vex dev · regenerated in NN ms</code>. While a line is being typed, the other two panes don't change.</td></tr>
+      <tr><td>Hero demo · middle pane</td><td>Starts with the CLI's exact header (⚠️ warnings, the “Run 'vex dev'…” line), both imports, and <code>defineTable({})</code>. Each save adds that field's line only. <code>.index("by_slug", ["slug"])</code> appears once <code>slug</code> exists. No greyed-out preview of fields to come.</td></tr>
+      <tr><td>Hero demo · right pane</td><td>No skeletons: only fields that exist, each clipping in on save, in a fixed-height pane that scrolls inside itself. Drafts are dropped, so the header is the non-versioned ⋮ · Save · Cancel · Delete, as on Products.</td></tr>
+      <tr><td>Hero demo · hand-off</td><td>When playback ends, or when you pause, the form is live: type into Title (the header and breadcrumb follow, as <code>useAsTitle</code> does), tick Featured, remove and re-add the cover, add and remove tags. The Pause button becomes “Try the form”, which focuses the form (on phones it switches to the Admin tab). A half-typed line is dropped on pause, because the file on disk is the last save. The demo plays once; ↻ replays it.</td></tr>
+      <tr><td>Field explorer</td><td>Every type is usable: typing, the date picker with time, the colour popover, the select dropdown and radios, array add/duplicate/move/remove/collapse, the media and relationship pickers on sample data, the block picker with search, the richtext toolbar, the JSON editor, and key/value rows. It shows the source's validation messages (“This field is required.”, “Enter a valid email address.”, “Must be at least 1.”). Popovers and dialogs open in an overlay layer over a fixed-height stage. On phones dialogs go full-stage and popovers become bottom sheets. Reset and “Try it. Nothing here is saved.” sit in the stage header.</td></tr>
+      <tr><td>Copy pass</td><td>Removed not-X-but-Y contrasts (security, themes, live preview, roadmap hero, founding hero) and the dash-chained sentences (Globals, Services price line, founding hero). Headings now say what's there (“Twenty field types, each one helper call.”, “A collection and the schema it generates”, “How Payload concepts map to Vex”, “What your project gets from Convex”, “A marketing site at a fixed price”, “Questions about working together”, “Questions about founding membership”). “fully typed” now appears once, in the approved hero lead. Unbacked claims are gone (“that your clients can use on day one”). Concept B's “§ 00 —” line is removed. “Thank you for backing Vex”.</td></tr>
+      <tr><td>Roadmap</td><td>The lead matches the layout: phases 1–3 in order, phase 4 is brownfield adoption, votes order the rest. The tools note reads “Your votes order phase 5 onward”. The chip reads “phase 4”.</td></tr>
+      <tr><td>Founding</td><td>Member-active heading: “You're a founding member. Thank you.” (no longer assumed).</td></tr>
+      <tr><td>Header on phones</td><td>Logo and menu only, as the live Header block renders below <code>md</code> (Sign in, actions and Admin move into the sheet).</td></tr>
+      <tr><td>FAQ (follow-up)</td><td>One design at every width: the phone accordions. Every question is closed until clicked, in one column, so readers open only what they want. Applies to the home, founding and services FAQs.</td></tr>
+      <tr><td>Footer (follow-up)</td><td>The “This page is a Vex document · rev 214” line is removed, along with its <code>showDocChip</code>/<code>docChipLabel</code> fields.</td></tr>
+      <tr><td>Scaffold it and see (follow-up)</td><td>The terminal gains the frontend deploy. <code>npx convex deploy</code> only ships the schema and functions; <code>npx vercel --prod</code> (or any Next.js host, given <code>CONVEX_DEPLOY_KEY</code>) puts the site and <code>/admin</code> on your own domain.</td></tr>
+      <tr><td>Specs</td><td>“Read-only” previews are now real, interactive <code>@vexcms/react</code> inputs in 02, 05, 06 and the README. Each block's sample data and its lack of a write path are specified.</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">Resolved from source and the admin screenshots</h3>
+    <table class="t"><thead><tr><th>Was assumed</th><th>Now</th></tr></thead><tbody>
+      <tr><td>Header on phones</td><td><code>Header/index.tsx</code>: actions and Admin carry <code>hidden md:flex</code>; the Sheet holds SessionButton, links and AdminDemoButton. Drawn as logo + menu.</td></tr>
+      <tr><td>Array of primitives (Tags)</td><td><code>array/Field.tsx</code>: a primitive item bypasses <code>RenderFields</code>, so the row is the item's own input with row actions (a ⋯ menu in narrow columns). Drawn as handle + input + remove.</td></tr>
+      <tr><td>richtext toolbar</td><td><code>richtext-plate/…/Toolbar.tsx</code>: Bold, Italic, Underline, Strikethrough, a headings menu, bulleted and numbered lists, link, table, code block, horizontal rule. The explorer draws the inline-format and list buttons.</td></tr>
+      <tr><td>keyValue rows</td><td><code>KeyValueField.tsx</code>: the key column is one-third wide, the value fills the rest, then remove; an Add button follows.</td></tr>
+      <tr><td>bytes, filled</td><td><code>BytesField.tsx</code>: a file row with Download and Clear; Upload replaces it.</td></tr>
+      <tr><td>Hero demo sidebar</td><td>No longer an assumption. Cropping the edit view's sidebar is a design choice for a narrow pane.</td></tr>
+      <tr><td>Member-active heading</td><td>“You're a founding member. Thank you.”</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">[ASSUMED]: still open</h3>
+    <table class="t"><thead><tr><th>Item</th><th>What was assumed</th></tr></thead><tbody>
+      <tr><td>Admin at 390 px</td><td>Still no phone screenshots. Phone drawings use single-column forms in a fixed stage and a list table that scrolls sideways.</td></tr>
+      <tr><td>Edit header with no title yet</td><td>Before the <code>title</code> field exists, the hero's header reads “Edit Post - Untitled”.</td></tr>
+      <tr><td>“Do I need an account?”</td><td>The answer is “Yes.” followed by the brief's sign-in note.</td></tr>
+      <tr><td>Validation wording not found in source</td><td>“Enter a valid URL.”, “Invalid JSON.”, “Enter a valid colour.”, “Must be no more than 64 KB.” (the email, required and number messages are from source).</td></tr>
+      <tr><td>Create Author in the demo</td><td>Shown but disabled (“Creating documents is off in this demo”), since the block has no write path.</td></tr>
+      <tr><td>Overlays on phones</td><td>In the reference they fill the explorer's stage. In the app, dialogs are viewport-fixed full screen and popovers are viewport bottom sheets.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============================================================ R4 -->
+<section class="doc-sec" id="r4">
+  <header><span class="doc-num">R4 / CHANGES</span><div>
+    <h2>Round 4: matching the real product</h2>
+    <p>Every admin drawing is now redrawn from the live admin, and the facts the reference got wrong are corrected. The brief's own reference files (<code>assets/admin-reference/*</code>, <code>FIELD-RENDERS.md</code>) weren't in the upload, so both were rebuilt the same way. The admin was viewed anonymously at vexcms.dev/admin on 14 Dec 2026, and each field render is traced to the <code>VexCMS/vex</code> source. Both are in the download. Where the brief and the source disagreed, the source won; those cases are listed below.</p>
+  </div></header>
+  <div class="indent">
+    <div class="grid-3" style="margin-bottom:28px">
+      <figure class="shot"><img src="assets/admin-ref-pages-list.jpg" alt="Live admin, Pages list view" loading="lazy"><figcaption><b>List view</b>All · Save view · All views; Columns, Filter, link, 10 per load; Revalidate all, + New Page; “Showing 7 of 7 · That's everything”. The navigation sidebar sits on the right.</figcaption></figure>
+      <figure class="shot"><img src="assets/admin-ref-page-edit.jpg" alt="Live admin, Edit Page with blocks" loading="lazy"><figcaption><b>Edit view</b>Edit Page - Home · ⋮ · Published · Preview · Save Draft · Unpublish · Cancel · Delete; Created at and Updated At cards on the right; blocks rows with a type tag.</figcaption></figure>
+      <figure class="shot"><img src="assets/admin-ref-product-edit.jpg" alt="Live admin, Edit Product with many field types" loading="lazy"><figcaption><b>Field inputs</b>Red * for required, description under the label, textarea counter, plain checkbox, date with a calendar icon, url with an open-link button.</figcaption></figure>
+    </div>
+    <table class="t"><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody>
+      <tr><td>Admin mocks</td><td>Hero demo pane: the real edit form, with header row, red <code>*</code>, plain checkbox, upload row with ALT tag, numbered array rows, and the form scrolling to each new field. Features table: the live Pages list exactly as drawn (one row's Updated At changes as you watch; no presence). Field explorer: every type redrawn from the field reference, with both states for upload, relationship and bytes, and dropdown plus radio for select.</td></tr>
+      <tr><td>Code panes</td><td>The blank first line and the bars at the start and end of every pane are gone. The doc's inline-code style was leaking into <code>&lt;pre&gt;&lt;code&gt;</code>.</td></tr>
+      <tr><td>Hero config</td><td>Fields now carry labels (<code>label: "Title"</code>…). Without a label the admin shows the raw key (<code>label || name</code>), so the form wouldn't have matched. <code>readingMinutes</code> became <code>minutes</code> to keep lines short.</td></tr>
+      <tr><td>Header</td><td>Features · Roadmap · Docs; Sign in (session slot) · GitHub · Get started · <b>Admin</b> (outline, gear icon, opens <code>/admin</code> read-only). No “Live admin”, no live dot.</td></tr>
+      <tr><td>Footer</td><td>The real links only, with “Admin” instead of “Live admin” and GitHub as an icon only. The four groups are a proposal: a <code>groups</code> field, marked NEW in 05 and 06. They become dropdowns on phones.</td></tr>
+      <tr><td>Features</td><td>Test kit: <code>runFieldInputContractSuite</code>. Access sample follows the docs' shape (<code>resources</code>, <code>userCollectionSlug</code>, <code>userRolesField</code>, deny by default, <code>adminPanel.access</code>), and the bullets explain the read-only admin. The Payload rows become dropdowns on phones.</td></tr>
+      <tr><td>Roadmap</td><td>Vote link: <code>github.com/VexCMS/vex/discussions/97</code>. Brownfield adoption stays under Later, tagged “officially phase 4”.</td></tr>
+      <tr><td>Founding</td><td>The page shows the signed-out state (“Sign in to buy”). All ten states are drawn in 04 › Founding checkout states. The offer's lead is the seeded legal sentence word for word; the paraphrased “Until Pro / For good / At Pro” rows are removed. FAQ: “Do I need an account?” is added, the price and seat paragraphs are restored, and every LAWYER REVIEW answer is word for word.</td></tr>
+      <tr><td>Services</td><td>The payment and sign-off text is word for word (VexCMS LLC, Stripe, Paddle, 10 business days). The paraphrased Paddle FAQ is removed. The price line follows the seed.</td></tr>
+      <tr><td>CTA</td><td>“Why Convex →” is now a text link at the end of the lead, so it no longer sits alone on its own row.</td></tr>
+      <tr><td>Concept C</td><td>Withdrawn. The cursors, names and client count are removed.</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">Source over brief</h3>
+    <table class="t"><thead><tr><th>Brief said</th><th>Source / live admin says</th><th>Drawn as</th></tr></thead><tbody>
+      <tr><td>relationship empty: an “Add &lt;Label&gt;” button</td><td><code>EmptyInput.tsx</code>: “No author selected”, <b>Select Author</b> (search icon), and <b>Create Author</b> unless <code>disableCreate</code></td><td>Select / Create</td></tr>
+      <tr><td>number: a stepper at the right edge</td><td>A native <code>type="number"</code> input; the live Price field shows no stepper until hover. <code>bigint: true</code> is a plain text input</td><td>A faint stepper, with a note</td></tr>
+      <tr><td>List toolbar: Search · sort field</td><td>Only collections with search have them (Posts does); the live Pages list has Columns · Filter · link · 10 per load</td><td>Pages, as live</td></tr>
+      <tr><td>Footer is links, copyright and logo only</td><td><code>Footer/config.ts</code> also has <code>socialLinks</code></td><td>GitHub and Sponsor as icons, from <code>socialLinks</code></td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">[ASSUMED] at round 4 <span class="tag keep">superseded by R5</span></h3>
+    <table class="t"><thead><tr><th>Item</th><th>What was assumed</th></tr></thead><tbody>
+      <tr><td>Admin at 390 px</td><td>No phone screenshots could be taken (the browser wouldn't narrow). Phone drawings use single-column forms that scroll inside a fixed stage, and a list table that scrolls sideways.</td></tr>
+      <tr><td>Header on phones</td><td>Get started stays visible; Sign in, GitHub and Admin move into the menu.</td></tr>
+      <tr><td>Hero demo pane</td><td>The edit view's right sidebar (Created at, Updated At) is cropped off. A narrow pane can't hold it.</td></tr>
+      <tr><td>Array of primitives</td><td>The Tags rows (<code>items: text()</code>) are drawn like group rows: handle, <code>[n]</code>, value, actions, “Add Tag”.</td></tr>
+      <tr><td>richtext · keyValue</td><td>The Plate toolbar layout, and the keyValue row layout (key, value, remove, Add).</td></tr>
+      <tr><td>bytes, filled</td><td>A file row with Download and Clear; the source has those controls, not this exact layout.</td></tr>
+      <tr><td>Founding · “Do I need an account?”</td><td>The answer is “Yes.” followed by the brief's sign-in note.</td></tr>
+      <tr><td>Founding · member active</td><td>The heading “You're a founding member” (no seeded string); the body uses <code>githubSavedLabel</code> and <code>listedBody</code>.</td></tr>
+      <tr><td>Founding · seeded strings</td><td>The states keep the seed's “Thank you for backing VexCMS”. Under the “Vex in prose” rule it might become “Vex”: your call.</td></tr>
+      <tr><td>Sample data</td><td>13 of 30 seats, @ianyimi, Sam Rivera, alpha-cover.png, times and revisions are all illustrative.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============================================================ R3 -->
+<section class="doc-sec" id="r3">
+  <header><span class="doc-num">R3 / CHANGES</span><div>
+    <h2>Round 3: what changed</h2>
+    <p>Everything from your latest notes. Where round 2 said something different, this wins.</p>
+  </div></header>
+  <div class="indent">
+    <table class="t"><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody>
+      <tr><td>Everywhere</td><td>No orange highlighted words. No inverse sections: “Under the hood” and the Features admin section are ordinary bands in the page's own theme. The install row uses the live site's dropdown (npm, pnpm, yarn, bun, deno), kept in sync between the hero and the CTA.</td></tr>
+      <tr><td>Home</td><td>The config → schema → admin demo is first again, as the hero's media. The recorded live-preview video is removed. Nothing shows collaborative editing (presence, cursors, other editors). The shader now ripples in the pause after the config demo finishes typing. The rest of the page is unchanged.</td></tr>
+      <tr><td>Features</td><td>Heading: “Everything you get from one config.” Field types: each chip shows the config you write and the admin field that config renders, labelled from the config. “Admin panel” is now “Build tools for your clients”, and its live table has no avatars or cursor. “What you get, concretely.” is now “What's included today”.</td></tr>
+      <tr><td>Roadmap</td><td>Heading: “What's shipped, and what's coming”. Phases 1–3 are “Next, in order”. Everything after is under “Later, in no particular order”, with a link to GitHub Discussions to vote on what ships first or suggest new work.</td></tr>
+      <tr><td>Phones</td><td>Fixed: the install row no longer pushes pages wider than the screen (it scrolls inside itself, like the live site); the config demo is one tabbed, fixed-height stage instead of three stacked panes; the Features table and every split fit 390px; ruled bullets stack.</td></tr>
+      <tr><td>Phone dropdowns</td><td>Under 768px the FAQs on Home, Founding and Services are dropdowns, as are the roadmap groups (Next open; Later and Shipped closed) and the “What's included today” groups on Features (first open). Desktop is unchanged: everything open, no chevrons.</td></tr>
+      <tr><td>Services</td><td>The hero covers any web app, internal or external, built on Convex and Vex and handed over with an admin panel. It has no price (the price depends on complexity), just the contact button. The fixed-price marketing-site package stays below as the one set-price option.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============================================================ R2 -->
+<section class="doc-sec" id="r2">
+  <header><span class="doc-num">R2 / CHANGES</span><div>
+    <h2>Round 2: what changed</h2>
+    <p>Every item in the round-2 feedback. Kept for the record: round 3 above supersedes the video demo, the inverse band and the marker highlights.</p>
+  </div></header>
+  <div class="indent">
+    <table class="t"><thead><tr><th>Feedback</th><th>What changed</th><th>Where</th></tr></thead><tbody>
+      <tr><td>1 · Background</td><td>Ribbons removed everywhere. The signature is now a quiet shader behind the hero only, plus a faint static frame on the founding offer. Three concepts are mocked in light, dark and still; the recommended one runs as a 2D stand-in in the home hero.</td><td><a href="#shader">02 · Shader</a>, 04 Home</td></tr>
+      <tr><td>2.1 · “Vex” in prose</td><td>“VexCMS” is kept only in the logo, title, ©, package and org names, the README opt-in label, and the FAQ questions “What is VexCMS?” and “Who builds VexCMS?”.</td><td>All of 03 and 04</td></tr>
+      <tr><td>2.2–2.4 · Local API, access, code samples</td><td>“Typed reads & writes” is now “The Local API”, linked to the docs. Access is “enforced in the Local API on every call”. Code samples use <code>import { find } from "./vex"</code> and <code>find({ ctx, collection })</code>, with no <code>config</code> and no <code>@vexcms/core/server</code>.</td><td>04 Home, Features</td></tr>
+      <tr><td>2.5 · The user's project</td><td>“Vex writes the CMS. Convex runs it.” is now “Build what you want. Convex carries the load.” The terminal reads “empty folder → your app”.</td><td>04 Home, CTAs</td></tr>
+      <tr><td>2.6 · Inline code</td><td>Commands and identifiers are set as inline code in leads, bullets, cards and FAQ answers. The specs make those fields richtext with <code>code</code> and <code>link</code> marks only.</td><td><a href="#voice">02 · Voice</a>, 05, 06</td></tr>
+      <tr><td>2.7 · Stats</td><td>“no REST or GraphQL layer in between” is in the seed copy list.</td><td>06 · Seed copy</td></tr>
+      <tr><td>3 · Approved copy</td><td>Hero lead, “One config. Your entire backend.” and the Under the hood lead are used verbatim; “That is the trade” is gone, and a <code>/features</code> link is added.</td><td>04 Home</td></tr>
+      <tr><td>4 · FAQ</td><td>The home FAQ is your seven questions. “Do I need to know Convex?” and “What does it cost?” are no longer on the home page.</td><td>04 Home</td></tr>
+      <tr><td>5 · CTA</td><td>The “or explore the admin” line is added. Buttons are Explore the admin, GitHub and Why Convex, with no Get started. The install switcher is shared with the hero and persisted, and the terminal's first command follows it. Features and Roadmap use the same CTA.</td><td>04 Home, Features, Roadmap</td></tr>
+      <tr><td>6 · Video demo</td><td>The hero media is now the recorded video: a fixed aspect box, an HTML poster, muted, <code>playsinline</code>, plays once when half in view, with a visible Pause. The coded Sync demo is cut, since the video tells that story for real. The coded Pipeline stays as the “One config” section and waits while the video plays.</td><td>04 Home, 05 · Live demo</td></tr>
+      <tr><td>7 · Repetition</td><td>Under the hood keeps only what no FAQ answer says (scheduling, storage, search, components, security). Live queries, transactions and scaling live in your FAQ answers, and access in the “Does it generate my queries?” answer and on /features. Payload is mentioned once on home, in the FAQ.</td><td>04 Home</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+
+<!-- ============================================================ 00 AUDIT -->
+<section class="doc-sec" id="s00">
+  <header><span class="doc-num">00 / AUDIT</span><div>
+    <h2>What vexcms.dev looks like today</h2>
+    <p>Reviewed live on 14 Dec 2026: Home, Features, Roadmap, Founding and Services, in dark and light themes, alongside the block configs in <code>apps/www/src/vexcms/blocks</code>. The copy is good and precise. The problem is the form: every page is the same black surface, the same heading-left rhythm and the same card grid, and nothing on the page shows the one thing Vex does that other CMSs don't — data that moves.</p>
+  </div></header>
+  <div class="indent">
+    <div class="grid-4">
+      <figure class="shot"><img src="assets/audit-hero.jpg" alt="Current home hero: centred headline over an orange glow, two buttons and an install command" loading="lazy"><figcaption><b>Centred glow hero</b>The template rhythm the brief rules out. The headline blurs in word by word, which <code>lighthouserc.cjs</code> already names as the reason <code>/</code> sits closest to the 0.9 performance gate.</figcaption></figure>
+      <figure class="shot"><img src="assets/audit-features.jpg" alt="Current stats strip and six feature cards with small orange icons" loading="lazy"><figcaption><b>Stats strip + icon grid</b>Four big numbers, then six icon cards. “1 command” and “0 API layers” repeat the hero, and the icons carry no information.</figcaption></figure>
+      <figure class="shot"><img src="assets/audit-payload.jpg" alt="Coming from Payload section with an empty left half" loading="lazy"><figcaption><b>Dead space</b>“Coming from Payload” leaves about 400px of empty column next to six bullets, most of which repeat the feature grid.</figcaption></figure>
+      <figure class="shot"><img src="assets/audit-faq.jpg" alt="FAQ accordion with only the first answer open" loading="lazy"><figcaption><b>Answers hidden</b>Nine questions; only the first is open. A text fetch of <code>/services</code> returned no text for the collapsed answers, so search engines and readers may not see them either.</figcaption></figure>
+    </div>
+
+    <h3 style="margin-top:48px">Where the home page repeats itself</h3>
+    <p class="muted" style="max-width:760px">Each row is one claim and each dot a section that makes it. Orange marks where the claim lives in the proposed order.</p>
+    <table class="t matrix"><thead><tr><th>Claim</th><th>Hero</th><th>Stats</th><th>Features</th><th>Showcase</th><th>Built on Convex</th><th>From Payload</th><th>How it works</th><th>FAQ</th><th>CTA</th></tr></thead>
+      <tbody>
+        <tr><td>Generates schema, types, validators</td><td class="dot"><i class="d"></i></td><td></td><td class="dot"><i class="d"></i></td><td class="dot"><i class="d keep"></i></td><td></td><td></td><td class="dot"><i class="d"></i></td><td class="dot"><i class="d"></i></td><td></td></tr>
+        <tr><td>Every read is a live subscription</td><td class="dot"><i class="d"></i></td><td></td><td class="dot"><i class="d"></i></td><td></td><td class="dot"><i class="d keep"></i></td><td></td><td class="dot"><i class="d"></i></td><td class="dot"><i class="d"></i></td><td></td></tr>
+        <tr><td>No API layer, no second database</td><td class="dot"><i class="d keep"></i></td><td class="dot"><i class="d"></i></td><td></td><td></td><td></td><td class="dot"><i class="d"></i></td><td></td><td class="dot"><i class="d"></i></td><td></td></tr>
+        <tr><td>Access rules compile to an index</td><td></td><td></td><td class="dot"><i class="d keep"></i></td><td></td><td></td><td class="dot"><i class="d"></i></td><td></td><td></td><td></td></tr>
+        <tr><td>Pages from typed blocks</td><td></td><td></td><td class="dot"><i class="d keep"></i></td><td></td><td></td><td class="dot"><i class="d"></i></td><td class="dot"><i class="d"></i></td><td></td><td></td></tr>
+        <tr><td>Uploads on Convex file storage</td><td></td><td></td><td></td><td></td><td class="dot"><i class="d keep"></i></td><td class="dot"><i class="d"></i></td><td></td><td></td><td></td></tr>
+        <tr><td>One command scaffolds it all</td><td class="dot"><i class="d"></i></td><td class="dot"><i class="d"></i></td><td></td><td></td><td></td><td></td><td class="dot"><i class="d"></i></td><td></td><td class="dot"><i class="d keep"></i></td></tr>
+        <tr><td>What VexCMS is</td><td class="dot"><i class="d keep"></i></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="dot"><i class="d"></i></td><td></td></tr>
+      </tbody></table>
+    <div class="grid-2" style="margin-top:24px">
+      <div class="card card-tight"><h4>Content drift to fix</h4><p style="margin:0">The FAQ answer to “Is it production ready?” says the remaining big item is a responsive pass. The Roadmap lists “Responsive & Mobile Pass” as shipped. The proposed FAQ answer points to the roadmap instead of naming items.</p></div>
+      <div class="card card-tight"><h4>Not captured</h4><p style="margin:0">The browser wouldn't narrow below desktop width, so I have no phone screenshots of the live site. I read the mobile behaviour from the Tailwind classes instead, for example <code>py-14 md:py-20 xl:py-28</code> on every section.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 01 ORDER -->
+<section class="doc-sec" id="s01">
+  <header><span class="doc-num">01 / ORDER</span><div>
+    <h2>Nine sections down to five</h2>
+    <p>Each claim gets one home. Payload moves to the Features page as a mapping table, and the home page keeps only its FAQ answer. How It Works becomes the terminal inside the closing CTA. The coded config → schema → admin demo sits directly under the hero copy.</p>
+  </div></header>
+  <div class="indent">
+    <div class="flow">
+      <div><h4>Today · 9</h4><ol>
+        <li class="hero-l"><span class="n">01</span>Hero<span class="tag keep">restyle</span></li>
+        <li><span class="n">02</span>Stats<span class="tag merge">into hero</span></li>
+        <li><span class="n">03</span>Features · 6 cards<span class="tag merge">→ ledger</span></li>
+        <li><span class="n">04</span>Code showcase<span class="tag merge">into hero</span></li>
+        <li><span class="n">05</span>Split · Built on Convex<span class="tag merge">→ ledger</span></li>
+        <li class="gone"><span class="n">06</span>Split · Coming from Payload<span class="tag cut">→ /features</span></li>
+        <li><span class="n">07</span>How it works<span class="tag merge">→ CTA</span></li>
+        <li><span class="n">08</span>FAQ · 9 questions<span class="tag keep">6, open</span></li>
+        <li><span class="n">09</span>CTA<span class="tag keep">+ steps</span></li>
+      </ol></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div><h4>Proposed · 5</h4><ol>
+        <li class="hero-l" style="min-height:142px;align-items:flex-start;flex-direction:column;gap:4px"><span><span class="n">01</span> <b>Config → schema → admin</b></span><span class="muted" style="font-size:13px">Hero over the shader field, with the coded config demo joined below it, and the stats as one inline row.</span></li>
+        <li style="min-height:94px;align-items:flex-start;flex-direction:column;gap:4px"><span><span class="n">02</span> <b>One config. Your entire backend.</b></span><span class="muted" style="font-size:13px">The approved lead, then four rows: the Local API, blocks, the admin, drafts.</span></li>
+        <li style="min-height:94px;align-items:flex-start;flex-direction:column;gap:4px"><span><span class="n">03</span> <b>Build what you want. Convex carries the load.</b></span><span class="muted" style="font-size:13px">Under the hood (band): only the Convex guarantees no FAQ answer already makes.</span></li>
+        <li><span class="n">04</span><b>FAQ</b> · your 7 questions, all open<span class="tag merge">FAQ</span></li>
+        <li style="min-height:46px"><span class="n">05</span><b>Scaffold it and see</b><span class="tag keep">install + terminal</span></li>
+      </ol></div>
+    </div>
+
+    <h3 style="margin-top:48px">Each point, once</h3>
+    <p class="muted" style="max-width:760px">Round 2 approved seven FAQ answers verbatim, so the sections around them now give way to the FAQ.</p>
+    <table class="t"><thead><tr><th>Point</th><th>Lives in</th><th>Removed from</th></tr></thead><tbody>
+      <tr><td>Every read is a live subscription</td><td>FAQ “How is this different”</td><td>Under the hood</td></tr>
+      <tr><td>Scales with your users, transactions, no server or cache</td><td>FAQ “I already use Payload”</td><td>Under the hood</td></tr>
+      <tr><td>Access: a call returns only what the caller may see</td><td>FAQ “Does it generate my queries” · /features</td><td>The home “Your config” rows</td></tr>
+      <tr><td>Payload mapping</td><td>/features comparison</td><td>Home (only the FAQ answer, which links to it)</td></tr>
+      <tr><td>Schema, types, validators from config</td><td>Hero config demo + “One config” lead</td><td>Ledger rows, hero facts</td></tr>
+      <tr><td>Scaffold command</td><td>Hero install row · CTA install row (one shared selection)</td><td>Stats, How It Works</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============================================================ 02 DIRECTION -->
+<section class="doc-sec" id="s02">
+  <header><span class="doc-num">02 / DIRECTION</span><div>
+    <h2>Live Wire</h2>
+    <p>Vercel's restraint: hairline rails, left-set display type, the product shown running in real frames. Convex's rhythm: alternating tonal bands, and the <em>idea</em> of Convex (reactivity, scale) carried by a quiet shader rather than borrowed visuals. A small dose of PostHog: marker-highlighted phrases and dry notes in the margins. Everything is built on the tokens the site already stores in the database, so a theme edited in the admin still re-skins it.</p>
+  </div></header>
+  <div class="indent">
+
+    <h3>Type</h3>
+    <p class="muted">Geist and Geist Mono only, as today, so no new font cost. Display weight drops from 800 to 600 and tightens, and mono carries every label, number and button. Sizes step at the md and lg container widths.</p>
+    <div style="border-top:1px solid var(--hairline-strong)">
+      <div class="spec-row"><span class="meta">display · h1</span><span style="font-weight:600;font-size:72px;line-height:1.02;letter-spacing:-.045em">Everything Convex.</span><span class="meta">40 / 56 / 72px · 600<br>lh 1.02 · −0.045em · balance</span></div>
+      <div class="spec-row"><span class="meta">h2</span><span style="font-weight:600;font-size:48px;line-height:1.06;letter-spacing:-.035em">Vex writes the CMS.</span><span class="meta">30 / 40 / 48px · 600<br>lh 1.06 · −0.035em</span></div>
+      <div class="spec-row"><span class="meta">h3</span><span style="font-weight:550;font-size:17px;letter-spacing:-.012em">Access, enforced on every call</span><span class="meta">17px · 550 · −0.012em</span></div>
+      <div class="spec-row"><span class="meta">lead</span><span style="font-size:18px;line-height:1.55;color:var(--muted-foreground)">Define your collections in TypeScript. VexCMS generates the Convex schema and types.</span><span class="meta">17 / 18px · lh 1.55 · muted</span></div>
+      <div class="spec-row"><span class="meta">body · small</span><span>Every read is a subscription. <span style="font-size:13px;color:var(--muted-foreground)">Nothing to poll.</span></span><span class="meta">15 / 1.6 · 13 / 1.5</span></div>
+      <div class="spec-row"><span class="meta">label · mono</span><span style="font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground)">▪ Real-time by default</span><span class="meta">11.5px · 500 · +0.08em · caps<br>eyebrows, table heads, chips</span></div>
+      <div class="spec-row"><span class="meta">code · numbers</span><span style="font:12.5px/1.75 var(--mono)">find({ ctx, config }) <b style="font:600 22px var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-left:16px">13 of 30</b></span><span class="meta">code 12.5 / 1.75 (11 under 480)<br>figures tabular-nums, always</span></div>
+    </div>
+
+    <h3 style="margin-top:48px">Color and tokens</h3>
+    <p class="muted">The 32 DB tokens stay the source of truth. New surfaces are derived from them with <code>color-mix()</code> and registered as <code>@theme</code> tokens in <code>globals.css</code>, never stored. Orange has three jobs and no others: the live signal, the “you write” label on code, and the single primary action per view. No highlighted words.</p>
+    <div class="grid-2" style="margin-top:16px">
+      <div data-theme="dark" style="padding:16px;border-radius:6px;border:1px solid var(--hairline)"><h4>Dark · DB tokens</h4><div class="swatches">
+        <div class="sw"><i style="background:var(--background)"></i><span><b>background</b>#080808</span></div><div class="sw"><i style="background:var(--card)"></i><span><b>card</b>#101010 · bands</span></div>
+        <div class="sw"><i style="background:var(--foreground)"></i><span><b>foreground</b>#eee · text</span></div><div class="sw"><i style="background:var(--muted-foreground)"></i><span><b>muted-fg</b>#9e9e9e · 7.5:1</span></div>
+        <div class="sw"><i style="background:var(--border)"></i><span><b>border</b>#222 · hairline</span></div><div class="sw"><i style="background:var(--primary)"></i><span><b>primary</b>#f87e28 · live</span></div>
+        <div class="sw"><i style="background:var(--accent)"></i><span><b>accent</b>12% · status badges</span></div><div class="sw"><i style="background:var(--chart-3)"></i><span><b>chart-3 / 4</b>shader warmth</span></div></div></div>
+      <div data-theme="light" style="padding:16px;border-radius:6px;border:1px solid var(--hairline)"><h4>Light · DB tokens</h4><div class="swatches">
+        <div class="sw"><i style="background:var(--background)"></i><span><b>background</b>#f2f2f2</span></div><div class="sw"><i style="background:var(--card)"></i><span><b>card</b>#fff · bands</span></div>
+        <div class="sw"><i style="background:var(--foreground)"></i><span><b>foreground</b>#080808 · text</span></div><div class="sw"><i style="background:var(--muted-foreground)"></i><span><b>muted-fg</b>#656565 · 5.2:1</span></div>
+        <div class="sw"><i style="background:var(--border)"></i><span><b>border</b>#cecece · hairline</span></div><div class="sw"><i style="background:var(--primary)"></i><span><b>primary</b>#b94300 · 7.1:1</span></div>
+        <div class="sw"><i style="background:var(--accent)"></i><span><b>accent</b>#ffede7 · status badges</span></div><div class="sw"><i style="background:var(--chart-3)"></i><span><b>chart-3 / 4</b>shader warmth</span></div></div></div>
+    </div>
+    <table class="t" style="margin-top:20px"><thead><tr><th>Derived token (new)</th><th>Formula</th><th>Used for</th></tr></thead><tbody>
+      <tr><td><code>--hairline-strong</code></td><td><code>color-mix(oklab, foreground 20%, background)</code></td><td>Window borders, section crosshairs, table heads</td></tr>
+      <tr><td><code>--code</code></td><td><code>color-mix(oklab, card 55%, background)</code></td><td>Code panes, install row</td></tr>
+      <tr><td><code>--live</code> · <code>--mark</code></td><td><code>primary</code> · <code>accent</code></td><td>Live dots · published badges and NEW tags</td></tr>
+      <tr><td><code>--syn-*</code></td><td>Monochrome foreground steps; strings in <code>primary</code> (light) or <code>primary 62% + foreground</code> (dark)</td><td>Syntax: one accent instead of a rainbow, AA in both modes</td></tr>
+      <tr><td>Shader uniforms</td><td><code>u_bg</code>, <code>u_fg</code>, <code>u_primary</code>, <code>u_chart3</code>, <code>u_chart4</code> read from the computed CSS variables</td><td>The hero shader; a theme edit in the admin recolours it</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:48px">Grid, spacing, breakpoints</h3>
+    <div class="gridviz" aria-hidden="true"><div class="cols"></div></div>
+    <div class="grid-3" style="margin-top:16px">
+      <div class="card card-tight"><h4>Grid</h4><p style="margin:0">1200px max content, 12 columns, 24px gutters, 32px page padding (20px under md). Two hairline <b>rails</b> run the length of the page at the content edges from lg up; section dividers meet them with crosshair marks. Splits are 5/7, not 6/6.</p></div>
+      <div class="card card-tight"><h4>Breakpoints (container)</h4><p style="margin:0">base · single column, tabs replace side-by-side panes<br>480 · 2-up chips, code 12.5px<br>768 · 2-column ledgers, 8-col<br>1024 · 12-col, splits, rails, 3-pane demo<br>1280 · max width reached</p></div>
+      <div class="card card-tight"><h4>Spacing</h4><p style="margin:0 0 10px">4px base: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128. Sections are 56 / 80 / 112px top and bottom.</p>
+        <div class="space-scale"><div><i style="width:4px;height:4px"></i>4</div><div><i style="width:8px;height:8px"></i>8</div><div><i style="width:16px;height:16px"></i>16</div><div><i style="width:24px;height:24px"></i>24</div><div><i style="width:48px;height:48px"></i>48</div><div><i style="width:64px;height:64px"></i>64</div></div></div>
+    </div>
+
+    <h3 style="margin-top:48px">Motion</h3>
+    <div class="grid-3">
+      <div class="card card-tight"><h4>1 · Motion is data</h4><p style="margin:0">Only things that represent a change in data move: a field being typed, a schema line being written, an edit crossing the wire. No entrances, no parallax, and the LCP heading never animates (drop today's per-word blur).</p></div>
+      <div class="card card-tight"><h4>2 · Settled first</h4><p style="margin:0">The server renders the finished state. Playback rewinds it with <code>clip-path</code> and <code>opacity</code> only, inside boxes whose size never changes, so CLS is zero by construction and no-JS readers see the full config.</p></div>
+      <div class="card card-tight"><h4>3 · Compositor only</h4><p style="margin:0"><code>transform</code>, <code>opacity</code> and <code>clip-path</code>. Never <code>filter</code>, width or top. Demos are client islands loaded after hydration (about 6 kB), so TBT stays out of the hero's way.</p></div>
+      <div class="card card-tight"><h4>4 · In view, one at a time</h4><p style="margin:0">Playback starts 1.2 s after a demo is 35% visible and stops off-screen. Two demos are never on screen at once by layout.</p></div>
+      <div class="card card-tight"><h4>5 · Yours to stop</h4><p style="margin:0">Every loop has a visible Pause (WCAG 2.2.2). Typing in the live demo takes over and pauses autoplay. Status lines are <code>aria-live="off"</code>; each figure has one text description.</p></div>
+      <div class="card card-tight"><h4>6 · Reduced motion</h4><p style="margin:0">With <code>prefers-reduced-motion</code>, demos stay settled with no autoplay or pulses, and Replay still works on request. Try the Motion toggle above.</p></div>
+    </div>
+    <table class="t" style="margin-top:20px"><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody>
+      <tr><td><code>--dur-1 · 2 · 3</code></td><td>120 · 200 · 320ms</td><td>hover and press · state change · reveal</td></tr>
+      <tr><td><code>--dur-sig</code></td><td>600ms</td><td>A sync signal crossing between clients</td></tr>
+      <tr><td><code>--ease-out</code> · <code>--ease-io</code></td><td><code>cubic-bezier(.2,.8,.2,1)</code> · <code>(.6,0,.2,1)</code></td><td>Everything · the travelling signal</td></tr>
+      <tr><td>Typing</td><td>24ms a character for fields, 7ms for structure, <code>steps(n)</code></td><td>Fields read like typing; braces don't slow it down</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:48px" id="shader">Background: a quiet shader</h3>
+    <p class="muted" style="max-width:820px">This replaces the ribbons. A full-bleed WebGL canvas behind the hero only, plus a faint static frame behind the founding offer. It should feel like one calm system that reaches everything, never like decoration, and it never competes with the demo. You'll build it as a React Three Fiber component with your own GLSL; this page specifies the look, colours, motion and states. The frames below are drawn by a 2D canvas stand-in that reads the same CSS variables the shader will take as uniforms, and the home hero runs concept 1 live.</p>
+
+    <div class="shader-row">
+      <div><span class="rec">1 · RECOMMENDED</span><h3 style="margin-top:6px">Reactive field</h3>
+        <p style="font-size:14px">Fine dots receding to a horizon, too many to count, so it reads as <b>scale</b>. Every 6–10 s one point warms to <code>--primary</code> and a soft wave travels out through the whole field, each dot brightening slightly as it passes. Then it settles. It is one write reaching every subscriber.</p>
+        <p class="muted" style="font-size:13.5px"><b>Motion:</b> still between waves; a 3.8 s wave with a smooth ease-out, then 6–10 s of rest. Waves only start while the hero is in view, in the pause after the config demo finishes typing.</p></div>
+      <div class="shader-frames">
+        <div class="mock" data-mock="reactive" data-theme="dark"><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>heading over the scrim</span></div><span class="lab">Dark · mid-wave</span></div>
+        <div class="mock" data-mock="reactive" data-theme="light"><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>heading over the scrim</span></div><span class="lab">Light · mid-wave</span></div>
+        <div class="mock" data-mock="reactive" data-theme="dark" data-still><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>poster = this frame</span></div><span class="lab">Reduced motion / no WebGL</span></div>
+      </div>
+    </div>
+    <div class="shader-row">
+      <div><span class="rec">2</span><h3 style="margin-top:6px">Molten field</h3>
+        <p style="font-size:14px">A slow, domain-warped gradient: a low warm glow of <code>--primary</code> and <code>--chart-3</code> moving under near-black, with fine film grain. The most “premium” and the quietest of the three (Linear and Vercel territory), but it says less about scale.</p>
+        <p class="muted" style="font-size:13.5px"><b>Motion:</b> one continuous drift with a cycle of at least 24 s. No events, no edges; the grain is static so nothing flickers.</p></div>
+      <div class="shader-frames">
+        <div class="mock" data-mock="molten" data-theme="dark"><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>heading over the scrim</span></div><span class="lab">Dark</span></div>
+        <div class="mock" data-mock="molten" data-theme="light"><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>heading over the scrim</span></div><span class="lab">Light</span></div>
+        <div class="mock css-still" data-theme="dark"><div class="over"><b>The content backend for everything Convex.</b><span>pure CSS gradient</span></div><span class="lab">Reduced motion / no WebGL</span></div>
+      </div>
+    </div>
+    <div class="shader-row">
+      <div><span class="rec">3</span><h3 style="margin-top:6px">Infinite plane</h3>
+        <p style="font-size:14px">A perspective grid of hairlines running to the horizon, with a faint warm light where they meet, gently undulating like terrain. It says “endless capacity” and is the most structural. It is also the closest to generic dev-tool art, so it needs restraint.</p>
+        <p class="muted" style="font-size:13.5px"><b>Motion:</b> the terrain swell travels toward the horizon over a cycle of at least 20 s; the grid itself never scrolls.</p></div>
+      <div class="shader-frames">
+        <div class="mock" data-mock="plane" data-theme="dark"><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>heading over the scrim</span></div><span class="lab">Dark</span></div>
+        <div class="mock" data-mock="plane" data-theme="light"><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>heading over the scrim</span></div><span class="lab">Light</span></div>
+        <div class="mock" data-mock="plane" data-theme="dark" data-still><canvas aria-hidden="true"></canvas><div class="over"><b>The content backend for everything Convex.</b><span>poster = this frame</span></div><span class="lab">Reduced motion / no WebGL</span></div>
+      </div>
+    </div>
+
+    <table class="t" style="margin-top:12px"><thead><tr><th>Rule</th><th>Spec (all three concepts)</th></tr></thead><tbody>
+      <tr><td>Colour</td><td>Uniforms <code>u_bg</code>, <code>u_fg</code>, <code>u_primary</code>, <code>u_chart3</code>, <code>u_chart4</code> are read from <code>getComputedStyle</code> on mount and on theme change, so a theme edit in the admin recolours the shader. No other hues; nothing from Convex's own palette.</td></tr>
+      <tr><td>Contrast</td><td>At most a 6–8% luminance swing. Dots and lines are <code>u_fg</code> at up to 7.5% over <code>u_bg</code>, warming toward <code>u_primary</code> only inside a wave; glows stay at or below 14% alpha.</td></tr>
+      <tr><td>Legibility</td><td>Mask out everything behind text and the demo: a horizontal fade to <code>u_bg</code> from 30% to 62% of the hero width (the copy column) and a vertical fade from 55% to 78% of the hero height (the top of the demo frame). On phones, no left fade; the field only shows above the heading, as a still.</td></tr>
+      <tr><td>Motion</td><td>Cycles of at least 20 s, smooth easing, no sharp edges and no flicker. Nothing moves directly behind the text or the demo.</td></tr>
+      <tr><td>Pauses when</td><td>the hero is off-screen (IntersectionObserver), the tab is hidden (<code>visibilitychange</code>), or the hero's config demo is typing (it fires a <code>vx-demo</code> event). A wave starts 0.8 s after the demo rests, so the two take turns. Concept 1 renders 0 fps between waves.</td></tr>
+      <tr><td>Still frame</td><td>Under <code>prefers-reduced-motion</code>, with no WebGL, under 768px, and on first paint, the hero shows one static frame: a CSS gradient (concept 2) or a poster image of the same frame (concepts 1 and 3). The canvas fades in over it after hydration, so first paint and the settled UI match (zero CLS).</td></tr>
+      <tr><td>Cost</td><td>DPR capped at 1.25 and rendered at half resolution, at no more than 30 fps while moving. A client island loaded with <code>next/dynamic({ ssr: false })</code> after idle, so it can't move LCP (the heading stays the LCP element) or TBT in <code>lighthouserc.cjs</code>.</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:48px" id="voice">Voice and copy rules</h3>
+    <div class="grid-2">
+      <div class="card card-tight"><h4>Names</h4><p style="margin:0">“Vex” in prose. “VexCMS” only in the logo, <code>&lt;title&gt;</code>/OG, legal text, package and org names (<code>@vexcms/*</code>, <code>create-vexcms</code>), the README opt-in label, and the FAQ questions that name it.</p></div>
+      <div class="card card-tight"><h4>The Local API</h4><p style="margin:0">The server functions are “the Local API” (link: <code>docs.vexcms.dev/guides/local-api/</code>), never “typed read and write functions”. Access control is enforced <em>by the Local API on every call</em>; an indexed range is the how, not the headline.</p></div>
+      <div class="card card-tight"><h4>Real code</h4><p style="margin:0">Samples show what a user writes: <code>import { find } from "./vex"</code> and <code>find({ ctx, collection: "posts" })</code>. The Local API is created once in <code>convex/vex.ts</code>. Never <code>config</code> in the call, never <code>@vexcms/core/server</code>.</p></div>
+      <div class="card card-tight"><h4>Their project, not “a CMS”</h4><p style="margin:0">Readers think of their app. Say what they build and how fast they get tools to manage it; avoid “the CMS” and “a live CMS”. Commands and identifiers are always inline code.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 03 CONCEPTS -->
+<section class="doc-sec" id="s03">
+  <header><span class="doc-num">03 / CONCEPTS</span><div>
+    <h2>Three ways to tell it</h2>
+    <p>Same tokens, same copy, same blocks. They differ in what carries the story: the running product (A), editorial structure (B) or the two clients themselves (C).</p>
+  </div></header>
+  <div class="concept"><div data-render="conceptA:desk" data-crop="1"></div><div class="concept-meta">
+    <span class="verdict">A · RECOMMENDED</span><h3>Live Wire</h3>
+    <p>Dark-first and hairline-ruled. The hero <em>is</em> the product: a config types itself, the generated schema lights up line by line, and the admin form fills in, over a quiet shader field that ripples once the typing stops.</p>
+    <ul><li>Shows both feelings the brief names, config → product and live everywhere, in the first two screens</li><li>Closest to the current identity, so the change reads as an upgrade, not a rebrand</li><li>Costs a small client island and careful CLS discipline</li></ul>
+    <p class="muted" style="font-size:13.5px">Used for every composition in 04. The crop shows the round-2 hero with the reactive field.</p></div></div>
+  <div class="concept"><div data-render="conceptB:desk" data-crop="1"></div><div class="concept-meta">
+    <span class="verdict">B</span><h3>Field Manual</h3>
+    <p>Light-first and editorial. Huge set type, numbered § sections and margin notes, with the pipeline as three static plates. It reads like documentation with taste.</p>
+    <ul><li>Distinctive, very cheap to build, and prints well</li><li>Static, so it tells you about real-time instead of showing it</li><li>Light-first fights today's dark identity</li></ul>
+    <p class="muted" style="font-size:13.5px">Worth borrowing: § numbering for long pages such as docs landing pages and the roadmap.</p></div></div>
+  <div class="concept"><div data-render="conceptC:desk" data-crop="1"></div><div class="concept-meta">
+    <span class="verdict" style="color:var(--destructive)">C · WITHDRAWN</span><h3>Two Clients</h3>
+    <p>The page is a split screen: you in the admin on the left, everyone else on the site on the right, with named presence cursors. The headline is the content being edited.</p>
+    <ul><li>The most visceral real-time story, and the most PostHog in spirit</li><li>Wears thin after the fold and collapses awkwardly on phones</li><li>To be honest it needs a sandbox document that visitors can edit</li></ul>
+    <p class="muted" style="font-size:13.5px">Parked: presence and collaborative editing aren't shipped, and may become a paid tier, so nothing on the site shows them for now.</p></div></div>
+</section>
+
+<!-- ============================================================ 04 PAGES -->
+<section class="doc-sec" id="s04">
+  <header><span class="doc-num">04 / PAGES</span><div>
+    <h2>Full-page compositions</h2>
+    <p>Each page is real markup: desktop at 1280 and phone at 390, the same blocks laid out by container queries. The demos run, the roadmap filter and founding form work, and the toolbar switches theme and motion. Copy follows the round-2 copy rules. The seat count, names, revisions, latencies and timings are sample data, and the field previews are hand-drawn stand-ins for the real inputs.</p>
+  </div></header>
+
+  <div class="page-title"><h3>Home</h3><p>Hero with shader and the config → schema → admin demo, facts · One config (Local API rows) · Under the hood (band) · FAQ (7) · CTA with install and terminal</p></div>
+  <div class="frames"><div class="frame-wrap"><div class="frame-label"><b>Desktop</b>1280</div><div data-render="home:desk"></div></div><div class="frame-wrap"><div class="frame-label"><b>Mobile</b>390</div><div data-render="home:mob"></div></div></div>
+
+  <div class="page-title"><h3>Features</h3><p>Field explorer (config + rendered field) · build tools for your clients (live table) · what's included today · codegen · access · Payload mapping · CTA</p></div>
+  <div class="frames"><div class="frame-wrap"><div class="frame-label"><b>Desktop</b>1280</div><div data-render="features:desk"></div></div><div class="frame-wrap"><div class="frame-label"><b>Mobile</b>390</div><div data-render="features:mob"></div></div></div>
+
+  <div class="page-title"><h3>Roadmap</h3><p>Compact hero with live-edit chip · stat band · next three in order, the rest under Later with a link to vote · shipped ledger</p></div>
+  <div class="frames"><div class="frame-wrap"><div class="frame-label"><b>Desktop</b>1280</div><div data-render="roadmap:desk"></div></div><div class="frame-wrap"><div class="frame-label"><b>Mobile</b>390</div><div data-render="roadmap:mob"></div></div></div>
+
+  <div class="page-title"><h3>Founding</h3><p>Signed-out state (the default for a visitor) · offer with the seeded legal lead · open FAQ with the legal answers word for word</p></div>
+  <div class="frames"><div class="frame-wrap"><div class="frame-label"><b>Desktop</b>1280</div><div data-render="founding:desk"></div></div><div class="frame-wrap"><div class="frame-label"><b>Mobile</b>390</div><div data-render="founding:mob"></div></div></div>
+
+  <div class="page-title"><h3>Founding checkout states</h3><p>Every state of the <code>founding_checkout</code> block, using its seeded strings and the round-4 sign-in copy</p></div>
+  <div class="frames"><div class="frame-wrap"><div data-render="foundingStates:desk"></div></div></div>
+
+  <div class="page-title"><h3>Services</h3><p>Any web app, internal or external, priced by complexity, with a contact button · the fixed-price marketing-site package kept below · small print</p></div>
+  <div class="frames"><div class="frame-wrap"><div class="frame-label"><b>Desktop</b>1280</div><div data-render="services:desk"></div></div><div class="frame-wrap"><div class="frame-label"><b>Mobile</b>390</div><div data-render="services:mob"></div></div></div>
+</section>
+
+<!-- ============================================================ 05 SPECS -->
+<section class="doc-sec" id="s05">
+  <header><span class="doc-num">05 / SPECS</span><div>
+    <h2>Block specs, mapped to fields</h2>
+    <p>Every block keeps one config and one renderer, and every visible string stays a field. <span class="tag new">NEW</span> marks a field or block to add. Shared rules for all blocks: leads, bodies, bullets, descriptions and FAQ answers are richtext limited to inline <code>code</code> and <code>link</code> marks; <code>tone</code> picks default or band; and the renderer reserves the space for anything async.</p>
+  </div></header>
+  <div class="indent specs">
+
+    <div class="bspec"><div><h3>Header <span class="slug">header</span></h3><dl><dt>Layout</dt><dd>60px bar. Menu: Features · Roadmap · Docs. Actions: Sign in (the session button, which always holds its slot so nothing shifts), GitHub (ghost), Get started (primary), Admin (outline, gear icon, opens <code>/admin</code> read-only for anyone). Below <code>md</code>: logo and a menu button only; the sheet holds Sign in, the links and Admin (as <code>Header/index.tsx</code> does).</dd><dt>A11y</dt><dd><code>aria-current="page"</code>; the menu button has <code>aria-expanded</code> and a label.</dd><dt>Motion</dt><dd>None.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>logoText</code> · <code>logoImage</code> · <code>logoHref</code></td><td>Chevron mark + wordmark; an image overrides both</td></tr>
+        <tr><td><code>menuItems[].label · href</code></td><td>Nav links, 13.5px muted, active on a secondary fill</td></tr>
+        <tr><td><code>actionButtons[].label · href · variant</code></td><td>Mono buttons; <code>default</code> = primary (one per bar), <code>ghost</code> hidden below 900</td></tr>
+        <tr><td>Sign in · Admin</td><td>Stay components (<code>SessionButton</code>, <code>AdminDemoButton</code>): session state and a fixed route, not copy</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Hero <span class="slug">hero</span></h3><dl><dt>Layout</dt><dd><b>full</b>: one copy column (pill, heading, lead, CTAs, install; max 640px) on the left, with the shader stage filling the right; the live CodeShowcase (config → schema → admin) is joined below. <b>compact</b>: one 820px column on the plain background.</dd><dt>CLS</dt><dd>Heading is the LCP and is static. Install row is a fixed 40px high.</dd><dt>Motion</dt><dd>Only the shader, which takes turns with the config demo below. See 02 · Shader.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>variant</code></td><td>full · compact</td></tr>
+        <tr><td><code>badgeText</code> · <code>badgeLink</code></td><td>Full: pill with live dot. Compact: mono eyebrow.</td></tr>
+        <tr><td><code>heading</code></td><td>Display type, plain (no highlighted words)</td></tr>
+        <tr><td><code>subheading</code></td><td>Lead, muted. <b>Change:</b> becomes richtext with inline <code>code</code>/<code>link</code></td></tr>
+        <tr><td><code>primaryCta*</code> · <code>secondaryCta*</code></td><td>Primary and outline buttons; empty label hides the button</td></tr>
+        <tr><td><code>installCommand</code></td><td>Install row with package-manager toggle and copy button</td></tr>
+        <tr class="isnew"><td><code>background</code></td><td>none · shader (full only). The shader concept is a code-level choice; the field only turns it on or off per page</td></tr>
+        <tr class="isnew"><td><code>statusChip</code></td><td>Compact only: optional live chip, e.g. “Live · edited in the admin panel”. <code>{updatedAt}</code> fills from the page document.</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Code showcase <span class="slug">code_showcase</span></h3><dl><dt>Layout</dt><dd><b>live</b>: three panes 1.15/1.1/0.9 from 1024 up. Under 1024: one fixed-height stage with three tabs (config · schema · admin). All panes share one grid cell, so the stage is as tall as the tallest pane and switching never moves the page. The tabs follow the animation (config while typing, then schema, then admin) until the reader picks one. <b>static</b>: two panes side by side, stacked under 1024.</dd><dt>Validity</dt><dd>The authored file compiles at every frame. It starts complete (closing braces present) with an empty <code>fields: { }</code>; each field is typed as one whole line, then saved. The generated pane and the form change only after a save, never mid-line. The generated header is the CLI's exact text. No drafts: the edit header is ⋮ · Save · Cancel · Delete.</dd><dt>CLS</dt><dd>The settled state (the whole file, the whole schema, a live form) is server-rendered. Playback rebuilds the panes inside fixed-height, internally scrolling panes, so the page never moves.</dd><dt>Motion</dt><dd>Plays once on first view; ↻ replays it. While it plays, Pause is offered. When it ends or is paused the form goes live and the button becomes “Try the form”.</dd><dt>Interactive</dt><dd>The admin pane is the real <code>@vexcms/react</code> form, built from the same field definitions and fed sample values. Page state only; no write path.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>heading</code> · <code>subheading</code></td><td>Section head. <b>Change:</b> make <code>heading</code> optional so a joined showcase can sit under the hero.</td></tr>
+        <tr><td><code>panes[].label · filename · language</code></td><td>Window header: caps label + path</td></tr>
+        <tr><td><code>panes[].authored</code></td><td>Hand-written panes get the orange label and are the ones that type</td></tr>
+        <tr><td><code>panes[].code</code></td><td>Highlighted code. In live mode, keys are matched across panes by <code>name:</code> at line start, so no extra mapping field is needed.</td></tr>
+        <tr><td><code>panes[].caption</code></td><td>The margin note (“↑ you write this”)</td></tr>
+        <tr class="isnew"><td><code>variant</code></td><td>static · live</td></tr>
+        <tr class="isnew"><td><code>joinPrevious</code></td><td>Drops the divider and top padding so it attaches to the block above</td></tr>
+        <tr class="isnew"><td><code>adminPreview</code> · <code>adminTitle</code></td><td>Third pane: the live form built from the authored pane's field definitions, titled e.g. “Posts”</td></tr>
+        <tr class="isnew"><td><code>adminSample</code></td><td>keyValue of sample values per field key (“title” → “Shipping the alpha”). This is the form's only data; the block ships no write path</td></tr>
+        <tr class="isnew"><td><code>tryLabel</code></td><td>“Try the form”: the hand-off label that replaces Pause</td></tr>
+        <tr class="isnew"><td><code>statusIdle</code> · <code>statusDone</code></td><td>Status-bar copy, e.g. “watching src/vexcms/collections”</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Stats <span class="slug">stats</span></h3><dl><dt>Layout</dt><dd><b>inline</b>: 2×2 under 768, then 4 across with hairline dividers; descriptions hidden. <b>band</b>: 3 across, big figures, on <code>card</code>.</dd><dt>CLS</dt><dd><code>tabular-nums</code>; values are strings, so nothing counts up.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>heading</code> · <code>subheading</code></td><td>Optional section head (band only)</td></tr>
+        <tr><td><code>items[].value · label · description</code></td><td>Figure, label, and a muted line (band only)</td></tr>
+        <tr class="isnew"><td><code>variant</code> · <code>joinPrevious</code></td><td>inline · band; attach to the hero</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Live demo <span class="tag new">NEW BLOCK</span> <span class="slug">live_demo</span></h3><dl><dt>Layout</dt><dd>A 5/7 split: text left, the admin list view right, drawn as the live Pages list (tabs, toolbar, Published pills, Updated At, “Showing 7 of 7 · That's everything”). On phones the table scrolls sideways [ASSUMED].</dd><dt>Use</dt><dd>“Build tools for your clients” on /features. The home page has no live demo; the config demo is its moving piece.</dd><dt>Not shown</dt><dd>Presence avatars, cursors, “who's editing” and conflict states stay off the site until collaborative editing ships (it may be a paid tier).</dd><dt>Motion</dt><dd>One row's Updated At changes every 2.6 s and the row flashes: a live subscription, with no people in it. It stops off-screen and under reduced motion.</dd><dt>Build</dt><dd>The real admin list components from <code>@vexcms/react</code>, fed sample rows from a sample-data module bundled with the block (or a read-only live query, when the collection allows anonymous reads). It has no write path: row menus, Save view and New are shown but inert.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr class="isnew"><td><code>eyebrow</code> · <code>heading</code> · <code>body</code></td><td>Text column</td></tr>
+        <tr class="isnew"><td><code>bullets[].label · text</code></td><td>Ruled list: mono term + muted definition</td></tr>
+        <tr class="isnew"><td><code>collection</code> · <code>columns[]</code></td><td>Which collection the table reads through a live query (sample posts here), and which fields become columns</td></tr>
+        <tr class="isnew"><td><code>tone</code> · <code>mediaPosition</code></td><td>band by default · right or left</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Features <span class="slug">features</span></h3><dl><dt>Layout</dt><dd><b>ledger</b>: ruled rows grouped into columns by <code>group</code> (2 or 3 columns from 768 up); title left, description and code right. On phones a ledger with several groups becomes one dropdown per group, with the first open. <b>grid</b>: today's cards, kept for other templates.</dd><dt>A11y</dt><dd>Each group is a heading and a list; no icon-only content.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>heading</code> · <code>subheading</code></td><td>Section head</td></tr>
+        <tr><td><code>features[].title · description</code></td><td>Row title (550) and muted description</td></tr>
+        <tr><td><code>features[].icon</code></td><td>Grid only; ignored by the ledger</td></tr>
+        <tr class="isnew"><td><code>eyebrow</code> · <code>variant</code></td><td>ledger · flat (one group, two columns of rows) · grid</td></tr>
+        <tr class="isnew"><td><code>features[].group</code></td><td>Column it belongs to (“Vex writes”, “Convex already does”); columns follow first appearance</td></tr>
+        <tr class="isnew"><td><code>features[].code</code></td><td>Optional proof in mono, one or two lines of real user code (e.g. <code>import { find } from "./vex"</code>)</td></tr>
+        <tr class="isnew"><td><code>features[].linkLabel · linkHref</code></td><td>“Local API docs →”</td></tr>
+        <tr class="isnew"><td><code>groupTags</code> (keyValue)</td><td>Right-aligned note in each column head (“@vexcms/*”, “convex”)</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Split <span class="slug">split</span></h3><dl><dt>Layout</dt><dd>5/7; <code>mediaPosition</code> flips it. Bullets become a ruled definition list.</dd><dt>Use</dt><dd>Access control on /features. The two home-page Splits are gone.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>eyebrow</code> · <code>heading</code> · <code>body</code></td><td>Text column</td></tr>
+        <tr><td><code>bullets[].text</code></td><td>Muted definition</td></tr>
+        <tr class="isnew"><td><code>bullets[].label</code></td><td>Mono term; replaces <code>bullets[].icon</code>, which becomes deprecated</td></tr>
+        <tr><td><code>media</code> · <code>code</code> · <code>codeFilename</code> · <code>codeLanguage</code> · <code>image</code></td><td>Window with authored label; an image keeps its aspect ratio reserved</td></tr>
+        <tr class="isnew"><td><code>tone</code></td><td>default · band</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Field explorer <span class="tag new">NEW BLOCK</span> <span class="slug">field_explorer</span></h3><dl><dt>Layout</dt><dd>5/7: chip set left, config line and preview right; stacked on phones.</dd><dt>Interactive</dt><dd>Each type renders the real <code>@vexcms/react</code> input and works fully: type, open the date picker and set a time, the colour popover, select and radios, array add/duplicate/move/remove, the media and relationship pickers, the block picker, the richtext toolbar, the JSON editor, and key/value rows. State is page-only; a Reset button and “Try it. Nothing here is saved.” sit in the stage header.</dd><dt>States</dt><dd>Focus (2px <code>--ring</code>), open (popover, dropdown, dialog), filled, and validation errors (required, email format, number min/max) using the field's own messages.</dd><dt>Layout</dt><dd>The input stage has a reserved height (380px, 420px on phones) and scrolls inside itself, so switching types never resizes it. Popovers and dialogs open in an overlay layer above the stage. On phones dialogs are full screen and popovers are bottom sheets.</dd><dt>Sample data</dt><dd>Bundled with the block: sample images for <code>upload</code>, sample documents for <code>relationship</code>, the block list for <code>blocks</code>. No write path; “Create Author” is shown disabled.</dd><dt>A11y</dt><dd>Everything is keyboard-reachable. Chips use <code>aria-pressed</code>; triggers use <code>aria-haspopup</code>/<code>aria-expanded</code>; dialogs use <code>role="dialog"</code> + <code>aria-modal</code> with focus held inside and Esc to close, returning focus to the trigger; errors are tied with <code>aria-describedby</code>. Must pass axe.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr class="isnew"><td><code>eyebrow</code> · <code>heading</code> · <code>subheading</code></td><td>Section head</td></tr>
+        <tr class="isnew"><td><code>items[].type</code> (select of the 20) · <code>config</code> · <code>sample</code></td><td>Chip, the config as written, the starting value of the live input</td></tr>
+        <tr class="isnew"><td><code>resetLabel</code> · <code>tryNote</code></td><td>“Reset” · “Try it. Nothing here is saved.”</td></tr>
+        <tr class="isnew"><td><code>defaultType</code> · <code>footnote</code></td><td>Initially selected chip · the layout-fields note</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Comparison <span class="tag new">NEW BLOCK</span> <span class="slug">comparison</span></h3><dl><dt>Layout</dt><dd>4/8 ruled rows from 768 up. On phones each row is a dropdown with the Payload term as the summary (same open-by-default <code>&lt;details&gt;</code> pattern).</dd><dt>Use</dt><dd>“Coming from Payload” on /features; reusable for other migrations.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr class="isnew"><td><code>eyebrow</code> · <code>heading</code> · <code>subheading</code></td><td>Section head</td></tr>
+        <tr class="isnew"><td><code>fromLabel</code> · <code>toLabel</code></td><td>Column heads (“In Payload”, “In VexCMS”)</td></tr>
+        <tr class="isnew"><td><code>rows[].from · to · note</code></td><td>Mono source term · bold target · muted note</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Roadmap <span class="slug">roadmap</span></h3><dl><dt>Layout</dt><dd>Filter (All · Planned · Shipped, counts derived) above a 5/7 split: “Next, in order” (timeline) and “Later” on the left, the shipped ledger on the right, 2 columns from 768 up. On phones the three groups are dropdowns: Next open, Later and Shipped closed.</dd><dt>CLS</dt><dd>Filtering is user-initiated; counts are derived on the server.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>heading</code> · <code>subheading</code></td><td>Section head</td></tr>
+        <tr><td><code>items[].feature · description · status</code></td><td>Planned → timeline node; shipped → ✓ row; in-progress, exploring and future get their own node styles</td></tr>
+        <tr class="isnew"><td><code>items[].phase</code></td><td>Node label and “After 0.1.0 · phase 3” line</td></tr>
+        <tr class="isnew"><td><code>items[].summary</code></td><td>The one-line version used in the shipped ledger</td></tr>
+        <tr class="isnew"><td><code>items[].linkLabel · linkHref</code></td><td>Replaces URLs pasted into descriptions today (adoption guide, vote #97)</td></tr>
+        <tr class="isnew"><td><code>showFilter</code> · <code>plannedHeading</code> · <code>shippedHeading</code></td><td>Filter toggle · column heads</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>FAQ <span class="slug">faq</span></h3><dl><dt>Layout</dt><dd>One design at every width: each question is an accordion, all closed, in one column. From 1024 up the section head sits left (4/8). Readers open only the answers they want.</dd><dt>How</dt><dd>Each item is a closed <code>&lt;details&gt;</code>, so no script runs and the first paint is final. Opening one pushes the content below down, as the reader asked; nothing moves on its own. Answers are always in the HTML, so search engines and find-in-page (which opens the item) reach them.</dd><dt>A11y</dt><dd><code>&lt;summary&gt;</code> wraps an <code>h3</code>, with a 48px tap target and a visible focus ring.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>heading</code> · <code>subheading</code></td><td>Section head</td></tr>
+        <tr><td><code>supportLink</code></td><td>Mono link under the heading</td></tr>
+        <tr><td><code>items[].question · answer</code></td><td>Question in 550 weight; rich-text answer, muted</td></tr>
+        <tr class="isnew"><td><code>columns</code> · <code>supportLabel</code></td><td>1 or 2 on desktop; link text, hard-coded today. (No layout field: open on desktop and dropdowns on phones is built in.)</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>CTA <span class="slug">cta</span></h3><dl><dt>Layout</dt><dd>5/7 with a terminal when <code>steps</code> is set; left-aligned single column without. Band tone. Used on Home, Features and Roadmap.</dd><dt>Install</dt><dd>The live site's dropdown (npm · pnpm · yarn · bun · deno). Every command sits in one grid cell, so the row never resizes. The choice is shared with the hero and the terminal's first command, and restored from <code>localStorage</code> after hydration: only text changes, so there is no layout shift and the home page stays prerendered.</dd><dt>Replaces</dt><dd>How It Works on the home page.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>heading</code> · <code>subheading</code></td><td>Section head</td></tr>
+        <tr><td><code>actions[].label · href</code></td><td>Buttons: “Explore the admin” → <code>/admin</code>, GitHub. “Why Convex →” is a link at the end of the lead (richtext), so it never wraps onto its own row.</td></tr>
+        <tr class="isnew"><td><code>actions[].variant</code></td><td>primary · outline · ghost</td></tr>
+        <tr class="isnew"><td><code>steps[].command · output · note</code></td><td>Numbered terminal lines: <code>$ command</code>, ✓ output, # note</td></tr>
+        <tr class="isnew"><td><code>terminalLabel</code> · <code>terminalNote</code></td><td>“~/my-app” · “empty folder → your app”</td></tr>
+        <tr class="isnew"><td><code>installCommand</code></td><td>Same field and switcher as the hero; blank hides the row</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Founding checkout <span class="slug">founding_checkout</span></h3><dl><dt>Layout</dt><dd>5/7: offer card (price, seat meter, the seeded legal lead, then the state's content) left, FAQ right; stacked on phones with the offer first. Buying needs an account: signed out, the only action is “Sign in to buy”.</dd><dt>States</dt><dd>Signed out · signed in (GitHub username filled, “From your GitHub sign-in”) · confirming · thank you · post-purchase opt-in · member active · sold out · checkout unavailable · error · over cap. All are drawn in 04.</dd><dt>Legal</dt><dd>The subheading and every LAWYER REVIEW answer are rendered word for word; never paraphrase them in the design.</dd><dt>CLS</dt><dd>Display name is always rendered and disabled until the README opt-in is ticked; it never appears from nothing. The seat meter reserves 30 cells.</dd><dt>Live</dt><dd>The seat count is a live query, so a seat taken elsewhere shows here.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>heading</code> · <code>subheading</code> · <code>items[]</code></td><td>FAQ column</td></tr>
+        <tr><td><code>buttonLabel</code> · <code>note</code></td><td>Full-width primary button · Paddle note</td></tr>
+        <tr><td><code>githubUsername*</code> · <code>displayNameLabel</code> · <code>consentLabel</code></td><td>Form fields, hint and error text</td></tr>
+        <tr><td><code>soldOutLabel</code> · <code>unavailableLabel</code> · <code>errorLabel</code> · <code>success*</code> · <code>optIn*</code> · <code>pendingLabel</code> · <code>listedBody</code> · <code>savedBody</code> · <code>githubSavedLabel</code> · <code>overCapBody</code></td><td>State copy, swapped inside the same card so its height stays put</td></tr>
+        <tr class="isnew"><td><code>signedOutLabel</code> · <code>signedOutNote</code> · <code>githubPrefilledHint</code></td><td>“Sign in to buy” · the account note · “From your GitHub sign-in”</td></tr>
+        <tr class="isnew"><td><code>seatsLabel</code></td><td>“{taken} of {total} founding seats taken”; the numbers come from the product record</td></tr>
+        <tr class="isnew"><td><code>priceNote</code></td><td>“one time”. The price itself comes from <code>products.price</code></td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Offer <span class="tag new">NEW BLOCK</span> <span class="slug">offer</span></h3><dl><dt>Layout</dt><dd>Three ruled columns from 1024 up (price, scope, process), then an “also” list in two columns.</dd><dt>Use</dt><dd>/services. Replaces the five-accordion layout so the price is on the page.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr class="isnew"><td><code>eyebrow</code> · <code>heading</code></td><td>Section head</td></tr>
+        <tr class="isnew"><td><code>name</code> · <code>price</code> · <code>priceNote</code> · <code>scopeNote</code></td><td>“Marketing site”, “$6,500”, “fixed”, the hours and rate line</td></tr>
+        <tr class="isnew"><td><code>ctaLabel</code> · <code>ctaHref</code></td><td>Primary button</td></tr>
+        <tr class="isnew"><td><code>includes[]</code> · <code>steps[]</code> · <code>stepsNote</code></td><td>Arrow list · numbered process · invoicing note</td></tr>
+        <tr class="isnew"><td><code>also[].label · tag</code></td><td>“Internal tools · quoted”</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>Footer <span class="slug">footer</span></h3><dl><dt>Layout</dt><dd>Brand column + four link groups from 768 up; on phones each group is a dropdown. Real links only; GitHub and Sponsor are icons from <code>socialLinks</code>.</dd></dl></div>
+      <table class="t"><thead><tr><th>Field</th><th>Renders as</th></tr></thead><tbody>
+        <tr><td><code>logoText</code> · <code>logoImage</code> · <code>copyright</code></td><td>Brand column · bottom line</td></tr>
+        <tr><td><code>socialLinks[].platform · href · icon</code></td><td>Icon buttons, <code>aria-label</code> from <code>platform</code></td></tr>
+        <tr><td><code>links[].label · href</code></td><td>Today's flat list; kept as the fallback</td></tr>
+        <tr class="isnew"><td><code>groups[].title · links[]</code></td><td>Product · Community · Project · Legal columns, built from the same links</td></tr>
+        <tr class="isnew"><td><code>tagline</code></td><td>Line under the logo</td></tr>
+      </tbody></table></div>
+
+    <div class="bspec"><div><h3>How it works <span class="tag cut">RETIRE</span> <span class="slug">how_it_works</span></h3><dl><dt>Plan</dt><dd>Move its four steps into <code>cta.steps</code> with a seed migration. Keep the block registered for one release and hidden from the block picker, then remove it.</dd></dl></div>
+      <table class="t"><tbody><tr><td><code>steps[].title · description</code></td><td>→ <code>cta.steps[].note</code> and <code>output</code>; the commands are written in fresh</td></tr><tr><td><code>steps[].icon</code></td><td>Dropped</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============================================================ 06 FIELDS -->
+<section class="doc-sec" id="s06">
+  <header><span class="doc-num">06 / FIELDS</span><div>
+    <h2>New blocks and fields, as a checklist</h2>
+    <p>Four new blocks, one retired. Every other change adds fields with defaults that reproduce today's rendering, so existing pages keep working before they are re-seeded.</p>
+  </div></header>
+  <div class="indent">
+    <h3>Shared section fields</h3>
+    <p class="muted">A <code>sectionFields()</code> helper spread into every section block's <code>fields</code>, so the options behave the same everywhere.</p>
+    <table class="t"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Why</th></tr></thead><tbody>
+      <tr><td><code>tone</code></td><td><code>select</code> default · band</td><td>default</td><td>Tonal rhythm without hard-coding backgrounds. Both use the page's own theme.</td></tr>
+      <tr><td><code>joinPrevious</code></td><td><code>checkbox</code></td><td>false</td><td>Lets the showcase and stats attach to the hero as one fold</td></tr>
+      <tr><td><code>anchorId</code></td><td><code>text</code></td><td>—</td><td>Deep links (#faq) and the header's in-page links</td></tr>
+      <tr><td>Inline marks</td><td><code>richtext</code> with only <code>code</code> and <code>link</code> marks, no block nodes</td><td>—</td><td>Every lead, body, bullet, description and FAQ answer, so commands and identifiers render as inline code</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">New blocks</h3>
+    <table class="t"><thead><tr><th>Block</th><th>Slug</th><th>Used on</th><th>Replaces</th></tr></thead><tbody>
+      <tr><td>Live demo</td><td><code>live_demo</code></td><td>Features (table)</td><td>The page.tsx code Split on Features</td></tr>
+      <tr><td>Field explorer</td><td><code>field_explorer</code></td><td>Features</td><td>The “Twenty field types” card</td></tr>
+      <tr><td>Comparison</td><td><code>comparison</code></td><td>Features</td><td>Split “Coming from Payload” on Home</td></tr>
+      <tr><td>Offer</td><td><code>offer</code></td><td>Services</td><td>Four of the five Services accordions</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">Field changes on existing blocks</h3>
+    <table class="t"><thead><tr><th>Block</th><th>Add</th><th>Change</th></tr></thead><tbody>
+      <tr><td>Header</td><td>—</td><td>The Admin button stays the <code>AdminDemoButton</code> component</td></tr>
+      <tr><td>Hero</td><td><code>background</code>, <code>statusChip</code></td><td><code>subheading</code> → inline richtext</td></tr>
+      <tr><td>Code showcase</td><td><code>variant</code>, <code>adminPreview</code>, <code>adminTitle</code>, <code>adminSample</code>, <code>statusIdle</code>, <code>statusDone</code></td><td><code>heading</code> becomes optional</td></tr>
+      <tr><td>Stats</td><td><code>variant</code></td><td>—</td></tr>
+      <tr><td>Features</td><td><code>eyebrow</code>, <code>variant</code>, <code>features[].group</code>, <code>features[].code</code>, <code>features[].linkLabel</code>, <code>features[].linkHref</code>, <code>groupTags</code></td><td><code>features[].icon</code> used by grid only</td></tr>
+      <tr><td>Split</td><td><code>bullets[].label</code></td><td><code>bullets[].icon</code> deprecated</td></tr>
+      <tr><td>Roadmap</td><td><code>items[].phase</code>, <code>items[].summary</code>, <code>items[].linkLabel</code>, <code>items[].linkHref</code>, <code>showFilter</code>, <code>plannedHeading</code>, <code>shippedHeading</code></td><td>Move URLs out of descriptions in the seed</td></tr>
+      <tr><td>FAQ</td><td><code>layout</code>, <code>columns</code>, <code>supportLabel</code></td><td>Accordion answers always in the HTML</td></tr>
+      <tr><td>CTA</td><td><code>actions[].variant</code>, <code>steps[]</code>, <code>terminalLabel</code>, <code>terminalNote</code>, <code>installCommand</code></td><td><code>subheading</code> → inline richtext</td></tr>
+      <tr><td>Founding checkout</td><td><code>signedOutLabel</code>, <code>signedOutNote</code>, <code>githubPrefilledHint</code>, <code>seatsLabel</code>, <code>priceNote</code></td><td>Display name always rendered, disabled until opt-in</td></tr>
+      <tr><td>Footer</td><td><code>groups[]</code>, <code>tagline</code></td><td>Flat <code>links</code> kept as a fallback, then removed</td></tr>
+      <tr><td>How it works</td><td>—</td><td>Retired into <code>cta.steps</code></td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">Seed copy changes</h3>
+    <p class="muted">Strings to change in <code>convex/seed.ts</code> so the live content matches the rules.</p>
+    <table class="t"><thead><tr><th>Where</th><th>Now</th><th>Becomes</th></tr></thead><tbody>
+      <tr><td>Stats · “0 API layers”</td><td>no REST or GraphQL tier in between</td><td>no REST or GraphQL <b>layer</b> in between</td></tr>
+      <tr><td>Hero lead</td><td>…ships typed read and write functions…</td><td>The approved round-2 hero lead (Local API, “You and your clients get a real-time admin panel”)</td></tr>
+      <tr><td>Features block (home)</td><td>One config. The whole backend.</td><td>One config. Your entire backend. + the approved lead with <code>vex.config.ts</code> as inline code</td></tr>
+      <tr><td>Split “Built on Convex”</td><td>…That is the trade…</td><td>The approved Under the hood lead; heading “Build what you want. Convex carries the load.”</td></tr>
+      <tr><td>FAQ (home)</td><td>9 questions</td><td>The 7 approved answers; “Is it production ready?” is rewritten at 0.1.0</td></tr>
+      <tr><td>CTA</td><td>Get started · View on GitHub · Why Convex</td><td>Explore the admin · View on GitHub · Why Convex, with the “or explore the admin” line</td></tr>
+      <tr><td>Roadmap · descriptions</td><td>URLs pasted inline; “VexCMS” in prose</td><td><code>linkLabel</code>/<code>linkHref</code>; “Vex”</td></tr>
+      <tr><td>Roadmap · hero</td><td>What's shipped, what's next, and what's not planned.</td><td>What's shipped, and what's coming</td></tr>
+      <tr><td>Roadmap · planned</td><td>8 items in one ordered list</td><td>Phases 1–3 under “Next, in order”; the rest under “Later” with the GitHub Discussions vote link</td></tr>
+      <tr><td>Features</td><td>Hero heading · “Admin panel” · “What you get, concretely.”</td><td>“Everything you get from one config.” · “Build tools for your clients” · “What's included today”</td></tr>
+      <tr><td>Services · hero</td><td>A marketing site on VexCMS…</td><td>Any web app on Convex and Vex, priced by complexity, with a contact button; the fixed-price marketing-site package stays below</td></tr>
+      <tr><td>Everywhere</td><td>“VexCMS” in prose</td><td>“Vex”, except the listed exceptions</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:40px">Shipping checks</h3>
+    <div class="grid-3">
+      <div class="card card-tight"><h4>Lighthouse</h4><p style="margin:0">Text LCP with no animation keeps <code>/</code> clear of the 0.9 performance gate; the config demo is server-rendered text. The shader and demos hydrate as islands after idle. CLS budget 0.1: the target is 0.</p></div>
+      <div class="card card-tight"><h4>axe · 1.0</h4><p style="margin:0">Real buttons and inputs in every demo, a pause control on each loop, one text description per figure, contrast checked on every token pair in both modes, and focus rings on <code>--ring</code>.</p></div>
+      <div class="card card-tight"><h4>Theme</h4><p style="margin:0">No literal colours in renderers: DB tokens or derived tokens only. Reading the shader uniforms and syntax colours from tokens means a theme edit in the admin restyles them live.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="redesign.js"></script>
+<script>
+  // grid visual: 12 columns + rails
+  (function () {
+    var g = document.querySelector(".gridviz .cols"); if (!g) return;
+    g.innerHTML = Array.from({ length: 12 }, function () { return "<i></i>"; }).join("");
+    var v = g.parentElement;
+    v.insertAdjacentHTML("beforeend", '<span class="rail" style="left:32px"></span><span class="rail" style="right:32px"></span><span class="lab" style="left:40px;top:8px">rail · 1200 max</span><span class="lab" style="right:40px;bottom:8px">12 col · 24 gutter</span>');
+  })();
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ they coordinate. It's the only file every session writes to. Binding together wi
 | PAY     | `.agent/docs/specs/2026-12-01-paddle-founding-checkout/` | PAY-*         |
 | NOTIFY  | `.agent/docs/specs/2026-12-09-launch-notifications/`    | NOTIFY-*              |
 | SIGNIN | `.agent/docs/specs/2026-12-10-founding-sign-in/`        | SIGNIN-*              |
+| REDESIGN | `.agent/docs/specs/2026-12-15-www-redesign/`          | REDESIGN-*            |
 
 ## Rules
 
@@ -416,6 +417,38 @@ creation + Convex env (§ Human queue SIGNIN-H1) are the only human-only steps.
 | SIGNIN-10| Live verification on :3030                                | SIGNIN-7, SIGNIN-8; GitHub rows wait on SIGNIN-H1 | waiting | found+fixed a stuck dev deployment (schema/data deadlock since before Step 6 — see `manual-checklist.md` Known gaps): `reliable-greyhound-610` now has current functions+schema, `seed:reinit` confirmed live (exported `page:founding`/`policy:privacy`/`policy:terms`). Checks run: #1 signed-out gate + sign-in dialog (password and GitHub both offered). Checks 2–9 and the rest of #1/#10 (GitHub, sandbox purchase, member panel, payment-link claim, `/account` delete, layout/axe) not run — budget-stopped; resume directly on `:3030` |
 | SIGNIN-11| Manual checklist                                          | SIGNIN-10      | done   | `manual-checklist.md` written from the code as built; ✅ for what Convex/component tests + the completed live checks cover, ☐ for the Step 10 rows not yet run live, with the dev-deployment fix recorded |
 
+### REDESIGN — vexcms.dev redesign ("Live Wire")
+
+Agent-implemented (developer, 2026-12-15). Spec `2026-12-15-www-redesign/`. Rebuilds `apps/www`'s
+pages from the design in the spec's `design/` folder, adds the hero shader (R3F) and three
+interactive demos, and two small `@vexcms/react` additions (app-form upload/relationship/commitTs
+leaves, exported `ListViewLayout`). Lands **before the REVIEW sign-off SHA** (developer): it changes
+what REVIEW's vexcms.dev entries 1–32 of 180 read, so those entries are re-read after it deploys
+(REDESIGN-R). Templates are not touched (backlog). Lighthouse needs a production build, so it runs
+on a Vercel Preview the developer pushes (§ Human queue REDESIGN-16).
+
+| Row         | Step                                                    | Waits for                                  | Status      | Notes |
+| ----------- | ------------------------------------------------------- | ------------------------------------------ | ----------- | ----- |
+| REDESIGN-0  | Interview + spec                                        | —                                          | done        | two interview rounds + a throwaway form spike (`spike-findings.md`); design copied to the spec's `design/`, 44 design screenshots in `screenshots/design/` |
+| REDESIGN-1  | Board, locks, records                                   | REDESIGN-0                                 | in-progress | board rows added with the spec; backlog entries land in Step 1 (backlog lock) |
+| REDESIGN-2  | Public copy first (`public-copy.md` roadmap + footer)    | REDESIGN-1; `public-copy.md` lock          | todo        | VW-001 |
+| REDESIGN-3  | Tooling: GLSL, three, R3F                               | REDESIGN-1; package.json + `next.config.ts` + `vitest.config.ts` locks | todo | |
+| REDESIGN-4  | Package: upload/relationship/commitTs app-form leaves    | REDESIGN-1                                 | todo        | patch changeset; admin fields render the new leaves |
+| REDESIGN-5  | Package: export `ListViewLayout` + `tabsSlot`            | REDESIGN-1                                 | todo        | patch changeset |
+| REDESIGN-6  | Foundations: tokens, code surface, section fields, inline richtext, install row | REDESIGN-1           | todo        | |
+| REDESIGN-7  | Chrome: Header and Footer                               | REDESIGN-2, REDESIGN-6; `seed.ts` lock     | todo        | |
+| REDESIGN-8  | Hero, Stats, CTA, FAQ                                   | REDESIGN-6; `seed.ts` lock                 | todo        | |
+| REDESIGN-9  | Features, Split, Roadmap; retire how_it_works           | REDESIGN-2, REDESIGN-6; `seed.ts` lock     | todo        | |
+| REDESIGN-10 | Comparison, Offer; founding offer card                  | REDESIGN-8; SIGNIN-10 (its live checks read the current `/founding` block); `seed.ts` lock | todo | every LAWYER REVIEW string byte-identical |
+| REDESIGN-11 | Hero config demo                                        | REDESIGN-4, REDESIGN-8; `seed.ts` lock     | todo        | |
+| REDESIGN-12 | Field explorer                                          | REDESIGN-4, REDESIGN-11; `seed.ts` lock    | todo        | |
+| REDESIGN-13 | Live list demo                                          | REDESIGN-5, REDESIGN-6; `seed.ts` lock     | todo        | |
+| REDESIGN-14 | Hero shader (reactive field)                            | REDESIGN-3, REDESIGN-8, REDESIGN-11        | todo        | |
+| REDESIGN-15 | Page composition and copy sweep                         | REDESIGN-7…14; `seed.ts` lock              | todo        | dev `seed:reinit` |
+| REDESIGN-16 | Live in-browser verification                            | REDESIGN-15; Lighthouse rows: human (Preview) | todo     | ardia side by side vs `design/redesign.html` on :3030 |
+| REDESIGN-17 | Manual checklist                                        | REDESIGN-16                                | todo        | |
+| REDESIGN-R  | REVIEW re-check: vexcms.dev entries 1–32 of 180 re-read against the redesigned site | REDESIGN-17; human: deploy + `seed:reinit --prod` | todo | REVIEW owns the entries; this row only hands them back. REVIEW-8 (consistency matrix) should not close before it |
+
 
 ## Human queue
 
@@ -488,6 +521,9 @@ Append-only. Format: `- [ ] <session>-<step>: <what to do> → unblocks <rows>`.
 - [ ] REVIEW cleanup (at the Paddle live switch, `go-live.md` § 2–5): in the Convex dashboard for prod, clear `foundingMembers`, `foundingListings` and `paddleEvents`. Every row there is a sandbox test (rows don't record the environment). Also delete the review's telemetry projects (`deleteTelemetryProject`) and plus-address users, and restore `FOUNDING_SEAT_CAP` → the Founding members list is empty at launch
 - [ ] SIGNIN-H1 (2026-12-12): create two GitHub OAuth apps (Homepage + callback: `http://localhost:3030` / `http://localhost:3030/api/auth/callback/github`; `https://vexcms.dev` / `https://vexcms.dev/api/auth/callback/github`; leave "Enable Device Flow" off, keep "Expire user access tokens" on); set `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET` on dev (`reliable-greyhound-610`, team `vexcms`/`vexcms-dev` — the developer moved www dev off `strong-anteater-637` mid-session) and prod (`--prod`) Convex → unblocks SIGNIN-10's GitHub rows
 - [x] SIGNIN-H2 (2026-12-12): resolved itself — the developer moved www dev to a new Convex deployment (`reliable-greyhound-610`, team `vexcms`/project `vexcms-dev`) and updated `apps/www/.env.local`; `strong-anteater-637`'s broken CLI access is moot. `vex dev --once` against the new deployment pushed cleanly (Step 5). Separately: the Paddle sandbox webhook destination still targets `strong-anteater-637`'s old `.convex.site` URL and needs `scripts/paddle.mjs destination --env sandbox --url https://reliable-greyhound-610.convex.site/paddle/webhook` before any Step 10 sandbox purchase reaches the new deployment's webhook
+- [ ] REDESIGN-16 (2026-12-15): once REDESIGN-15 is done, push the branch so Vercel builds a www **Preview** and give REDESIGN its URL (Deployment Protection bypass is already in your shell/`.env.local` from QP-8). REDESIGN runs `lighthouserc.cjs` against it with `QUALITY_BASE_URL` → closes REDESIGN-16's Lighthouse rows
+- [ ] REDESIGN-deploy (2026-12-15, **before the merge that deploys the redesign**): block fields change type (text → richtext) and `how_it_works` leaves the union, so prod `pages` must be emptied first or the Convex push fails: `printf '' > /tmp/empty.jsonl && pnpm --filter www exec convex import --prod --table pages --replace -y /tmp/empty.jsonl`, then deploy, then `pnpm --filter www exec convex run seed:reinit --prod` (public pages 404 between the wipe and the reinit; same as LEGAL's `final-sprint` § 7) → unblocks REDESIGN-R
+- [ ] REDESIGN-R (2026-12-15): after the redesign merges and deploys (Vercel production + `pnpm --filter www exec convex run seed:reinit --prod`), re-read `2026-12-10-pre-launch-review/review-checklist.md` entries 1–32 (vexcms.dev pages, header and footer) against the new site; feedback goes through REVIEW's normal batches → closes REDESIGN-R, unblocks REVIEW-8
 
 ## Log
 
@@ -613,3 +649,4 @@ deviation.
 - 2026-12-12 SIGNIN: fixed the `convex/founding/listing.ts` `saveMemberDetails` call missing `userId` (Main's report, broke the developer's `vex dev` push) — `foundingCheckoutData`'s `userId` became required in Step 2 before Step 5 rewrote every caller; now `userId: null` there. Picked up the developer's Convex dev move to `reliable-greyhound-610` (team `vexcms`/project `vexcms-dev`); Step 1's dev-data wipe re-ran there (table was already empty) and `vex dev --once` pushes clean against it. Steps 1–5 done.
 - 2026-12-12 SIGNIN: stopping (budget). Steps 1–6 done (board/env/dev-data wipe, `@vexcms/paddle` collections, www wiring + generated schema, GitHub auth + own-record read + deletion + purge guard, founding server linking/claim/session membership, the `/founding` block's auth-aware states). `pnpm --filter www typecheck` clean; `pnpm --filter www test` 338/338; `@vexcms/paddle` 43/43. Remaining: SIGNIN-7 (`/account` page + header link), SIGNIN-8 (legal/founding copy + `seed:reinit`), SIGNIN-9 (records: cross-spec decisions, backlog, `go-live.md`, final-sprint, tech-stack), SIGNIN-10 (live :3030 verification), SIGNIN-11 (`manual-checklist.md`). § Human queue SIGNIN-H1 (GitHub OAuth apps + env) still open; SIGNIN-H2 closed (dev moved to `reliable-greyhound-610`, flagged there that the Paddle sandbox webhook destination needs re-pointing before Step 10). Resume at SIGNIN-7 directly (no blocker). No locks held.
 - 2026-12-12 SIGNIN: stopping (budget). Steps 7–9 done (`/account` page + header link, legal/founding copy, records); Step 10 partial (one live check run, the rest not started); Step 11 done (`manual-checklist.md` from the code as built). Found+fixed a stuck dev deployment: `reliable-greyhound-610` hadn't redeployed Convex functions/schema since before Step 6 (a `required: true` schema push vs. stale data deadlock), so no prior seed:reinit (Steps 6, 8) had actually reached it — fixed by a temporary `required: false` round trip on the seven new `FoundingCheckout` label fields, confirmed live via `convex export`. Full `pnpm --filter www typecheck test lint` (343/343, 0 lint errors), `pnpm --filter @vexcms/paddle build test typecheck`, `pnpm check:vercel` all green. Remaining: SIGNIN-10's checks 2–9 and the GitHub/sandbox-purchase rows of #1/#10 (resume directly on `:3030`, no lock held).
+- 2026-12-15 REDESIGN: registered (spec `2026-12-15-www-redesign/`). Board section, rows REDESIGN-0…17 + REDESIGN-R, § Human queue REDESIGN-16 and REDESIGN-R added. Lands before the REVIEW sign-off SHA; REVIEW's vexcms.dev entries 1–32 of 180 need a re-read after it deploys (REDESIGN-R). REVIEW batch 1 is committed (62c1321c); the redesign builds on it.
