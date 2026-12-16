@@ -33,6 +33,28 @@ export const availability = query({
   },
 })
 
+/**
+ * The founding offer card's live numbers: whether the offer is open, how
+ * many seats are taken and the cap. Mirrors `availability`'s status but
+ * never returns the Paddle price ID, which the card never needs.
+ */
+export const offerStatus = query({
+  args: {},
+  returns: v.object({
+    seatCap: v.union(v.number(), v.null()),
+    seatsTaken: v.number(),
+    status: v.union(v.literal("open"), v.literal("soldOut"), v.literal("unavailable")),
+  }),
+  handler: async (ctx) => {
+    const env = readFoundingEnv()
+    const seatsTaken = await countSeatsTaken({ ctx })
+    if (!env.priceId || !env.productId || env.seatCap === null) {
+      return { seatCap: null, seatsTaken, status: "unavailable" as const }
+    }
+    return { seatCap: env.seatCap, seatsTaken, status: seatsTaken >= env.seatCap ? ("soldOut" as const) : ("open" as const) }
+  },
+})
+
 /** Open, unconsumed `foundingClaims` rows one user may hold at once. */
 export const FOUNDING_CLAIMS_PER_USER_MAX = 5
 

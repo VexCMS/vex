@@ -1,10 +1,11 @@
 "use client";
 
-import { buttonVariants, cn } from "@vexcms/react";
+import { buttonVariants } from "@vexcms/react";
 import Image from "next/image";
 import Link from "next/link";
 
 import { Container } from "~/components/Container";
+import { cn } from "~/lib/utils";
 
 const TOUR_SHOTS = [
   {

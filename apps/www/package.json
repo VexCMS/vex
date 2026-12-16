@@ -27,6 +27,7 @@
     "@convex-dev/rate-limiter": "catalog:",
     "@convex-dev/react-query": "catalog:",
     "@daveyplate/better-auth-ui": "catalog:",
+    "@react-three/fiber": "catalog:",
     "@t3-oss/env-nextjs": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
@@ -53,6 +54,7 @@
     "shiki": "catalog:",
     "sonner": "catalog:",
     "tailwind-merge": "catalog:",
+    "three": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -68,6 +70,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
     "@vexcms/cli": "workspace:*",
     "@vexcms/telemetry": "workspace:*",
     "@vexcms/test-utils": "workspace:*",

@@ -15,17 +15,23 @@ VexCMS is Apache-2.0 licensed.
 
 ## Roadmap — after 0.1.0
 
-Intro: Everything below is free and lands in the Apache-2.0 core. It ships in this order.
+Intro: Everything below is free and lands in the Apache-2.0 core. Phases 1–3 ship in order after 0.1.0. Phase 4 is brownfield adoption. Your votes order everything after that, and anything past phase 4 is an intention, not a promise.
 
-1. **`vex init`** — One command adds VexCMS to an existing Next.js + Convex app. It never changes your existing Convex tables.
+Next, in order:
+
+1. **`vex init`** — One command adds Vex to an existing Next.js + Convex app. It never changes your existing Convex tables.
 2. **Plugin launch** — The extension points 0.1.0 ships become a supported plugin API for collections, fields, hooks, access rules and admin views. It launches with a plugin marketplace and a free agent plugin.
 3. **Form builder, SEO fields and localization** — Forms for site visitors with generated validation and stored submissions; meta title, description, Open Graph image, canonical URL and redirects; per-field locale values with locale-aware drafts.
-4. **Brownfield adoption** — Add VexCMS to an existing Convex app table by table, without migrating the data it already holds. Until then, [adopt a table by hand](https://docs.vexcms.dev/guides/adopt-existing-tables/).
-5. **Voted features** — Ordered by votes in the [roadmap vote](https://github.com/VexCMS/vex/discussions/97) on GitHub Discussions.
-   - **Scheduled publishing** — Publish and unpublish at a set time, on Convex's scheduler.
-   - **TanStack Start adapter** — The admin panel and the caching helpers on a second framework.
-   - **Outbound webhooks** — Notify other services when content changes.
-   - **API keys and team management** — Invite people, assign roles, and issue scoped keys for reading content from outside.
+
+Later, in no particular order:
+
+- **Brownfield adoption** (phase 4) — Add Vex to an existing Convex app table by table, without migrating the data it already holds. Until then, [adopt a table by hand](https://docs.vexcms.dev/guides/adopt-existing-tables/).
+- **Scheduled publishing** — Publish and unpublish at a set time, on Convex's scheduler.
+- **TanStack Start adapter** — The admin panel and the caching helpers on a second framework.
+- **Outbound webhooks** — Notify other services when content changes.
+- **API keys and team management** — Invite people, assign roles, and issue scoped keys for reading content from outside.
+
+Vote on what ships first, or suggest something new, in [GitHub Discussions](https://github.com/VexCMS/vex/discussions/97).
 
 Not planned: `imageUrl` field — use `upload` with the media library, or a `url` field.
 
@@ -82,29 +88,33 @@ Goal (monthly amount, set at step 8): When this goal is met, VexCMS gets <N> fun
 
 The canonical order of the www footer (`footers` doc `Main Footer`, block `main-footer`). Every seed edit inserts its entry at this position. Labels and hrefs are verbatim.
 
+`tagline`: The content backend for everything Convex.
+
+Groups, in order: Product · Community · Project · Legal. On the site the four groups render as columns; the flat `links` order above stays the canonical order inside each group.
+
 `links`:
 
-| # | label | href | Inserted by |
-|---|---|---|---|
-| 1 | Features | `/features` | existing |
-| 2 | Roadmap | `/roadmap` | existing |
-| 3 | Docs | `https://docs.vexcms.dev` | existing |
-| 4 | Quickstart | `https://docs.vexcms.dev/guides/quickstart/` | existing |
-| 5 | Admin | `/admin` | existing (relabelled by the developer, 2026-11-29) |
-| 6 | Discussions | `https://github.com/VexCMS/vex/discussions` | public-presence step 10 |
-| 7 | Newsletter | `https://buttondown.com/vexcms` | public-presence step 10 (relabelled by the developer, 2026-11-29) |
-| 8 | Sponsor | `https://github.com/sponsors/ianyimi` | public-presence step 10 |
-| 9 | Buy Me a Coffee | `https://buymeacoffee.com/zaye` | public-presence step 10 |
-| 10 | Brand | `/brand` | public-presence step 13 |
-| 11 | npm | `https://www.npmjs.com/package/@vexcms/core` | existing |
-| 12 | Licence | `https://github.com/VexCMS/vex/blob/master/LICENSE` | existing |
-| 13 | Terms | `/terms` | legal-pages step 5 |
-| 14 | Refunds | `/refunds` | legal-pages step 5 |
-| 15 | Privacy | `/privacy` | launch-infrastructure step 13 |
-| 16 | Accessibility | `/accessibility` | quality-pass step 11 |
-| 17 | Founding | `/founding` | legal-pages step 5 |
-| 18 | Services | `/services` | legal-pages step 5 |
-| 19 | Convex | `https://convex.dev` | existing |
+| # | label | href | Inserted by | group |
+|---|---|---|---|---|
+| 1 | Features | `/features` | existing | Product |
+| 2 | Roadmap | `/roadmap` | existing | Product |
+| 3 | Docs | `https://docs.vexcms.dev` | existing | Product |
+| 4 | Quickstart | `https://docs.vexcms.dev/guides/quickstart/` | existing | Product |
+| 5 | Admin | `/admin` | existing (relabelled by the developer, 2026-11-29) | Product |
+| 6 | Discussions | `https://github.com/VexCMS/vex/discussions` | public-presence step 10 | Community |
+| 7 | Newsletter | `https://buttondown.com/vexcms` | public-presence step 10 (relabelled by the developer, 2026-11-29) | Community |
+| 8 | Sponsor | `https://github.com/sponsors/ianyimi` | public-presence step 10 | Community |
+| 9 | Buy Me a Coffee | `https://buymeacoffee.com/zaye` | public-presence step 10 | Community |
+| 10 | Brand | `/brand` | public-presence step 13 | Project |
+| 11 | npm | `https://www.npmjs.com/package/@vexcms/core` | existing | Project |
+| 12 | Licence | `https://github.com/VexCMS/vex/blob/master/LICENSE` | existing | Legal |
+| 13 | Terms | `/terms` | legal-pages step 5 | Legal |
+| 14 | Refunds | `/refunds` | legal-pages step 5 | Legal |
+| 15 | Privacy | `/privacy` | launch-infrastructure step 13 | Legal |
+| 16 | Accessibility | `/accessibility` | quality-pass step 11 | Legal |
+| 17 | Founding | `/founding` | legal-pages step 5 | Project |
+| 18 | Services | `/services` | legal-pages step 5 | Project |
+| 19 | Convex | `https://convex.dev` | existing | Project |
 
 `socialLinks`:
 

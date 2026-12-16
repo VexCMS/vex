@@ -2352,3 +2352,21 @@ outage loses events unless they're redelivered by hand.
 
 **Detail.** `.agent/docs/specs/2026-12-09-launch-notifications/vendor-setup.md` § 3 (current
 setup); the card helpers in `apps/www/convex/notify/discord.ts`.
+
+## Port the vexcms.dev redesign to the marketing-site template
+
+**What.** Carry `2026-12-15-www-redesign` into `packages/create-vexcms/templates/marketing-site` with the template-sync skill: derived tokens, `sectionFields()`, `inlineRichtext()`, the restyled Hero/Stats/Features/Split/Roadmap/FAQ/CTA/Header/Footer, `cta.steps` replacing How It Works, and the Comparison and Offer blocks. The hero shader, the config demo, the field explorer and the live list are separate choices: they need three/R3F and the `@vexcms/react` app-form leaves in a published alpha.
+**Why.** `apps/www` is the template's source of truth. Until the port, a new marketing scaffold looks like the old site.
+**Lift.** About one template-sync run: block configs and renderers copied with the app-to-template translation rules, the seed rewritten generically, and `verify-scaffold.mjs` in every package-manager mode (AP-020).
+**Blocked by.** The redesign landing; a published alpha carrying the new `@vexcms/react` leaves (only for the demo blocks).
+**Deferred because.** Developer, 2026-12-15: www first, before the REVIEW sign-off; a template change needs a full scaffold run.
+**Detail.** `.agent/docs/specs/2026-12-15-www-redesign/spec.md` Design Decision 25.
+
+## Per-field richtext editor features
+
+**What.** Let a `richtext()` field restrict its own editor features (for example inline `code` and links only), instead of the editor-wide `plateEditor({ features })`.
+**Why.** www's `inlineRichtext()` enforces "code and link marks only" with a server `validate`, but the admin toolbar still offers bold, headings and lists on those fields, and an editor finds out only on save.
+**Lift.** A `features` (or `editor`) option on `RichTextFieldInput`, passed through `VexEditorComponentProps` to `PlateEditorField`, plus tests in core and `@vexcms/richtext-plate`.
+**Blocked by.** Nothing.
+**Deferred because.** Developer, 2026-12-15: an app-level validate is enough for the redesign.
+**Detail.** `.agent/docs/specs/2026-12-15-www-redesign/spec.md` Design Decision 17.

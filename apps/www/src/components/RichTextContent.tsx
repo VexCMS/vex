@@ -13,6 +13,14 @@ export interface RichTextContentProps {
   content: RichTextDocument | undefined
   /** Extra classes for the wrapper div. */
   className?: string
+  /**
+   * Renders the document's paragraphs inline — no block margins — for a
+   * lead or description built from an `inlineRichtext()` field (`p` nodes
+   * only, enforced by that field's `validate`). Each `<p>` becomes
+   * `display: contents`, so its text, links, and `code` marks flow as part
+   * of the surrounding line instead of starting a new block.
+   */
+  inline?: boolean
 }
 
 function resolveSameOriginAnchor(target: EventTarget | null): HTMLAnchorElement | null {
@@ -46,6 +54,7 @@ function resolveSameOriginAnchor(target: EventTarget | null): HTMLAnchorElement 
  *
  * @param props.content - The document to render.
  * @param props.className - Extra classes for the wrapper div.
+ * @param props.inline - Renders paragraphs inline, with no block margins.
  */
 export function RichTextContent(props: RichTextContentProps) {
   const router = useRouter()
@@ -68,7 +77,7 @@ export function RichTextContent(props: RichTextContentProps) {
   return (
     // Delegates clicks from the rendered links, which already handle Enter natively.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-    <div className={cn(props.className)} onClick={handleClick}>
+    <div className={cn("prose-field", props.inline && "[&_p]:contents", props.className)} onClick={handleClick}>
       <RichText content={props.content ?? []} />
     </div>
   )

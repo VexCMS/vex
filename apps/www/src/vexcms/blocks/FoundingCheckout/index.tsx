@@ -12,7 +12,7 @@ import {
   LISTING_DISPLAY_NAME_MAX_LENGTH,
   normalizeGithubUsername,
 } from "@vexcms/paddle/collections"
-import { buttonVariants, cn } from "@vexcms/react"
+import { buttonVariants } from "@vexcms/react"
 import { useConvexAuth, useMutation, useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
 import { ConvexError } from "convex/values"
@@ -23,8 +23,12 @@ import { useEffect, useId, useRef, useState } from "react"
 import type { FoundingCheckoutBlock } from "~/vex.types"
 
 import { Container } from "~/components/Container"
+import { Eyebrow } from "~/components/Eyebrow"
 import { FaqAccordion } from "~/components/FaqAccordion"
+import { ShaderStill } from "~/components/HeroShader/ShaderStill"
 import { env } from "~/env.mjs"
+import { MARKETING_BUTTON_SIZE } from "~/lib/marketingButton"
+import { cn } from "~/lib/utils"
 
 export { foundingCheckoutBlock } from "./config"
 
@@ -50,21 +54,51 @@ const INPUT_CLASS =
   "h-10 w-full max-w-sm rounded-sm border border-input bg-background px-3 text-[15px] text-foreground outline-none focus-visible:border-ring focus-visible:focus-ring aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50"
 
 /**
- * The founding-member offer in the FAQ block's two-column layout: heading,
- * what a member gets, the optional details and the buy button on the left,
- * the questions on the right. Buying founding membership requires a
- * vexcms.dev account: a signed-out or guest visitor sees the form disabled
- * with a sign-in button; a signed-in user's GitHub username, when their
- * account carries one, is read-only; a user who already holds a seat sees
- * `FoundingMemberPanel` in the form's place. The details (GitHub username,
- * README listing) travel with the checkout as Paddle `customData` alongside
- * the buyer's user ID, so a webhook sale links to its buyer with no further
- * action. Paddle.js is requested only when the buyer submits (or arrives on
- * a Paddle payment link, `?_ptxn=`), which keeps the privacy notice's
- * promise. The sold-out, unavailable and member-panel states take the
- * form's place in the same grid cell, with the form kept invisible
- * underneath, so the column keeps its height whichever state settles on.
- * After `checkout.completed` the left column becomes the success panel; a
+ * The founding offer card's seat meter: one cell per seat, filled for
+ * seats taken, reserving a fixed row height by `seatCap` so the card never
+ * resizes once the live query settles. `seatCap: undefined` (loading) or
+ * `null` (unconfigured) renders an unfilled placeholder row of the same
+ * height instead of counting any cells, and `fields.seatsLabel` is left
+ * blank rather than interpolating an unknown total.
+ */
+function SeatMeter(props: { fields: FoundingCheckoutBlock; seatCap: null | number | undefined; seatsTaken: number | undefined }) {
+  const total = props.seatCap ?? null
+  const taken = props.seatsTaken ?? 0
+  const cells = total ? Array.from({ length: total }, (_, index) => index < taken) : []
+
+  return (
+    <div className="flex min-h-9 flex-col gap-1.5">
+      <div aria-hidden="true" className="flex max-w-[260px] flex-wrap gap-[3px]">
+        {cells.length > 0 ? (
+          cells.map((filled, index) => <span className={cn("size-2 rounded-[1px]", filled ? "bg-primary" : "bg-border")} key={index} />)
+        ) : (
+          <span className="h-2 w-full rounded-[1px] bg-border" />
+        )}
+      </div>
+      <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums" role="status">
+        {total ? props.fields.seatsLabel.replace("{taken}", String(taken)).replace("{total}", String(total)) : null}
+      </p>
+    </div>
+  )
+}
+
+/**
+ * The `.fc` section of `/founding`: a bordered offer card (price, live
+ * seat meter, what a member gets, the optional details and the buy
+ * button) on the left, the founding FAQ on the right. Buying founding
+ * membership requires a vexcms.dev account: a signed-out or guest visitor
+ * sees the form disabled with a sign-in button; a signed-in user's
+ * GitHub username, when their account carries one, is read-only; a user
+ * who already holds a seat sees `FoundingMemberPanel` in the form's
+ * place. The details (GitHub username, README listing) travel with the
+ * checkout as Paddle `customData` alongside the buyer's user ID, so a
+ * webhook sale links to its buyer with no further action. Paddle.js is
+ * requested only when the buyer submits (or arrives on a Paddle payment
+ * link, `?_ptxn=`), which keeps the privacy notice's promise. The
+ * sold-out, unavailable and member-panel states take the form's place in
+ * the same grid cell, with the form kept invisible underneath, so the
+ * card keeps its height whichever state settles on. After
+ * `checkout.completed` the card becomes the success panel; a
  * payment-link checkout, which carried no details, offers them there.
  */
 export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentProps) {
@@ -72,6 +106,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
   const { isLoading } = useConvexAuth()
   const mine = useQuery(api.founding.membership.mine, isLoading ? "skip" : {})
   const availability = useQuery(api.founding.checkout.availability)
+  const offer = useQuery(api.founding.checkout.offerStatus)
   const claimTransaction = useMutation(api.founding.checkout.claimTransaction)
   const [phase, setPhase] = useState<CheckoutPhase>({ kind: "idle" })
   const [claimError, setClaimError] = useState<null | string>(null)
@@ -131,6 +166,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
   const overlay = hasSeat || noSeatClosed
   const fieldsDisabled = !mine || isVisitor || overlay
   const buyerGithubUsername = mine?.account === "user" ? mine.githubUsername : null
+  const isSignedInUser = mine?.account === "user"
   const { details } = form
 
   function startCheckout(event: FormEvent<HTMLFormElement>) {
@@ -166,72 +202,94 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
   }
 
   return (
-    <section className="py-14 md:py-20 xl:py-28">
+    <section className="py-10 md:py-12 lg:py-14 xl:py-2">
       <Container>
-        <div className="grid gap-8 xl:grid-cols-[4fr_7fr] xl:items-start xl:gap-14">
+        <div className="grid gap-8 xl:grid-cols-[5fr_7fr] xl:items-start xl:gap-16">
           {phase.kind === "completed" ? (
             <FoundingSuccess collected={phase.collected} fields={fields} mine={mine} transactionId={phase.transactionId} />
           ) : (
-            <div>
-              <h2 className="text-[26px] leading-[1.18] font-bold tracking-[-0.025em] text-balance text-foreground md:text-3xl xl:text-4xl">
-                {fields.heading}
-              </h2>
-              {fields.subheading ? (
-                <p className="mt-4 text-[17px] leading-[1.6] text-pretty text-muted-foreground">{fields.subheading}</p>
-              ) : null}
-              <div className="mt-6 grid">
-                <form
-                  className={cn("col-start-1 row-start-1 flex flex-col items-start gap-5", overlay && "invisible")}
-                  inert={overlay}
-                  noValidate
-                  onSubmit={startCheckout}
-                >
-                  <FoundingDetailsFields
-                    details={{ ...details, githubUsername: buyerGithubUsername ?? details.githubUsername }}
-                    fields={fields}
-                    fieldsDisabled={fieldsDisabled}
-                    githubReadOnly={Boolean(buyerGithubUsername)}
-                    onChange={form.update}
-                    showGithubError={form.showGithubError}
-                  />
-                  <div className="flex flex-col items-start gap-3">
-                    <button
-                      aria-busy={phase.kind === "opening" || !mine || (!isVisitor && availability === undefined)}
-                      className={cn(buttonVariants({ size: "lg" }), "active:translate-y-px gap-2")}
-                      disabled={
-                        !mine ||
-                        phase.kind === "opening" ||
-                        (!isVisitor && (availability === undefined || (details.consent && details.displayName.trim().length === 0)))
-                      }
-                      type="submit"
-                    >
-                      {phase.kind === "opening" ? (
-                        <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
-                      ) : null}
-                      {isVisitor ? fields.signInButtonLabel : fields.buttonLabel}
-                    </button>
-                    {(isVisitor ? fields.signInNote : fields.note) ? (
-                      <p className="text-sm text-pretty text-muted-foreground">{isVisitor ? fields.signInNote : fields.note}</p>
+            <div className="relative overflow-hidden rounded-xl border border-border bg-card">
+              <ShaderStill className="absolute inset-0" variant="offer" />
+              <div className="relative flex flex-col gap-4 p-6 md:p-7 xl:gap-3 xl:p-5">
+                <div className="flex flex-col gap-3 border-b border-border pb-5 xl:gap-2 xl:pb-3">
+                  <Eyebrow className="mb-0">{fields.heading}</Eyebrow>
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="text-[40px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums xl:text-[32px]">
+                      {fields.price}
+                    </span>
+                    {fields.priceNote ? <span className="font-mono text-[12.5px] text-muted-foreground">{fields.priceNote}</span> : null}
+                  </div>
+                  <SeatMeter fields={fields} seatCap={offer?.seatCap} seatsTaken={offer?.seatsTaken} />
+                  {fields.subheading ? (
+                    <p className="text-[15px] leading-[1.5] text-pretty text-foreground xl:text-[13.5px] xl:leading-[1.4]">
+                      {fields.subheading}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="grid">
+                  <form
+                    className={cn("col-start-1 row-start-1 flex flex-col items-start gap-3", overlay && "invisible")}
+                    inert={overlay}
+                    noValidate
+                    onSubmit={startCheckout}
+                  >
+                    {isSignedInUser ? (
+                      <FoundingDetailsFields
+                        details={{ ...details, githubUsername: buyerGithubUsername ?? details.githubUsername }}
+                        fields={fields}
+                        fieldsDisabled={fieldsDisabled}
+                        githubReadOnly={Boolean(buyerGithubUsername)}
+                        onChange={form.update}
+                        showGithubError={form.showGithubError}
+                      />
                     ) : null}
-                  </div>
-                </form>
-                {hasSeat && member ? (
-                  <div className="col-start-1 row-start-1">
-                    <FoundingMemberPanel accountGithubUsername={buyerGithubUsername} fields={fields} member={member} />
-                  </div>
-                ) : noSeatClosed ? (
-                  <p className="col-start-1 row-start-1 text-[17px] leading-[1.6] font-medium text-foreground">
-                    {soldOut ? fields.soldOutLabel : fields.unavailableLabel}
-                  </p>
-                ) : null}
+                    <div className="flex flex-col items-start gap-2">
+                      <button
+                        aria-busy={phase.kind === "opening" || !mine || (!isVisitor && availability === undefined)}
+                        className={cn(buttonVariants({ size: "lg" }), MARKETING_BUTTON_SIZE, "active:translate-y-px")}
+                        disabled={
+                          !mine ||
+                          phase.kind === "opening" ||
+                          (!isVisitor && (availability === undefined || (details.consent && details.displayName.trim().length === 0)))
+                        }
+                        type="submit"
+                      >
+                        {phase.kind === "opening" ? (
+                          <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
+                        ) : null}
+                        {isVisitor ? fields.signInButtonLabel : fields.buttonLabel}
+                      </button>
+                      {(isVisitor ? fields.signInNote : fields.note) ? (
+                        <p className="text-sm text-pretty text-muted-foreground">{isVisitor ? fields.signInNote : fields.note}</p>
+                      ) : null}
+                    </div>
+                  </form>
+                  {hasSeat && member ? (
+                    <div className="col-start-1 row-start-1">
+                      <FoundingMemberPanel accountGithubUsername={buyerGithubUsername} fields={fields} member={member} />
+                    </div>
+                  ) : noSeatClosed ? (
+                    <p className="col-start-1 row-start-1 text-[17px] leading-[1.6] font-medium text-foreground">
+                      {soldOut ? fields.soldOutLabel : fields.unavailableLabel}
+                    </p>
+                  ) : null}
+                </div>
+                <p className="min-h-5 text-sm text-destructive" role="alert">
+                  {phase.kind === "error" ? (claimError ?? fields.errorLabel) : null}
+                </p>
               </div>
-              <p className="mt-3 min-h-5 text-sm text-destructive" role="alert">
-                {phase.kind === "error" ? (claimError ?? fields.errorLabel) : null}
-              </p>
             </div>
           )}
 
-          <FaqAccordion items={fields.items} />
+          <div>
+            <Eyebrow className="xl:hidden">FAQ</Eyebrow>
+            <h2 className="text-2xl leading-tight font-bold tracking-[-0.02em] text-balance text-foreground md:text-3xl xl:text-sm xl:font-semibold xl:tracking-normal">
+              Questions about founding membership
+            </h2>
+            <div className="mt-5 xl:mt-1.5">
+              <FaqAccordion items={fields.items} />
+            </div>
+          </div>
         </div>
       </Container>
     </section>
@@ -261,8 +319,8 @@ function FoundingDetailsFields(props: {
   const { details, fields } = props
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-col gap-2">
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-foreground" htmlFor={githubId}>
           {fields.githubUsernameLabel}
         </label>
@@ -308,7 +366,7 @@ function FoundingDetailsFields(props: {
           {fields.consentLabel}
         </label>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <label className={cn("text-sm font-medium text-foreground", !details.consent && "opacity-50")} htmlFor={nameId}>
           {fields.displayNameLabel}
         </label>
@@ -414,7 +472,7 @@ function FoundingMemberPanel(props: { accountGithubUsername: string | null; fiel
       <div className="flex flex-col items-start gap-3">
         <div className="flex items-center gap-3">
           <button
-            className={cn(buttonVariants({ size: "lg" }))}
+            className={cn(buttonVariants({ size: "lg" }), MARKETING_BUTTON_SIZE)}
             disabled={!active || submitting || (details.consent && details.displayName.trim().length === 0)}
             type="submit"
           >
@@ -422,7 +480,7 @@ function FoundingMemberPanel(props: { accountGithubUsername: string | null; fiel
           </button>
           {hasListing ? (
             <button
-              className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
+              className={cn(buttonVariants({ size: "lg", variant: "outline" }), MARKETING_BUTTON_SIZE)}
               disabled={!active || submitting}
               onClick={() => void handleRemove()}
               type="button"
@@ -535,7 +593,7 @@ function FoundingSuccess(props: { collected: boolean; fields: FoundingCheckoutBl
             </p>
           ) : null}
           <div>
-            <button className={cn(buttonVariants({ variant: "outline" }))} disabled={!hasDetails || submitting} type="submit">
+            <button className={cn(buttonVariants({ variant: "outline" }), MARKETING_BUTTON_SIZE)} disabled={!hasDetails || submitting} type="submit">
               {props.fields.optInButtonLabel}
             </button>
           </div>

@@ -1,8 +1,9 @@
-import { cn } from "@vexcms/react"
+import { cn } from "~/lib/utils"
 
 /**
- * The one section-header pattern: left-aligned, capped at a 36rem measure,
- * h2 then subheading, 40px above the block's content.
+ * The one section-header pattern: left-aligned, capped at a 760px measure
+ * (design's `.sechead { max-width: 760px }`), h2 then subheading, 40px
+ * above the block's content.
  *
  * When `subheading` is blank the gap drops to 32px rather than the h2 growing
  * to compensate — every block that has a heading uses this, so the rhythm has
@@ -30,22 +31,14 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "max-w-[36rem]",
+        "max-w-[760px]",
         align === "center" && "mx-auto text-center",
         subheading ? "mb-8 xl:mb-10" : "mb-7 xl:mb-8",
         className
       )}
     >
-      {heading ? (
-        <h2 className="text-[26px] leading-[1.18] font-bold tracking-[-0.025em] text-balance text-foreground md:text-3xl xl:text-4xl">
-          {heading}
-        </h2>
-      ) : null}
-      {subheading ? (
-        <p className="mt-4 text-[17px] leading-[1.6] text-pretty text-muted-foreground md:text-lg">
-          {subheading}
-        </p>
-      ) : null}
+      {heading ? <h2 className="text-foreground type-h2">{heading}</h2> : null}
+      {subheading ? <p className="mt-4 type-lead">{subheading}</p> : null}
     </div>
   )
 }

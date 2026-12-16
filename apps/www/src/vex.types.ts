@@ -27,119 +27,79 @@ export interface UserDocument extends VexDocumentShape {
   roles: string[]
   githubUsername?: string
 }
-export type HeroBlock = {
-  blockType: "hero"
+export type PageHeroBlock = {
+  blockType: "page_hero"
   blockName?: string
   id: string
-  variant?: ("full" | "compact")[]
-  badgeText?: string
-  badgeLink?: string
+  eyebrow: string
   heading: string
-  subheading?: string
-  installCommand?: string
+  lead?: RichTextDocument
+  statusChip?: string
   primaryCtaLabel?: string
   primaryCtaHref?: string
   secondaryCtaLabel?: string
   secondaryCtaHref?: string
 }
 
-export type StatsBlock = {
-  blockType: "stats"
+export type HomeHeroBlock = {
+  blockType: "home_hero"
   blockName?: string
   id: string
-  heading?: string
-  subheading?: string
-  items: {
-    id?: string
-    /**
-     * Free text, not a number — "0", "12" and "~30s" all render. Any unit belongs in
-     * the string.
-     */
-    value: string
-    label: string
-    description?: string
-  }[]
-}
-
-export type FeaturesBlock = {
-  blockType: "features"
-  blockName?: string
-  id: string
+  pillText?: string
+  pillHref?: string
   heading: string
-  subheading?: string
-  features: {
-    id?: string
-    title: string
-    description: string
-    /**
-     * Lucide icon name
-     */
-    icon?: string
-  }[]
+  lead?: RichTextDocument
+  primaryCtaLabel?: string
+  primaryCtaHref?: string
+  secondaryCtaLabel?: string
+  secondaryCtaHref?: string
+  installCommand?: string
+  facts: { id?: string; value: string; label: string }[]
+  demoAdminTitle?: string
+  demoAdminPreview?: string
+  demoStatusIdle?: string
+  demoStatusDone?: string
 }
 
-export type CodeShowcaseBlock = {
-  blockType: "code_showcase"
-  blockName?: string
-  id: string
-  heading: string
-  subheading?: string
-  panes: {
-    id?: string
-    /**
-     * Shown uppercase in the chrome bar.
-     */
-    label: string
-    filename?: string
-    language?: ("ts" | "tsx" | "bash" | "json")[]
-    /**
-     * Hand-written panes carry the primary-coloured label — the only signal separating
-     * human input from generated output.
-     */
-    authored?: ("authored" | "generated")[]
-    code: string
-    caption?: string
-  }[]
-}
-
-export type SplitBlock = {
-  blockType: "split"
+export type ConfigLedgerBlock = {
+  blockType: "config_ledger"
   blockName?: string
   id: string
   eyebrow?: string
   heading: string
-  body: string
-  bullets?: {
+  lead: RichTextDocument
+  columnHeading: string
+  columnTag?: string
+  rows: {
     id?: string
+    title: string
+    description: RichTextDocument
     /**
-     * Lucide icon name
+     * Optional proof in mono, one or more lines of real user code.
      */
-    icon?: string
-    text: string
+    code?: string
+    linkLabel?: string
+    linkHref?: string
   }[]
-  media?: ("code" | "image" | "none")[]
-  code?: string
-  codeFilename?: string
-  codeLanguage?: ("ts" | "tsx" | "bash" | "json")[]
-  image?: Id<"images">[]
-  mediaPosition?: ("right" | "left")[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
 }
 
-export type HowItWorksBlock = {
-  blockType: "how_it_works"
+export type ConvexBandBlock = {
+  blockType: "convex_band"
   blockName?: string
   id: string
+  eyebrow?: string
   heading: string
-  subheading?: string
-  steps: {
-    id?: string
-    /**
-     * Lucide icon name
-     */
-    icon?: string
-    title: string
-    description: string
-  }[]
+  lead: RichTextDocument
+  moreLabel?: string
+  moreHref?: string
+  columnHeading: string
+  columnTag?: string
+  rows: { id?: string; title: string; description: RichTextDocument }[]
+  joinPrevious?: boolean
+  anchorId?: string
 }
 
 export type RoadmapBlock = {
@@ -148,11 +108,54 @@ export type RoadmapBlock = {
   id: string
   heading: string
   subheading?: string
+  filterNote?: string
+  plannedHeading?: string
+  laterHeading?: string
+  shippedHeading?: string
+  voteLabel?: string
+  voteHref?: string
   items: {
     id?: string
     feature: string
+    /**
+     * Shown on the Next timeline node and the Later row.
+     */
     description?: string
+    /**
+     * One-line version used in the Shipped ledger row.
+     */
+    summary?: string
+    /**
+     * 1–3 orders a non-shipped item on the Next timeline. 4 (brownfield) and blank
+     * both fall into Later, whatever the status.
+     */
+    phase?: ("1" | "2" | "3" | "4")[]
     status: ("shipped" | "in-progress" | "planned" | "exploring" | "future")[]
+    linkLabel?: string
+    linkHref?: string
+  }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type RoadmapStatsBlock = {
+  blockType: "roadmap_stats"
+  blockName?: string
+  id: string
+  items: {
+    id?: string
+    /**
+     * Free text, not a number — "0.1.0-alpha" and "20" both render. Any unit belongs
+     * in the string.
+     */
+    value: string
+    label: string
+    note?: string
+    /**
+     * For a note that lists package or field names, e.g. "core · react · next".
+     */
+    monoNote?: boolean
   }[]
 }
 
@@ -161,8 +164,8 @@ export type FaqBlock = {
   blockName?: string
   id: string
   heading: string
-  subheading?: string
   supportLink?: string
+  supportLabel?: string
   items: { id?: string; question: string; answer: RichTextDocument }[]
 }
 
@@ -171,8 +174,9 @@ export type CtaBlock = {
   blockName?: string
   id: string
   heading: string
-  subheading?: string
+  subheading?: RichTextDocument
   actions?: { id?: string; label: string; href: string }[]
+  steps?: { id?: string; command?: string; output?: string; note?: string }[]
 }
 
 export type FoundingCheckoutBlock = {
@@ -181,6 +185,9 @@ export type FoundingCheckoutBlock = {
   id: string
   heading: string
   subheading?: string
+  price: string
+  priceNote?: string
+  seatsLabel: string
   items: { id?: string; question: string; answer: RichTextDocument }[]
   buttonLabel: string
   note?: string
@@ -211,17 +218,175 @@ export type FoundingCheckoutBlock = {
   listingRemoveLabel: string
 }
 
+export type FieldExplorerBlock = {
+  blockType: "field_explorer"
+  blockName?: string
+  id: string
+  eyebrow: string
+  heading: string
+  lead: RichTextDocument
+  footnote?: RichTextDocument
+  resetLabel: string
+  tryNote: string
+  types: (
+    | "text"
+    | "textarea"
+    | "number"
+    | "checkbox"
+    | "select"
+    | "date"
+    | "url"
+    | "email"
+    | "color"
+    | "upload"
+    | "relationship"
+    | "group"
+    | "array"
+    | "blocks"
+    | "richtext"
+    | "json"
+    | "keyValue"
+    | "bytes"
+    | "variant"
+    | "commitTs"
+  )[]
+}
+
+export type LiveDemoBlock = {
+  blockType: "live_demo"
+  blockName?: string
+  id: string
+  eyebrow?: string
+  heading: string
+  lead: RichTextDocument
+  bullets: { id?: string; label: string; text: RichTextDocument }[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type IncludedLedgerBlock = {
+  blockType: "included_ledger"
+  blockName?: string
+  id: string
+  eyebrow?: string
+  heading: string
+  lead: RichTextDocument
+  groups: {
+    id?: string
+    title: string
+    /**
+     * Right-aligned mono note on the group's column head, e.g. a package name.
+     */
+    tag?: string
+    rows: {
+      id?: string
+      title: string
+      description: RichTextDocument
+      /**
+       * Optional proof in mono, one or more lines of real user code.
+       */
+      code?: string
+    }[]
+  }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type CodegenShowcaseBlock = {
+  blockType: "codegen_showcase"
+  blockName?: string
+  id: string
+  eyebrow?: string
+  heading: string
+  lead: RichTextDocument
+  panes: {
+    id?: string
+    /**
+     * Shown uppercase in the chrome bar.
+     */
+    label: string
+    filename?: string
+    language?: ("ts" | "tsx" | "bash" | "json")[]
+    /**
+     * Hand-written panes carry the primary-coloured label — the only signal separating
+     * human input from generated output.
+     */
+    authored?: ("authored" | "generated")[]
+    code: string
+  }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type AccessSplitBlock = {
+  blockType: "access_split"
+  blockName?: string
+  id: string
+  eyebrow?: string
+  heading: string
+  lead: RichTextDocument
+  bullets?: { id?: string; label: string; text: RichTextDocument }[]
+  code: string
+  codeFilename?: string
+  codeLanguage?: ("ts" | "tsx" | "bash" | "json")[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type ComparisonBlock = {
+  blockType: "comparison"
+  blockName?: string
+  id: string
+  eyebrow?: string
+  heading: string
+  subheading?: string
+  fromLabel: string
+  toLabel: string
+  rows: { id?: string; from: string; to: string; note?: RichTextDocument }[]
+}
+
+export type ServicesPackageBlock = {
+  blockType: "services_package"
+  blockName?: string
+  id: string
+  eyebrow?: string
+  heading: string
+  packageEyebrow: string
+  price: string
+  priceUnit?: string
+  note?: string
+  actions?: { id?: string; label: string; href: string }[]
+  includedHeading?: string
+  included?: { id?: string; label: string }[]
+  paymentHeading?: string
+  paymentSteps?: { id?: string; text: string }[]
+  alsoHeading?: string
+  also?: { id?: string; label: string; tag: string }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
 export type PageBlock =
-  | HeroBlock
-  | StatsBlock
-  | FeaturesBlock
-  | CodeShowcaseBlock
-  | SplitBlock
-  | HowItWorksBlock
+  | PageHeroBlock
+  | HomeHeroBlock
+  | ConfigLedgerBlock
+  | ConvexBandBlock
   | RoadmapBlock
+  | RoadmapStatsBlock
   | FaqBlock
   | CtaBlock
   | FoundingCheckoutBlock
+  | FieldExplorerBlock
+  | LiveDemoBlock
+  | IncludedLedgerBlock
+  | CodegenShowcaseBlock
+  | AccessSplitBlock
+  | ComparisonBlock
+  | ServicesPackageBlock
 
 export interface PagesDocument extends VexDocumentShape {
   _id: Id<"pages">
@@ -306,8 +471,10 @@ export type FooterBlock = {
   id: string
   logoText?: string
   logoImage?: Id<"images">[]
+  tagline?: string
   copyright?: string
   links?: { id?: string; label: string; href: string }[]
+  groups?: { id?: string; title: string; links?: { id?: string; label: string; href: string }[] }[]
   socialLinks?: {
     id?: string
     platform: string
@@ -1201,13 +1368,7 @@ declare module "@vexcms/core" {
     }
     CollectionsPopulateMap: {
       user: {}
-      pages: {
-        blocks: {
-          kind: "blocks"
-          blocks: { split: { image: { kind: "upload"; target: "images" } } }
-        }
-        ogImage: { kind: "upload"; target: "images" }
-      }
+      pages: { ogImage: { kind: "upload"; target: "images" } }
       posts: { ogImage: { kind: "upload"; target: "images" } }
       policies: {}
       headers: {

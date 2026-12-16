@@ -20,6 +20,13 @@ export {
   type KeyValueRowsField,
   type KeyValueRow,
 } from "./KeyValueField";
+export { UploadField, type UploadFieldProps, type UploadFieldDocument } from "./UploadField";
+export {
+  RelationshipField,
+  type RelationshipFieldProps,
+  type RelationshipFieldDocument,
+} from "./RelationshipField";
+export { CommitTsField, type CommitTsFieldProps, type CommitTsFieldFormat } from "./CommitTsField";
 export { useAppForm, withForm } from "./useAppForm";
 export { TextField, type TextFieldProps } from "./TextField";
 export { TextareaField, type TextareaFieldProps } from "./TextareaField";

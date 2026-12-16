@@ -1,4 +1,4 @@
-import { createHighlighter, type Highlighter } from "shiki"
+import { createCssVariablesTheme, createHighlighter, type Highlighter, type ThemeRegistration } from "shiki"
 
 import { codeHighlightKey } from "./codeHighlightKey"
 
@@ -10,22 +10,14 @@ export type CodeLanguage = (typeof CODE_LANGUAGES)[number]
 /**
  * Shiki theme for every code pane, server and browser alike.
  *
- * Tokyo Night supplies the token colours only: `highlightCode` discards
- * shiki's `<pre>` wrapper, which is where a theme's own background and
- * default foreground live, so the pane keeps the Stark Ember surface from
- * `--color-code-bg`/`--color-code-fg` and only the syntax colours change.
+ * A CSS-variables theme, not a baked palette: every token's generated HTML
+ * carries `style="color:var(--shiki-token-keyword)"` rather than a literal
+ * colour, and `globals.css` maps each `--shiki-*` variable onto the
+ * `--color-syn-*` scale. That is what lets code panes follow the site's own
+ * light/dark theme — including a theme edited in the admin — with one
+ * highlighter pass and no second theme to ship to the client.
  */
-export const CODE_THEME = "tokyo-night"
-
-/**
- * Tokyo Night's comment color (`#51597D`) is 3.00:1 against
- * `--color-code-bg` (`oklch(11% 0 0)`) — below the 4.5:1 AA floor for normal
- * text. Replaced with a lightened step along the same hue that clears 4.5:1
- * (`#747a97`, 4.86:1), rather than swapping the whole theme over one token.
- */
-export const CODE_COLOR_REPLACEMENTS: Record<string, string> = {
-  "#51597d": "#747a97",
-}
+export const CODE_THEME: ThemeRegistration = createCssVariablesTheme({ name: "vex-css-variables" })
 
 /**
  * Per-line tokenize budget, in milliseconds, for both highlighters.
@@ -76,7 +68,6 @@ export async function highlightCode(props: {
 }): Promise<string> {
   const highlighter = await getHighlighter()
   const html = highlighter.codeToHtml(props.code, {
-    colorReplacements: CODE_COLOR_REPLACEMENTS,
     lang: props.language,
     theme: CODE_THEME,
     tokenizeTimeLimit: CODE_TOKENIZE_TIME_LIMIT_MS,
@@ -89,11 +80,6 @@ export async function highlightCode(props: {
 
 /**
  * One process-wide highlighter, created lazily.
- *
- * Loaded with a single theme on purpose: code panes are fixed dark in both
- * light and dark site themes (see the `--color-code-*` tokens in
- * `globals.css`), so there is no second theme to switch between and the
- * client ships no highlighter at all.
  *
  * @returns The shared shiki highlighter.
  */

@@ -138,9 +138,9 @@ hooks, admin customization, list views), and the generated API reference live at
 ## Roadmap
 
 Next comes `vex init`, then the plugin launch (a plugin system, a plugin marketplace and a free
-agent plugin), then a form builder, SEO fields and localization, then brownfield adoption. After
-that, scheduled publishing, a TanStack Start adapter, outbound webhooks, and API keys and team
-management ship in the order the
+agent plugin), then a form builder, SEO fields and localization. After that comes brownfield
+adoption, then scheduled publishing, a TanStack Start adapter, outbound webhooks, and API keys
+and team management ship in the order the
 [roadmap vote](https://github.com/VexCMS/vex/discussions/97) sets. All of it is
 free, in the Apache-2.0 core. See the full [roadmap](https://docs.vexcms.dev/roadmap/).
 

@@ -176,6 +176,9 @@ const nextConfig: NextConfig = {
     // Dev only: resolve workspace packages to their TypeScript source so Next
     // watches the real files. See `workspaceSourceAliases`.
     resolveAlias: workspaceSourceAliases(workspaceRoot, import.meta.dirname),
+    rules: {
+      "*.glsl": { type: "raw" },
+    },
   },
   images: {
     // Additional remote image hosts (e.g. an external CMS or CDN) can be

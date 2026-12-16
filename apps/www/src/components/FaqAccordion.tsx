@@ -1,6 +1,6 @@
 import type { RichTextDocument } from "@vexcms/core"
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@vexcms/react"
+import { ChevronDown } from "lucide-react"
 
 import { RichTextContent } from "~/components/RichTextContent"
 
@@ -11,25 +11,31 @@ export interface FaqAccordionItem {
 }
 
 /**
- * The FAQ list: questions as rules (no radius, background or shadow, so it
- * reads the same in both themes), the first one open, answers held to a 68ch
- * measure.
+ * The FAQ list: plain `<details>`/`<summary>` at every width, closed by
+ * default — no JS accordion, so the answer is in the server-rendered HTML
+ * whether or not the reader ever opens it. Questions are rules (no radius,
+ * background or shadow, so it reads the same in both themes); `<summary>`
+ * wraps an `h3` and keeps a 48px tap target.
  *
  * @param props.items - The questions, in display order.
  */
 export function FaqAccordion(props: { items: FaqAccordionItem[] }) {
   return (
-    <Accordion className="border-t border-border" defaultValue={["faq-0"]}>
+    <div className="border-t border-border">
       {props.items.map((faq, index) => (
-        <AccordionItem className="border-b border-border" key={`${faq.question}-${index}`} value={`faq-${index}`}>
-          <AccordionTrigger className="flex min-h-[52px] w-full items-start justify-between gap-6 py-[18px] text-left text-base font-medium text-foreground">
-            {faq.question}
-          </AccordionTrigger>
-          <AccordionContent className="max-w-[68ch] pt-3 pb-[18px]">
+        <details className="group border-b border-border" key={`${faq.question}-${index}`}>
+          <summary className="flex min-h-[48px] w-full cursor-pointer list-none items-center justify-between gap-3 py-4 text-left marker:content-none [&::-webkit-details-marker]:hidden">
+            <h3 className="text-[16px] leading-[1.4] font-medium text-foreground">{faq.question}</h3>
+            <ChevronDown
+              aria-hidden
+              className="size-[14px] shrink-0 text-muted-foreground transition-transform duration-[var(--duration-signal)] ease-[var(--ease-io)] group-open:rotate-180"
+            />
+          </summary>
+          <div className="max-w-[68ch] pt-1 pb-[18px]">
             <RichTextContent className="text-[15px] leading-[1.65] text-muted-foreground" content={faq.answer} />
-          </AccordionContent>
-        </AccordionItem>
+          </div>
+        </details>
       ))}
-    </Accordion>
+    </div>
   )
 }

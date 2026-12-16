@@ -10,6 +10,7 @@ import type { IconNodeMap } from "@vexcms/react"
 import type { PagesDocument } from "~/vex.types"
 
 import { CodeHighlightProvider } from "~/context/CodeHighlightContext"
+import { PageMetaProvider } from "~/context/PageMetaContext"
 import { WelcomePage } from "~/components/WelcomePage"
 import { blockComponents } from "~/vexcms/blocks"
 
@@ -88,10 +89,12 @@ export function PageContent({ codeHighlights, iconNodes, slug, initialData, draf
   return (
     <IconNodeProvider nodes={iconNodes ?? {}}>
       <CodeHighlightProvider highlights={codeHighlights ?? {}}>
-        <RenderBlocks
-          blocks={page.blocks}
-          components={blockComponents}
-        />
+        <PageMetaProvider updatedAt={page.updatedAt}>
+          <RenderBlocks
+            blocks={page.blocks}
+            components={blockComponents}
+          />
+        </PageMetaProvider>
       </CodeHighlightProvider>
     </IconNodeProvider>
   )

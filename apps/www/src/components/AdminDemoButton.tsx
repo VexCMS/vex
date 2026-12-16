@@ -1,8 +1,10 @@
 "use client";
 
-import { buttonVariants, cn } from "@vexcms/react";
+import { buttonVariants } from "@vexcms/react";
 import { Settings } from "lucide-react";
 import Link from "next/link";
+
+import { cn } from "~/lib/utils";
 
 /**
  * Opens the admin panel for anyone, read-only.

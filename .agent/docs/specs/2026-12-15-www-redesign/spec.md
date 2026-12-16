@@ -1,5 +1,5 @@
 ---
-status: draft
+status: in-progress
 spec_id: 2026-12-15-www-redesign
 touches:
   - .agent/docs/specs/2026-12-15-www-redesign/**

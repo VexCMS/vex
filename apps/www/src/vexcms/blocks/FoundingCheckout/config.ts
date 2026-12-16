@@ -15,6 +15,22 @@ export const foundingCheckoutBlock = defineBlock({
       label: "Subheading",
       description: "What a founding member gets, under the heading and above the button.",
     }),
+    price: text({
+      label: "Price",
+      required: true,
+      defaultValue: "$795",
+      description: "The offer card's price figure. Not read from the products collection — see priceId in the Paddle env instead.",
+    }),
+    priceNote: text({
+      label: "Price Note",
+      defaultValue: "one time",
+    }),
+    seatsLabel: text({
+      label: "Seats Label",
+      required: true,
+      defaultValue: "{taken} of {total} founding seats taken",
+      description: "`{taken}` and `{total}` are replaced with the live seat count and the cap.",
+    }),
     items: array({
       label: "Questions",
       required: true,

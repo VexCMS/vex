@@ -10,11 +10,12 @@ import {
   SheetContent,
   SheetTitle,
   SheetTrigger,
+  ThemeToggle,
 } from "@vexcms/react"
 import { Menu } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import type { HeaderBlock } from "~/vex.types"
 
@@ -30,41 +31,18 @@ export { headerBlock } from "./config"
  *  on until `lg`. The bar never wraps to two lines and never shrinks its type. */
 const NAV_CROWD_THRESHOLD = 7
 
-/** Scroll distance at which the bar takes its background and rule. */
-const SCROLL_THRESHOLD = 8
-
 /**
- * Site header — a rule that appears when you scroll.
- *
- * Transparent over the hero at rest; past 8px it takes
- * `bg-background/70 backdrop-blur-md` and a bottom border and loses 8px of
- * height. The scroll listener is passive and rAF-throttled, and is the only
- * scroll listener on the page.
+ * Site header — a constant 60px bar with a hairline border and translucent
+ * background, scrolled or not. `AdminDemoButton`, `SessionButton` and
+ * `ThemeToggle` are components, not seeded copy: they render session/theme
+ * state and a fixed route, never shift, and stay out of `actionButtons`.
  */
 export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
   const { actionButtons, logoHref, logoImage, logoText, menuItems } = block as HeaderBlock
 
   const pathname = usePathname()
 
-  const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  useEffect(() => {
-    let frame = 0
-    const handleScroll = () => {
-      if (frame) {return}
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        setIsScrolled(window.scrollY > SCROLL_THRESHOLD)
-      })
-    }
-    handleScroll()
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener("scroll", handleScroll)
-      window.cancelAnimationFrame(frame)
-    }
-  }, [])
 
   const items = menuItems ?? []
   const actions = actionButtons ?? []
@@ -75,14 +53,7 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
   const triggerClass = isCrowded ? "lg:hidden" : "md:hidden"
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 transition-[background-color,border-color,height] duration-[180ms] ease-[var(--ease-emphasized)]",
-        isScrolled
-          ? "h-14 border-b border-border bg-background/70 backdrop-blur-md"
-          : "h-14 border-b border-transparent md:h-16"
-      )}
-    >
+    <header className="sticky top-0 z-50 h-[60px] border-b border-border bg-background/90 backdrop-blur-md">
       <Container className="flex h-full items-center justify-between gap-6">
         <div className="flex items-center gap-10">
           <Link
@@ -161,6 +132,7 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
               route into the panel even when the seeded nav does not list one.
               Visible to everyone — the panel itself is read-only for anyone
               without an admin role. */}
+          <ThemeToggle className={navClass} size="icon-sm" />
           <AdminDemoButton className={navClass} />
 
           {items.length > 0 || actions.length > 0 ? (
@@ -214,7 +186,10 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
                       {action.label}
                     </Link>
                   ))}
-                  <AdminDemoButton className="w-full" size="default" />
+                  <div className="flex items-center gap-2">
+                    <ThemeToggle size="icon-sm" />
+                    <AdminDemoButton className="flex-1" size="default" />
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>

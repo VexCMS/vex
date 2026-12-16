@@ -84,6 +84,10 @@ export {
   ListViewContextProvider,
   type ListViewContextState,
 } from "./collections/listView/ListViewContext";
+export {
+  ListViewLayout,
+  type ListViewLayoutProps,
+} from "./collections/listView/ListViewLayout";
 
 // Modal surface
 export { ModalSurfaceProvider, useModalSurface } from "./modals";

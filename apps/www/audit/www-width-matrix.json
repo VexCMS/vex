@@ -1,19 +1,17 @@
 {
-  "generated": "2026-11-08T08:55:57.006Z",
+  "generated": "2026-12-16T07:24:49.493Z",
   "method": "document.documentElement.scrollWidth vs clientWidth for overflowX; each visible, text-bearing or interactive leaf element overflowing the viewport and not inside a horizontally-scrollable ancestor counts toward culpritsOutsideScrollRegions, with its trimmed text and left/right bounds recorded in offscreenControls.",
   "routes": [
     "/",
     "/features",
     "/roadmap",
     "/privacy",
+    "/terms",
+    "/refunds",
     "/brand",
     "/accessibility",
-    "/launch-week",
-    "/posts/vexcms-0-1-0",
-    "/posts/real-time-admin-and-live-preview",
-    "/posts/one-config-schema-and-types",
-    "/posts/access-control-hooks-validation",
-    "/posts/create-vexcms-to-deployed",
+    "/founding",
+    "/services",
     "/tour",
     "/auth/sign-in",
     "/auth/sign-up",
@@ -220,6 +218,100 @@
         "offscreenControls": []
       }
     },
+    "/terms": {
+      "375": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "390": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "640": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "767": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "768": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "769": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "1024": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "1280": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "1536": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      }
+    },
+    "/refunds": {
+      "375": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "390": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "640": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "767": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "768": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "769": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "1024": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "1280": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      },
+      "1536": {
+        "overflowX": 0,
+        "culpritsOutsideScrollRegions": 0,
+        "offscreenControls": []
+      }
+    },
     "/brand": {
       "375": {
         "overflowX": 0,
@@ -314,7 +406,7 @@
         "offscreenControls": []
       }
     },
-    "/launch-week": {
+    "/founding": {
       "375": {
         "overflowX": 0,
         "culpritsOutsideScrollRegions": 0,
@@ -361,195 +453,7 @@
         "offscreenControls": []
       }
     },
-    "/posts/vexcms-0-1-0": {
-      "375": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "390": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "640": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "767": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "768": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "769": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1024": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1280": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1536": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      }
-    },
-    "/posts/real-time-admin-and-live-preview": {
-      "375": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "390": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "640": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "767": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "768": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "769": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1024": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1280": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1536": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      }
-    },
-    "/posts/one-config-schema-and-types": {
-      "375": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "390": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "640": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "767": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "768": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "769": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1024": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1280": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1536": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      }
-    },
-    "/posts/access-control-hooks-validation": {
-      "375": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "390": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "640": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "767": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "768": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "769": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1024": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1280": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      },
-      "1536": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
-      }
-    },
-    "/posts/create-vexcms-to-deployed": {
+    "/services": {
       "375": {
         "overflowX": 0,
         "culpritsOutsideScrollRegions": 0,
@@ -645,37 +549,49 @@
     },
     "/auth/sign-in": {
       "375": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "overflowX": 1,
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "Or continue with",
+            "l": 358,
+            "r": 464
+          }
+        ]
       },
       "390": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "overflowX": 1,
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "Or continue with",
+            "l": 370,
+            "r": 476
+          }
+        ]
       },
       "640": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "767": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "768": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "769": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "1024": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
@@ -692,37 +608,49 @@
     },
     "/auth/sign-up": {
       "375": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "overflowX": 1,
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "Or continue with",
+            "l": 358,
+            "r": 464
+          }
+        ]
       },
       "390": {
-        "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "overflowX": 1,
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "Or continue with",
+            "l": 370,
+            "r": 476
+          }
+        ]
       },
       "640": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "767": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "768": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "769": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },
       "1024": {
-        "overflowX": 0,
+        "overflowX": 1,
         "culpritsOutsideScrollRegions": 0,
         "offscreenControls": []
       },

@@ -13,15 +13,15 @@ export const faqBlock = defineBlock({
       required: true,
       defaultValue: "Frequently asked questions",
     }),
-    subheading: text({
-      label: "Subheading",
-      defaultValue:
-        "Common questions about Vex and building with Convex.",
-    }),
     supportLink: text({
       label: "Support Link",
       defaultValue: "https://github.com/VexCMS/vex/issues",
-      description: "URL to contact support page",
+      description: "URL the support link points to. Leave blank to hide the link.",
+    }),
+    supportLabel: text({
+      label: "Support Label",
+      defaultValue: "Open an issue →",
+      description: "Visible text of the support link, including any trailing arrow.",
     }),
     items: array({
       label: "FAQ Items",

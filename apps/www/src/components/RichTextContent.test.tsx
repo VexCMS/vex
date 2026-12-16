@@ -106,4 +106,14 @@ describe("RichTextContent", () => {
     const { container } = render(<RichTextContent content={undefined} />)
     expect(container.querySelector("a, p")).toBeNull()
   })
+
+  it("adds the display: contents utility to the wrapper when inline is true", () => {
+    const { container } = render(<RichTextContent content={DOCUMENT} inline />)
+    expect(container.firstElementChild?.className).toContain("[&_p]:contents")
+  })
+
+  it("omits the display: contents utility by default", () => {
+    const { container } = render(<RichTextContent content={DOCUMENT} />)
+    expect(container.firstElementChild?.className).not.toContain("contents")
+  })
 })

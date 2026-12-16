@@ -25,7 +25,7 @@ export const themes = defineCollection({
     }),
     fontFamily: text({
       label: "Font Family",
-      defaultValue: "Geist, Inter, system-ui, sans-serif",
+      defaultValue: "var(--font-geist-sans), Inter, system-ui, sans-serif",
       description:
         "CSS font-family stack applied to --font-sans. The first available font wins, so a stack naming an unloaded font degrades rather than breaking.",
     }),

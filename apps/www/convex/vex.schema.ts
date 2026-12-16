@@ -37,115 +37,82 @@ export const pages = defineTable({
     v.array(
       v.union(
         v.object({
-          blockType: v.literal("hero"),
+          blockType: v.literal("page_hero"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          variant: v.optional(v.array(v.union(v.literal("full"), v.literal("compact")))),
-          badgeText: v.optional(v.string()),
-          badgeLink: v.optional(v.string()),
+          eyebrow: v.string(),
           heading: v.string(),
-          subheading: v.optional(v.string()),
-          installCommand: v.optional(v.string()),
+          lead: v.optional(v.array(v.any())),
+          statusChip: v.optional(v.string()),
           primaryCtaLabel: v.optional(v.string()),
           primaryCtaHref: v.optional(v.string()),
           secondaryCtaLabel: v.optional(v.string()),
           secondaryCtaHref: v.optional(v.string()),
         }),
         v.object({
-          blockType: v.literal("stats"),
+          blockType: v.literal("home_hero"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          heading: v.optional(v.string()),
-          subheading: v.optional(v.string()),
-          items: v.array(
-            v.object({
-              id: v.optional(v.string()),
-              value: v.string(),
-              label: v.string(),
-              description: v.optional(v.string()),
-            })
-          ),
-        }),
-        v.object({
-          blockType: v.literal("features"),
-          blockName: v.optional(v.string()),
-          id: v.string(),
+          pillText: v.optional(v.string()),
+          pillHref: v.optional(v.string()),
           heading: v.string(),
-          subheading: v.optional(v.string()),
-          features: v.array(
-            v.object({
-              id: v.optional(v.string()),
-              title: v.string(),
-              description: v.string(),
-              icon: v.optional(v.string()),
-            })
+          lead: v.optional(v.array(v.any())),
+          primaryCtaLabel: v.optional(v.string()),
+          primaryCtaHref: v.optional(v.string()),
+          secondaryCtaLabel: v.optional(v.string()),
+          secondaryCtaHref: v.optional(v.string()),
+          installCommand: v.optional(v.string()),
+          facts: v.array(
+            v.object({ id: v.optional(v.string()), value: v.string(), label: v.string() })
           ),
+          demoAdminTitle: v.optional(v.string()),
+          demoAdminPreview: v.optional(v.string()),
+          demoStatusIdle: v.optional(v.string()),
+          demoStatusDone: v.optional(v.string()),
         }),
         v.object({
-          blockType: v.literal("code_showcase"),
-          blockName: v.optional(v.string()),
-          id: v.string(),
-          heading: v.string(),
-          subheading: v.optional(v.string()),
-          panes: v.array(
-            v.object({
-              id: v.optional(v.string()),
-              label: v.string(),
-              filename: v.optional(v.string()),
-              language: v.optional(
-                v.array(
-                  v.union(v.literal("ts"), v.literal("tsx"), v.literal("bash"), v.literal("json"))
-                )
-              ),
-              authored: v.optional(v.array(v.union(v.literal("authored"), v.literal("generated")))),
-              code: v.string(),
-              caption: v.optional(v.string()),
-            })
-          ),
-        }),
-        v.object({
-          blockType: v.literal("split"),
+          blockType: v.literal("config_ledger"),
           blockName: v.optional(v.string()),
           id: v.string(),
           eyebrow: v.optional(v.string()),
           heading: v.string(),
-          body: v.string(),
-          bullets: v.optional(
-            v.array(
-              v.object({
-                id: v.optional(v.string()),
-                icon: v.optional(v.string()),
-                text: v.string(),
-              })
-            )
-          ),
-          media: v.optional(
-            v.array(v.union(v.literal("code"), v.literal("image"), v.literal("none")))
-          ),
-          code: v.optional(v.string()),
-          codeFilename: v.optional(v.string()),
-          codeLanguage: v.optional(
-            v.array(
-              v.union(v.literal("ts"), v.literal("tsx"), v.literal("bash"), v.literal("json"))
-            )
-          ),
-          image: v.optional(v.array(v.id("images"))),
-          mediaPosition: v.optional(v.array(v.union(v.literal("right"), v.literal("left")))),
-        }),
-        v.object({
-          blockType: v.literal("how_it_works"),
-          blockName: v.optional(v.string()),
-          id: v.string(),
-          heading: v.string(),
-          subheading: v.optional(v.string()),
-          steps: v.array(
+          lead: v.array(v.any()),
+          columnHeading: v.string(),
+          columnTag: v.optional(v.string()),
+          rows: v.array(
             v.object({
               id: v.optional(v.string()),
-              icon: v.optional(v.string()),
               title: v.string(),
-              description: v.string(),
+              description: v.array(v.any()),
+              code: v.optional(v.string()),
+              linkLabel: v.optional(v.string()),
+              linkHref: v.optional(v.string()),
             })
           ),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+        }),
+        v.object({
+          blockType: v.literal("convex_band"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.optional(v.string()),
+          heading: v.string(),
+          lead: v.array(v.any()),
+          moreLabel: v.optional(v.string()),
+          moreHref: v.optional(v.string()),
+          columnHeading: v.string(),
+          columnTag: v.optional(v.string()),
+          rows: v.array(
+            v.object({
+              id: v.optional(v.string()),
+              title: v.string(),
+              description: v.array(v.any()),
+            })
+          ),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
         }),
         v.object({
           blockType: v.literal("roadmap"),
@@ -153,11 +120,21 @@ export const pages = defineTable({
           id: v.string(),
           heading: v.string(),
           subheading: v.optional(v.string()),
+          filterNote: v.optional(v.string()),
+          plannedHeading: v.optional(v.string()),
+          laterHeading: v.optional(v.string()),
+          shippedHeading: v.optional(v.string()),
+          voteLabel: v.optional(v.string()),
+          voteHref: v.optional(v.string()),
           items: v.array(
             v.object({
               id: v.optional(v.string()),
               feature: v.string(),
               description: v.optional(v.string()),
+              summary: v.optional(v.string()),
+              phase: v.optional(
+                v.array(v.union(v.literal("1"), v.literal("2"), v.literal("3"), v.literal("4")))
+              ),
               status: v.array(
                 v.union(
                   v.literal("shipped"),
@@ -167,6 +144,25 @@ export const pages = defineTable({
                   v.literal("future")
                 )
               ),
+              linkLabel: v.optional(v.string()),
+              linkHref: v.optional(v.string()),
+            })
+          ),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+        }),
+        v.object({
+          blockType: v.literal("roadmap_stats"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          items: v.array(
+            v.object({
+              id: v.optional(v.string()),
+              value: v.string(),
+              label: v.string(),
+              note: v.optional(v.string()),
+              monoNote: v.optional(v.boolean()),
             })
           ),
         }),
@@ -175,8 +171,8 @@ export const pages = defineTable({
           blockName: v.optional(v.string()),
           id: v.string(),
           heading: v.string(),
-          subheading: v.optional(v.string()),
           supportLink: v.optional(v.string()),
+          supportLabel: v.optional(v.string()),
           items: v.array(
             v.object({ id: v.optional(v.string()), question: v.string(), answer: v.array(v.any()) })
           ),
@@ -186,9 +182,19 @@ export const pages = defineTable({
           blockName: v.optional(v.string()),
           id: v.string(),
           heading: v.string(),
-          subheading: v.optional(v.string()),
+          subheading: v.optional(v.array(v.any())),
           actions: v.optional(
             v.array(v.object({ id: v.optional(v.string()), label: v.string(), href: v.string() }))
+          ),
+          steps: v.optional(
+            v.array(
+              v.object({
+                id: v.optional(v.string()),
+                command: v.optional(v.string()),
+                output: v.optional(v.string()),
+                note: v.optional(v.string()),
+              })
+            )
           ),
         }),
         v.object({
@@ -197,6 +203,9 @@ export const pages = defineTable({
           id: v.string(),
           heading: v.string(),
           subheading: v.optional(v.string()),
+          price: v.string(),
+          priceNote: v.optional(v.string()),
+          seatsLabel: v.string(),
           items: v.array(
             v.object({ id: v.optional(v.string()), question: v.string(), answer: v.array(v.any()) })
           ),
@@ -227,6 +236,175 @@ export const pages = defineTable({
           memberDisputedLabel: v.string(),
           memberSaveLabel: v.string(),
           listingRemoveLabel: v.string(),
+        }),
+        v.object({
+          blockType: v.literal("field_explorer"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.string(),
+          heading: v.string(),
+          lead: v.array(v.any()),
+          footnote: v.optional(v.array(v.any())),
+          resetLabel: v.string(),
+          tryNote: v.string(),
+          types: v.array(
+            v.union(
+              v.literal("text"),
+              v.literal("textarea"),
+              v.literal("number"),
+              v.literal("checkbox"),
+              v.literal("select"),
+              v.literal("date"),
+              v.literal("url"),
+              v.literal("email"),
+              v.literal("color"),
+              v.literal("upload"),
+              v.literal("relationship"),
+              v.literal("group"),
+              v.literal("array"),
+              v.literal("blocks"),
+              v.literal("richtext"),
+              v.literal("json"),
+              v.literal("keyValue"),
+              v.literal("bytes"),
+              v.literal("variant"),
+              v.literal("commitTs")
+            )
+          ),
+        }),
+        v.object({
+          blockType: v.literal("live_demo"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.optional(v.string()),
+          heading: v.string(),
+          lead: v.array(v.any()),
+          bullets: v.array(
+            v.object({ id: v.optional(v.string()), label: v.string(), text: v.array(v.any()) })
+          ),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+        }),
+        v.object({
+          blockType: v.literal("included_ledger"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.optional(v.string()),
+          heading: v.string(),
+          lead: v.array(v.any()),
+          groups: v.array(
+            v.object({
+              id: v.optional(v.string()),
+              title: v.string(),
+              tag: v.optional(v.string()),
+              rows: v.array(
+                v.object({
+                  id: v.optional(v.string()),
+                  title: v.string(),
+                  description: v.array(v.any()),
+                  code: v.optional(v.string()),
+                })
+              ),
+            })
+          ),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+        }),
+        v.object({
+          blockType: v.literal("codegen_showcase"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.optional(v.string()),
+          heading: v.string(),
+          lead: v.array(v.any()),
+          panes: v.array(
+            v.object({
+              id: v.optional(v.string()),
+              label: v.string(),
+              filename: v.optional(v.string()),
+              language: v.optional(
+                v.array(
+                  v.union(v.literal("ts"), v.literal("tsx"), v.literal("bash"), v.literal("json"))
+                )
+              ),
+              authored: v.optional(v.array(v.union(v.literal("authored"), v.literal("generated")))),
+              code: v.string(),
+            })
+          ),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+        }),
+        v.object({
+          blockType: v.literal("access_split"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.optional(v.string()),
+          heading: v.string(),
+          lead: v.array(v.any()),
+          bullets: v.optional(
+            v.array(
+              v.object({ id: v.optional(v.string()), label: v.string(), text: v.array(v.any()) })
+            )
+          ),
+          code: v.string(),
+          codeFilename: v.optional(v.string()),
+          codeLanguage: v.optional(
+            v.array(
+              v.union(v.literal("ts"), v.literal("tsx"), v.literal("bash"), v.literal("json"))
+            )
+          ),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+        }),
+        v.object({
+          blockType: v.literal("comparison"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.optional(v.string()),
+          heading: v.string(),
+          subheading: v.optional(v.string()),
+          fromLabel: v.string(),
+          toLabel: v.string(),
+          rows: v.array(
+            v.object({
+              id: v.optional(v.string()),
+              from: v.string(),
+              to: v.string(),
+              note: v.optional(v.array(v.any())),
+            })
+          ),
+        }),
+        v.object({
+          blockType: v.literal("services_package"),
+          blockName: v.optional(v.string()),
+          id: v.string(),
+          eyebrow: v.optional(v.string()),
+          heading: v.string(),
+          packageEyebrow: v.string(),
+          price: v.string(),
+          priceUnit: v.optional(v.string()),
+          note: v.optional(v.string()),
+          actions: v.optional(
+            v.array(v.object({ id: v.optional(v.string()), label: v.string(), href: v.string() }))
+          ),
+          includedHeading: v.optional(v.string()),
+          included: v.optional(
+            v.array(v.object({ id: v.optional(v.string()), label: v.string() }))
+          ),
+          paymentHeading: v.optional(v.string()),
+          paymentSteps: v.optional(
+            v.array(v.object({ id: v.optional(v.string()), text: v.string() }))
+          ),
+          alsoHeading: v.optional(v.string()),
+          also: v.optional(
+            v.array(v.object({ id: v.optional(v.string()), label: v.string(), tag: v.string() }))
+          ),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
         })
       )
     )
@@ -342,9 +520,23 @@ export const footers = defineTable({
         id: v.string(),
         logoText: v.optional(v.string()),
         logoImage: v.optional(v.array(v.id("images"))),
+        tagline: v.optional(v.string()),
         copyright: v.optional(v.string()),
         links: v.optional(
           v.array(v.object({ id: v.optional(v.string()), label: v.string(), href: v.string() }))
+        ),
+        groups: v.optional(
+          v.array(
+            v.object({
+              id: v.optional(v.string()),
+              title: v.string(),
+              links: v.optional(
+                v.array(
+                  v.object({ id: v.optional(v.string()), label: v.string(), href: v.string() })
+                )
+              ),
+            })
+          )
         ),
         socialLinks: v.optional(
           v.array(

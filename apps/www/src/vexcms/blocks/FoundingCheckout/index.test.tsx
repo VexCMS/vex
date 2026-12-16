@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   env: { NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: "test_token" as string | undefined, NEXT_PUBLIC_PADDLE_ENV: "sandbox" as string | undefined },
   locationAssign: vi.fn(),
   mine: undefined as Mine | undefined,
+  offerStatus: undefined as undefined | { seatCap: null | number; seatsTaken: number; status: "open" | "soldOut" | "unavailable" },
   openPaddleCheckout: vi.fn(),
   push: vi.fn(),
   removeListing: vi.fn(async () => 0),
@@ -51,8 +52,16 @@ vi.mock("convex/react", () => ({
     }
     return mocks.saveDetails
   },
-  useQuery: (reference: FunctionReference<"query">) =>
-    getFunctionName(reference) === "founding/checkout:availability" ? mocks.availability : mocks.mine,
+  useQuery: (reference: FunctionReference<"query">) => {
+    const name = getFunctionName(reference)
+    if (name === "founding/checkout:availability") {
+      return mocks.availability
+    }
+    if (name === "founding/checkout:offerStatus") {
+      return mocks.offerStatus
+    }
+    return mocks.mine
+  },
 }))
 vi.mock("@vexcms/paddle/client", () => ({ openPaddleCheckout: mocks.openPaddleCheckout }))
 vi.mock("~/env.mjs", () => ({ env: mocks.env }))
@@ -83,7 +92,10 @@ const block: FoundingCheckoutBlock = {
   optInHeading: "Your details",
   overCapBody: "We've refunded it in full.",
   pendingLabel: "Confirming purchase…",
+  price: "$795",
+  priceNote: "one time",
   savedBody: "Saved.",
+  seatsLabel: "{taken} of {total} founding seats taken",
   signInButtonLabel: "Sign in to buy",
   signInNote: "Sign in or create an account, and you'll come back here.",
   soldOutLabel: "Every founding seat is taken.",
@@ -106,6 +118,7 @@ describe("FoundingCheckout block", () => {
     mocks.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN = "test_token"
     mocks.env.NEXT_PUBLIC_PADDLE_ENV = "sandbox"
     mocks.mine = undefined
+    mocks.offerStatus = undefined
     mocks.openPaddleCheckout.mockReset()
     mocks.push.mockReset()
     mocks.removeListing.mockReset().mockResolvedValue(0)
@@ -123,12 +136,12 @@ describe("FoundingCheckout block", () => {
     expect(mocks.openPaddleCheckout).not.toHaveBeenCalled()
   })
 
-  it("signed out: sign-in button text, disabled fields, pushes to sign-in on click", () => {
+  it("signed out: sign-in button text, hides the details fields, pushes to sign-in on click", () => {
     mocks.mine = { account: "signedOut" }
     mocks.availability = { priceId: "pri_founding", status: "open" }
     render(<FoundingCheckoutBlockRenderer block={block} />)
 
-    expect(screen.getByLabelText("GitHub username")).toBeDisabled()
+    expect(screen.queryByLabelText("GitHub username")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Sign in to buy" }))
 
     expect(mocks.push).toHaveBeenCalledWith("/auth/sign-in?redirectTo=%2Ffounding&modal=1")
@@ -516,5 +529,20 @@ describe("FoundingCheckout block", () => {
     await completeCheckout("txn_02")
 
     expect(screen.getByRole("status")).toHaveTextContent("We've refunded it in full.")
+  })
+
+  it("seat meter: fills the taken cells and interpolates the label from offerStatus", () => {
+    mocks.availability = { priceId: "pri_founding", status: "open" }
+    mocks.offerStatus = { seatCap: 30, seatsTaken: 13, status: "open" }
+    render(<FoundingCheckoutBlockRenderer block={block} />)
+
+    expect(screen.getByText("13 of 30 founding seats taken")).toBeInTheDocument()
+  })
+
+  it("seat meter: renders no count before offerStatus settles", () => {
+    mocks.availability = { priceId: "pri_founding", status: "open" }
+    render(<FoundingCheckoutBlockRenderer block={block} />)
+
+    expect(screen.queryByText(/founding seats taken/)).toBeNull()
   })
 })

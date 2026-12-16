@@ -1,13 +1,14 @@
 "use client";
 
 import { disableLivePreview } from "@vexcms/next/livePreview/client";
-import { buttonVariants, clearEditScrollStorage, cn } from "@vexcms/react";
+import { buttonVariants, clearEditScrollStorage } from "@vexcms/react";
 import { LoaderCircle, LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 import { signOut, useSession } from "~/auth/client";
+import { cn } from "~/lib/utils";
 
 import { Button } from "./ui/button";
 

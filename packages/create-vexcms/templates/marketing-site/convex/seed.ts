@@ -36,7 +36,7 @@ import { vexInternalMutation } from "./vex";
 const THEME_PRESETS = [
   {
     name: "Stark × Ember",
-    fontFamily: "Geist, Inter, system-ui, sans-serif",
+    fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
     radius: "4px",
     light: {
       background: "oklch(96.1% 0 0)",
@@ -255,7 +255,7 @@ const THEME_PRESETS = [
   },
   {
     name: "T3 Chat",
-    fontFamily: "Geist, Inter, system-ui, sans-serif",
+    fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
     radius: "0.5rem",
     light: {
       background: "oklch(97.54% 0.00844 325.64)",

@@ -1,10 +1,9 @@
 "use client"
 
-import { cn } from "@vexcms/react"
-
 import { useCodeHighlight } from "~/context/CodeHighlightContext"
 import { CopyButton } from "~/components/CopyButton"
 import { toCodeLanguage } from "~/lib/highlight"
+import { cn } from "~/lib/utils"
 
 export type CodePaneProps = {
   /** Extra classes for the scroll body. */
@@ -23,7 +22,8 @@ export type CodePaneProps = {
 }
 
 /**
- * One code pane: a chrome bar and a scrolling body on the fixed dark surface.
+ * One code pane: a `.win`-style window chrome bar and a scrolling body on
+ * `bg-code`, which follows the site's own light/dark theme.
  *
  * Shared by CodeShowcase and Split so the two never drift.
  *
@@ -51,12 +51,12 @@ export function CodePane({
     // and `overflow-x-auto` would never engage — the code gets clipped instead
     // of scrolling.
     <div className="flex min-w-0 flex-col">
-      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3.5">
+      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3">
         <div className="flex min-w-0 items-center gap-3">
           {label ? (
             <span
               className={cn(
-                "shrink-0 text-[11px] font-medium tracking-[0.08em] uppercase",
+                "shrink-0 text-[10.5px] font-medium tracking-[0.07em] uppercase",
                 tone === "authored" ? "text-primary" : "text-muted-foreground"
               )}
             >
@@ -80,16 +80,12 @@ export function CodePane({
 
       <div
         aria-label={filename ? `${filename} code` : "Code"}
-        className={cn(
-          "min-w-0 flex-1 overflow-auto overscroll-x-contain bg-(--color-code-bg) p-4 xl:px-4 xl:py-[18px]",
-          "max-h-[420px] md:max-h-[560px]",
-          bodyClassName
-        )}
+        className={cn("min-w-0 flex-1 overflow-x-auto overscroll-x-contain bg-code p-4 xl:px-4 xl:py-[18px]", bodyClassName)}
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
       >
-        <pre className="font-mono text-xs leading-[1.7] whitespace-pre text-(--color-code-fg) xl:text-[12.5px]">
+        <pre className="max-[479px]:text-[11px] font-mono text-[12.5px] leading-[1.75] whitespace-pre text-syn-fg">
           {/* Pre-highlighted on the server for anything the page fetched. A
               pane the server never saw (code being typed in live preview)
               renders as plain source until the lazy browser highlighter
