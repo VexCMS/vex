@@ -1812,6 +1812,11 @@ export const testimonials = defineTable({
           subheading: "SVG for print and the web, PNG for everything else.",
           actions: [
             {
+              label: "Download all, ZIP",
+              linkType: ["external"],
+              externalUrl: "/brand/vexcms-brand-kit.zip",
+            },
+            {
               label: "Logo (light), SVG",
               linkType: ["external"],
               externalUrl: "/brand/vexcms-logo-light.svg",
@@ -1825,6 +1830,11 @@ export const testimonials = defineTable({
               label: "Mark only, SVG",
               linkType: ["external"],
               externalUrl: "/brand/vexcms-mark.svg",
+            },
+            {
+              label: "Key, SVG",
+              linkType: ["external"],
+              externalUrl: "/brand/vexcms-key.svg",
             },
             {
               label: "Logo (light), PNG",
@@ -1845,6 +1855,11 @@ export const testimonials = defineTable({
               label: "Mark only, 240px PNG",
               linkType: ["external"],
               externalUrl: "/brand/vexcms-mark-240.png",
+            },
+            {
+              label: "Key, PNG",
+              linkType: ["external"],
+              externalUrl: "/brand/vexcms-key.png",
             },
           ],
         },

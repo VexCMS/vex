@@ -29,11 +29,88 @@ import type { Doc } from "./_generated/dataModel";
 import { vexInternalMutation } from "./vex";
 
 /**
- * The 6 tweakcn theme presets, lifted verbatim from
- * `apps/test/convex/seed.ts`'s `THEME_PRESETS` (32-token light/dark palettes
- * matching `themeColors.ts`'s `ThemeColorTokenKey` set).
+ * `THEME_PRESETS`: "Control × Ember" (brand v2 default; its ember stays the
+ * same as "Stark × Ember", only the neutrals moved to a faint cool tint at
+ * hue 255) plus the 6 tweakcn theme presets, lifted verbatim from
+ * `apps/test/convex/seed.ts`'s `THEME_PRESETS` (32-token light/dark
+ * palettes matching `themeColors.ts`'s `ThemeColorTokenKey` set).
  */
+const CONTROL_EMBER = {
+  name: "Control × Ember",
+  fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
+  radius: "4px",
+  light: {
+    background: "oklch(96.5% 0.003 255)",
+    foreground: "oklch(14% 0.006 255)",
+    card: "oklch(100% 0 0)",
+    cardForeground: "oklch(14% 0.006 255)",
+    popover: "oklch(100% 0 0)",
+    popoverForeground: "oklch(14% 0.006 255)",
+    primary: "oklch(54% 0.175 42)",
+    primaryForeground: "oklch(100% 0 0)",
+    secondary: "oklch(98% 0.002 255)",
+    secondaryForeground: "oklch(14% 0.006 255)",
+    muted: "oklch(98% 0.002 255)",
+    mutedForeground: "oklch(50% 0.012 255)",
+    accent: "oklch(96% 0.025 42)",
+    accentForeground: "oklch(52% 0.180 40)",
+    destructive: "oklch(54% 0.198 27)",
+    destructiveForeground: "oklch(98% 0 0)",
+    border: "oklch(86% 0.006 255)",
+    input: "oklch(55% 0.01 255)",
+    ring: "oklch(60.5% 0.175 42)",
+    chart1: "oklch(60.5% 0.175 42)",
+    chart2: "oklch(45% 0.008 255)",
+    chart3: "oklch(72% 0.100 60)",
+    chart4: "oklch(60% 0.040 30)",
+    chart5: "oklch(78% 0.006 255)",
+    sidebar: "oklch(98% 0.002 255)",
+    sidebarForeground: "oklch(14% 0.006 255)",
+    sidebarPrimary: "oklch(60.5% 0.175 42)",
+    sidebarPrimaryForeground: "oklch(100% 0 0)",
+    sidebarAccent: "oklch(96.5% 0.003 255)",
+    sidebarAccentForeground: "oklch(14% 0.006 255)",
+    sidebarBorder: "oklch(86% 0.006 255)",
+    sidebarRing: "oklch(60.5% 0.175 42)",
+  },
+  dark: {
+    background: "oklch(14% 0.006 255)",
+    foreground: "oklch(95% 0.004 255)",
+    card: "oklch(18% 0.008 255)",
+    cardForeground: "oklch(95% 0.004 255)",
+    popover: "oklch(18% 0.008 255)",
+    popoverForeground: "oklch(95% 0.004 255)",
+    primary: "oklch(72% 0.175 50)",
+    primaryForeground: "oklch(14% 0.006 255)",
+    secondary: "oklch(21% 0.009 255)",
+    secondaryForeground: "oklch(95% 0.004 255)",
+    muted: "oklch(21% 0.009 255)",
+    mutedForeground: "oklch(70% 0.012 255)",
+    accent: "oklch(72% 0.175 50 / 0.12)",
+    accentForeground: "oklch(72% 0.175 50)",
+    destructive: "oklch(63% 0.210 27)",
+    destructiveForeground: "oklch(95% 0.004 255)",
+    border: "oklch(27% 0.01 255)",
+    input: "oklch(42% 0.012 255)",
+    ring: "oklch(72% 0.175 50)",
+    chart1: "oklch(72% 0.175 50)",
+    chart2: "oklch(78% 0.006 255)",
+    chart3: "oklch(78% 0.120 65)",
+    chart4: "oklch(60% 0.060 30)",
+    chart5: "oklch(45% 0.008 255)",
+    sidebar: "oklch(10% 0.006 255)",
+    sidebarForeground: "oklch(95% 0.004 255)",
+    sidebarPrimary: "oklch(72% 0.175 50)",
+    sidebarPrimaryForeground: "oklch(14% 0.006 255)",
+    sidebarAccent: "oklch(21% 0.009 255)",
+    sidebarAccentForeground: "oklch(95% 0.004 255)",
+    sidebarBorder: "oklch(27% 0.01 255)",
+    sidebarRing: "oklch(72% 0.175 50)",
+  },
+} as const;
+
 const THEME_PRESETS = [
+  CONTROL_EMBER,
   {
     name: "Stark × Ember",
     fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
@@ -476,8 +553,8 @@ const THEME_PRESETS = [
 ];
 
 /**
- * Initialize a fresh scaffold with a complete marketing site: the 6 theme
- * presets ("Stark × Ember" active by default), site settings, a header, a
+ * Initialize a fresh scaffold with a complete marketing site: the 7 theme
+ * presets ("Control × Ember" active by default), site settings, a header, a
  * footer, and a fully assembled home page built from every block's shipped
  * defaults.
  *
@@ -504,14 +581,14 @@ export const init = vexInternalMutation({
       });
       if (existing) {
         skipped.push(`theme:${preset.name}`);
-        if (preset.name === "Stark × Ember") {
+        if (preset.name === "Control × Ember") {
           activeThemeId = existing._id;
         }
         continue;
       }
       const id = await create({ access: { bypass: true }, collection: TABLE_SLUG_THEMES, ctx, data: preset });
       created.push(`theme:${preset.name}`);
-      if (preset.name === "Stark × Ember") {
+      if (preset.name === "Control × Ember") {
         activeThemeId = id;
       }
     }
@@ -710,7 +787,7 @@ export const init = vexInternalMutation({
                     value: "0",
                     label: "database config",
                     description:
-                      "Convex is the database. There is no connection string",
+                      "Convex is your backend. There is no connection string",
                   },
                   {
                     value: "1",
@@ -985,7 +1062,7 @@ export const articles = defineTable({
                       "How is this different from other headless CMS platforms?",
                     answer: [
                       paragraph(
-                        "If you build on Convex, other headless CMSs keep your content in a second database, so that content loses Convex's real-time updates and scaling. Vex keeps your content with your application data. Convex is the database and your schema is code. Every read is a live subscription, not a request."
+                        "If you build on Convex, other headless CMSs keep your content in a separate backend, so that content loses Convex's real-time updates and scaling. Vex keeps your content with your application data. Convex is your backend and your schema is code. Every read is a live subscription, not a request."
                       ),
                     ],
                   },

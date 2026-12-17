@@ -1,14 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createDemoPlayback, DEMO_FIELD_ORDER, DEMO_PLAYBACK_TIMING, type DemoPlaybackState } from "./demoPlayback"
+import type { RailEventDetail } from "~/lib/demoEvents"
+
+import {
+  createDemoPlayback,
+  DEMO_FIELD_ORDER,
+  DEMO_PLAYBACK_TIMING,
+  type DemoPlaybackHandle,
+  type DemoPlaybackState,
+  WATCHING_STATUS,
+} from "./demoPlayback"
 import { demoFieldTypingDurationMs } from "./pipelineData"
 
-const COPY = { statusDone: "Every field is saved. Rewinding…", statusIdle: "regenerated in 38 ms · 6 fields" }
+const COPY = { statusDone: "Every field is saved.", statusIdle: "regenerated in 38 ms · 6 fields" }
 
-function advanceThroughOneLap(
-  playback: ReturnType<typeof createDemoPlayback>,
-  options?: { skipFirstFieldGap?: boolean }
-) {
+function advanceThroughOneLap(playback: DemoPlaybackHandle, options?: { skipFirstFieldGap?: boolean }) {
   for (const [index, key] of DEMO_FIELD_ORDER.entries()) {
     vi.advanceTimersByTime(
       index === 0 && !options?.skipFirstFieldGap ? DEMO_PLAYBACK_TIMING.playStartDelayMs : DEMO_PLAYBACK_TIMING.stepGapMs
@@ -18,7 +24,7 @@ function advanceThroughOneLap(
     vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.saveFlashMs)
   }
   // The last field's `regenerate()` schedules one more `step()` after
-  // `stepGapMs` — that's the call that finds no next field and rests.
+  // `stepGapMs` — that's the call that finds no next field and holds.
   vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.stepGapMs)
 }
 
@@ -44,6 +50,7 @@ describe("createDemoPlayback", () => {
       fields: [...DEMO_FIELD_ORDER],
       freshField: null,
       mode: "settled",
+      rewinding: false,
       status: COPY.statusIdle,
       typingField: null,
     })
@@ -82,7 +89,7 @@ describe("createDemoPlayback", () => {
     expect(playback.getState().fields).toEqual(["title"])
   })
 
-  it("plays one lap field by field, holds the finished file for the full rest beat, then rewinds — forever", () => {
+  it("plays one lap, holds the finished file for 6.5s, rewinds (fade+close), then replays — forever", () => {
     const typing: boolean[] = []
     const playback = createDemoPlayback({
       copy: COPY,
@@ -98,27 +105,90 @@ describe("createDemoPlayback", () => {
     expect(playback.getState()).toEqual({
       fields: [...DEMO_FIELD_ORDER],
       freshField: null,
-      mode: "playing",
+      mode: "holding",
+      rewinding: false,
       status: COPY.statusDone,
       typingField: null,
     })
-    // Still "busy" through the rest beat — the loop hasn't stopped, it's resting.
+    // Still "busy" through the hold — the loop hasn't stopped, it's holding.
     expect(typing).toEqual([true])
 
-    // The whole hold (DEMO_PLAYBACK_TIMING.restMs, ~8s) elapses with the
+    // The whole hold (DEMO_PLAYBACK_TIMING.holdMs, 6.5s) elapses with the
     // finished file still on screen, not rewound early.
-    vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.restMs - 1)
-    expect(playback.getState()).toMatchObject({ fields: [...DEMO_FIELD_ORDER], status: COPY.statusDone })
+    vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.holdMs - 1)
+    expect(playback.getState()).toMatchObject({ fields: [...DEMO_FIELD_ORDER], mode: "holding", status: COPY.statusDone })
     vi.advanceTimersByTime(1)
-    expect(playback.getState()).toMatchObject({ fields: [], mode: "playing", typingField: null })
+    // Rewinding: the fields stay on screen (fading, then closing up via
+    // `.demo-rewindable`/`rewinding: true`) for `rewindMs` before the file
+    // actually empties and the next lap's "watching" gap starts.
+    expect(playback.getState()).toEqual({
+      fields: [...DEMO_FIELD_ORDER],
+      freshField: null,
+      mode: "rewinding",
+      rewinding: true,
+      status: "rewinding",
+      typingField: null,
+    })
+    vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.rewindMs - 1)
+    expect(playback.getState()).toMatchObject({ fields: [...DEMO_FIELD_ORDER], mode: "rewinding" })
+    vi.advanceTimersByTime(1)
+    expect(playback.getState()).toMatchObject({ fields: [], mode: "playing", rewinding: false, typingField: null })
 
     // Second lap, straight through again.
     advanceThroughOneLap(playback)
-    expect(playback.getState()).toMatchObject({ fields: [...DEMO_FIELD_ORDER], status: COPY.statusDone })
+    expect(playback.getState()).toMatchObject({ fields: [...DEMO_FIELD_ORDER], mode: "holding", status: COPY.statusDone })
     expect(typing).toEqual([true])
   })
 
-  it("pause() stops the loop (drops a half-typed field) and resume() continues from where it left off", () => {
+  it("emits the rail events a loop lap produces, in order", () => {
+    const events: RailEventDetail[] = []
+    const playback = createDemoPlayback({
+      copy: COPY,
+      onChange: () => undefined,
+      onRailEvent: (detail) => events.push(detail),
+      onTyping: () => undefined,
+      reducedMotion: false,
+    })
+    playback.setVisible(true)
+    playback.play()
+    advanceThroughOneLap(playback)
+
+    expect(events[0]).toEqual({ type: "play" })
+    expect(events[1]).toEqual({ type: "typing" })
+    expect(events[2]).toEqual({ file: "posts.ts", type: "save" })
+    expect(events[3]).toMatchObject({ type: "regen" })
+    expect(events.at(-1)).toEqual({ type: "end" })
+  })
+
+  it("pause() during the hold stops immediately — no waiting for the rewind — and the form is live", () => {
+    const typing: boolean[] = []
+    const playback = createDemoPlayback({
+      copy: COPY,
+      onChange: () => undefined,
+      onTyping: (value) => typing.push(value),
+      reducedMotion: false,
+    })
+    playback.setVisible(true)
+    playback.play()
+    advanceThroughOneLap(playback)
+    expect(playback.getState().mode).toBe("holding")
+
+    playback.pause()
+    expect(playback.getState()).toMatchObject({
+      fields: [...DEMO_FIELD_ORDER],
+      mode: "paused",
+      rewinding: false,
+      status: `paused · ${DEMO_FIELD_ORDER.length} of ${DEMO_FIELD_ORDER.length} fields`,
+    })
+    expect(typing).toEqual([true, false])
+
+    // Nothing left running — the hold's own timer was cleared, not just raced.
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.holdMs)
+    expect(playback.getState().mode).toBe("paused")
+  })
+
+  it("pause() stops the loop (drops a half-typed field); resuming before any field saved restarts the lap", () => {
     const typing: boolean[] = []
     const playback = createDemoPlayback({
       copy: COPY,
@@ -137,9 +207,28 @@ describe("createDemoPlayback", () => {
     vi.advanceTimersByTime(10_000)
     expect(playback.getState().fields).toEqual([])
 
+    // Nothing was saved before the pause, so resume() restarts the lap from
+    // scratch (the same "watching" gap `play()` itself uses), not mid-type.
     playback.resume()
-    expect(playback.getState()).toMatchObject({ mode: "playing", typingField: "title" })
+    expect(playback.getState()).toMatchObject({ mode: "playing", status: WATCHING_STATUS, typingField: null })
     expect(typing).toEqual([true, false, true])
+    vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.playStartDelayMs)
+    expect(playback.getState().typingField).toBe("title")
+  })
+
+  it("resume() after a field was already saved continues mid-lap, no watching gap", () => {
+    const playback = createDemoPlayback({ copy: COPY, onChange: () => undefined, onTyping: () => undefined, reducedMotion: false })
+    playback.setVisible(true)
+    playback.start()
+    vi.advanceTimersByTime(demoFieldTypingDurationMs("title"))
+    expect(playback.getState().fields).toEqual(["title"])
+
+    vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.saveFlashMs)
+    playback.pause()
+    expect(playback.getState()).toMatchObject({ fields: ["title"], mode: "paused" })
+
+    playback.resume()
+    expect(playback.getState()).toMatchObject({ mode: "playing", typingField: "slug" })
   })
 
   it("setVisible(false) pauses progress without changing mode, resuming the same field when visible again", () => {

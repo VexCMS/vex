@@ -172,12 +172,21 @@ export interface KeyValueFieldProps<TValue>
   /**
    * Label for the key column — `"Key"` for string keys, or the id target
    * collection's singular label (e.g. `"User"`) for id keys. Shown visibly
-   * on EVERY row (matching the value label, which already does the same),
-   * with a required asterisk — a record entry's key is always required,
-   * regardless of the field's own `required`. The key control itself always
-   * carries this text as its own `aria-label` too.
+   * on EVERY row (matching {@link valueLabel}, when given), with a required
+   * asterisk — a record entry's key is always required, regardless of the
+   * field's own `required`. The key control itself always carries this text
+   * as its own `aria-label` too.
    */
   keyLabel: string;
+  /**
+   * Label for the value column, shown visibly on every row the same way
+   * {@link keyLabel} is. Omit when `renderValue`'s own control already
+   * carries a visible label (e.g. the real admin's per-type field
+   * components, which render their own `FormFieldLayout`) — passing one
+   * here on top of that would double it up. A bare control (a demo, or a
+   * test harness) has no such built-in label and needs this prop instead.
+   */
+  valueLabel?: string;
   max?: number;
   createValue: () => TValue;
   /** Renders one row's key control. */
@@ -303,7 +312,14 @@ export function KeyValueField<TValue>(props: KeyValueFieldProps<TValue>): ReactN
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        {props.renderValue({ row, onChange: (value) => setValue(row.rowId, value) })}
+                        {props.valueLabel && (
+                          <div className="flex items-center justify-between gap-2">
+                            <FieldLabel>{props.valueLabel}</FieldLabel>
+                          </div>
+                        )}
+                        <div className={props.valueLabel ? "mt-2" : undefined}>
+                          {props.renderValue({ row, onChange: (value) => setValue(row.rowId, value) })}
+                        </div>
                       </div>
                       <div>
                         <div className="flex items-center justify-between gap-2">

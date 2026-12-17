@@ -24,7 +24,11 @@ harness_model_role: default
       and `dependencies/registry.md` sources when the packet lists them. The spec has a
       `## Probe Findings` section? Read it FIRST — verdicts there are proven facts: corrected
       claims are binding design, and listed bugs are known terrain, not new discoveries.
-   b. Explore the current codebase state, especially files written by prior groups.
+   b. Explore the current codebase state, especially files written by prior groups. The group
+      implements a design port (blocks/components built from a mockup or reference design)? Load
+      `.agent/skills/design-to-code/references/fidelity-gates.md` and, if anything in the group
+      animates or loops, `.agent/skills/design-to-code/references/animation.md` before building —
+      these are the gates the group's own verification step must satisfy.
    c. Implement every step in order, following the spec exactly. All names must follow
       naming-conventions.md. Change only what the step requires — every hunk must trace
       to a spec step or edge case (R-8). Never deviate from the spec without asking.

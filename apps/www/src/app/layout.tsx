@@ -9,6 +9,8 @@ import { LivePreviewProvider, Toaster, VexConfigErrorBanner } from "@vexcms/reac
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 
+import { archivo, martianMono } from "~/fonts";
+
 import ClientProviders from "~/components/providers/client";
 import ServerProviders from "~/components/providers/server";
 import { ThemeLive } from "~/components/ThemeLive";
@@ -35,28 +37,23 @@ import { SPEED_INSIGHTS_SAMPLE_RATE } from "~/lib/analytics";
  */
 
 /**
- * `icons.icon` lists the SVG first: browsers pick the last format they
- * understand, and every current engine understands `image/svg+xml`, so the
- * `.ico` only serves older ones. Both are the ember chevron from
- * `BrandMark` — the scaffold shipped Next.js's own black-triangle `.ico`
- * here, which is what put the wrong mark in the tab strip.
+ * The Key favicon set (`src/app/favicon.ico`, `icon.svg`, `icon.png`,
+ * `apple-icon.png`, `manifest.ts`) is wired entirely through Next's App
+ * Router file conventions, not this `Metadata` object: Next discovers those
+ * files itself, fingerprints each one's URL from its own content (the cache
+ * bust the old hand-written `?v=` query used to do by hand) and emits the
+ * `<link>`/`<meta>` tags server-side on first paint.
  */
 export const metadata: Metadata = {
+  appleWebApp: { title: "Vex" },
   description: "Built with VexCMS",
-  icons: {
-    apple: "/favicons/apple-touch-icon.png",
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicons/favicon.ico", sizes: "16x16 32x32 48x48" },
-    ],
-  },
   title: "VexCMS",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { color: "#F2F2F2", media: "(prefers-color-scheme: light)" },
-    { color: "#080808", media: "(prefers-color-scheme: dark)" },
+    { color: "#F2F3F5", media: "(prefers-color-scheme: light)" },
+    { color: "#08090C", media: "(prefers-color-scheme: dark)" },
   ],
 };
 
@@ -87,7 +84,7 @@ export default async function RootLayout({
       : undefined;
   return (
     <html
-      className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${archivo.variable} ${martianMono.variable} antialiased`}
       lang="en"
       suppressHydrationWarning
     >

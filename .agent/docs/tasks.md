@@ -87,3 +87,4 @@
 - Live preview across pages (spec 2026-11-11-live-preview-cross-page)
 - Adopt existing tables: guide + schema collision warning (spec 2026-11-25-adopt-existing-tables)
 - Package-manager support (spec 2026-11-27-package-manager-support)
+- 2026-12-16-control-room

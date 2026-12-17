@@ -1,11 +1,14 @@
 import { array, checkbox, defineBlock, group, text } from "@vexcms/core"
 
+import { procLabelField } from "~/vexcms/fields/console"
+
 import { BLOCK_SLUG_ROADMAP_STATS } from "../constants"
 
 export const roadmapStatsBlock = defineBlock({
   slug: BLOCK_SLUG_ROADMAP_STATS,
   label: "Roadmap Stats",
   fields: {
+    procLabel: procLabelField({ defaultValue: "By the numbers" }),
     items: array({
       label: "Stats",
       required: true,

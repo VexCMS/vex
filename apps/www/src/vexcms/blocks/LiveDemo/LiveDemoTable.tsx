@@ -1,11 +1,18 @@
 "use client"
 
 import type { ColumnDef } from "@tanstack/react-table"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { type ColumnEntry, columnEntryField } from "@vexcms/core"
 
 import { Badge, Button } from "@vexcms/react"
-import { ListViewContextProvider, ListViewLayout, type ListViewContextState } from "@vexcms/react/admin"
+import {
+  ListViewContextProvider,
+  type ListViewContextState,
+  ListViewLayout,
+} from "@vexcms/react/admin"
+import { useEffect, useMemo, useRef, useState } from "react"
 
+import { Led } from "~/components/console/Led"
+import { WindowChrome } from "~/components/console/WindowChrome"
 import { cn } from "~/lib/utils"
 
 import {
@@ -48,7 +55,7 @@ const COLUMNS: ColumnDef<DemoRow>[] = LIVE_DEMO_COLUMN_SLUGS.map((column) => ({
       <span
         className={cn(
           "text-muted-foreground transition-[color,opacity] duration-[var(--duration-signal)]",
-          doc._flashing && "text-live opacity-80",
+          doc._flashing && "text-live opacity-80"
         )}
       >
         {formatSampleTimestamp(doc.updatedAt)}
@@ -57,22 +64,21 @@ const COLUMNS: ColumnDef<DemoRow>[] = LIVE_DEMO_COLUMN_SLUGS.map((column) => ({
   },
 }))
 
-/** Inert "All" view tab row — stands in for `SavedListViewTabs`, which needs a live Convex query this bundled sample data never runs. */
-function InertTabsRow() {
-  return (
-    <div className="flex items-center gap-4 border-b border-border px-1 py-1.5 text-sm text-muted-foreground @container/list">
-      <span aria-current="true" className="font-medium text-foreground">
-        All
-      </span>
-      <Button disabled size="sm" variant="ghost">
-        + Save view
-      </Button>
-      <Button aria-label="More views" className="ml-auto" disabled size="sm" variant="ghost">
-        All views
-      </Button>
-    </div>
-  )
-}
+/**
+ * The demo's own column-controls state — real `ListViewLayout` menu/drag
+ * wiring (Decision: these edits DO change the rendered table, a contained
+ * change — only this state + the two context fields below, no new
+ * components), not a greyed-out dead end. `title` stays non-hideable
+ * (the row's identifying field, same convention the real Pages admin
+ * uses for its primary column); the other three can be hidden or
+ * reordered, same as a real list view. Resizing/pinning aren't wired —
+ * the columns menu (drag-reorder + hide checkboxes) never exposes those,
+ * only a header drag handle does, which this fixed `ColumnDef[]` doesn't
+ * carry a `size` for.
+ */
+const INITIAL_COLUMN_ENTRIES: ColumnEntry<string>[] = LIVE_DEMO_COLUMN_SLUGS.map((field) => ({
+  field,
+}))
 
 /**
  * The real `ListViewLayout` fed this block's bundled sample rows — "the real admin list
@@ -85,22 +91,30 @@ function InertTabsRow() {
  * while the tab is hidden, or under `prefers-reduced-motion`, and always pausable by hand
  * with the visible Pause/Resume button.
  */
-export function LiveDemoTable() {
-  const [rows, setRows] = useState<DemoRow[]>(() => LIVE_DEMO_SAMPLE_ROWS.map((row) => ({ ...row, _flashing: false })))
+export function LiveDemoTable(props: { channel?: string }) {
+  const [rows, setRows] = useState<DemoRow[]>(() =>
+    LIVE_DEMO_SAMPLE_ROWS.map((row) => ({ ...row, _flashing: false }))
+  )
   const [manuallyPaused, setManuallyPaused] = useState(false)
   const [visible, setVisible] = useState(false)
   const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.hidden)
   const [reducedMotion, setReducedMotion] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () =>
+      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
   )
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const node = containerRef.current
-    if (!node) return
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false), {
-      threshold: 0.4,
-    })
+    if (!node) {
+      return
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry?.isIntersecting ?? false),
+      {
+        threshold: 0.4,
+      }
+    )
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
@@ -125,12 +139,16 @@ export function LiveDemoTable() {
   const running = visible && !hidden && !reducedMotion && !manuallyPaused
 
   useEffect(() => {
-    if (!running) return
+    if (!running) {
+      return
+    }
     const interval = setInterval(() => {
       setRows((previous) => {
         const index = Math.floor(Math.random() * previous.length)
         return previous.map((row, rowIndex) =>
-          rowIndex === index ? { ...row, updatedAt: Date.now(), _flashing: true } : { ...row, _flashing: false },
+          rowIndex === index
+            ? { ...row, updatedAt: Date.now(), _flashing: true }
+            : { ...row, _flashing: false }
         )
       })
     }, TICK_INTERVAL_MS)
@@ -138,14 +156,25 @@ export function LiveDemoTable() {
   }, [running])
 
   useEffect(() => {
-    if (!rows.some((row) => row._flashing)) return
+    if (!rows.some((row) => row._flashing)) {
+      return
+    }
     const timeout = setTimeout(() => {
       setRows((previous) => previous.map((row) => ({ ...row, _flashing: false })))
     }, FLASH_DURATION_MS)
     return () => clearTimeout(timeout)
   }, [rows])
 
-  const columns = useMemo(() => COLUMNS, [])
+  const [columnEntries, setColumnEntries] = useState<ColumnEntry<string>[]>(INITIAL_COLUMN_ENTRIES)
+  const columnsByField = useMemo(() => new Map(COLUMNS.map((column) => [column.id!, column])), [])
+  const columns = useMemo(
+    () =>
+      columnEntries
+        .filter((entry) => !(typeof entry !== "string" && entry.hidden))
+        .map((entry) => columnsByField.get(columnEntryField(entry)))
+        .filter((column): column is (typeof COLUMNS)[number] => column !== undefined),
+    [columnEntries, columnsByField]
+  )
 
   const contextValue: ListViewContextState = {
     collection: liveDemoSampleCollection,
@@ -178,16 +207,16 @@ export function LiveDemoTable() {
     },
     density: "compact",
     onDensityChange: () => undefined,
-    columns: LIVE_DEMO_COLUMN_SLUGS.map((field) => ({ field })),
-    onColumnsChange: () => undefined,
-    onColumnsStateChange: () => undefined,
+    columns: columnEntries,
+    onColumnsChange: setColumnEntries,
+    onColumnsStateChange: setColumnEntries,
     peekWidth: 320,
     peekWidthTouched: false,
     onPeekWidthChange: () => undefined,
     columnMenuEntries: LIVE_DEMO_COLUMN_SLUGS.map((field) => ({
       field,
       label: LIVE_DEMO_COLUMN_LABELS[field],
-      hideable: false,
+      hideable: field !== "title",
     })),
     hasActiveView: false,
     isSearchFetching: false,
@@ -202,36 +231,72 @@ export function LiveDemoTable() {
   }
 
   return (
-    <div className={cn(LIVE_DEMO_TABLE_HEIGHT, "overflow-hidden")} ref={containerRef}>
-      <ListViewContextProvider value={contextValue}>
-        <ListViewLayout
-          canCreate={false}
-          canDelete={false}
-          collection={liveDemoSampleCollection}
-          columns={columns}
-          headerExtra={
-            <>
-              <Button disabled size="sm" variant="outline">
-                Revalidate all
-              </Button>
-              <Button
-                aria-pressed={manuallyPaused}
-                onClick={() => setManuallyPaused((value) => !value)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                {manuallyPaused ? "Resume" : "Pause"}
-              </Button>
-            </>
-          }
-          initialPreferences={{ chipsVisible: false, density: "compact", peekTab: "fields", peekWidth: 320 }}
-          isDone
-          rows={rows}
-          tabsSlot={<InertTabsRow />}
-          totalCount={rows.length}
-        />
-      </ListViewContextProvider>
+    <div className={cn(LIVE_DEMO_TABLE_HEIGHT, "flex flex-col overflow-hidden")} ref={containerRef}>
+      <WindowChrome
+        channel={props.channel}
+        end={
+          <span className="inline-flex items-center gap-1.5">
+            <Led on />
+            live
+          </span>
+        }
+        file="Pages"
+        label="Admin"
+        labelTone="authored"
+      />
+      <div className="min-h-0 flex-1">
+        <ListViewContextProvider value={contextValue}>
+          <ListViewLayout
+            canCreate={false}
+            canDelete={false}
+            collection={liveDemoSampleCollection}
+            columns={columns}
+            headerExtra={
+              <>
+                <Button disabled size="sm" variant="outline">
+                  Revalidate all
+                </Button>
+                <Button
+                  aria-pressed={manuallyPaused}
+                  onClick={() => setManuallyPaused((value) => !value)}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  {manuallyPaused ? "Resume" : "Pause"}
+                </Button>
+              </>
+            }
+            initialPreferences={{
+              chipsVisible: false,
+              density: "compact",
+              peekTab: "fields",
+              peekWidth: 320,
+            }}
+            isDone
+            rows={rows}
+            tabsSlot={<InertTabsRow />}
+            totalCount={rows.length}
+          />
+        </ListViewContextProvider>
+      </div>
+    </div>
+  )
+}
+
+/** Inert "All" view tab row — stands in for `SavedListViewTabs`, which needs a live Convex query this bundled sample data never runs. */
+function InertTabsRow() {
+  return (
+    <div className="flex items-center gap-4 border-b border-border px-1 py-1.5 text-sm text-muted-foreground @container/list">
+      <span aria-current="true" className="font-medium text-foreground">
+        All
+      </span>
+      <Button disabled size="sm" variant="ghost">
+        + Save view
+      </Button>
+      <Button className="ml-auto" disabled size="sm" variant="ghost">
+        All views
+      </Button>
     </div>
   )
 }

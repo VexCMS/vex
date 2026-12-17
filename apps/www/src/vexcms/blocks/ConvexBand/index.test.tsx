@@ -11,13 +11,13 @@ afterEach(cleanup)
 
 const BLOCK = {
   blockType: "convex_band",
-  eyebrow: "Under the hood",
+  id: "home-convex-band",
+  procLabel: "Under the hood",
   heading: "What your project gets from Convex",
   lead: [{ type: "p", children: [{ text: "Vex is built for Convex and nothing else." }] }],
+  stateLabel: "on by default",
   moreLabel: "See everything Vex adds",
   moreHref: "/features",
-  columnHeading: "Convex, by default",
-  columnTag: "convex.dev",
   rows: [
     {
       title: "Scheduling & crons",
@@ -31,7 +31,7 @@ const BLOCK = {
 } as unknown as ConvexBandBlock
 
 describe("ConvexBand block", () => {
-  it("renders the left column's eyebrow, heading, lead and more link", () => {
+  it("renders the PROC label, heading, lead and more link", () => {
     render(<ConvexBandBlockRenderer block={BLOCK} />)
     expect(screen.getByText("Under the hood")).toBeInTheDocument()
     expect(
@@ -41,13 +41,12 @@ describe("ConvexBand block", () => {
     expect(screen.getByRole("link", { name: /See everything Vex adds/ })).toHaveAttribute("href", "/features")
   })
 
-  it("renders the right ledger's column heading, tag and every row", () => {
+  it("renders the status board's state label and every row", () => {
     render(<ConvexBandBlockRenderer block={BLOCK} />)
-    expect(screen.getByText("Convex, by default")).toBeInTheDocument()
-    expect(screen.getByText("convex.dev")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { level: 4, name: "Scheduling & crons" })).toBeInTheDocument()
+    expect(screen.getAllByText("on by default")).toHaveLength(2)
+    expect(screen.getByText("Scheduling & crons")).toBeInTheDocument()
     expect(screen.getByText("Publish at a time, expire a banner.")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { level: 4, name: "File storage" })).toBeInTheDocument()
+    expect(screen.getByText("File storage")).toBeInTheDocument()
   })
 
   it("renders nothing for an empty rows array", () => {

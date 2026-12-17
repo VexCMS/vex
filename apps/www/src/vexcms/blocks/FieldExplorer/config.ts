@@ -1,5 +1,6 @@
 import { defineBlock, select, text } from "@vexcms/core"
 
+import { procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 
 import { BLOCK_SLUG_FIELD_EXPLORER } from "../constants"
@@ -16,8 +17,8 @@ export const fieldExplorerBlock = defineBlock({
   slug: BLOCK_SLUG_FIELD_EXPLORER,
   label: "Field Explorer",
   fields: {
-    eyebrow: text({ label: "Eyebrow", required: true }),
-    heading: text({ label: "Heading", required: true }),
+    procLabel: procLabelField({ required: true, defaultValue: "Field types" }),
+    heading: text({ label: "Heading", required: true, defaultValue: "Twenty field types, one helper each." }),
     lead: inlineRichtext({ label: "Lead", required: true }),
     footnote: inlineRichtext({ label: "Footnote" }),
     resetLabel: text({ label: "Reset Label", required: true }),

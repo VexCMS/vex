@@ -53,11 +53,88 @@ import { type MutationCtx } from "./_generated/server";
 import { vexInternalMutation } from "./vex";
 
 /**
- * The 6 tweakcn theme presets, lifted verbatim from
- * `apps/test/convex/seed.ts`'s `THEME_PRESETS` (32-token light/dark palettes
- * matching `themeColors.ts`'s `ThemeColorTokenKey` set).
+ * `THEME_PRESETS`: "Control × Ember" (brand v2 default; its ember stays the
+ * same as "Stark × Ember", only the neutrals moved to a faint cool tint at
+ * hue 255) plus the 6 tweakcn theme presets, lifted verbatim from
+ * `apps/test/convex/seed.ts`'s `THEME_PRESETS` (32-token light/dark
+ * palettes matching `themeColors.ts`'s `ThemeColorTokenKey` set).
  */
+const CONTROL_EMBER = {
+  name: "Control × Ember",
+  fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
+  radius: "4px",
+  light: {
+    background: "oklch(96.5% 0.003 255)",
+    foreground: "oklch(14% 0.006 255)",
+    card: "oklch(100% 0 0)",
+    cardForeground: "oklch(14% 0.006 255)",
+    popover: "oklch(100% 0 0)",
+    popoverForeground: "oklch(14% 0.006 255)",
+    primary: "oklch(54% 0.175 42)",
+    primaryForeground: "oklch(100% 0 0)",
+    secondary: "oklch(98% 0.002 255)",
+    secondaryForeground: "oklch(14% 0.006 255)",
+    muted: "oklch(98% 0.002 255)",
+    mutedForeground: "oklch(50% 0.012 255)",
+    accent: "oklch(96% 0.025 42)",
+    accentForeground: "oklch(52% 0.180 40)",
+    destructive: "oklch(54% 0.198 27)",
+    destructiveForeground: "oklch(98% 0 0)",
+    border: "oklch(86% 0.006 255)",
+    input: "oklch(55% 0.01 255)",
+    ring: "oklch(60.5% 0.175 42)",
+    chart1: "oklch(60.5% 0.175 42)",
+    chart2: "oklch(45% 0.008 255)",
+    chart3: "oklch(72% 0.100 60)",
+    chart4: "oklch(60% 0.040 30)",
+    chart5: "oklch(78% 0.006 255)",
+    sidebar: "oklch(98% 0.002 255)",
+    sidebarForeground: "oklch(14% 0.006 255)",
+    sidebarPrimary: "oklch(60.5% 0.175 42)",
+    sidebarPrimaryForeground: "oklch(100% 0 0)",
+    sidebarAccent: "oklch(96.5% 0.003 255)",
+    sidebarAccentForeground: "oklch(14% 0.006 255)",
+    sidebarBorder: "oklch(86% 0.006 255)",
+    sidebarRing: "oklch(60.5% 0.175 42)",
+  },
+  dark: {
+    background: "oklch(14% 0.006 255)",
+    foreground: "oklch(95% 0.004 255)",
+    card: "oklch(18% 0.008 255)",
+    cardForeground: "oklch(95% 0.004 255)",
+    popover: "oklch(18% 0.008 255)",
+    popoverForeground: "oklch(95% 0.004 255)",
+    primary: "oklch(72% 0.175 50)",
+    primaryForeground: "oklch(14% 0.006 255)",
+    secondary: "oklch(21% 0.009 255)",
+    secondaryForeground: "oklch(95% 0.004 255)",
+    muted: "oklch(21% 0.009 255)",
+    mutedForeground: "oklch(70% 0.012 255)",
+    accent: "oklch(72% 0.175 50 / 0.12)",
+    accentForeground: "oklch(72% 0.175 50)",
+    destructive: "oklch(63% 0.210 27)",
+    destructiveForeground: "oklch(95% 0.004 255)",
+    border: "oklch(27% 0.01 255)",
+    input: "oklch(42% 0.012 255)",
+    ring: "oklch(72% 0.175 50)",
+    chart1: "oklch(72% 0.175 50)",
+    chart2: "oklch(78% 0.006 255)",
+    chart3: "oklch(78% 0.120 65)",
+    chart4: "oklch(60% 0.060 30)",
+    chart5: "oklch(45% 0.008 255)",
+    sidebar: "oklch(10% 0.006 255)",
+    sidebarForeground: "oklch(95% 0.004 255)",
+    sidebarPrimary: "oklch(72% 0.175 50)",
+    sidebarPrimaryForeground: "oklch(14% 0.006 255)",
+    sidebarAccent: "oklch(21% 0.009 255)",
+    sidebarAccentForeground: "oklch(95% 0.004 255)",
+    sidebarBorder: "oklch(27% 0.01 255)",
+    sidebarRing: "oklch(72% 0.175 50)",
+  },
+} as const;
+
 const THEME_PRESETS = [
+  CONTROL_EMBER,
   {
     name: "Stark × Ember",
     fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
@@ -806,7 +883,7 @@ export type SeedReport = {
 type SeedMode = "insert" | "patch";
 
 /**
- * Builds the whole marketing site: the 6 theme presets ("Stark × Ember" active
+ * Builds the whole marketing site: the 7 theme presets ("Control × Ember" active
  * by default), site settings, a header, a footer, and the three pages, every
  * one assembled from block field data rather than bespoke JSX.
  *
@@ -848,14 +925,14 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
       } else {
         skipped.push(`theme:${preset.name}`);
       }
-      if (preset.name === "Stark × Ember") {
+      if (preset.name === "Control × Ember") {
         activeThemeId = existing._id;
       }
       continue;
     }
     const id = await create({ access: { bypass: true }, collection: TABLE_SLUG_THEMES, ctx, data: preset });
     created.push(`theme:${preset.name}`);
-    if (preset.name === "Stark × Ember") {
+    if (preset.name === "Control × Ember") {
       activeThemeId = id;
     }
   }
@@ -868,7 +945,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
   const siteSettingsDoc = {
     name: "VexCMS",
     description:
-      "Define your collections in TypeScript. VexCMS generates the Convex schema and types, and ships a real-time admin panel your whole team can use.",
+      "Mission control for your content. VexCMS generates the Convex schema and types, and ships a real-time admin panel your whole team can use.",
     activeTheme: activeThemeId ? [activeThemeId] : [],
   };
   if (existingSettings && mode !== "patch") {
@@ -951,7 +1028,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockName: "Site Footer",
           id: "main-footer",
           logoText: "VexCMS",
-          tagline: "The content backend for everything Convex.",
+          tagline: "Mission control for your content.",
           copyright: "VexCMS. Apache-2.0 licensed. Built on Convex.",
           links: [
             { label: "Features", href: "/features" },
@@ -963,6 +1040,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Newsletter", href: "https://buttondown.com/vexcms" },
             { label: "Sponsor", href: "https://github.com/sponsors/ianyimi" },
             { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/zaye" },
+            { label: "Services", href: "/services" },
+            { label: "Founding", href: "/founding" },
             { label: "Brand", href: "/brand" },
             { label: "npm", href: "https://www.npmjs.com/package/@vexcms/core" },
             { label: "Licence", href: "https://github.com/VexCMS/vex/blob/master/LICENSE" },
@@ -970,8 +1049,6 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Refunds", href: "/refunds" },
             { label: "Privacy", href: "/privacy" },
             { label: "Accessibility", href: "/accessibility" },
-            { label: "Founding", href: "/founding" },
-            { label: "Services", href: "/services" },
             { label: "Convex", href: "https://convex.dev" },
           ],
           socialLinks: [
@@ -1005,8 +1082,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             {
               title: "Project",
               links: [
-                { label: "Founding", href: "/founding" },
                 { label: "Services", href: "/services" },
+                { label: "Founding", href: "/founding" },
                 { label: "Brand", href: "/brand" },
                 { label: "npm", href: "https://www.npmjs.com/package/@vexcms/core" },
                 { label: "Convex", href: "https://convex.dev" },
@@ -1052,10 +1129,14 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
    * just built from this const plus its own `id`.
    */
   const SCAFFOLD_CTA = {
+    procLabel: "Launch sequence",
+    channel: "CH 08",
     heading: "Scaffold it and see.",
     subheading: [
       paragraph(
-        "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours. Or explore the admin panel running this site. ",
+        "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours. Or explore ",
+        link({ url: "/admin", text: "/admin" }),
+        " running this site. ",
         link({ url: "https://docs.convex.dev/realtime", text: "Why Convex →" }),
       ),
     ],
@@ -1063,21 +1144,14 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
       { label: "Explore the admin", href: "/admin" },
       { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
     ],
+    reelCaption:
+      "The launch sequence: scaffold, develop, build pages, deploy the backend, deploy the site. Each step sits beside its command.",
     steps: [
-      {
-        command: "vex dev",
-        output: "watching your collections · schema, types and validators as you type",
-      },
-      { note: "open /admin → Pages and build yours from typed blocks" },
-      {
-        command: "npx convex deploy",
-        output: "your schema and functions are live on Convex",
-      },
-      {
-        command: "npx vercel --prod",
-        output: "your site is live on your domain, with the admin panel at /admin",
-        note: "any Next.js host works; give it your CONVEX_DEPLOY_KEY",
-      },
+      { label: "Scaffold", command: "pnpm create vexcms@alpha", output: "a Next.js app with Convex, Better Auth and the admin panel, wired" },
+      { label: "Develop", command: "vex dev", output: "[vex] Watching 8 files for changes..." },
+      { label: "Build pages", note: "open /admin → Pages and build yours from typed blocks" },
+      { label: "Deploy the backend", command: "npx convex deploy", output: "your schema and functions are live on Convex" },
+      { label: "Deploy the site", command: "npx vercel --prod", output: "your site is live on your domain, with the admin panel at /admin", note: "any Next.js host works; give it your CONVEX_DEPLOY_KEY" },
     ],
   } as const;
 
@@ -1093,12 +1167,13 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_HOME_HERO,
           blockName: "Hero",
           id: "home-hero",
+          procLabel: "Overview",
           pillText: "Public alpha — now on npm",
           pillHref: "https://www.npmjs.com/package/@vexcms/core",
-          heading: "The content backend for everything Convex.",
+          heading: "Mission control for your content.",
           lead: [
             paragraph(
-              "Define your collections in TypeScript. Vex generates the Convex schema and collection types. The Local API in the core package keeps every read and write fully typed. You and your clients get a real-time admin panel. No API layer. No second database.",
+              "Define your collections in TypeScript. Vex generates the Convex schema and collection types. The Local API in the core package keeps every read and write fully typed. You and your clients get a real-time admin panel. No API layer. No separate backend.",
             ),
           ],
           primaryCtaLabel: "Get started",
@@ -1109,19 +1184,23 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           facts: [
             { value: "20", label: "field types" },
             { value: "8", label: "npm packages" },
-            { value: "0", label: "API layers to run" },
+            { value: "0", label: "separate backends" },
             { value: "Apache-2.0", label: "core licence" },
           ],
+          demoCaption:
+            "Demo: a Posts collection is written one field at a time, on a loop. After each save, vex dev regenerates the Convex schema and the admin form gains that field. It loops with a hold at the end; while it holds or is paused, the form is live and you can type into it. On wide screens the separators between panes resize them.",
           demoAdminTitle: "Post",
           demoAdminPreview: "Live preview",
           demoStatusIdle: "regenerated in 38 ms · 6 fields",
-          demoStatusDone: "Every field is saved. Rewinding…",
+          demoStatusDone: "Every field is saved.",
+          terminalChannel: "CH 04",
+          readoutChannel: "CH 05",
         },
         {
           blockType: BLOCK_SLUG_CONFIG_LEDGER,
           blockName: "Config Ledger",
           id: "home-config-ledger",
-          eyebrow: "Your config",
+          procLabel: "Your config",
           heading: "One config. Your entire backend.",
           lead: [
             paragraph(
@@ -1129,10 +1208,15 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               " is the only place you write your content model. Vex maintains the Convex tables, Zod validators, admin forms, and TypeScript types from your config.",
             ),
           ],
-          columnHeading: "What you call from your app",
-          columnTag: "@vexcms/core",
+          caption:
+            "A Convex query that calls the Local API, then its live result. An editor saves, and the new result is pushed to the page.",
+          channelLocal: "CH 06",
+          channelResult: "CH 07",
+          moreLabel: "Explore Features",
+          moreHref: "/features",
           rows: [
             {
+              icon: ["Braces"],
               title: "The Local API",
               description: [
                 paragraph(
@@ -1146,15 +1230,18 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                   " and ",
                   code({ text: "remove" }),
                   ", created once in ",
-                  code({ text: "convex/vex.ts" }),
-                  " and called inside your own Convex functions.",
+                  code({ text: "src/vexcms/api.ts" }),
+                  " with ",
+                  code({ text: "vexServerApi()" }),
+                  ", and called inside your own Convex functions.",
                 ),
               ],
               code: "import { find } from \"~/vexcms/api\"\nawait find({ ctx, collection: \"posts\" })",
               linkLabel: "Local API docs",
-              linkHref: "/features",
+              linkHref: "https://docs.vexcms.dev/guides/local-api/",
             },
             {
+              icon: ["Blocks"],
               title: "Pages from typed blocks",
               description: [
                 paragraph(
@@ -1166,11 +1253,13 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               code: "PageBlock = Hero | LiveDemo | FAQ | CTA",
             },
             {
+              icon: ["KeyRound"],
               title: "An admin you can hand over",
               description: [paragraph("A route in your own app, behind your own auth.")],
               code: "app/(vexcms)/admin/[[...path]]/page.tsx",
             },
             {
+              icon: ["GitBranch"],
               title: "Drafts & live preview",
               description: [paragraph("Publish promotes a draft. Autosave never touches what is live.")],
             },
@@ -1180,7 +1269,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_CONVEX_BAND,
           blockName: "Convex Band",
           id: "home-convex-band",
-          eyebrow: "Under the hood",
+          procLabel: "Under the hood",
           heading: "What your project gets from Convex",
           lead: [
             paragraph(
@@ -1189,10 +1278,9 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               " for more.",
             ),
           ],
+          stateLabel: "on by default",
           moreLabel: "See everything Vex adds",
           moreHref: "/features",
-          columnHeading: "Convex, by default",
-          columnTag: "convex.dev",
           rows: [
             { title: "Scheduling & crons", description: [paragraph("Publish at a time, expire a banner, reindex overnight.")] },
             {
@@ -1215,6 +1303,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_FAQ,
           blockName: "FAQ",
           id: "home-faq",
+          procLabel: "Questions",
           heading: "Questions we keep getting.",
           supportLink: "https://github.com/VexCMS/vex/discussions",
           supportLabel: "Open a discussion →",
@@ -1231,7 +1320,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               question: "How is this different from other headless CMS platforms?",
               answer: [
                 paragraph(
-                  "If you're building on Convex, every other option needs a second database to hold your content, so that content gives up Convex's real-time and scaling benefits. Vex keeps your content with your application data. Convex is the database and your schema is code. Every read is a live subscription, not a request.",
+                  "If you're building on Convex, every other option requires a separate backend to hold your content, forcing that content to give up Convex's real-time and scaling benefits. Vex keeps your content with your application data. Convex is the backend and your schema is code. Every read is a live subscription, not a request.",
                 ),
               ],
             },
@@ -1247,9 +1336,9 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               question: "I already use Payload. Why would I switch?",
               answer: [
                 paragraph(
-                  "For Convex: a backend platform that scales with your users, with live queries and transactions and no server or cache to run. The familiar config is the footnote. Collections, globals, blocks and access rules carry over, and ",
-                  link({ url: "/features", text: "the comparison on /features" }),
-                  " maps each one.",
+                  "For Convex: a backend platform that scales with your users, with live queries and transactions and no server or cache to run. The familiar config is the footnote. Collections, globals, blocks and access rules carry over; see ",
+                  link({ url: "/features#comparison", text: "the comparison" }),
+                  " for more.",
                 ),
               ],
             },
@@ -1257,9 +1346,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               question: "Is it production ready?",
               answer: [
                 paragraph(
-                  "Not yet, but close. Lifecycle hooks with server-side validation, live preview, versioning and drafts, the richtext, json, email and textarea fields, the edit- and list-view overhauls and the responsive pass have all landed. The ",
-                  link({ url: "/roadmap", text: "roadmap" }),
-                  " has what's left.",
+                  "Not yet, but close. Lifecycle hooks with server-side validation, live preview, versioning and drafts, the richtext, json, email and textarea fields, the edit- and list-view overhauls and the responsive pass have all landed. ",
+                  link({ url: "/roadmap", text: "Roadmap" }),
                 ),
               ],
             },
@@ -1271,10 +1359,10 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                   code({ text: "@vexcms/next" }),
                   " and ",
                   code({ text: "@vexcms/react" }),
-                  ". A TanStack Start adapter is on the roadmap. Vote for it in the ",
+                  ". A TanStack Start adapter is on the roadmap. Vote for it in ",
                   link({
                     url: "https://github.com/VexCMS/vex/discussions/97",
-                    text: "GitHub feature discussion",
+                    text: "the feature discussion",
                   }),
                   " to move it up the list.",
                 ),
@@ -1329,7 +1417,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_PAGE_HERO,
           blockName: "Page Hero",
           id: "features-hero",
-          eyebrow: "Features",
+          procLabel: "Features",
           heading: "Everything you get from one config.",
           lead: [
             paragraph(
@@ -1345,8 +1433,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_FIELD_EXPLORER,
           blockName: "Field Explorer",
           id: "features-field-explorer",
-          eyebrow: "Field types",
-          heading: "Twenty field types, each one helper call.",
+          procLabel: "Field types",
+          heading: "Twenty field types, one helper each.",
           lead: [paragraph("Pick a type to see the config you write and the admin field it renders.")],
           footnote: [
             paragraph(
@@ -1382,29 +1470,35 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_LIVE_DEMO,
           blockName: "Live Demo",
           id: "features-live-demo",
-          eyebrow: "Build tools for your clients",
-          heading: "A panel you can hand to a client.",
+          procLabel: "Build tools for your clients",
+          heading: "A panel you can hand to clients.",
           lead: [
             paragraph(
               "The admin panel is a route in your own Next.js app, behind your own auth, on your own domain. Add a field and the form updates with no UI work.",
             ),
           ],
+          channel: "CH 03",
           bullets: [
             {
+              icon: ["Activity"],
               label: "Live lists",
               text: [paragraph("Every list view is a Convex subscription; rows and totals update while you watch.")],
             },
             {
+              icon: ["Users"],
               label: "Roles",
               text: [paragraph("Decide what each person can see and change, down to the field.")],
             },
             {
+              icon: ["Palette"],
               label: "Themes",
-              text: [paragraph("Themes live in the database, so you rebrand the panel from the admin.")],
+              text: [paragraph("Themes live in Convex, so you can rebrand from the UI.")],
             },
             {
-              label: "One route",
-              text: [paragraph(code({ text: "app/(vexcms)/admin/[[...path]]/page.tsx" }))],
+              icon: ["Route"],
+              label: "Your routes",
+              text: [paragraph("Mounted from a page and a layout in your app.")],
+              proof: "app/(vexcms)/admin/layout.tsx\napp/(vexcms)/admin/[[...path]]/page.tsx",
             },
           ],
         },
@@ -1412,15 +1506,19 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_INCLUDED_LEDGER,
           blockName: "Included Ledger",
           id: "features-included-ledger",
-          eyebrow: "Everything else",
+          procLabel: "Ready today",
           heading: "What's included today",
           lead: [
             paragraph(
               "Everything below is shipped in the published packages and running in this site's admin panel. Anything still in progress lives on the roadmap.",
             ),
           ],
+          moreLabel: "Explore Roadmap",
+          moreHref: "/roadmap",
+          stateLabel: "shipped",
           groups: [
             {
+              channel: "SYS 01",
               title: "Content model",
               rows: [
                 {
@@ -1443,10 +1541,9 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                   description: [
                     paragraph(
                       code({ text: "defineGlobal" }),
-                      " singletons for site settings, headers and footers, with the same fields, forms and access rules as a collection.",
+                      " singletons for site settings, headers, and footers. They use the same fields, forms, and access rules as a collection.",
                     ),
                   ],
-                  code: 'defineGlobal({ slug: "siteSettings", … })',
                 },
                 {
                   title: "Lifecycle hooks",
@@ -1464,6 +1561,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               ],
             },
             {
+              channel: "SYS 02",
               title: "Admin",
               rows: [
                 {
@@ -1473,7 +1571,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                   ],
                 },
                 {
-                  title: "Database-driven themes",
+                  title: "Themes in Convex",
                   description: [
                     paragraph("32 shadcn tokens per mode, stored as OKLCH and applied on first paint. Every open tab follows."),
                   ],
@@ -1487,6 +1585,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               ],
             },
             {
+              channel: "SYS 03",
               title: "Delivery",
               rows: [
                 {
@@ -1518,7 +1617,6 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                       " exports the suites we run against every field input.",
                     ),
                   ],
-                  code: 'import { runFieldInputContractSuite } from "@vexcms/react/testing"',
                 },
               ],
             },
@@ -1528,58 +1626,26 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_CODEGEN_SHOWCASE,
           blockName: "Codegen Showcase",
           id: "features-codegen-showcase",
-          eyebrow: "Codegen",
+          procLabel: "Codegen",
           heading: "A collection and the schema it generates",
           lead: [
             paragraph(
-              "A testimonials collection any marketing site would have, and the Convex table ",
+              "Add fields to a collection and save. ",
               code({ text: "vex dev" }),
-              " writes from it.",
+              " writes the columns, and an index when a field names one.",
             ),
           ],
-          panes: [
-            {
-              label: "You write",
-              filename: "src/vexcms/collections/testimonials.ts",
-              language: ["ts"],
-              authored: ["authored"],
-              code: [
-                "export const testimonials = defineCollection({",
-                '  slug: "testimonials",',
-                '  admin: { useAsTitle: "author", icon: "Quote" },',
-                "  fields: {",
-                '    quote: text({ label: "Quote", required: true }),',
-                '    author: text({ label: "Author", required: true }),',
-                '    company: text({ label: "Company", index: "by_company" }),',
-                '    avatar: upload({ to: "images", label: "Avatar" }),',
-                '    featured: checkbox({ label: "Featured" }),',
-                "  },",
-                "})",
-              ].join("\n"),
-            },
-            {
-              label: "Vex generates",
-              filename: "convex/vex.schema.ts",
-              language: ["ts"],
-              authored: ["generated"],
-              code: [
-                "// AUTO-GENERATED BY VEX CMS — DO NOT EDIT",
-                "export const testimonials = defineTable({",
-                "  quote: v.string(),",
-                "  author: v.string(),",
-                "  company: v.optional(v.string()),",
-                '  avatar: v.optional(v.array(v.id("images"))),',
-                "  featured: v.optional(v.boolean()),",
-                '}).index("by_company", ["company"])',
-              ].join("\n"),
-            },
-          ],
+          caption:
+            "Two fields are added to a testimonials collection. After each save, vex dev rewrites the Convex table: a new column, and an index for the indexed field.",
+          configChannel: "CH 04",
+          schemaChannel: "CH 05",
+          terminalChannel: "CH 06",
         },
         {
           blockType: BLOCK_SLUG_ACCESS_SPLIT,
           blockName: "Access Split",
           id: "features-access-split",
-          eyebrow: "Access control",
+          procLabel: "Access control",
           heading: "Every call returns only what the caller may see.",
           lead: [
             paragraph(
@@ -1593,22 +1659,26 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               code({ text: "update" }),
               " and ",
               code({ text: "remove" }),
-              ", so a caller only ever gets what they are allowed to see. Where a rule names an index range, the narrowing happens in the database too.",
+              ". Where a rule names an index range, the narrowing happens inside Convex too.",
             ),
           ],
-          bullets: [
-            { label: "Granular", text: [paragraph("Per collection, operation, document and field.")] },
+          channel: "CH 07",
+          checklist: [
+            { icon: ["Layers"], title: "Granular", description: [paragraph("Per collection, operation, document and field.")] },
             {
-              label: "Deny by default",
-              text: [paragraph(code({ text: '"*": false' }), " until a rule grants access.")],
+              icon: ["ShieldX"],
+              title: "Deny by default",
+              description: [paragraph(code({ text: '"*": false' }), " until a rule grants access.")],
             },
             {
-              label: "Anonymous role",
-              text: [paragraph(code({ text: "anonRole" }), " lets public pages read without a session.")],
+              icon: ["UserRound"],
+              title: "Anonymous role",
+              description: [paragraph(code({ text: "anonRole" }), " lets public pages read without a session.")],
             },
             {
-              label: "Read-only admin",
-              text: [
+              icon: ["Eye"],
+              title: "Read-only admin",
+              description: [
                 paragraph(
                   code({ text: "adminPanel: { access: true }" }),
                   " lets a visitor browse the admin read-only, which is how this site's Admin button works.",
@@ -1616,42 +1686,16 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               ],
             },
           ],
-          code: [
-            "export const access = defineAccess({",
-            '  roles: ["admin", "editor", "guest"] as const,',
-            '  anonRole: "guest",',
-            "  resources: [posts],",
-            '  userCollectionSlug: "users",',
-            '  userRolesField: "roles",',
-            "  permissions: {",
-            '    admin: { "*": true },',
-            "    guest: {",
-            '      "*": false,',
-            "      posts: {",
-            "        read: {",
-            "          withIndex: {",
-            '            name: "by_status",',
-            '            range: (q) => q.eq("status", "published"),',
-            "          },",
-            "        },",
-            "      },",
-            "      adminPanel: { access: true },",
-            "    },",
-            "  },",
-            "})",
-          ].join("\n"),
-          codeFilename: "src/vexcms/access.ts",
-          codeLanguage: ["ts"],
         },
         {
           blockType: BLOCK_SLUG_COMPARISON,
           blockName: "Comparison",
           id: "features-comparison",
-          eyebrow: "Coming from Payload",
-          heading: "How Payload concepts map to Vex",
+          procLabel: "Coming from Payload",
+          heading: "A Payload-level DX",
           subheading: "Your content modelling carries over. What changes is the layer underneath.",
-          fromLabel: "In Payload",
-          toLabel: "In Vex",
+          fromLabel: "Payload",
+          toLabel: "Vex",
           rows: [
             {
               from: "CollectionConfig · GlobalConfig",
@@ -1681,7 +1725,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             {
               from: "Database adapter",
               to: "None",
-              note: [paragraph("Convex is the database, the adapter and the cache.")],
+              note: [paragraph("Convex is the backend, the adapter and the cache.")],
             },
             {
               from: "Local API · payload.find()",
@@ -1742,7 +1786,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_PAGE_HERO,
           blockName: "Page Hero",
           id: "roadmap-hero",
-          eyebrow: "Roadmap",
+          procLabel: "Roadmap",
           heading: "What's shipped, and what's coming",
           lead: [
             paragraph("Vex is in public alpha, built in the open. This page is edited in the admin panel."),
@@ -1753,6 +1797,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_ROADMAP_STATS,
           blockName: "Roadmap Stats",
           id: "roadmap-stats",
+          procLabel: "By the numbers",
           items: [
             {
               value: "20",
@@ -1776,14 +1821,16 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_ROADMAP,
           blockName: "Roadmap",
           id: "roadmap-roadmap",
+          procLabel: "Shipped & planned",
+          shippedStateLabel: "shipped",
           heading: "Roadmap",
           subheading:
-            "Shipped means it’s in the published packages and running on this site. Phases 1–3 ship in order after 0.1.0. Phase 4 is brownfield adoption. Your votes order everything after that, and anything past phase 4 is an intention, not a promise.",
-          filterNote: "Your votes order phase 5 onward",
+            "Shipped means it’s in the published packages and running on this site. Phases 1–4 ship in order after 0.1.0. Your votes shape what comes after, and it’s an intention, not a promise.",
+          filterNote: "Your votes shape what comes after",
           plannedHeading: "Next, in order",
           laterHeading: "Later, in no particular order",
           shippedHeading: "Shipped",
-          voteLabel: "Vote on what ships first, or suggest something new, in GitHub Discussions",
+          voteLabel: "Vote in GitHub Discussions",
           voteHref: "https://github.com/VexCMS/vex/discussions/97",
           items: [
             {
@@ -1874,7 +1921,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             {
               feature: "Live preview",
               summary: "Unsaved changes stream onto your real page",
-              description: "Unsaved form state, streamed onto your real route — the preview is your production page, not a parallel render path.",
+              description: "Unsaved form state, streamed onto your real route, so the preview is your production page.",
               status: ["shipped"],
             },
             {
@@ -2032,11 +2079,11 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_PAGE_HERO,
           blockName: "Page Hero",
           id: "brand-hero",
-          eyebrow: "Brand",
+          procLabel: "Brand",
           heading: "Logos, wordmark, and brand assets.",
           lead: [
             paragraph(
-              "The VexCMS wordmark and mark, in light and dark, plus 1024px PNG exports. Use them unmodified — don't recolor, stretch, or add effects.",
+              "The VexCMS wordmark and mark, in light and dark, plus 1024px PNG exports. Use them unmodified. Don't recolor, stretch, or add effects.",
             ),
           ],
         },
@@ -2047,13 +2094,16 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           heading: "Download",
           subheading: [paragraph("SVG for print and the web, PNG for everything else.")],
           actions: [
+            { label: "Download all, ZIP", href: "/brand/vexcms-brand-kit.zip" },
             { label: "Logo (light), SVG", href: "/brand/vexcms-logo-light.svg" },
             { label: "Logo (dark), SVG", href: "/brand/vexcms-logo-dark.svg" },
             { label: "Mark only, SVG", href: "/brand/vexcms-mark.svg" },
+            { label: "Key, SVG", href: "/brand/vexcms-key.svg" },
             { label: "Logo (light), PNG", href: "/brand/vexcms-logo-light.png" },
             { label: "Logo (dark), PNG", href: "/brand/vexcms-logo-dark.png" },
             { label: "Mark only, PNG", href: "/brand/vexcms-mark.png" },
             { label: "Mark only, 240px PNG", href: "/brand/vexcms-mark-240.png" },
+            { label: "Key, PNG", href: "/brand/vexcms-key.png" },
           ],
         },
       ],
@@ -2088,8 +2138,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             blockType: BLOCK_SLUG_PAGE_HERO,
             blockName: "Page Hero",
             id: "accessibility-hero",
-            eyebrow: "Accessibility",
-            heading: "VexCMS aims for WCAG 2.2 AA, plus a stronger focus indicator.",
+            procLabel: "Accessibility",
+            heading: "WCAG 2.2 A",
             lead: [
               paragraph(
                 "This page states our conformance target, how we test it, and every known gap on this site.",
@@ -2101,6 +2151,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             blockName: "FAQ",
             id: "accessibility-faq",
             heading: "Accessibility FAQ",
+            procLabel: "Questions",
+            joinPrevious: false,
             supportLink: "",
             items: [
               {
@@ -2134,7 +2186,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               {
                 question: "Who do I contact about this?",
                 answer: [
-                  paragraph("Questions about accessibility or this page: hello@vexcms.dev."),
+                  paragraph("Questions about accessibility or this page: ", mailto("hello@vexcms.dev"), "."),
                 ],
               },
             ],
@@ -2170,7 +2222,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_PAGE_HERO,
           blockName: "Page Hero",
           id: "founding-hero",
-          eyebrow: "Founding members",
+          procLabel: "Founding members",
           heading: "Back the project.",
           lead: [
             paragraph(
@@ -2182,10 +2234,12 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_FOUNDING_CHECKOUT,
           blockName: "Founding checkout",
           id: "founding-checkout",
-          heading: "Founding member",
+          joinPrevious: false,
+          procLabel: "Founding member",
+          channel: "CH 09",
           // LAWYER REVIEW: what founding membership sells
           subheading:
-            "Priority on your bug reports until Pro launches, extra weight on your roadmap votes for good, and Pro free for your own projects when it launches.",
+            "Priority on your bug reports until Pro launches, extra weight on your roadmap votes, and Pro free for your own projects when it launches.",
           price: "$795",
           priceNote: "one time",
           seatsLabel: "{taken} of {total} founding seats taken",
@@ -2214,9 +2268,9 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           listedBody: "You're on the list. Your name appears at the next README update.",
           overCapBody:
             "The last founding seat sold just before your payment went through, so we've refunded it in full. Paddle emails you when the refund is processed.",
-          signInButtonLabel: "Sign in to buy",
+          signInButtonLabel: "Back the project",
           signInNote:
-            "Founding membership belongs to your vexcms.dev account. Sign in or create one, and you'll come back here.",
+            "Founding membership belongs to your vexcms.dev account. Sign in or create one.",
           githubFromAccountHint: "From your GitHub sign-in.",
           memberActiveLabel: "You're a founding member. Thank you.",
           memberDisputedLabel: "Your payment is under review, so your listing is hidden for now.",
@@ -2243,7 +2297,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                 ),
                 paragraph("Founding member — $795, one time."),
                 paragraph(
-                  "Prices go up as the project reaches milestones. Limited to the first 30 founding seats, expandable to 50 later.",
+                  "Prices go up as the project reaches milestones. Limited to the first 30 founding seats.",
                 ),
               ],
             },
@@ -2336,7 +2390,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_PAGE_HERO,
           blockName: "Page Hero",
           id: "services-hero",
-          eyebrow: "Services",
+          procLabel: "Services",
           heading: "Your app, built on Convex and Vex by the person who builds Vex.",
           lead: [
             paragraph(
@@ -2350,7 +2404,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockType: BLOCK_SLUG_SERVICES_PACKAGE,
           blockName: "Services Package",
           id: "services-package",
-          eyebrow: "A fixed-price starting point",
+          procLabel: "A fixed-price starting point",
+          channel: "CH 05",
           heading: "A marketing site at a fixed price",
           packageEyebrow: "Marketing site",
           price: "$6,500",
@@ -2360,11 +2415,11 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           actions: [{ label: "Start a project", href: "mailto:agency@vexcms.dev" }],
           includedHeading: "What's in it",
           included: [
-            { label: "Schema design" },
-            { label: "Collections for pages, blocks and media" },
-            { label: "A themed Next.js frontend" },
-            { label: "Your content, seeded" },
-            { label: "Handed over to you" },
+            { label: "Schema design", icon: ["Check"] },
+            { label: "Collections for pages, blocks and media", icon: ["Check"] },
+            { label: "A themed Next.js frontend", icon: ["Check"] },
+            { label: "Your content, seeded", icon: ["Check"] },
+            { label: "Handed over to you", icon: ["Check"] },
           ],
           paymentHeading: "How do payment and sign-off work?",
           paymentSteps: [
@@ -2390,6 +2445,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockName: "FAQ",
           id: "services-faq",
           heading: "Questions about working together",
+          procLabel: "Questions",
           supportLink: "",
           items: [
             {

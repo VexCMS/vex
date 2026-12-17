@@ -1,9 +1,9 @@
+import type { api } from "@convex/_generated/api"
 import type { FunctionReference, FunctionReturnType } from "convex/server"
 
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { getFunctionName } from "convex/server"
 
-import type { api } from "@convex/_generated/api"
 import type { FoundingCheckoutBlock } from "~/vex.types"
 
 import FoundingCheckoutBlockRenderer from "."
@@ -78,7 +78,8 @@ const block: FoundingCheckoutBlock = {
   githubUsernameHint: "For bug-report priority.",
   githubSavedLabel: "Bug reports from @{username} get priority.",
   githubUsernameLabel: "GitHub username",
-  heading: "Founding member",
+  procLabel: "Founding member",
+  channel: "CH 09",
   id: "founding-checkout",
   items: [],
   listedBody: "You're on the list.",
@@ -132,7 +133,10 @@ describe("FoundingCheckout block", () => {
     mocks.availability = { priceId: "pri_founding", status: "open" }
     render(<FoundingCheckoutBlockRenderer block={block} />)
 
-    expect(screen.getByRole("button", { name: "Back the project" })).toBeDisabled()
+    // While `mine` is still loading, the button assumes the common case (a
+    // signed-out visitor) so the first paint matches the settled state for
+    // most visitors instead of flashing the signed-in label first.
+    expect(screen.getByRole("button", { name: "Sign in to buy" })).toBeDisabled()
     expect(mocks.openPaddleCheckout).not.toHaveBeenCalled()
   })
 

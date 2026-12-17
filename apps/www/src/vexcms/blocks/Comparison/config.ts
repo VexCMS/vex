@@ -1,18 +1,23 @@
 import { array, defineBlock, group, text } from "@vexcms/core"
 
+import { procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 
 import { BLOCK_SLUG_COMPARISON } from "../constants"
 
+/** Comparison — the Features page's "Coming from Payload" procedure (PROC 06): a ruled Payload-to-Vex term mapping. */
 export const comparisonBlock = defineBlock({
   slug: BLOCK_SLUG_COMPARISON,
   label: "Comparison",
   fields: {
-    eyebrow: text({ label: "Eyebrow" }),
-    heading: text({ label: "Heading", required: true }),
-    subheading: text({ label: "Subheading" }),
-    fromLabel: text({ label: "From Label", required: true, defaultValue: "In Payload" }),
-    toLabel: text({ label: "To Label", required: true, defaultValue: "In Vex" }),
+    procLabel: procLabelField({ defaultValue: "Coming from Payload" }),
+    heading: text({ label: "Heading", required: true, defaultValue: "A Payload-level DX" }),
+    subheading: text({
+      label: "Subheading",
+      defaultValue: "Your content modelling carries over. What changes is the layer underneath.",
+    }),
+    fromLabel: text({ label: "From Label", required: true, defaultValue: "Payload" }),
+    toLabel: text({ label: "To Label", required: true, defaultValue: "Vex" }),
     rows: array({
       label: "Rows",
       required: true,

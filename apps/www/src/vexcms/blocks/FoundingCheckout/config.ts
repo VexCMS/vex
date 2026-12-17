@@ -1,16 +1,17 @@
 import { array, defineBlock, group, richtext, text, textarea } from "@vexcms/core"
 
+import { channelField, procLabelField } from "~/vexcms/fields/console"
+import { sectionFields } from "~/vexcms/fields/sectionFields"
+
 import { BLOCK_SLUG_FOUNDING_CHECKOUT } from "../constants"
 
 export const foundingCheckoutBlock = defineBlock({
   slug: BLOCK_SLUG_FOUNDING_CHECKOUT,
   label: "Founding Checkout",
   fields: {
-    heading: text({
-      label: "Heading",
-      required: true,
-      defaultValue: "Founding member",
-    }),
+    ...sectionFields(),
+    procLabel: procLabelField({ defaultValue: "Founding member", required: true }),
+    channel: channelField({ defaultValue: "CH 09" }),
     subheading: textarea({
       label: "Subheading",
       description: "What a founding member gets, under the heading and above the button.",
@@ -151,12 +152,12 @@ export const foundingCheckoutBlock = defineBlock({
     signInButtonLabel: text({
       label: "Sign-in Button Label",
       required: true,
-      defaultValue: "Sign in to buy",
+      defaultValue: "Back the project",
     }),
     signInNote: text({
       label: "Sign-in Note",
       required: true,
-      defaultValue: "Founding membership belongs to your vexcms.dev account. Sign in or create one, and you'll come back here.",
+      defaultValue: "Founding membership belongs to your vexcms.dev account. Sign in or create one.",
     }),
     githubFromAccountHint: text({
       label: "GitHub From Account Hint",

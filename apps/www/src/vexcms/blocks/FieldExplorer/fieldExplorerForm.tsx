@@ -4,7 +4,17 @@ import type { AppFieldExtendedReactFormApi } from "@tanstack/react-form"
 import type { ComponentType, ReactNode } from "react"
 import { Suspense, useMemo, useState } from "react"
 
-import type { RichTextDocument } from "@vexcms/core"
+import {
+  color,
+  colorFieldToInputSchema,
+  email,
+  emailFieldToInputSchema,
+  number,
+  numberFieldToInputSchema,
+  url,
+  urlFieldToInputSchema,
+  type RichTextDocument,
+} from "@vexcms/core"
 import { ActionsMenu, SurfacedAction } from "@vexcms/react"
 import { ArrowDownIcon, ArrowUpIcon, CopyIcon, TrashIcon } from "lucide-react"
 import { plateEditor } from "@vexcms/richtext-plate"
@@ -14,6 +24,7 @@ import {
   FIELD_EXPLORER_BLOCK_TYPES,
   FIELD_EXPLORER_IMAGES,
   type FieldExplorerAuthor,
+  type FieldExplorerBlockFieldSpec,
   type FieldExplorerImage,
 } from "./sampleData"
 import {
@@ -28,6 +39,28 @@ const PRODUCT_STATUS_OPTIONS = [
   { label: "Active", value: "active" },
   { label: "Archived", value: "archived" },
 ]
+
+/**
+ * On-blur validators for the format-checked chips (`number`'s min/max,
+ * `url`/`email`'s address format, `color`'s notation) — the same Zod
+ * schemas `useFieldsForm` wires for every real admin field, built from a
+ * `field()` def matching each chip's own "You write" config line
+ * (`fieldTypeCatalog.ts`'s `FIELD_EXPLORER_CONFIGS`) byte-for-byte, so an
+ * out-of-range/malformed value reports the identical admin-form error on
+ * blur rather than relying on the native `<input min max>` attributes
+ * (which clamp silently, with no message).
+ */
+const NUMBER_VALIDATOR = numberFieldToInputSchema({
+  field: number({ label: "Price", description: "Monthly price in USD.", min: 1, max: 999 }),
+})
+const URL_VALIDATOR = urlFieldToInputSchema({ field: url({ label: "Website" }) })
+const EMAIL_VALIDATOR = emailFieldToInputSchema({ field: email({ label: "Support Email" }) })
+const COLOR_VALIDATOR = colorFieldToInputSchema({ field: color({ label: "Brand Color" }) })
+
+/** Each block type's own example fields (`sampleData.ts`'s `FIELD_EXPLORER_BLOCK_TYPES`), keyed by `blockType` — used by `BlocksRenderer` to render real fields matching each sample block's name instead of a bare label. */
+const BLOCK_FIELD_SPECS: Record<string, readonly FieldExplorerBlockFieldSpec[]> = Object.fromEntries(
+  FIELD_EXPLORER_BLOCK_TYPES.map((type) => [type.type, type.fields]),
+)
 
 /**
  * Opaque form-with-leaves API type — every chip's `useDemoForm` instance,
@@ -83,14 +116,21 @@ function TextRenderer({ form }: FieldExplorerRendererProps): ReactNode {
 function TextareaRenderer({ form }: FieldExplorerRendererProps): ReactNode {
   return (
     <form.AppField name="value">
-      {(field: AnyAppFieldApi) => <field.TextareaField label="Description" maxLength={500} rows={3} />}
+      {(field: AnyAppFieldApi) => (
+        <field.TextareaField
+          label="Description"
+          maxLength={500}
+          rows={3}
+          className="[&_textarea]:max-h-28 [&_textarea]:overflow-y-auto"
+        />
+      )}
     </form.AppField>
   )
 }
 
 function NumberRenderer({ form }: FieldExplorerRendererProps): ReactNode {
   return (
-    <form.AppField name="value">
+    <form.AppField name="value" validators={{ onBlur: NUMBER_VALIDATOR }}>
       {(field: AnyAppFieldApi) => (
         <field.NumberField
           label="Price"
@@ -136,7 +176,7 @@ function DateRenderer({ form }: FieldExplorerRendererProps): ReactNode {
 
 function UrlRenderer({ form }: FieldExplorerRendererProps): ReactNode {
   return (
-    <form.AppField name="value">
+    <form.AppField name="value" validators={{ onBlur: URL_VALIDATOR }}>
       {(field: AnyAppFieldApi) => <field.UrlField label="Website" />}
     </form.AppField>
   )
@@ -144,7 +184,7 @@ function UrlRenderer({ form }: FieldExplorerRendererProps): ReactNode {
 
 function EmailRenderer({ form }: FieldExplorerRendererProps): ReactNode {
   return (
-    <form.AppField name="value">
+    <form.AppField name="value" validators={{ onBlur: EMAIL_VALIDATOR }}>
       {(field: AnyAppFieldApi) => <field.EmailField label="Support Email" />}
     </form.AppField>
   )
@@ -152,7 +192,7 @@ function EmailRenderer({ form }: FieldExplorerRendererProps): ReactNode {
 
 function ColorRenderer({ form }: FieldExplorerRendererProps): ReactNode {
   return (
-    <form.AppField name="value">
+    <form.AppField name="value" validators={{ onBlur: COLOR_VALIDATOR }}>
       {(field: AnyAppFieldApi) => <field.ColorField label="Brand Color" />}
     </form.AppField>
   )
@@ -206,13 +246,20 @@ function RelationshipRenderer({ form }: FieldExplorerRendererProps): ReactNode {
   return (
     <form.AppField name="value">
       {(field: AnyAppFieldApi) => {
-        const current = field.state.value as string | undefined
+        const current = (field.state.value as string[] | undefined) ?? []
+        // `documents` must render in the field's OWN value order (the
+        // leaf's own contract: "Resolved documents for the field's CURRENT
+        // value, in value order") — filtering the static author list keeps
+        // ITS order instead, silently discarding every reorder the moment
+        // this re-renders (every keystroke/blur), which is why a drag
+        // reorder looked like it "snapped back".
         const documents: FieldExplorerAuthor[] = current
-          ? FIELD_EXPLORER_AUTHORS.filter((author) => author.id === current)
-          : []
+          .map((id) => FIELD_EXPLORER_AUTHORS.find((author) => author.id === id))
+          .filter((author): author is FieldExplorerAuthor => author !== undefined)
         return (
           <field.RelationshipField
-            label="Author"
+            label="Authors"
+            hasMany
             collectionLabel={{ singular: "Author", plural: "Authors" }}
             documents={documents}
             searchResults={results}
@@ -254,16 +301,21 @@ function ArrayRenderer({ form }: FieldExplorerRendererProps): ReactNode {
           label="Highlights"
           itemLabel="Highlight"
           pluralLabel="highlights"
+          itemsHaveOwnHeader
           createItem={(): FieldExplorerHighlight => ({ title: "", detail: "" })}
-          renderItem={({ name }: { name: string }) => (
-            <>
-              <form.AppField name={`${name}.title` as "value[0].title"}>
-                {(title: AnyAppFieldApi) => <title.TextField label="Title" required />}
-              </form.AppField>
-              <form.AppField name={`${name}.detail` as "value[0].detail"}>
-                {(detail: AnyAppFieldApi) => <detail.TextField label="Detail" />}
-              </form.AppField>
-            </>
+          renderItem={({ name, index }: { name: string; index: number }) => (
+            <form.AppField name={name as "value[0]"}>
+              {(item: AnyAppFieldApi) => (
+                <item.GroupField label="Highlight" fieldCount={2} index={index} defaultOpen={false}>
+                  <form.AppField name={`${name}.title` as "value[0].title"}>
+                    {(title: AnyAppFieldApi) => <title.TextField label="Title" required />}
+                  </form.AppField>
+                  <form.AppField name={`${name}.detail` as "value[0].detail"}>
+                    {(detail: AnyAppFieldApi) => <detail.TextField label="Detail" />}
+                  </form.AppField>
+                </item.GroupField>
+              )}
+            </form.AppField>
           )}
           itemActions={({
             index,
@@ -337,10 +389,12 @@ function BlocksRenderer({ form }: FieldExplorerRendererProps): ReactNode {
       FIELD_EXPLORER_BLOCK_TYPES.map((type) => ({
         type: type.type,
         label: type.label,
+        defaultCollapsed: true,
         newBlock: (): FieldExplorerSampleBlock => ({
           id: crypto.randomUUID(),
           blockType: type.type,
           blockName: type.label,
+          fields: Object.fromEntries(type.fields.map((spec) => [spec.key, ""])),
         }),
       })),
     [],
@@ -351,37 +405,61 @@ function BlocksRenderer({ form }: FieldExplorerRendererProps): ReactNode {
         <field.BlocksField
           label="Content"
           blockTypes={blockTypes}
-          renderBlock={({ block }: { block: FieldExplorerSampleBlock }) => (
-            <p className="px-1 py-2 text-sm text-muted-foreground">{block.blockName}</p>
-          )}
+          renderBlock={({ name, block }: { name: string; block: FieldExplorerSampleBlock }) => {
+            const specs = BLOCK_FIELD_SPECS[block.blockType] ?? []
+            return (
+              <div className="flex flex-col gap-3">
+                {specs.map((spec) => (
+                  <form.AppField key={spec.key} name={`${name}.fields.${spec.key}` as "value[0].fields.heading"}>
+                    {(fieldApi: AnyAppFieldApi) =>
+                      spec.kind === "textarea" ? (
+                        <fieldApi.TextareaField label={spec.label} rows={2} />
+                      ) : spec.kind === "url" ? (
+                        <fieldApi.UrlField label={spec.label} />
+                      ) : (
+                        <fieldApi.TextField label={spec.label} />
+                      )
+                    }
+                  </form.AppField>
+                ))}
+              </div>
+            )
+          }}
         />
       )}
     </form.AppField>
   )
 }
 
-/** Lazily resolved once per module — `plateEditor()` itself just builds the adapter object; the editor chunk is `React.lazy` inside it. */
-const richTextEditorComponent = plateEditor().editorComponent
-
+/**
+ * `plateEditor()` must be called from INSIDE a component, not hoisted to a
+ * module-level const — this chunk only ever loads behind
+ * `FieldExplorerIsland`'s `React.lazy` split point, and a module-scope call
+ * there gets its result's `editorComponent` renamed to the enclosing
+ * binding's own name by the dev bundler's Fast Refresh instrumentation
+ * (observed: a `richTextEditorComponent` module const made `editorComponent`
+ * report `.name === "richTextEditorComponent"`), which React then reads as a
+ * literal (lowercase-compared) HTML tag string instead of a function
+ * component — render failure, no error boundary catch, blank stage. Memoized
+ * per mount instead so the editor chunk isn't re-imported on every render.
+ */
 function RichtextRenderer({ form }: FieldExplorerRendererProps): ReactNode {
+  const Editor = useMemo(() => plateEditor().editorComponent, [])
   return (
     <form.AppField name="value">
-      {(field: AnyAppFieldApi) => {
-        const Editor = richTextEditorComponent
-        return (
-          <div>
-            <p className="mb-2 text-sm font-medium text-foreground">Body</p>
-            <Suspense fallback={<div className="h-24 rounded-md border border-border" />}>
-              <Editor
-                value={field.state.value as RichTextDocument}
-                onChange={field.handleChange}
-                name={field.name}
-                label="Body"
-              />
-            </Suspense>
-          </div>
-        )
-      }}
+      {(field: AnyAppFieldApi) => (
+        <div>
+          <p className="mb-2 text-sm font-medium text-foreground">Body</p>
+          <Suspense fallback={<div className="h-24 rounded-md border border-border" />}>
+            <Editor
+              value={field.state.value as RichTextDocument}
+              onChange={field.handleChange}
+              name={field.name}
+              label="Body"
+            />
+          </Suspense>
+        </div>
+      )}
     </form.AppField>
   )
 }
@@ -403,6 +481,7 @@ function KeyValueRenderer({ form }: FieldExplorerRendererProps): ReactNode {
         <field.KeyValueField
           label="Scores"
           keyLabel="Key"
+          valueLabel="Score"
           entryLabel="Score"
           pluralLabel="scores"
           createValue={() => 0}
@@ -422,7 +501,7 @@ function KeyValueRenderer({ form }: FieldExplorerRendererProps): ReactNode {
             onChange: (value: number) => void
           }) => (
             <input
-              aria-label="Value"
+              aria-label="Score"
               type="number"
               required
               className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm"

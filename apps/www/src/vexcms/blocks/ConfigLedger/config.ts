@@ -1,6 +1,7 @@
 import { array, defineBlock, group, text, textarea } from "@vexcms/core"
 
 import { code, paragraph } from "~/lib/richTextNodes"
+import { channelField, checklistIconField, procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 import { sectionFields } from "~/vexcms/fields/sectionFields"
 
@@ -10,7 +11,7 @@ export const configLedgerBlock = defineBlock({
   slug: BLOCK_SLUG_CONFIG_LEDGER,
   label: "Config Ledger",
   fields: {
-    eyebrow: text({ label: "Eyebrow", defaultValue: "Your config" }),
+    procLabel: procLabelField({ defaultValue: "Your config" }),
     heading: text({
       label: "Heading",
       required: true,
@@ -26,22 +27,28 @@ export const configLedgerBlock = defineBlock({
         ),
       ],
     }),
-    columnHeading: text({
-      label: "Column Heading",
+    caption: text({
+      label: "Reel Caption",
+      description: "Screen-reader caption for the Local API reel.",
       required: true,
-      defaultValue: "What you call from your app",
+      defaultValue:
+        "A Convex query that calls the Local API, then its live result. An editor saves, and the new result is pushed to the page.",
     }),
-    columnTag: text({
-      label: "Column Tag",
-      description: "Right-aligned mono note on the ledger column head, e.g. a package name.",
-      defaultValue: "@vexcms/core",
+    channelLocal: { ...channelField({ defaultValue: "CH 06" }), label: "Local Write Channel" },
+    channelResult: { ...channelField({ defaultValue: "CH 07" }), label: "Live Result Channel" },
+    moreLabel: text({
+      label: "More Label",
+      description: "Text link below the checklist, e.g. \"Explore Features\".",
+      defaultValue: "Explore Features",
     }),
+    moreHref: text({ label: "More Href", defaultValue: "/features" }),
     rows: array({
       label: "Rows",
       required: true,
       items: group({
         label: "Row",
         fields: {
+          icon: checklistIconField({ defaultValue: "Braces", required: true }),
           title: text({ label: "Title", required: true }),
           description: inlineRichtext({ label: "Description", required: true }),
           code: textarea({
@@ -54,6 +61,7 @@ export const configLedgerBlock = defineBlock({
       }),
       defaultValue: [
         {
+          icon: "Braces",
           title: "The Local API",
           description: [
             paragraph(
@@ -78,6 +86,7 @@ export const configLedgerBlock = defineBlock({
           linkHref: "https://docs.vexcms.dev/guides/local-api/",
         },
         {
+          icon: "Blocks",
           title: "Pages from typed blocks",
           description: [
             paragraph(
@@ -89,15 +98,15 @@ export const configLedgerBlock = defineBlock({
           code: "PageBlock = Hero | LiveDemo | FAQ | CTA",
         },
         {
+          icon: "KeyRound",
           title: "An admin you can hand over",
           description: [paragraph("A route in your own app, behind your own auth.")],
           code: "app/(vexcms)/admin/[[...path]]/page.tsx",
         },
         {
+          icon: "GitBranch",
           title: "Drafts & live preview",
-          description: [
-            paragraph("Publish promotes a draft. Autosave never touches what is live."),
-          ],
+          description: [paragraph("Publish promotes a draft. Autosave never touches what is live.")],
         },
       ],
     }),

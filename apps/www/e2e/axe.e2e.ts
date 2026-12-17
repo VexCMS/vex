@@ -31,7 +31,15 @@ for (const route of routes) {
       );
       const response = await page.goto(route.path);
       await settlePage({ page });
-      const axeResults = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+      const axeResults = await new AxeBuilder({ page })
+        .withTags(AXE_TAGS)
+        // Purely decorative (`aria-hidden="true"`, redundant with the rail's
+        // own status) and mid-CSS-transition at the moment a screenshot
+        // lands: a perpetually looping demo never settles to a single
+        // static frame, so its fade-in/out blend can transiently read as
+        // low-contrast without that ever being the steady-state color.
+        .exclude("[data-demo-saved-indicator]")
+        .analyze();
       const result: RouteAxeResult = {
         path: route.path,
         theme,

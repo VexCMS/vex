@@ -11,23 +11,22 @@ afterEach(cleanup)
 
 const BLOCK = {
   blockType: "access_split",
-  eyebrow: "Access control",
+  channel: "CH 07",
+  procLabel: "Access control",
   heading: "Every call returns only what the caller may see.",
   lead: [{ type: "p", children: [{ text: "Access rules live in your config." }] }],
-  bullets: [
-    { label: "Granular", text: [{ type: "p", children: [{ text: "Per collection, operation, document and field." }] }] },
+  checklist: [
+    { icon: "Layers", title: "Granular", description: [{ type: "p", children: [{ text: "Per collection, operation, document and field." }] }] },
     {
-      label: "Deny by default",
-      text: [{ type: "p", children: [{ text: '"*": false', code: true }, { text: " until a rule grants access." }] }],
+      icon: "ShieldX",
+      title: "Deny by default",
+      description: [{ type: "p", children: [{ text: '"*": false', code: true }, { text: " until a rule grants access." }] }],
     },
   ],
-  code: "export const access = defineAccess({ roles: [] })",
-  codeFilename: "src/vexcms/access.ts",
-  codeLanguage: ["ts"],
 } as unknown as AccessSplitBlock
 
 describe("AccessSplitBlock", () => {
-  it("renders eyebrow, heading, lead, bullet labels/text and the code window", () => {
+  it("renders the proc label, heading, lead, checklist rows and the access.ts window", () => {
     render(<AccessSplitBlockRenderer block={BLOCK} />)
 
     expect(screen.getByText("Access control")).toBeInTheDocument()
@@ -38,5 +37,6 @@ describe("AccessSplitBlock", () => {
     expect(screen.getByText("Deny by default")).toBeInTheDocument()
     expect(screen.getByText('"*": false')).toBeInTheDocument()
     expect(screen.getByText("src/vexcms/access.ts")).toBeInTheDocument()
+    expect(screen.getByText("CH 07")).toBeInTheDocument()
   })
 })

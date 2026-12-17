@@ -11,8 +11,9 @@ afterEach(cleanup)
 
 const BLOCK = {
   blockType: "field_explorer",
-  eyebrow: "Field types",
-  heading: "Twenty field types, each one helper call.",
+  id: "field-explorer-1",
+  procLabel: "Field types",
+  heading: "Twenty field types, one helper each.",
   lead: [{ type: "p", children: [{ text: "Pick a type to see the config you write and the admin field it renders." }] }],
   footnote: [
     {
@@ -32,11 +33,11 @@ const BLOCK = {
 } as unknown as FieldExplorerBlock
 
 describe("FieldExplorerBlock", () => {
-  it("renders the section's eyebrow, heading and lead", () => {
+  it("renders the section's procLabel, heading and lead", () => {
     render(<FieldExplorerBlockRenderer block={BLOCK} />)
 
     expect(screen.getByText("Field types")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Twenty field types, each one helper call." })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Twenty field types, one helper each." })).toBeInTheDocument()
     expect(
       screen.getByText("Pick a type to see the config you write and the admin field it renders.")
     ).toBeInTheDocument()

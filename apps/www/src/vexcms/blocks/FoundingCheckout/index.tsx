@@ -1,6 +1,7 @@
 "use client"
 
 import type { BlockComponentProps } from "@vexcms/react"
+import type { FunctionReturnType } from "convex/server"
 import type { FormEvent } from "react"
 
 import { api } from "@convex/_generated/api"
@@ -14,7 +15,6 @@ import {
 } from "@vexcms/paddle/collections"
 import { buttonVariants } from "@vexcms/react"
 import { useConvexAuth, useMutation, useQuery } from "convex/react"
-import type { FunctionReturnType } from "convex/server"
 import { ConvexError } from "convex/values"
 import { LoaderCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
@@ -22,10 +22,11 @@ import { useEffect, useId, useRef, useState } from "react"
 
 import type { FoundingCheckoutBlock } from "~/vex.types"
 
+import { ChannelTag } from "~/components/console/ChannelTag"
+import { Led } from "~/components/console/Led"
 import { Container } from "~/components/Container"
-import { Eyebrow } from "~/components/Eyebrow"
 import { FaqAccordion } from "~/components/FaqAccordion"
-import { ShaderStill } from "~/components/HeroShader/ShaderStill"
+import { SectionShell } from "~/components/SectionShell"
 import { env } from "~/env.mjs"
 import { MARKETING_BUTTON_SIZE } from "~/lib/marketingButton"
 import { cn } from "~/lib/utils"
@@ -44,43 +45,17 @@ interface DetailsState {
   githubUsername: string
 }
 
-type Mine = FunctionReturnType<typeof api.founding.membership.mine>
-
 type FoundingMember = NonNullable<Extract<Mine, { account: "user" }>["member"]>
+
+type Mine = FunctionReturnType<typeof api.founding.membership.mine>
 
 const EMPTY_DETAILS: DetailsState = { consent: false, displayName: "", githubUsername: "" }
 
 const INPUT_CLASS =
   "h-10 w-full max-w-sm rounded-sm border border-input bg-background px-3 text-[15px] text-foreground outline-none focus-visible:border-ring focus-visible:focus-ring aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50"
-
-/**
- * The founding offer card's seat meter: one cell per seat, filled for
- * seats taken, reserving a fixed row height by `seatCap` so the card never
- * resizes once the live query settles. `seatCap: undefined` (loading) or
- * `null` (unconfigured) renders an unfilled placeholder row of the same
- * height instead of counting any cells, and `fields.seatsLabel` is left
- * blank rather than interpolating an unknown total.
- */
-function SeatMeter(props: { fields: FoundingCheckoutBlock; seatCap: null | number | undefined; seatsTaken: number | undefined }) {
-  const total = props.seatCap ?? null
-  const taken = props.seatsTaken ?? 0
-  const cells = total ? Array.from({ length: total }, (_, index) => index < taken) : []
-
-  return (
-    <div className="flex min-h-9 flex-col gap-1.5">
-      <div aria-hidden="true" className="flex max-w-[260px] flex-wrap gap-[3px]">
-        {cells.length > 0 ? (
-          cells.map((filled, index) => <span className={cn("size-2 rounded-[1px]", filled ? "bg-primary" : "bg-border")} key={index} />)
-        ) : (
-          <span className="h-2 w-full rounded-[1px] bg-border" />
-        )}
-      </div>
-      <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums" role="status">
-        {total ? props.fields.seatsLabel.replace("{taken}", String(taken)).replace("{total}", String(total)) : null}
-      </p>
-    </div>
-  )
-}
+/** `SeatMeter`'s loading-state grid size — matches the live `FOUNDING_SEAT_CAP`
+ *  (30) so the skeleton and the settled card render the same shape. */
+const LOADING_SEAT_PLACEHOLDER_COUNT = 30
 
 /**
  * The `.fc` section of `/founding`: a bordered offer card (price, live
@@ -101,8 +76,8 @@ function SeatMeter(props: { fields: FoundingCheckoutBlock; seatCap: null | numbe
  * `checkout.completed` the card becomes the success panel; a
  * payment-link checkout, which carried no details, offers them there.
  */
-export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentProps) {
-  const fields = block as FoundingCheckoutBlock
+export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentProps<FoundingCheckoutBlock>) {
+  const fields = block
   const { isLoading } = useConvexAuth()
   const mine = useQuery(api.founding.membership.mine, isLoading ? "skip" : {})
   const availability = useQuery(api.founding.checkout.availability)
@@ -157,7 +132,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
   }, [mine])
 
   const configured = Boolean(token && environment)
-  const isVisitor = mine?.account === "signedOut" || mine?.account === "guest"
+  const isVisitor = !mine || mine.account === "signedOut" || mine.account === "guest"
   const member = mine?.account === "user" ? mine.member : null
   const hasSeat = member?.status === "active" || member?.status === "disputed"
   const unavailable = !configured || availability?.status === "unavailable"
@@ -202,17 +177,23 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
   }
 
   return (
-    <section className="py-10 md:py-12 lg:py-14 xl:py-2">
+    <SectionShell
+      anchorId={fields.anchorId}
+      blockId={block.id}
+      className="last:!pt-8 last:!pb-8"
+      joinPrevious={fields.joinPrevious}
+      procLabel={fields.procLabel}
+      tone={fields.tone}
+    >
       <Container>
         <div className="grid gap-8 xl:grid-cols-[5fr_7fr] xl:items-start xl:gap-16">
           {phase.kind === "completed" ? (
             <FoundingSuccess collected={phase.collected} fields={fields} mine={mine} transactionId={phase.transactionId} />
           ) : (
             <div className="relative overflow-hidden rounded-xl border border-border bg-card">
-              <ShaderStill className="absolute inset-0" variant="offer" />
               <div className="relative flex flex-col gap-4 p-6 md:p-7 xl:gap-3 xl:p-5">
                 <div className="flex flex-col gap-3 border-b border-border pb-5 xl:gap-2 xl:pb-3">
-                  <Eyebrow className="mb-0">{fields.heading}</Eyebrow>
+                  {fields.channel ? <ChannelTag value={fields.channel} /> : null}
                   <div className="flex items-baseline gap-2.5">
                     <span className="text-[40px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums xl:text-[32px]">
                       {fields.price}
@@ -269,8 +250,9 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
                       <FoundingMemberPanel accountGithubUsername={buyerGithubUsername} fields={fields} member={member} />
                     </div>
                   ) : noSeatClosed ? (
-                    <p className="col-start-1 row-start-1 text-[17px] leading-[1.6] font-medium text-foreground">
-                      {soldOut ? fields.soldOutLabel : fields.unavailableLabel}
+                    <p className="col-start-1 row-start-1 flex items-start gap-2 text-[17px] leading-[1.6] font-medium text-foreground">
+                      <Led className="mt-1.5 shrink-0" />
+                      <span>{soldOut ? fields.soldOutLabel : fields.unavailableLabel}</span>
                     </p>
                   ) : null}
                 </div>
@@ -282,7 +264,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
           )}
 
           <div>
-            <Eyebrow className="xl:hidden">FAQ</Eyebrow>
+            <span className="type-label mb-2 block text-muted-foreground xl:hidden">FAQ</span>
             <h2 className="text-2xl leading-tight font-bold tracking-[-0.02em] text-balance text-foreground md:text-3xl xl:text-sm xl:font-semibold xl:tracking-normal">
               Questions about founding membership
             </h2>
@@ -292,7 +274,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
           </div>
         </div>
       </Container>
-    </section>
+    </SectionShell>
   )
 }
 
@@ -394,7 +376,7 @@ function FoundingDetailsFields(props: {
  * membership, never a transaction ID; both are disabled unless the status
  * is `active`.
  */
-function FoundingMemberPanel(props: { accountGithubUsername: string | null; fields: FoundingCheckoutBlock; member: FoundingMember }) {
+function FoundingMemberPanel(props: { accountGithubUsername: null | string; fields: FoundingCheckoutBlock; member: FoundingMember }) {
   const saveDetails = useMutation(api.founding.listing.saveDetails)
   const removeListing = useMutation(api.founding.listing.removeListing)
   const form = useFoundingDetails({
@@ -489,7 +471,8 @@ function FoundingMemberPanel(props: { accountGithubUsername: string | null; fiel
             </button>
           ) : null}
         </div>
-        <p className="min-h-5 text-sm text-pretty text-foreground" role="status">
+        <p className="flex min-h-5 items-center gap-2 text-sm text-pretty text-foreground" role="status">
+          {error ? null : <Led on={active} />}
           {statusText}
         </p>
       </div>
@@ -566,7 +549,11 @@ function FoundingSuccess(props: { collected: boolean; fields: FoundingCheckoutBl
             pending ? "justify-center text-muted-foreground" : "text-foreground",
           )}
         >
-          {pending ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin motion-reduce:animate-none" /> : null}
+          {pending ? (
+            <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
+          ) : statusText ? (
+            <Led on />
+          ) : null}
           {statusText}
         </p>
         {member?.githubUsername ? (
@@ -607,6 +594,43 @@ function FoundingSuccess(props: { collected: boolean; fields: FoundingCheckoutBl
 function githubUsernameIsUsable(value: string): boolean {
   const username = normalizeGithubUsername(value)
   return username.length === 0 || isValidGithubUsername(username)
+}
+
+/**
+ * The founding offer card's seat meter: one cell per seat, filled for
+ * seats taken, reserving a fixed row height by `seatCap` so the card never
+ * resizes once the live query settles. `seatCap: undefined` (loading) or
+ * `null` (unconfigured) renders an unfilled placeholder row of the same
+ * height instead of counting any cells, and `fields.seatsLabel` is left
+ * blank rather than interpolating an unknown total.
+ */
+function SeatMeter(props: { fields: FoundingCheckoutBlock; seatCap: null | number | undefined; seatsTaken: number | undefined }) {
+  const total = props.seatCap ?? null
+  const taken = props.seatsTaken ?? 0
+  // Still loading (seatCap undefined, not yet null/unconfigured): render the
+  // same grid shape the live cap settles to today (30), all unfilled, so the
+  // first paint and the settled card are pixel-identical instead of a flat
+  // bar growing into a grid once the query resolves.
+  const cellCount = total ?? (props.seatCap === undefined ? LOADING_SEAT_PLACEHOLDER_COUNT : 0)
+  const cells = cellCount > 0 ? Array.from({ length: cellCount }, (_, index) => total !== null && index < taken) : []
+
+  return (
+    <div className="flex min-h-9 flex-col gap-1.5">
+      <div aria-hidden="true" className="grid w-max grid-cols-[repeat(15,8px)] gap-[3px]">
+        {cells.length > 0 ? (
+          cells.map((filled, index) => <span className={cn("size-2 rounded-[1px]", filled ? "bg-primary" : "bg-border")} key={index} />)
+        ) : (
+          <span className="h-2 w-full rounded-[1px] bg-border" />
+        )}
+      </div>
+      <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums" role="status">
+        {/* A bare `\u00A0` (not `null`) while the total is unknown reserves
+            this line's height from first paint, so it doesn't pop in and
+            shift the card once the live query resolves. */}
+        {total ? props.fields.seatsLabel.replace("{taken}", String(taken)).replace("{total}", String(total)) : "\u00A0"}
+      </p>
+    </div>
+  )
 }
 
 /**

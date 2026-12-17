@@ -2,13 +2,11 @@
 
 import { convexQuery } from "@convex-dev/react-query"
 import { api } from "@convex/_generated/api"
-import { type RenderableBlock, RenderBlocks, useLivePreviewDocumentQuery } from "@vexcms/react"
+import { RenderBlocks, useLivePreviewDocumentQuery } from "@vexcms/react"
 
 import type { HeadersDocument } from "~/vex.types"
 
 import { blockComponents } from "~/vexcms/blocks"
-
-type PageBlockLike = RenderableBlock
 
 export function SiteHeader({
   initialData,
@@ -26,7 +24,7 @@ export function SiteHeader({
     "headers",
   )
 
-  const content = header?.content as null | PageBlockLike[] | undefined
+  const content = header?.content
   if (!content) {return null}
 
   return (

@@ -17,7 +17,7 @@ const LABEL_BY_TYPE: Record<FieldExplorerType, string> = {
   email: "Support Email",
   color: "Brand Color",
   upload: "Cover",
-  relationship: "Author",
+  relationship: "Authors",
   group: "Specs",
   array: "Highlights",
   blocks: "Content",
@@ -100,21 +100,19 @@ describe("FieldExplorerStage", () => {
     expect(await screen.findByRole("textbox", { name: /^Name/ })).toHaveValue("Horizon")
   })
 
-  it("keeps the stage's reserved height when switching chips (layout-stability)", async () => {
+  it("keeps the stage's fixed-height class when switching chips (layout-stability)", async () => {
     const user = userEvent.setup()
     renderStage({ defaultType: "text" })
 
     const stage = await screen.findByTestId("field-explorer-admin-stage")
-    expect(stage.className).toContain("h-[420px]")
-    expect(stage.className).toContain("md:h-[380px]")
+    expect(stage.className).toContain("h-[272px]")
 
     await user.click(screen.getByRole("button", { name: "number" }))
 
     // `FieldExplorerForm` remounts on chip switch (the parent's `key={activeType}`),
-    // so the testid'd node itself is a new element — the reserved-height class on
-    // it is what actually keeps the page from shifting, not node identity.
+    // so the testid'd node itself is a new element — the fixed-height class on it is
+    // what actually keeps the stage's height constant, not node identity.
     const stageAfter = await screen.findByTestId("field-explorer-admin-stage")
-    expect(stageAfter.className).toContain("h-[420px]")
-    expect(stageAfter.className).toContain("md:h-[380px]")
+    expect(stageAfter.className).toContain("h-[272px]")
   })
 })

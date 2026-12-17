@@ -20,16 +20,12 @@ import { useState } from "react"
 import type { HeaderBlock } from "~/vex.types"
 
 import { AdminDemoButton } from "~/components/AdminDemoButton"
-import { BrandMark } from "~/components/BrandMark"
 import { Container } from "~/components/Container"
 import { MediaImage } from "~/components/MediaImage"
 import { SessionButton } from "~/components/SessionButton"
+import { Wordmark } from "~/components/Wordmark"
 
 export { headerBlock } from "./config"
-
-/** Past this many nav items the bar would crowd at `md`, so the Sheet holds
- *  on until `lg`. The bar never wraps to two lines and never shrinks its type. */
-const NAV_CROWD_THRESHOLD = 7
 
 /**
  * Site header — a constant 60px bar with a hairline border and translucent
@@ -37,8 +33,8 @@ const NAV_CROWD_THRESHOLD = 7
  * `ThemeToggle` are components, not seeded copy: they render session/theme
  * state and a fixed route, never shift, and stay out of `actionButtons`.
  */
-export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
-  const { actionButtons, logoHref, logoImage, logoText, menuItems } = block as HeaderBlock
+export default function HeaderBlockRenderer({ block }: BlockComponentProps<HeaderBlock>) {
+  const { actionButtons, logoHref, logoImage, logoText, menuItems } = block
 
   const pathname = usePathname()
 
@@ -46,11 +42,13 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
 
   const items = menuItems ?? []
   const actions = actionButtons ?? []
-  const isCrowded = items.length >= NAV_CROWD_THRESHOLD
-  // The whole bar switches at one breakpoint: `md` normally, `lg` when the nav
-  // is crowded. Tailwind needs both class sets written out literally.
-  const navClass = isCrowded ? "hidden lg:flex" : "hidden md:flex"
-  const triggerClass = isCrowded ? "lg:hidden" : "md:hidden"
+  // The whole bar switches at one breakpoint. Logo + nav links + session
+  // control + action buttons + theme toggle + admin link already overflow a
+  // 768px (`md`) bar with the seeded content (3 links, 2 actions), so the
+  // full row only ever shows at `lg` (1024px) and up; below that it collapses
+  // into the Sheet. The bar never wraps to two lines and never shrinks its type.
+  const navClass = "hidden lg:flex"
+  const triggerClass = "lg:hidden"
 
   return (
     <header className="sticky top-0 z-50 h-[60px] border-b border-border bg-background/90 backdrop-blur-md">
@@ -70,12 +68,7 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
                 width={96}
               />
             ) : (
-              <>
-                <BrandMark className="size-4 text-primary" />
-                {logoText ? (
-                  <span className="text-[15px] font-extrabold tracking-[-0.03em]">{logoText}</span>
-                ) : null}
-              </>
+              <Wordmark heightPx={22} />
             )}
           </Link>
 
@@ -186,9 +179,9 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
                       {action.label}
                     </Link>
                   ))}
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <ThemeToggle size="icon-sm" />
-                    <AdminDemoButton className="flex-1" size="default" />
+                    <AdminDemoButton className="min-w-0 flex-1" size="default" />
                   </div>
                 </div>
               </SheetContent>

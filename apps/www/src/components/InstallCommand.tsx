@@ -67,7 +67,7 @@ export function InstallCommand({ command }: { command: string }) {
   const shown = derived ? derived.commands[manager] : command
 
   return (
-    <div className="flex w-full max-w-full items-stretch rounded-sm border border-hairline-strong bg-code sm:w-auto">
+    <div className="flex w-full max-w-full items-stretch rounded-sm border border-hairline-strong bg-code">
       {derived ? (
         <Select onValueChange={(value) => value && setManager(value)} value={manager}>
           <SelectTrigger

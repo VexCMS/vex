@@ -28,8 +28,8 @@ export { faqBlock } from "./config"
  * Items are rules, not cards — no radius, no background, no shadow, which is
  * the only treatment that reads the same in both themes.
  */
-export default function FAQBlockRenderer({ block }: BlockComponentProps) {
-  const { heading, items, subheading, supportLink } = block as FaqBlock
+export default function FAQBlockRenderer({ block }: BlockComponentProps<FaqBlock>) {
+  const { heading, items, subheading, supportLink } = block
   const faqs = items ?? []
 
   if (faqs.length === 0) {return null}

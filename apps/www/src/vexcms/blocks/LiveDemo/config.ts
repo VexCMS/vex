@@ -1,6 +1,7 @@
 import { array, defineBlock, group, text } from "@vexcms/core"
 
-import { code, paragraph } from "~/lib/richTextNodes"
+import { paragraph } from "~/lib/richTextNodes"
+import { channelField, checklistIconField, procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 import { sectionFields } from "~/vexcms/fields/sectionFields"
 
@@ -10,11 +11,11 @@ export const liveDemoBlock = defineBlock({
   slug: BLOCK_SLUG_LIVE_DEMO,
   label: "Live Demo",
   fields: {
-    eyebrow: text({ label: "Eyebrow", defaultValue: "Build tools for your clients" }),
+    procLabel: procLabelField({ required: true, defaultValue: "Build tools for your clients" }),
     heading: text({
       label: "Heading",
       required: true,
-      defaultValue: "A panel you can hand to a client.",
+      defaultValue: "A panel you can hand to clients.",
     }),
     lead: inlineRichtext({
       label: "Lead",
@@ -25,34 +26,46 @@ export const liveDemoBlock = defineBlock({
         ),
       ],
     }),
+    channel: channelField({ defaultValue: "CH 03" }),
     bullets: array({
       label: "Bullets",
       required: true,
       items: group({
         label: "Bullet",
         fields: {
+          icon: checklistIconField({ required: true }),
           label: text({ label: "Label", required: true }),
           text: inlineRichtext({ label: "Text", required: true }),
+          proof: text({
+            label: "Proof Code Lines",
+            description:
+              "Optional. One or more lines, separated by newlines, shown as a code block under the text (e.g. file paths).",
+          }),
         },
       }),
       defaultValue: [
         {
+          icon: ["Activity"],
           label: "Live lists",
           text: [
             paragraph("Every list view is a Convex subscription; rows and totals update while you watch."),
           ],
         },
         {
+          icon: ["Users"],
           label: "Roles",
           text: [paragraph("Decide what each person can see and change, down to the field.")],
         },
         {
+          icon: ["Palette"],
           label: "Themes",
-          text: [paragraph("Themes live in the database, so you rebrand the panel from the admin.")],
+          text: [paragraph("Themes live in Convex, so you can rebrand from the UI.")],
         },
         {
-          label: "One route",
-          text: [paragraph(code({ text: "app/(vexcms)/admin/[[...path]]/page.tsx" }))],
+          icon: ["Route"],
+          label: "Your routes",
+          text: [paragraph("Mounted from a page and a layout in your app.")],
+          proof: "app/(vexcms)/admin/layout.tsx\napp/(vexcms)/admin/[[...path]]/page.tsx",
         },
       ],
     }),

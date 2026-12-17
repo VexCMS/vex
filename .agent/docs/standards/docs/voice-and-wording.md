@@ -8,6 +8,10 @@ Voice and wording rules for all public copy: docs pages (`apps/docs/src/content/
 forms, starter issues, Discussions posts), changesets and release notes, and the launch posts.
 **Not JSDoc**: comments in `packages/*/src` follow `jsdoc-conventions.md`, not this file.
 
+- `.agent/docs/product/brand.md` §2 (Name and voice) is the source of truth for the product's name,
+  voice and the Convex/backend wording below; this file's entries apply it and add surfaces it
+  doesn't cover.
+
 - `public-copy.md` (`.agent/docs/specs/2026-11-06-public-presence/`) holds the verbatim strings;
   this file holds the rules for everything written around them.
 - Launch posts are written by the developer (HN bans AI-generated and AI-edited text). Agents
@@ -49,3 +53,4 @@ Format: `- VW-NNN (date) rule — before → after — why`
 - VW-021 (2026-12-15) Lead with Convex: Vex keeps content in the app's Convex deployment, so real-time, scaling and transactional guarantees come from Convex by default; link https://convex.dev (and the features page) rather than restating them as Vex's — "Vex is fast and real-time" → "real-time and scaling come from Convex (see convex.dev)" — developer, REVIEW 1/180; the config-similarity to Payload is a footnote, not the pitch.
 - VW-022 (2026-12-15) Readiness: until 0.1.0 ships, the answer to "is it production ready" is no, and the copy lists what is already done; change it at release — "not yet; most features are missing" → "Not yet. <done list>. 0.1.0 is the first release meant for production." — developer, REVIEW 1/180.
 - VW-023 (2026-12-15) Copy is run through `.agent/skills/humanizer` (with `vex-overrides.md`) to strip AI tells; this log's formats (VW-006, VW-010) win over its dash/bold/heading patterns, and it never runs on `.agent/` format guides or launch posts — developer ruling.
+- VW-024 (2026-12-16) Convex is a **backend**, never "a database"; other content systems need a **separate backend**, never "a second database" — "Convex is the database" → "Convex is your backend"; "a second database" → "a separate backend" — `brand.md` §2 (Control Room round 6).

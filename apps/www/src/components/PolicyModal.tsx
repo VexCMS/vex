@@ -43,13 +43,15 @@ export function PolicyModal({ policy }: PolicyModalProps) {
       <DialogContent aria-describedby={undefined} className="sm:max-w-2xl">
         <DialogTitle>{policy.title}</DialogTitle>
         <ScrollSection maxHeight="min(32rem, 70vh)">
-          <div className="flex items-baseline justify-between gap-4 text-sm">
-            <p className="text-muted-foreground">Last updated {formatPolicyDate(policy.lastUpdated)}</p>
-            <a className="text-primary underline underline-offset-4" href={`/${policy.slug}`}>
-              Open as page
-            </a>
+          <div className="pr-4">
+            <div className="flex items-baseline justify-between gap-4 text-sm">
+              <p className="text-muted-foreground">Last updated {formatPolicyDate(policy.lastUpdated)}</p>
+              <a className="text-primary underline underline-offset-4" href={`/${policy.slug}`}>
+                Open as page
+              </a>
+            </div>
+            <RichTextContent className="prose mt-4 max-w-none" content={policy.body} />
           </div>
-          <RichTextContent className="prose mt-4 max-w-none" content={policy.body} />
         </ScrollSection>
       </DialogContent>
     </Dialog>

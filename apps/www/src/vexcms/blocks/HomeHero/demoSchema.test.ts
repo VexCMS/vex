@@ -6,7 +6,7 @@ import { buildSchemaLines, DEMO_FIELD_ORDER } from "./pipelineData"
 
 function extractTable(source: string, tableName: string): string {
   const start = source.indexOf(`export const ${tableName} = defineTable({`)
-  if (start === -1) throw new Error(`"${tableName}" table not found in: ${source}`)
+  if (start === -1) {throw new Error(`"${tableName}" table not found in: ${source}`)}
   const rest = source.slice(start)
   const nextExport = rest.indexOf("\nexport const", 1)
   const slice = nextExport === -1 ? rest : rest.slice(0, nextExport)

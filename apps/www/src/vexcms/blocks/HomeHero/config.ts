@@ -1,16 +1,22 @@
 import { array, defineBlock, group, text } from "@vexcms/core"
 
 import { paragraph } from "~/lib/richTextNodes"
+import { channelField, procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 
+import { DEFAULT_DEMO_CAPTION } from "./pipelineData"
+
 /**
- * `home_hero` — the landing page's hero, demo and facts row as ONE block:
- * all three live inside a single `<section class="hero">` in the design
- * (`design/redesign.js`'s `heroFull()` + `pipeline()`), sharing one shader
- * background and one spacing scale that a generic `SectionShell` can't
- * reproduce. Fields hold only visible copy — the demo's own fixed `posts`
- * collection (field source lines, generated schema, sample document) lives
- * in `pipelineData.ts`, not here.
+ * `home_hero` — PROC 00 Overview: the pill/heading/lead/CTAs/install, the
+ * wall (the config → schema → admin pipeline demo, the `vex dev` terminal
+ * and the readout), and the home rail's fact fields, as ONE block — all of
+ * it lives inside `crHome()`'s single `<section class="crh">` in the
+ * design (`design/reference/redesign.js`), sharing one spacing scale a
+ * generic `SectionShell` can't reproduce. Fields hold only visible copy —
+ * the demo's own fixed `posts` collection (field source lines, generated
+ * schema, sample document) lives in `pipelineData.ts`, not here; the PROC
+ * number, the version/procedure-count meta, the terminal's CLI lines and
+ * the readout's counts are all computed in `index.tsx`.
  *
  * `slug` is the literal `"home_hero"`, not an import from `../constants` —
  * this block owns no file in `blocks/constants.ts`; the lead adds
@@ -20,6 +26,7 @@ export const homeHeroBlock = defineBlock({
   slug: "home_hero",
   label: "Home Hero",
   fields: {
+    procLabel: procLabelField({ defaultValue: "Overview" }),
     pillText: text({
       label: "Pill Text",
       defaultValue: "Public alpha — now on npm",
@@ -32,14 +39,14 @@ export const homeHeroBlock = defineBlock({
     heading: text({
       label: "Heading",
       required: true,
-      defaultValue: "The content backend for everything Convex.",
+      defaultValue: "Mission control for your content.",
     }),
     lead: inlineRichtext({
       label: "Lead",
       description: "Inline code and link marks only — no headings, no lists.",
       defaultValue: [
         paragraph(
-          "Define your collections in TypeScript. Vex generates the Convex schema and collection types. The Local API in the core package keeps every read and write fully typed. You and your clients get a real-time admin panel. No API layer. No second database."
+          "Define your collections in TypeScript. Vex generates the Convex schema and collection types. The Local API in the core package keeps every read and write fully typed. You and your clients get a real-time admin panel. No API layer. No separate backend."
         ),
       ],
     }),
@@ -58,7 +65,7 @@ export const homeHeroBlock = defineBlock({
     facts: array({
       label: "Facts",
       required: true,
-      description: "The 2×2 (mobile) / 4-across (desktop) row under the demo.",
+      description: "The home rail's own facts (20 field types, 8 npm packages, 0 API layers to run, Apache-2.0 core licence) — shown in the telemetry rail above the hero from `md` on.",
       items: group({
         label: "Fact",
         fields: {
@@ -66,6 +73,11 @@ export const homeHeroBlock = defineBlock({
           label: text({ label: "Label", required: true }),
         },
       }),
+    }),
+    demoCaption: text({
+      label: "Demo — Screen-reader Caption",
+      description: "The pipeline demo's accessible description (its figcaption) — describe the loop, the hold/pause and that the admin form is live and resizable panes exist, not just its visuals.",
+      defaultValue: DEFAULT_DEMO_CAPTION,
     }),
     demoAdminTitle: text({
       label: "Demo — Admin Collection Label",
@@ -83,10 +95,12 @@ export const homeHeroBlock = defineBlock({
       defaultValue: "regenerated in 38 ms · 6 fields",
     }),
     demoStatusDone: text({
-      label: "Demo — Status (Lap Done)",
+      label: "Demo — Status (Holding)",
       description: "Status bar text while the finished file holds before the loop rewinds.",
-      defaultValue: "Every field is saved. Rewinding…",
+      defaultValue: "Every field is saved.",
     }),
+    terminalChannel: channelField({ defaultValue: "CH 04" }),
+    readoutChannel: channelField({ defaultValue: "CH 05" }),
   },
   admin: {
     icon: "Sparkles",

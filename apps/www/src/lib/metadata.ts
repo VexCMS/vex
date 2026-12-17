@@ -6,6 +6,9 @@ import { env } from "~/env.mjs"
 import { vex } from "~/lib/vex"
 import type { PagesDocument, Policy, Post, SiteSettingsGlobal } from "~/vex.types"
 
+// "VexCMS" is correct here: `.agent/docs/product/brand.md` §2 allows the full
+// name in metadata/titles. Any OG image generation added later reads its
+// colours and tagline from the same doc (§4 Colour, §1 hero line).
 const TITLE_SUFFIX = " | VexCMS"
 
 /**

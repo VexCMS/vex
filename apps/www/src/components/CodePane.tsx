@@ -1,13 +1,16 @@
 "use client"
 
-import { useCodeHighlight } from "~/context/CodeHighlightContext"
+import { ChannelTag } from "~/components/console/ChannelTag"
 import { CopyButton } from "~/components/CopyButton"
+import { useCodeHighlight } from "~/context/CodeHighlightContext"
 import { toCodeLanguage } from "~/lib/highlight"
 import { cn } from "~/lib/utils"
 
 export type CodePaneProps = {
   /** Extra classes for the scroll body. */
   bodyClassName?: string
+  /** Optional CH tag shown before `label` in the chrome bar, e.g. "CH 01". */
+  channel?: string
   /** Source text exactly as authored in the CMS. */
   code: string
   /** Optional filename shown in the chrome bar. */
@@ -36,6 +39,7 @@ export type CodePaneProps = {
  */
 export function CodePane({
   bodyClassName,
+  channel,
   code,
   filename,
   language,
@@ -53,6 +57,7 @@ export function CodePane({
     <div className="flex min-w-0 flex-col">
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3">
         <div className="flex min-w-0 items-center gap-3">
+          {channel ? <ChannelTag value={channel} /> : null}
           {label ? (
             <span
               className={cn(

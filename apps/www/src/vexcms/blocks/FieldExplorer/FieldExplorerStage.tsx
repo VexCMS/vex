@@ -1,34 +1,35 @@
 "use client"
 
 import type { RichTextDocument } from "@vexcms/core"
-import { DndProvider } from "@vexcms/react/admin"
 import type { ReactNode } from "react"
+
+import { DndProvider } from "@vexcms/react/admin"
 import { useState } from "react"
 
+import { CodePane } from "~/components/CodePane"
+import { WindowChrome } from "~/components/console/WindowChrome"
 import { RichTextContent } from "~/components/RichTextContent"
 import { Button } from "~/components/ui/button"
-import { CodePane } from "~/components/CodePane"
 import { useDemoForm } from "~/lib/demoForm"
 import { cn } from "~/lib/utils"
 
-import { FIELD_EXPLORER_STAGE_HEIGHT } from "./StaticFieldExplorerStage"
-
 import { FIELD_EXPLORER_RENDERERS } from "./fieldExplorerForm"
 import { FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
+import { FIELD_EXPLORER_CODE_HEIGHT, FIELD_EXPLORER_STAGE_HEIGHT } from "./StaticFieldExplorerStage"
 
 /** One `items[]` row from the block's `field_explorer` config — the config pane's text and the stage's starting value for one chip. */
 export interface FieldExplorerItem {
-  type: FieldExplorerType
   config: string
   sample: unknown
+  type: FieldExplorerType
 }
 
 export interface FieldExplorerStageProps {
-  items: FieldExplorerItem[]
   defaultType: FieldExplorerType
+  footnote?: RichTextDocument
+  items: FieldExplorerItem[]
   resetLabel: string
   tryNote: string
-  footnote?: RichTextDocument
 }
 
 /**
@@ -42,8 +43,14 @@ export interface FieldExplorerStageProps {
  * Switching chips remounts {@link FieldExplorerForm} (`key={activeType}`),
  * which builds a brand-new app form seeded from that chip's own sample —
  * the same effect as Reset, which instead calls the current form's own
- * `reset()`. The outer stage wrapper keeps its reserved min-height across
- * both, so neither ever shifts the page (layout-stability standard).
+ * `reset()`. Both CH01 (the code pane) and CH02 (the admin stage) stay at
+ * a fixed height across all twenty chips (`FIELD_EXPLORER_CODE_HEIGHT`,
+ * `FIELD_EXPLORER_STAGE_HEIGHT`) — switching types never resizes anything
+ * below the explorer. `array`'s items and `blocks`' blocks start
+ * COLLAPSED by default (matching the real admin's own presentation), so
+ * every type — `array`/`blocks` included — fits CH02's fixed height with
+ * room to spare; expanding an item inside them scrolls internally rather
+ * than resizing the stage.
  */
 export function FieldExplorerStage(props: FieldExplorerStageProps): ReactNode {
   const [activeType, setActiveType] = useState<FieldExplorerType>(props.defaultType)
@@ -51,24 +58,24 @@ export function FieldExplorerStage(props: FieldExplorerStageProps): ReactNode {
 
   return (
     <DndProvider>
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Field type">
+      <div className="flex flex-col gap-6 lg:gap-4">
+        <div>
+          <div aria-label="Field type" className="flex flex-wrap gap-2" role="group">
             {FIELD_EXPLORER_TYPES.map((type) => {
               const item = props.items.find((candidate) => candidate.type === type)
-              if (!item) return null
+              if (!item) {return null}
               return (
                 <button
-                  key={type}
-                  type="button"
                   aria-pressed={type === activeType}
-                  onClick={() => setActiveType(type)}
                   className={cn(
                     "rounded-full border px-3 py-1.5 font-mono text-xs transition-colors",
                     type === activeType
                       ? "border-primary bg-primary font-medium text-primary-foreground"
                       : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                   )}
+                  key={type}
+                  onClick={() => setActiveType(type)}
+                  type="button"
                 >
                   {type}
                 </button>
@@ -76,23 +83,27 @@ export function FieldExplorerStage(props: FieldExplorerStageProps): ReactNode {
             })}
           </div>
           {props.footnote ? (
-            <RichTextContent content={props.footnote} inline className="mt-4 text-sm text-muted-foreground" />
+            <RichTextContent className="mt-3 text-sm text-muted-foreground richtext-tight" content={props.footnote} inline />
           ) : null}
         </div>
 
         {activeItem ? (
-          <div className="min-w-0 overflow-hidden rounded-md border border-border bg-background md:col-span-7">
-            <CodePane
-              code={activeItem.config}
-              filename="src/vexcms/collections/products.ts"
-              language="ts"
-              label="You write"
-              tone="authored"
-            />
-            <div className="flex flex-col border-t border-border">
+          <div className="min-w-0 overflow-hidden rounded-md border border-border bg-background lg:flex lg:items-stretch">
+            <div className="bg-code lg:min-w-0 lg:flex-1">
+              <CodePane
+                bodyClassName={FIELD_EXPLORER_CODE_HEIGHT}
+                channel="CH 01"
+                code={activeItem.config}
+                filename="src/vexcms/collections/products.ts"
+                label="You write"
+                language="ts"
+                tone="authored"
+              />
+            </div>
+            <div className="flex flex-col border-t border-border lg:min-w-0 lg:flex-1 lg:border-t-0 lg:border-l">
               <FieldExplorerForm
-                key={activeType}
                 item={activeItem}
+                key={activeType}
                 resetLabel={props.resetLabel}
                 tryNote={props.tryNote}
               />
@@ -125,18 +136,21 @@ function FieldExplorerForm(props: {
 
   return (
     <form.AppForm>
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-        <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Admin
-        </span>
-        <span className="hidden text-xs text-muted-foreground sm:inline">{props.tryNote}</span>
-        <Button type="button" variant="outline" size="sm" onClick={() => form.reset()}>
-          {props.resetLabel}
-        </Button>
-      </div>
+      <WindowChrome
+        channel="CH 02"
+        end={
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-muted-foreground sm:inline">{props.tryNote}</span>
+            <Button onClick={() => form.reset()} size="sm" type="button" variant="outline">
+              {props.resetLabel}
+            </Button>
+          </div>
+        }
+        label="Admin"
+      />
       <div
+        className={cn(FIELD_EXPLORER_STAGE_HEIGHT, "overflow-y-auto p-1")}
         data-testid="field-explorer-admin-stage"
-        className={cn("overflow-y-auto p-4", FIELD_EXPLORER_STAGE_HEIGHT)}
       >
         <Renderer form={form} />
       </div>

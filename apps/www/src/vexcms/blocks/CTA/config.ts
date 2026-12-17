@@ -1,6 +1,7 @@
 import { array, defineBlock, group, text } from "@vexcms/core"
 
 import { link, paragraph } from "~/lib/richTextNodes"
+import { channelField, procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 
 import { BLOCK_SLUG_CTA } from "../constants"
@@ -9,17 +10,21 @@ export const ctaBlock = defineBlock({
   slug: BLOCK_SLUG_CTA,
   label: "Call to Action",
   fields: {
+    procLabel: procLabelField({ defaultValue: "Launch sequence" }),
+    channel: channelField({ defaultValue: "CH 08" }),
     heading: text({
       label: "Heading",
       required: true,
-      defaultValue: "Ready to build with Vex?",
+      defaultValue: "Scaffold it and see.",
     }),
     subheading: inlineRichtext({
       label: "Lead",
       description: "Lead paragraph. Inline code and link marks only — e.g. a 'Why Convex →' link at the end.",
       defaultValue: [
         paragraph(
-          "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours. Or explore the admin panel running this site. ",
+          "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours. Or explore ",
+          link({ url: "/admin", text: "/admin" }),
+          " running this site. ",
           link({ url: "https://docs.convex.dev/realtime", text: "Why Convex →" })
         ),
       ],
@@ -39,13 +44,20 @@ export const ctaBlock = defineBlock({
         { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
       ],
     }),
+    reelCaption: text({
+      label: "Launch Reel Caption",
+      description: "Screen-reader caption for the launch sequence terminal (only shown when Launch Steps isn't empty).",
+      defaultValue:
+        "The launch sequence: scaffold, develop, build pages, deploy the backend, deploy the site. Each step sits beside its command.",
+    }),
     steps: array({
-      label: "Terminal Steps",
+      label: "Launch Steps",
       description:
-        "Lines after the install command, in order. Leave command blank for a note-only line (e.g. the /admin aside). Leave empty to hide the terminal.",
+        "One row per launch step, in order. The first step's command always follows the package-manager picker. Leave command blank for a note-only row; leave the array empty to hide the launch terminal.",
       items: group({
         label: "Step",
         fields: {
+          label: text({ label: "Step Label", required: true }),
           command: text({ label: "Command" }),
           output: text({ label: "Output" }),
           note: text({ label: "Note" }),
@@ -53,15 +65,23 @@ export const ctaBlock = defineBlock({
       }),
       defaultValue: [
         {
-          command: "vex dev",
-          output: "watching your collections · schema, types and validators as you type",
+          label: "Scaffold",
+          command: "pnpm create vexcms@alpha",
+          output: "a Next.js app with Convex, Better Auth and the admin panel, wired",
         },
-        { note: "open /admin → Pages and build yours from typed blocks" },
         {
+          label: "Develop",
+          command: "vex dev",
+          output: "[vex] Watching 8 files for changes...",
+        },
+        { label: "Build pages", note: "open /admin → Pages and build yours from typed blocks" },
+        {
+          label: "Deploy the backend",
           command: "npx convex deploy",
           output: "your schema and functions are live on Convex",
         },
         {
+          label: "Deploy the site",
           command: "npx vercel --prod",
           output: "your site is live on your domain, with the admin panel at /admin",
           note: "any Next.js host works; give it your CONVEX_DEPLOY_KEY",

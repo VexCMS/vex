@@ -1,16 +1,14 @@
 import type { BlockComponentProps } from "@vexcms/react"
 
+import type { ContentBlock } from "~/vex.types"
+
 export { contentBlock } from "./config"
 
 /**
  * Content — free-form prose text block. Test-only: no www equivalent.
  */
-export default function ContentBlock({ block }: BlockComponentProps) {
-  const { align, body, maxWidth } = block as {
-    align?: string[]
-    body?: string
-    maxWidth?: string[]
-  }
+export default function ContentBlockRenderer({ block }: BlockComponentProps<ContentBlock>) {
+  const { align, body, maxWidth } = block
   const alignClass = align?.[0] === "center" ? "text-center" : "text-left"
   const widthClass =
     maxWidth?.[0] === "full"

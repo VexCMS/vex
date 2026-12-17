@@ -1,5 +1,6 @@
 import { array, defineBlock, group, select, text } from "@vexcms/core"
 
+import { procLabelField } from "~/vexcms/fields/console"
 import { sectionFields } from "~/vexcms/fields/sectionFields"
 
 import { BLOCK_SLUG_ROADMAP } from "../constants"
@@ -11,6 +12,7 @@ export const roadmapBlock = defineBlock({
   slug: BLOCK_SLUG_ROADMAP,
   label: "Roadmap",
   fields: {
+    procLabel: procLabelField({ defaultValue: "Shipped & planned" }),
     heading: text({ label: "Heading", required: true, defaultValue: "Roadmap" }),
     subheading: text({
       label: "Subheading",
@@ -18,11 +20,12 @@ export const roadmapBlock = defineBlock({
     }),
     filterNote: text({
       label: "Filter Note",
-      description: "Short mono caption beside the filter, e.g. \"Your votes order phase 5 onward\".",
+      description: "Short mono caption beside the filter, e.g. \"Your votes shape what comes after\".",
     }),
     plannedHeading: text({ label: "Planned Heading", defaultValue: "Next, in order" }),
     laterHeading: text({ label: "Later Heading", defaultValue: "Later, in no particular order" }),
     shippedHeading: text({ label: "Shipped Heading", defaultValue: "Shipped" }),
+    shippedStateLabel: text({ label: "Shipped State Label", defaultValue: "shipped" }),
     voteLabel: text({
       label: "Vote Label",
       defaultValue: "Vote on what ships first, or suggest something new, in GitHub Discussions",
@@ -45,8 +48,7 @@ export const roadmapBlock = defineBlock({
           }),
           phase: select({
             label: "Phase",
-            description:
-              "1–3 orders a non-shipped item on the Next timeline. 4 (brownfield) and blank both fall into Later, whatever the status.",
+            description: "1–4 orders a non-shipped item on the Next timeline. Blank falls into Later, whatever the status.",
             options: [
               { label: "1", value: "1" },
               { label: "2", value: "2" },

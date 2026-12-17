@@ -18,8 +18,8 @@ export { footerBlock } from "./config"
  * group field, so column headings would be content the CMS cannot store. A
  * single wrapping row is the shape the data actually has.
  */
-export default function FooterBlockRenderer({ block }: BlockComponentProps) {
-  const { copyright, links, logoImage, logoText, socialLinks } = block as FooterBlock
+export default function FooterBlockRenderer({ block }: BlockComponentProps<FooterBlock>) {
+  const { copyright, links, logoImage, logoText, socialLinks } = block
 
   const items = links ?? []
   const socials = socialLinks ?? []

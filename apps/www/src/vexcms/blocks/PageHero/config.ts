@@ -1,6 +1,7 @@
 import { defineBlock, text } from "@vexcms/core"
 
 import { paragraph } from "~/lib/richTextNodes"
+import { procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 
 import { BLOCK_SLUG_PAGE_HERO } from "../constants"
@@ -9,11 +10,7 @@ export const pageHeroBlock = defineBlock({
   slug: BLOCK_SLUG_PAGE_HERO,
   label: "Page Hero",
   fields: {
-    eyebrow: text({
-      label: "Eyebrow",
-      required: true,
-      defaultValue: "Features",
-    }),
+    procLabel: procLabelField({ required: true, defaultValue: "Features" }),
     heading: text({
       label: "Heading",
       required: true,

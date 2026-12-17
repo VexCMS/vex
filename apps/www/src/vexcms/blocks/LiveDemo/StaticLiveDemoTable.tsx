@@ -1,3 +1,6 @@
+import { Led } from "~/components/console/Led"
+import { WindowChrome } from "~/components/console/WindowChrome"
+
 import {
   formatSampleTimestamp,
   LIVE_DEMO_COLUMN_LABELS,
@@ -6,7 +9,7 @@ import {
 } from "./sampleRows"
 
 /**
- * Total outer height for the live demo's admin box — `StaticLiveDemoTable`'s
+ * Outer height for the live demo's admin box below `lg` — `StaticLiveDemoTable`'s
  * own fixed-height wrapper and `LiveDemoTable`'s equivalent container (its
  * `ListViewLayout`'s own header/tabs/toolbar/footer rows are natural height;
  * giving the OUTER box this fixed height makes its internal `flex-1`
@@ -16,10 +19,18 @@ import {
  * the same height (design's measured admin-box height is ~478px) regardless
  * of viewport width. Without this cap, a narrow viewport's column text wrap
  * balloons row height with nothing to stop it (confirmed: +497px at 390
- * before this fix). One shared value, applied identically in both
- * components, keeps the island swap's outer size unchanged either way.
+ * before this fix).
+ *
+ * At `lg` and up, the two-column grid (`index.tsx`) sits the table beside
+ * its own text column with `items-stretch`, so this switches to `lg:h-full`
+ * instead — the box grows to match the TEXT column's own height there
+ * (the design has no cap once the columns are side by side), which is what
+ * makes all 7 bundled rows visible without an internal scroll at desktop
+ * widths (the text column is consistently taller than the row data needs).
+ * One shared value, applied identically in both components, keeps the
+ * island swap's outer size unchanged either way.
  */
-export const LIVE_DEMO_TABLE_HEIGHT = "h-[480px]"
+export const LIVE_DEMO_TABLE_HEIGHT = "h-[480px] lg:h-full"
 
 /**
  * The settled, non-interactive Pages list the server renders and
@@ -28,19 +39,21 @@ export const LIVE_DEMO_TABLE_HEIGHT = "h-[480px]"
  * Imports nothing outside plain React + Tailwind tokens: no `@vexcms/react`
  * admin surface, so it never touches the site's initial-JS deny list.
  */
-export function StaticLiveDemoTable() {
+export function StaticLiveDemoTable(props: { channel?: string }) {
   return (
-    <div className={`flex ${LIVE_DEMO_TABLE_HEIGHT} flex-col overflow-hidden rounded-md border border-border`}>
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-        <span className="font-mono text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
-          Admin
-        </span>
-        <span className="text-sm font-medium text-foreground">Pages</span>
-        <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-live">
-          <span className="size-1.5 rounded-full bg-live" aria-hidden="true" />
-          Live
-        </span>
-      </div>
+    <div className={`flex ${LIVE_DEMO_TABLE_HEIGHT} flex-col overflow-hidden`}>
+      <WindowChrome
+        channel={props.channel}
+        end={
+          <span className="inline-flex items-center gap-1.5">
+            <Led on />
+            live
+          </span>
+        }
+        file="Pages"
+        label="Admin"
+        labelTone="authored"
+      />
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <span className="text-base font-bold text-foreground">Pages</span>
         <div className="flex items-center gap-2">
@@ -59,8 +72,12 @@ export function StaticLiveDemoTable() {
       </div>
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 items-center rounded-sm border border-border px-2">Columns</span>
-          <span className="inline-flex h-7 items-center rounded-sm border border-border px-2">Filter</span>
+          <span className="inline-flex h-7 items-center rounded-sm border border-border px-2">
+            Columns
+          </span>
+          <span className="inline-flex h-7 items-center rounded-sm border border-border px-2">
+            Filter
+          </span>
         </div>
         <span>10 per load</span>
       </div>
@@ -90,7 +107,9 @@ export function StaticLiveDemoTable() {
                     ) : column === "slug" ? (
                       <span className="font-mono text-muted-foreground">{row.slug}</span>
                     ) : (
-                      <span className="text-muted-foreground">{formatSampleTimestamp(row.updatedAt)}</span>
+                      <span className="text-muted-foreground">
+                        {formatSampleTimestamp(row.updatedAt)}
+                      </span>
                     )}
                   </td>
                 ))}

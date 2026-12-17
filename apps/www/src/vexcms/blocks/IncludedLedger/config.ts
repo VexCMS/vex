@@ -1,6 +1,7 @@
-import { array, defineBlock, group, text, textarea } from "@vexcms/core"
+import { array, defineBlock, group, text } from "@vexcms/core"
 
 import { code, paragraph } from "~/lib/richTextNodes"
+import { channelField, procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 import { sectionFields } from "~/vexcms/fields/sectionFields"
 
@@ -10,7 +11,7 @@ export const includedLedgerBlock = defineBlock({
   slug: BLOCK_SLUG_INCLUDED_LEDGER,
   label: "Included Ledger",
   fields: {
-    eyebrow: text({ label: "Eyebrow", defaultValue: "Everything else" }),
+    procLabel: procLabelField({ defaultValue: "Ready today" }),
     heading: text({
       label: "Heading",
       required: true,
@@ -25,17 +26,26 @@ export const includedLedgerBlock = defineBlock({
         ),
       ],
     }),
+    stateLabel: text({
+      label: "State Label",
+      description: 'Each system window\'s status board state word, e.g. "shipped".',
+      required: true,
+      defaultValue: "shipped",
+    }),
+    moreLabel: text({
+      label: "More Label",
+      description: "Text link below the lead, e.g. \"Explore Roadmap\".",
+      defaultValue: "Explore Roadmap",
+    }),
+    moreHref: text({ label: "More Href", defaultValue: "/roadmap" }),
     groups: array({
       label: "Groups",
       required: true,
       items: group({
         label: "Group",
         fields: {
+          channel: channelField({ defaultValue: "SYS 01" }),
           title: text({ label: "Title", required: true }),
-          tag: text({
-            label: "Tag",
-            description: "Right-aligned mono note on the group's column head, e.g. a package name.",
-          }),
           rows: array({
             label: "Rows",
             required: true,
@@ -44,10 +54,6 @@ export const includedLedgerBlock = defineBlock({
               fields: {
                 title: text({ label: "Title", required: true }),
                 description: inlineRichtext({ label: "Description", required: true }),
-                code: textarea({
-                  label: "Code",
-                  description: "Optional proof in mono, one or more lines of real user code.",
-                }),
               },
             }),
           }),
@@ -55,6 +61,7 @@ export const includedLedgerBlock = defineBlock({
       }),
       defaultValue: [
         {
+          channel: "SYS 01",
           title: "Content model",
           rows: [
             {
@@ -77,10 +84,9 @@ export const includedLedgerBlock = defineBlock({
               description: [
                 paragraph(
                   code({ text: "defineGlobal" }),
-                  " singletons for site settings, headers and footers, with the same fields, forms and access rules as a collection."
+                  " singletons for site settings, headers, and footers. They use the same fields, forms, and access rules as a collection."
                 ),
               ],
-              code: 'defineGlobal({ slug: "siteSettings", … })',
             },
             {
               title: "Lifecycle hooks",
@@ -98,6 +104,7 @@ export const includedLedgerBlock = defineBlock({
           ],
         },
         {
+          channel: "SYS 02",
           title: "Admin",
           rows: [
             {
@@ -107,7 +114,7 @@ export const includedLedgerBlock = defineBlock({
               ],
             },
             {
-              title: "Database-driven themes",
+              title: "Themes in Convex",
               description: [
                 paragraph("32 shadcn tokens per mode, stored as OKLCH and applied on first paint. Every open tab follows."),
               ],
@@ -121,6 +128,7 @@ export const includedLedgerBlock = defineBlock({
           ],
         },
         {
+          channel: "SYS 03",
           title: "Delivery",
           rows: [
             {
@@ -140,9 +148,7 @@ export const includedLedgerBlock = defineBlock({
             },
             {
               title: "Purge on save",
-              description: [
-                paragraph("A revalidate route drops the cached page when an editor hits save."),
-              ],
+              description: [paragraph("A revalidate route drops the cached page when an editor hits save.")],
             },
             {
               title: "A test kit",
@@ -152,7 +158,6 @@ export const includedLedgerBlock = defineBlock({
                   " exports the suites we run against every field input."
                 ),
               ],
-              code: 'import { runFieldInputContractSuite } from "@vexcms/react/testing"',
             },
           ],
         },

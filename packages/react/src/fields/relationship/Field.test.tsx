@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import type { ReactNode } from "react";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm, useStore } from "@tanstack/react-form";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -478,7 +478,16 @@ describe("RelationshipFieldAdmin — sibling picker close race", () => {
         screen.queryByRole("dialog", { name: "relationship picker stub" }),
       ).not.toBeInTheDocument(),
     );
-    await new Promise<void>((resolve) => setTimeout(resolve, 100));
+    // Confirming a pick commits a new id to Field A's value, which requeries
+    // that document (`useQueries`/convex-test) — a real, unrelated async
+    // resolution that can land after `waitFor` above already returns (it
+    // only waits for the dialog to close, not for that query to settle).
+    // `act()` here, not a bare `setTimeout`, so that resolution's state
+    // update is flushed under React's own test instrumentation instead of
+    // escaping it and tripping the global console.error-as-failure guard.
+    await act(async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 100));
+    });
     expect(
       screen.queryByRole("dialog", { name: "relationship picker stub" }),
     ).not.toBeInTheDocument();

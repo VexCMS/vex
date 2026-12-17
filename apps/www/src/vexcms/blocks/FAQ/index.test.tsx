@@ -16,6 +16,7 @@ const block: FaqBlock = {
     { answer: [{ children: [{ text: "A headless CMS that runs inside Convex." }], type: "p" }], question: "What is VexCMS?" },
     { answer: [{ children: [{ text: "Not yet, but close." }], type: "p" }], question: "Is it production ready?" },
   ],
+  procLabel: "Questions",
   supportLabel: "Open an issue",
   supportLink: "https://github.com/VexCMS/vex/issues",
 }

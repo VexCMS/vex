@@ -1,8 +1,22 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { DemoPipeline } from "./DemoPipeline"
+import { DEMO_FIELD_ORDER, DEMO_PLAYBACK_TIMING } from "./demoPlayback"
+import { demoFieldTypingDurationMs } from "./pipelineData"
+
+/** The wall-clock length of one full loop lap, up to (not including) the hold. */
+function lapDurationMs(): number {
+  let total = DEMO_PLAYBACK_TIMING.playStartDelayMs
+  for (const [index, key] of DEMO_FIELD_ORDER.entries()) {
+    if (index > 0) {total += DEMO_PLAYBACK_TIMING.stepGapMs}
+    total += demoFieldTypingDurationMs(key) + DEMO_PLAYBACK_TIMING.saveFlashMs
+  }
+  // The last field's `regenerate()` schedules one more `step()` after
+  // `stepGapMs` — that's the call that finds no next field and holds.
+  return total + DEMO_PLAYBACK_TIMING.stepGapMs
+}
 
 const BLOCK = {
   adminPreview: "Live preview",
@@ -15,7 +29,7 @@ const BLOCK = {
     title: "Shipping the alpha",
   },
   adminTitle: "Post",
-  statusDone: "Every field is saved. Rewinding…",
+  statusDone: "Every field is saved.",
   statusIdle: "regenerated in 38 ms · 6 fields",
 }
 
@@ -89,6 +103,40 @@ describe("DemoPipeline", () => {
     expect(title).toBeDisabled()
     expect(title.closest("[inert]")).not.toBeNull()
     expect(screen.getByLabelText("Reading minutes")).toHaveValue(6)
+  })
+
+  it("the admin form is live (not readOnly/inert) once the loop holds, and Play resumes it", async () => {
+    stubMatchMedia(false)
+    vi.useFakeTimers()
+    render(<DemoPipeline block={BLOCK} />)
+    await act(async () => undefined)
+    await act(async () => {
+      vi.advanceTimersByTime(lapDurationMs())
+    })
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Pause" })))
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
+    const title = screen.getByLabelText("Title", { exact: false })
+    expect(title).not.toBeDisabled()
+    expect(title.closest("[inert]")).toBeNull()
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })))
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
+  })
+
+  it("focusing the live form while the loop holds pauses it", async () => {
+    stubMatchMedia(false)
+    vi.useFakeTimers()
+    render(<DemoPipeline block={BLOCK} />)
+    await act(async () => undefined)
+    await act(async () => {
+      vi.advanceTimersByTime(lapDurationMs())
+    })
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
+
+    await act(async () => fireEvent.focus(screen.getByLabelText("Title", { exact: false })))
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
   })
 
   it("never issues a network request", async () => {

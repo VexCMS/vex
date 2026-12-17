@@ -1,5 +1,6 @@
 import { array, defineBlock, group, text, textarea } from "@vexcms/core"
 
+import { channelField, checklistIconField, procLabelField } from "~/vexcms/fields/console"
 import { sectionFields } from "~/vexcms/fields/sectionFields"
 
 import { BLOCK_SLUG_SERVICES_PACKAGE } from "../constants"
@@ -8,8 +9,9 @@ export const servicesPackageBlock = defineBlock({
   slug: BLOCK_SLUG_SERVICES_PACKAGE,
   label: "Services Package",
   fields: {
-    eyebrow: text({ label: "Eyebrow", defaultValue: "A fixed-price starting point" }),
+    procLabel: procLabelField({ defaultValue: "A fixed-price starting point" }),
     heading: text({ label: "Heading", required: true, defaultValue: "A marketing site at a fixed price" }),
+    channel: channelField({ defaultValue: "CH 05" }),
     packageEyebrow: text({ label: "Package Eyebrow", required: true, defaultValue: "Marketing site" }),
     price: text({ label: "Price", required: true, defaultValue: "$6,500" }),
     priceUnit: text({ label: "Price Unit", defaultValue: "fixed" }),
@@ -37,6 +39,7 @@ export const servicesPackageBlock = defineBlock({
         label: "Item",
         fields: {
           label: text({ label: "Label", required: true }),
+          icon: checklistIconField({ defaultValue: "Check" }),
         },
       }),
       defaultValue: [

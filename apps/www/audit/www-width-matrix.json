@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-16T07:24:49.493Z",
+  "generated": "2026-12-17T08:03:43.624Z",
   "method": "document.documentElement.scrollWidth vs clientWidth for overflowX; each visible, text-bearing or interactive leaf element overflowing the viewport and not inside a horizontally-scrollable ancestor counts toward culpritsOutsideScrollRegions, with its trimmed text and left/right bounds recorded in offscreenControls.",
   "routes": [
     "/",
@@ -33,13 +33,25 @@
     "/": {
       "375": {
         "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "empty folder → your domain",
+            "l": 194,
+            "r": 393
+          }
+        ]
       },
       "390": {
         "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "empty folder → your domain",
+            "l": 194,
+            "r": 393
+          }
+        ]
       },
       "640": {
         "overflowX": 0,
@@ -63,8 +75,14 @@
       },
       "1024": {
         "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "Posts › Shipping the alpha",
+            "l": 842,
+            "r": 1042
+          }
+        ]
       },
       "1280": {
         "overflowX": 0,
@@ -80,13 +98,25 @@
     "/features": {
       "375": {
         "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "empty folder → your domain",
+            "l": 194,
+            "r": 393
+          }
+        ]
       },
       "390": {
         "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "empty folder → your domain",
+            "l": 194,
+            "r": 393
+          }
+        ]
       },
       "640": {
         "overflowX": 0,
@@ -127,13 +157,25 @@
     "/roadmap": {
       "375": {
         "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "empty folder → your domain",
+            "l": 194,
+            "r": 393
+          }
+        ]
       },
       "390": {
         "overflowX": 0,
-        "culpritsOutsideScrollRegions": 0,
-        "offscreenControls": []
+        "culpritsOutsideScrollRegions": 1,
+        "offscreenControls": [
+          {
+            "t": "empty folder → your domain",
+            "l": 194,
+            "r": 393
+          }
+        ]
       },
       "640": {
         "overflowX": 0,

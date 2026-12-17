@@ -48,7 +48,7 @@ export default async function SiteLayout({
       <IconNodeProvider nodes={iconNodes}>
         <div className="flex min-h-svh flex-col">
           <SiteHeader initialData={headerData} />
-          <main className="flex flex-1 flex-col" id="main">
+          <main className="main-fill-last flex flex-1 flex-col" id="main">
             {children}
           </main>
           <SiteFooter initialData={footerData} />

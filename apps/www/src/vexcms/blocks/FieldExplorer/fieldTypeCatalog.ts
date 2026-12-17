@@ -47,11 +47,12 @@ export const FIELD_EXPLORER_TYPE_OPTIONS = FIELD_EXPLORER_TYPES.map((type) => ({
 /** The chip the stage starts on when it's in the shown set — the design's own `k0`. */
 export const FIELD_EXPLORER_DEFAULT_TYPE: FieldExplorerType = "relationship"
 
-/** One block the `blocks` chip's sample content starts with — a `GenericBlockItem`. */
+/** One block the `blocks` chip's sample content starts with — a `GenericBlockItem`, plus that block type's own example field values (`sampleData.ts`'s `FIELD_EXPLORER_BLOCK_TYPES[].fields`). */
 export interface FieldExplorerSampleBlock {
   id: string
   blockType: string
   blockName: string
+  fields: Record<string, string>
 }
 
 /** One highlight row the `array` chip's sample content starts with. */
@@ -92,7 +93,7 @@ export interface FieldExplorerSampleByType {
   email: string
   color: string
   upload: string | undefined
-  relationship: string | undefined
+  relationship: string[] | undefined
   group: FieldExplorerSpecs
   array: FieldExplorerHighlight[]
   blocks: FieldExplorerSampleBlock[]
@@ -142,9 +143,10 @@ export const FIELD_EXPLORER_CONFIGS: Record<FieldExplorerType, string> = {
   email: `supportEmail: email({ label: "Support Email" })`,
   color: `brandColor: color({ label: "Brand Color" })`,
   upload: `cover: upload({ label: "Cover", to: "images" })`,
-  relationship: `author: relationship({
+  relationship: `authors: relationship({
   label: "Author",
   collection: { slug: "authors" },
+  hasMany: true,
 })`,
   group: `specs: group({
   label: "Specs",
@@ -202,15 +204,15 @@ export const FIELD_EXPLORER_SAMPLES: FieldExplorerSampleByType = {
   email: "support+horizon@vexcms.dev",
   color: "oklch(78% 0.18 324)",
   upload: undefined,
-  relationship: undefined,
+  relationship: ["author-sam-rivera", "author-priya-natarajan"],
   group: { sku: "SKU-1009", weightGrams: 550 },
   array: [
     { title: "Fast setup", detail: "Horizon ships with sane defaults." },
     { title: "Scales with you", detail: "Horizon grows from one team to many." },
   ],
   blocks: [
-    { id: "fx-block-hero", blockType: "hero", blockName: "Hero" },
-    { id: "fx-block-faq", blockType: "faq", blockName: "FAQ" },
+    { id: "fx-block-hero", blockType: "hero", blockName: "Hero", fields: { heading: "Meet Horizon", subheading: "The catalog that keeps up with your team." } },
+    { id: "fx-block-faq", blockType: "faq", blockName: "FAQ", fields: { question: "Does Horizon support variants?", answer: "Yes — configure them with the variant field." } },
   ],
   richtext: [
     {

@@ -31,7 +31,7 @@ export type PageHeroBlock = {
   blockType: "page_hero"
   blockName?: string
   id: string
-  eyebrow: string
+  procLabel: string
   heading: string
   lead?: RichTextDocument
   statusChip?: string
@@ -45,6 +45,7 @@ export type HomeHeroBlock = {
   blockType: "home_hero"
   blockName?: string
   id: string
+  procLabel?: string
   pillText?: string
   pillHref?: string
   heading: string
@@ -55,23 +56,56 @@ export type HomeHeroBlock = {
   secondaryCtaHref?: string
   installCommand?: string
   facts: { id?: string; value: string; label: string }[]
+  demoCaption?: string
   demoAdminTitle?: string
   demoAdminPreview?: string
   demoStatusIdle?: string
   demoStatusDone?: string
+  terminalChannel?: string
+  readoutChannel?: string
 }
 
 export type ConfigLedgerBlock = {
   blockType: "config_ledger"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel?: string
   heading: string
   lead: RichTextDocument
-  columnHeading: string
-  columnTag?: string
+  caption: string
+  channelLocal?: string
+  channelResult?: string
+  moreLabel?: string
+  moreHref?: string
   rows: {
     id?: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
     title: string
     description: RichTextDocument
     /**
@@ -90,13 +124,12 @@ export type ConvexBandBlock = {
   blockType: "convex_band"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel?: string
   heading: string
   lead: RichTextDocument
+  stateLabel: string
   moreLabel?: string
   moreHref?: string
-  columnHeading: string
-  columnTag?: string
   rows: { id?: string; title: string; description: RichTextDocument }[]
   joinPrevious?: boolean
   anchorId?: string
@@ -106,12 +139,14 @@ export type RoadmapBlock = {
   blockType: "roadmap"
   blockName?: string
   id: string
+  procLabel?: string
   heading: string
   subheading?: string
   filterNote?: string
   plannedHeading?: string
   laterHeading?: string
   shippedHeading?: string
+  shippedStateLabel?: string
   voteLabel?: string
   voteHref?: string
   items: {
@@ -126,8 +161,8 @@ export type RoadmapBlock = {
      */
     summary?: string
     /**
-     * 1–3 orders a non-shipped item on the Next timeline. 4 (brownfield) and blank
-     * both fall into Later, whatever the status.
+     * 1–4 orders a non-shipped item on the Next timeline. Blank falls into Later,
+     * whatever the status.
      */
     phase?: ("1" | "2" | "3" | "4")[]
     status: ("shipped" | "in-progress" | "planned" | "exploring" | "future")[]
@@ -143,6 +178,7 @@ export type RoadmapStatsBlock = {
   blockType: "roadmap_stats"
   blockName?: string
   id: string
+  procLabel?: string
   items: {
     id?: string
     /**
@@ -163,6 +199,10 @@ export type FaqBlock = {
   blockType: "faq"
   blockName?: string
   id: string
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+  procLabel?: string
   heading: string
   supportLink?: string
   supportLabel?: string
@@ -173,17 +213,24 @@ export type CtaBlock = {
   blockType: "cta"
   blockName?: string
   id: string
+  procLabel?: string
+  channel?: string
   heading: string
   subheading?: RichTextDocument
   actions?: { id?: string; label: string; href: string }[]
-  steps?: { id?: string; command?: string; output?: string; note?: string }[]
+  reelCaption?: string
+  steps?: { id?: string; label: string; command?: string; output?: string; note?: string }[]
 }
 
 export type FoundingCheckoutBlock = {
   blockType: "founding_checkout"
   blockName?: string
   id: string
-  heading: string
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+  procLabel: string
+  channel?: string
   subheading?: string
   price: string
   priceNote?: string
@@ -222,7 +269,7 @@ export type FieldExplorerBlock = {
   blockType: "field_explorer"
   blockName?: string
   id: string
-  eyebrow: string
+  procLabel: string
   heading: string
   lead: RichTextDocument
   footnote?: RichTextDocument
@@ -256,10 +303,47 @@ export type LiveDemoBlock = {
   blockType: "live_demo"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel: string
   heading: string
   lead: RichTextDocument
-  bullets: { id?: string; label: string; text: RichTextDocument }[]
+  channel?: string
+  bullets: {
+    id?: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
+    label: string
+    text: RichTextDocument
+    /**
+     * Optional. One or more lines, separated by newlines, shown as a code block under
+     * the text (e.g. file paths).
+     */
+    proof?: string
+  }[]
   joinPrevious?: boolean
   anchorId?: string
 }
@@ -268,25 +352,20 @@ export type IncludedLedgerBlock = {
   blockType: "included_ledger"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel?: string
   heading: string
   lead: RichTextDocument
+  stateLabel: string
+  moreLabel?: string
+  moreHref?: string
   groups: {
     id?: string
-    title: string
     /**
-     * Right-aligned mono note on the group's column head, e.g. a package name.
+     * CH tag shown on this panel's chrome, e.g. "CH 04".
      */
-    tag?: string
-    rows: {
-      id?: string
-      title: string
-      description: RichTextDocument
-      /**
-       * Optional proof in mono, one or more lines of real user code.
-       */
-      code?: string
-    }[]
+    channel?: string
+    title: string
+    rows: { id?: string; title: string; description: RichTextDocument }[]
   }[]
   tone?: ("default" | "band")[]
   joinPrevious?: boolean
@@ -297,24 +376,13 @@ export type CodegenShowcaseBlock = {
   blockType: "codegen_showcase"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel?: string
   heading: string
   lead: RichTextDocument
-  panes: {
-    id?: string
-    /**
-     * Shown uppercase in the chrome bar.
-     */
-    label: string
-    filename?: string
-    language?: ("ts" | "tsx" | "bash" | "json")[]
-    /**
-     * Hand-written panes carry the primary-coloured label — the only signal separating
-     * human input from generated output.
-     */
-    authored?: ("authored" | "generated")[]
-    code: string
-  }[]
+  caption: string
+  configChannel?: string
+  schemaChannel?: string
+  terminalChannel?: string
   tone?: ("default" | "band")[]
   joinPrevious?: boolean
   anchorId?: string
@@ -324,13 +392,42 @@ export type AccessSplitBlock = {
   blockType: "access_split"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel?: string
   heading: string
   lead: RichTextDocument
-  bullets?: { id?: string; label: string; text: RichTextDocument }[]
-  code: string
-  codeFilename?: string
-  codeLanguage?: ("ts" | "tsx" | "bash" | "json")[]
+  channel?: string
+  checklist: {
+    id?: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
+    title: string
+    description: RichTextDocument
+  }[]
   tone?: ("default" | "band")[]
   joinPrevious?: boolean
   anchorId?: string
@@ -340,7 +437,7 @@ export type ComparisonBlock = {
   blockType: "comparison"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel?: string
   heading: string
   subheading?: string
   fromLabel: string
@@ -352,15 +449,46 @@ export type ServicesPackageBlock = {
   blockType: "services_package"
   blockName?: string
   id: string
-  eyebrow?: string
+  procLabel?: string
   heading: string
+  channel?: string
   packageEyebrow: string
   price: string
   priceUnit?: string
   note?: string
   actions?: { id?: string; label: string; href: string }[]
   includedHeading?: string
-  included?: { id?: string; label: string }[]
+  included?: {
+    id?: string
+    label: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon?: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
+  }[]
   paymentHeading?: string
   paymentSteps?: { id?: string; text: string }[]
   alsoHeading?: string

@@ -8,7 +8,7 @@ import HomeHeroBlock from "./index"
 const BLOCK = {
   demoAdminPreview: "Live preview",
   demoAdminTitle: "Post",
-  demoStatusDone: "Every field is saved. Rewinding…",
+  demoStatusDone: "Every field is saved.",
   demoStatusIdle: "regenerated in 38 ms · 6 fields",
   facts: [
     { label: "field types", value: "20" },
@@ -73,24 +73,9 @@ describe("HomeHeroBlock", () => {
     expect(screen.getAllByText(BLOCK.installCommand!).length).toBeGreaterThan(0)
   })
 
-  it("renders every fact's value and label", async () => {
-    render(<HomeHeroBlock block={BLOCK} />)
-    await act(async () => undefined)
-    for (const fact of BLOCK.facts!) {
-      expect(screen.getByText(fact.value!)).toBeInTheDocument()
-      expect(screen.getByText(fact.label!)).toBeInTheDocument()
-    }
-  })
-
   it("renders the live config → schema → admin demo region", async () => {
     render(<HomeHeroBlock block={BLOCK} />)
     await act(async () => undefined)
     expect(screen.getByText(/a Posts collection is written one field at a time, on a loop/)).toBeInTheDocument()
-  })
-
-  it("renders nothing when there are no facts", async () => {
-    render(<HomeHeroBlock block={{ ...BLOCK, facts: [] }} />)
-    await act(async () => undefined)
-    expect(screen.queryByText("field types")).not.toBeInTheDocument()
   })
 })

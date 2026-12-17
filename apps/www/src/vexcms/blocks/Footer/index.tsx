@@ -5,10 +5,10 @@ import Link from "next/link"
 
 import type { FooterBlock } from "~/vex.types"
 
-import { BrandMark } from "~/components/BrandMark"
 import { Container } from "~/components/Container"
 import { MediaImage } from "~/components/MediaImage"
 import { PhoneDetails } from "~/components/PhoneDetails"
+import { Wordmark } from "~/components/Wordmark"
 import { cn } from "~/lib/utils"
 
 export { footerBlock } from "./config"
@@ -23,8 +23,8 @@ export { footerBlock } from "./config"
  * 768px, plain inert-summary column at 768px+ (`globals.css`'s
  * `details[data-phone-closed]::details-content` rule, no JS involved).
  */
-export default function FooterBlockRenderer({ block }: BlockComponentProps) {
-  const { copyright, groups, links, logoImage, logoText, socialLinks, tagline } = block as FooterBlock
+export default function FooterBlockRenderer({ block }: BlockComponentProps<FooterBlock>) {
+  const { copyright, groups, links, logoImage, logoText, socialLinks, tagline } = block
 
   const groupList = groups ?? []
   const items = links ?? []
@@ -39,12 +39,7 @@ export default function FooterBlockRenderer({ block }: BlockComponentProps) {
               {logoImage?.length ? (
                 <MediaImage alt={logoText ?? ""} className="h-5 w-auto" height={20} value={logoImage} width={96} />
               ) : (
-                <>
-                  <BrandMark className="size-4 text-primary" />
-                  {logoText ? (
-                    <span className="text-[15px] font-extrabold tracking-[-0.03em]">{logoText}</span>
-                  ) : null}
-                </>
+                <Wordmark heightPx={26} />
               )}
             </div>
             {tagline ? <p className="max-w-[260px] text-sm text-muted-foreground">{tagline}</p> : null}
@@ -53,17 +48,17 @@ export default function FooterBlockRenderer({ block }: BlockComponentProps) {
           {groupList.length > 0 ? (
             groupList.map((group) => (
               <PhoneDetails
-                className="py-4 md:py-0"
+                className="py-3.5 md:py-0"
                 key={group.title}
                 summary={
-                  <span className="block text-[13px] font-semibold text-foreground md:mb-2.5">{group.title}</span>
+                  <span className="-my-[4px] block py-[4px] text-[13px] leading-[1.3] font-semibold text-foreground md:mb-2 md:my-0 md:py-0">{group.title}</span>
                 }
               >
-                <ul className="flex flex-col gap-1.5 pt-1 pb-3.5 md:pt-0 md:pb-0">
+                <ul className="flex flex-col gap-1 pt-1 pb-3.5 md:pt-0 md:pb-0">
                   {(group.links ?? []).map((link) => (
                     <li key={`${link.label}-${link.href}`}>
                       <Link
-                        className="text-sm text-muted-foreground transition-colors duration-[180ms] ease-[var(--ease-emphasized)] hover:text-foreground"
+                        className="-my-[3px] block py-[3px] text-sm leading-[1.35] text-muted-foreground transition-colors duration-[180ms] ease-[var(--ease-emphasized)] hover:text-foreground"
                         href={link.href}
                       >
                         {link.label}
@@ -78,7 +73,7 @@ export default function FooterBlockRenderer({ block }: BlockComponentProps) {
               {items.map((link) => (
                 <li key={`${link.label}-${link.href}`}>
                   <Link
-                    className="text-sm text-muted-foreground transition-colors duration-[180ms] ease-[var(--ease-emphasized)] hover:text-foreground"
+                    className="-my-[3px] block py-[3px] text-sm text-muted-foreground transition-colors duration-[180ms] ease-[var(--ease-emphasized)] hover:text-foreground"
                     href={link.href}
                   >
                     {link.label}

@@ -11,19 +11,19 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 const block = {
   blockName: "Page Hero",
   blockType: "page_hero",
-  eyebrow: "Features",
   heading: "Everything you get from one config.",
   id: "page-hero-1",
   lead: [{ children: [{ text: "The Convex tables, the collection types." }], type: "p" }],
   primaryCtaHref: "/docs",
   primaryCtaLabel: "Get started",
+  procLabel: "Features",
   secondaryCtaHref: "/docs/read",
   secondaryCtaLabel: "Read the docs",
   statusChip: null,
 }
 
 describe("PageHero block", () => {
-  it("renders the eyebrow, heading, lead and both CTAs", () => {
+  it("renders the procLabel, heading, lead and both CTAs", () => {
     render(<PageHeroBlockRenderer block={block} />)
     expect(screen.getByText("Features")).not.toBeNull()
     expect(screen.getByRole("heading", { level: 1, name: "Everything you get from one config." })).not.toBeNull()

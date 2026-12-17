@@ -19,6 +19,10 @@ harness_model_role: slow
 ## Steps
 1. **Interview** — load `references/interview.md`; run its question phases. Use the structured
    question tool if available (`ask_user_question` / `AskUserQuestion`); else a numbered list.
+   The work is a design port (porting a mockup/Figma/reference design into blocks or components)?
+   Also load `.agent/skills/design-to-code/SKILL.md` and its `field-ownership.md` +
+   `fidelity-gates.md` references now — the field-ownership rules-first proposal runs inside this
+   interview step, not as a separate pass.
 2. **Explore** — check `.agent/dependencies/registry.md`; read dep source when relevant. For
    high-care projects read `docs/standards/naming-conventions.md` FIRST — before writing any
    code in the spec — then `anti-patterns.md`, `preferences.md`, then the domain files from

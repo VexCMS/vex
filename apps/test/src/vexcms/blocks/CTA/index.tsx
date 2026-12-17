@@ -27,8 +27,20 @@ function resolveHref(action: NonNullable<CtaBlock["actions"]>[number]): string {
   return action.externalUrl ?? "#";
 }
 
-export default function CTABlock({ block }: BlockComponentProps) {
-  const { actions, heading, subheading } = block as CtaBlock
+/**
+ * A site-relative static asset (brand downloads, …): the browser downloads
+ * it instead of navigating to it, and `next/link` is skipped in favour of a
+ * plain `<a>` — a file under `public/` is not a route, so `Link` would
+ * prefetch its RSC payload (`?_rsc=…`) and 404.
+ */
+const DOWNLOADABLE_HREF = /^\/[^?#]*\.(ico|jpe?g|pdf|png|svg|webp|zip)$/i;
+function downloadNameFor(href: string): string | undefined {
+  if (!DOWNLOADABLE_HREF.test(href)) return undefined;
+  return href.split("/").pop();
+}
+
+export default function CTABlock({ block }: BlockComponentProps<CtaBlock>) {
+  const { actions, heading, subheading } = block
   const items = actions ?? []
 
   return (
@@ -46,21 +58,27 @@ export default function CTABlock({ block }: BlockComponentProps) {
 
         {items.length > 0 ? (
           <div className="mx-auto mt-9 flex w-full max-w-[320px] flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center">
-            {items.map((action, index) => (
-              <Link
-                className={cn(
-                  buttonVariants({
-                    size: "lg",
-                    variant: index === 0 ? "default" : "outline",
-                  }),
-                  "active:translate-y-px"
-                )}
-                href={resolveHref(action)}
-                key={`${action.label}-${index}`}
-              >
-                {action.label}
-              </Link>
-            ))}
+            {items.map((action, index) => {
+              const href = resolveHref(action)
+              const downloadName = downloadNameFor(href)
+              const ActionLink = downloadName ? "a" : Link
+              return (
+                <ActionLink
+                  className={cn(
+                    buttonVariants({
+                      size: "lg",
+                      variant: index === 0 ? "default" : "outline",
+                    }),
+                    "active:translate-y-px"
+                  )}
+                  download={downloadName}
+                  href={href}
+                  key={`${action.label}-${index}`}
+                >
+                  {action.label}
+                </ActionLink>
+              )
+            })}
           </div>
         ) : null}
       </Container>

@@ -10,17 +10,14 @@ export function BrandMark({ className }: { className?: string }) {
     <svg
       aria-hidden
       className={className}
-      fill="none"
       height="16"
       viewBox="0 0 16 16"
       width="16"
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        d="M2.5 3.25 7.25 12.75a0.85 0.85 0 0 0 1.5 0L13.5 3.25"
-        stroke="currentColor"
-        strokeLinecap="square"
-        strokeWidth="2.25"
+        d="M0 3 5.392 3 8 10.582 10.608 3 16 3 16 5.5 12.392 5.5 9.468 14 6.532 14 3.608 5.5 0 5.5Z"
+        fill="currentColor"
       />
     </svg>
   )

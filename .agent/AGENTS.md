@@ -26,6 +26,7 @@ repo and follow how it is built; deviate only with a stated reason the developer
 
 - Harness guide (read before editing `.agent/`): `.agent/docs/harness-guide.md`
 - Mission: `.agent/docs/product/mission.md`
+- Brand (visual/voice/motion source of truth): `.agent/docs/product/brand.md`
 - Tech stack: `.agent/docs/product/tech-stack.md`
 - Dev processes: `.agent/docs/product/dev-processes.md`
 - Feature backlog (assessed but deferred work): `.agent/docs/product/backlog.md`

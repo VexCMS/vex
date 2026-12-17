@@ -40,7 +40,7 @@ export const pages = defineTable({
           blockType: v.literal("page_hero"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.string(),
+          procLabel: v.string(),
           heading: v.string(),
           lead: v.optional(v.array(v.any())),
           statusChip: v.optional(v.string()),
@@ -53,6 +53,7 @@ export const pages = defineTable({
           blockType: v.literal("home_hero"),
           blockName: v.optional(v.string()),
           id: v.string(),
+          procLabel: v.optional(v.string()),
           pillText: v.optional(v.string()),
           pillHref: v.optional(v.string()),
           heading: v.string(),
@@ -65,23 +66,55 @@ export const pages = defineTable({
           facts: v.array(
             v.object({ id: v.optional(v.string()), value: v.string(), label: v.string() })
           ),
+          demoCaption: v.optional(v.string()),
           demoAdminTitle: v.optional(v.string()),
           demoAdminPreview: v.optional(v.string()),
           demoStatusIdle: v.optional(v.string()),
           demoStatusDone: v.optional(v.string()),
+          terminalChannel: v.optional(v.string()),
+          readoutChannel: v.optional(v.string()),
         }),
         v.object({
           blockType: v.literal("config_ledger"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           lead: v.array(v.any()),
-          columnHeading: v.string(),
-          columnTag: v.optional(v.string()),
+          caption: v.string(),
+          channelLocal: v.optional(v.string()),
+          channelResult: v.optional(v.string()),
+          moreLabel: v.optional(v.string()),
+          moreHref: v.optional(v.string()),
           rows: v.array(
             v.object({
               id: v.optional(v.string()),
+              icon: v.array(
+                v.union(
+                  v.literal("Braces"),
+                  v.literal("Blocks"),
+                  v.literal("KeyRound"),
+                  v.literal("GitBranch"),
+                  v.literal("Activity"),
+                  v.literal("Users"),
+                  v.literal("Palette"),
+                  v.literal("Route"),
+                  v.literal("Layers"),
+                  v.literal("ShieldX"),
+                  v.literal("UserRound"),
+                  v.literal("Eye"),
+                  v.literal("Lock"),
+                  v.literal("Zap"),
+                  v.literal("Database"),
+                  v.literal("FileCode"),
+                  v.literal("Globe"),
+                  v.literal("Sparkles"),
+                  v.literal("Check"),
+                  v.literal("ShieldCheck"),
+                  v.literal("Clock"),
+                  v.literal("Webhook")
+                )
+              ),
               title: v.string(),
               description: v.array(v.any()),
               code: v.optional(v.string()),
@@ -97,13 +130,12 @@ export const pages = defineTable({
           blockType: v.literal("convex_band"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           lead: v.array(v.any()),
+          stateLabel: v.string(),
           moreLabel: v.optional(v.string()),
           moreHref: v.optional(v.string()),
-          columnHeading: v.string(),
-          columnTag: v.optional(v.string()),
           rows: v.array(
             v.object({
               id: v.optional(v.string()),
@@ -118,12 +150,14 @@ export const pages = defineTable({
           blockType: v.literal("roadmap"),
           blockName: v.optional(v.string()),
           id: v.string(),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           subheading: v.optional(v.string()),
           filterNote: v.optional(v.string()),
           plannedHeading: v.optional(v.string()),
           laterHeading: v.optional(v.string()),
           shippedHeading: v.optional(v.string()),
+          shippedStateLabel: v.optional(v.string()),
           voteLabel: v.optional(v.string()),
           voteHref: v.optional(v.string()),
           items: v.array(
@@ -156,6 +190,7 @@ export const pages = defineTable({
           blockType: v.literal("roadmap_stats"),
           blockName: v.optional(v.string()),
           id: v.string(),
+          procLabel: v.optional(v.string()),
           items: v.array(
             v.object({
               id: v.optional(v.string()),
@@ -170,6 +205,10 @@ export const pages = defineTable({
           blockType: v.literal("faq"),
           blockName: v.optional(v.string()),
           id: v.string(),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           supportLink: v.optional(v.string()),
           supportLabel: v.optional(v.string()),
@@ -181,15 +220,19 @@ export const pages = defineTable({
           blockType: v.literal("cta"),
           blockName: v.optional(v.string()),
           id: v.string(),
+          procLabel: v.optional(v.string()),
+          channel: v.optional(v.string()),
           heading: v.string(),
           subheading: v.optional(v.array(v.any())),
           actions: v.optional(
             v.array(v.object({ id: v.optional(v.string()), label: v.string(), href: v.string() }))
           ),
+          reelCaption: v.optional(v.string()),
           steps: v.optional(
             v.array(
               v.object({
                 id: v.optional(v.string()),
+                label: v.string(),
                 command: v.optional(v.string()),
                 output: v.optional(v.string()),
                 note: v.optional(v.string()),
@@ -201,7 +244,11 @@ export const pages = defineTable({
           blockType: v.literal("founding_checkout"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          heading: v.string(),
+          tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
+          joinPrevious: v.optional(v.boolean()),
+          anchorId: v.optional(v.string()),
+          procLabel: v.string(),
+          channel: v.optional(v.string()),
           subheading: v.optional(v.string()),
           price: v.string(),
           priceNote: v.optional(v.string()),
@@ -241,7 +288,7 @@ export const pages = defineTable({
           blockType: v.literal("field_explorer"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.string(),
+          procLabel: v.string(),
           heading: v.string(),
           lead: v.array(v.any()),
           footnote: v.optional(v.array(v.any())),
@@ -276,11 +323,43 @@ export const pages = defineTable({
           blockType: v.literal("live_demo"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.string(),
           heading: v.string(),
           lead: v.array(v.any()),
+          channel: v.optional(v.string()),
           bullets: v.array(
-            v.object({ id: v.optional(v.string()), label: v.string(), text: v.array(v.any()) })
+            v.object({
+              id: v.optional(v.string()),
+              icon: v.array(
+                v.union(
+                  v.literal("Braces"),
+                  v.literal("Blocks"),
+                  v.literal("KeyRound"),
+                  v.literal("GitBranch"),
+                  v.literal("Activity"),
+                  v.literal("Users"),
+                  v.literal("Palette"),
+                  v.literal("Route"),
+                  v.literal("Layers"),
+                  v.literal("ShieldX"),
+                  v.literal("UserRound"),
+                  v.literal("Eye"),
+                  v.literal("Lock"),
+                  v.literal("Zap"),
+                  v.literal("Database"),
+                  v.literal("FileCode"),
+                  v.literal("Globe"),
+                  v.literal("Sparkles"),
+                  v.literal("Check"),
+                  v.literal("ShieldCheck"),
+                  v.literal("Clock"),
+                  v.literal("Webhook")
+                )
+              ),
+              label: v.string(),
+              text: v.array(v.any()),
+              proof: v.optional(v.string()),
+            })
           ),
           joinPrevious: v.optional(v.boolean()),
           anchorId: v.optional(v.string()),
@@ -289,20 +368,22 @@ export const pages = defineTable({
           blockType: v.literal("included_ledger"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           lead: v.array(v.any()),
+          stateLabel: v.string(),
+          moreLabel: v.optional(v.string()),
+          moreHref: v.optional(v.string()),
           groups: v.array(
             v.object({
               id: v.optional(v.string()),
+              channel: v.optional(v.string()),
               title: v.string(),
-              tag: v.optional(v.string()),
               rows: v.array(
                 v.object({
                   id: v.optional(v.string()),
                   title: v.string(),
                   description: v.array(v.any()),
-                  code: v.optional(v.string()),
                 })
               ),
             })
@@ -315,23 +396,13 @@ export const pages = defineTable({
           blockType: v.literal("codegen_showcase"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           lead: v.array(v.any()),
-          panes: v.array(
-            v.object({
-              id: v.optional(v.string()),
-              label: v.string(),
-              filename: v.optional(v.string()),
-              language: v.optional(
-                v.array(
-                  v.union(v.literal("ts"), v.literal("tsx"), v.literal("bash"), v.literal("json"))
-                )
-              ),
-              authored: v.optional(v.array(v.union(v.literal("authored"), v.literal("generated")))),
-              code: v.string(),
-            })
-          ),
+          caption: v.string(),
+          configChannel: v.optional(v.string()),
+          schemaChannel: v.optional(v.string()),
+          terminalChannel: v.optional(v.string()),
           tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
           joinPrevious: v.optional(v.boolean()),
           anchorId: v.optional(v.string()),
@@ -340,20 +411,42 @@ export const pages = defineTable({
           blockType: v.literal("access_split"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           lead: v.array(v.any()),
-          bullets: v.optional(
-            v.array(
-              v.object({ id: v.optional(v.string()), label: v.string(), text: v.array(v.any()) })
-            )
-          ),
-          code: v.string(),
-          codeFilename: v.optional(v.string()),
-          codeLanguage: v.optional(
-            v.array(
-              v.union(v.literal("ts"), v.literal("tsx"), v.literal("bash"), v.literal("json"))
-            )
+          channel: v.optional(v.string()),
+          checklist: v.array(
+            v.object({
+              id: v.optional(v.string()),
+              icon: v.array(
+                v.union(
+                  v.literal("Braces"),
+                  v.literal("Blocks"),
+                  v.literal("KeyRound"),
+                  v.literal("GitBranch"),
+                  v.literal("Activity"),
+                  v.literal("Users"),
+                  v.literal("Palette"),
+                  v.literal("Route"),
+                  v.literal("Layers"),
+                  v.literal("ShieldX"),
+                  v.literal("UserRound"),
+                  v.literal("Eye"),
+                  v.literal("Lock"),
+                  v.literal("Zap"),
+                  v.literal("Database"),
+                  v.literal("FileCode"),
+                  v.literal("Globe"),
+                  v.literal("Sparkles"),
+                  v.literal("Check"),
+                  v.literal("ShieldCheck"),
+                  v.literal("Clock"),
+                  v.literal("Webhook")
+                )
+              ),
+              title: v.string(),
+              description: v.array(v.any()),
+            })
           ),
           tone: v.optional(v.array(v.union(v.literal("default"), v.literal("band")))),
           joinPrevious: v.optional(v.boolean()),
@@ -363,7 +456,7 @@ export const pages = defineTable({
           blockType: v.literal("comparison"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
           subheading: v.optional(v.string()),
           fromLabel: v.string(),
@@ -381,8 +474,9 @@ export const pages = defineTable({
           blockType: v.literal("services_package"),
           blockName: v.optional(v.string()),
           id: v.string(),
-          eyebrow: v.optional(v.string()),
+          procLabel: v.optional(v.string()),
           heading: v.string(),
+          channel: v.optional(v.string()),
           packageEyebrow: v.string(),
           price: v.string(),
           priceUnit: v.optional(v.string()),
@@ -392,7 +486,40 @@ export const pages = defineTable({
           ),
           includedHeading: v.optional(v.string()),
           included: v.optional(
-            v.array(v.object({ id: v.optional(v.string()), label: v.string() }))
+            v.array(
+              v.object({
+                id: v.optional(v.string()),
+                label: v.string(),
+                icon: v.optional(
+                  v.array(
+                    v.union(
+                      v.literal("Braces"),
+                      v.literal("Blocks"),
+                      v.literal("KeyRound"),
+                      v.literal("GitBranch"),
+                      v.literal("Activity"),
+                      v.literal("Users"),
+                      v.literal("Palette"),
+                      v.literal("Route"),
+                      v.literal("Layers"),
+                      v.literal("ShieldX"),
+                      v.literal("UserRound"),
+                      v.literal("Eye"),
+                      v.literal("Lock"),
+                      v.literal("Zap"),
+                      v.literal("Database"),
+                      v.literal("FileCode"),
+                      v.literal("Globe"),
+                      v.literal("Sparkles"),
+                      v.literal("Check"),
+                      v.literal("ShieldCheck"),
+                      v.literal("Clock"),
+                      v.literal("Webhook")
+                    )
+                  )
+                ),
+              })
+            )
           ),
           paymentHeading: v.optional(v.string()),
           paymentSteps: v.optional(

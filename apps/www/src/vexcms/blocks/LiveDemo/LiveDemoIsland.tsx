@@ -17,16 +17,16 @@ const LiveDemoTable = lazy(() => import("./LiveDemoTable").then((module) => ({ d
  * table as its `Suspense` fallback while the real admin chunk downloads, so
  * the swap never changes the table's outer size.
  */
-export function LiveDemoIsland() {
+export function LiveDemoIsland(props: { channel?: string }) {
   const mounted = useHasMounted()
 
   if (!mounted) {
-    return <StaticLiveDemoTable />
+    return <StaticLiveDemoTable channel={props.channel} />
   }
 
   return (
-    <Suspense fallback={<StaticLiveDemoTable />}>
-      <LiveDemoTable />
+    <Suspense fallback={<StaticLiveDemoTable channel={props.channel} />}>
+      <LiveDemoTable channel={props.channel} />
     </Suspense>
   )
 }

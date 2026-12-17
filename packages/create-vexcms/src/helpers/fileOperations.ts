@@ -81,7 +81,7 @@ export async function copyTemplate(framework: string, targetPath: string): Promi
       const basename = src.split('/').pop() ?? '';
       // Skip files that need renaming from _name to .name
       const skipFiles = ['_gitignore', '_env.example', '_prettierrc', '_prettierignore'];
-      return !skipFiles.includes(basename);
+      return !skipFiles.includes(basename) && !isWorkspaceOnlyTestFile(basename);
     },
   });
 
@@ -120,5 +120,21 @@ export async function copyTemplate(framework: string, targetPath: string): Promi
  * @returns Promise that resolves when the overlay is complete
  */
 export async function overlayTemplate({ overlayDir, targetDir }: { overlayDir: string; targetDir: string }): Promise<void> {
-  await fs.copy(overlayDir, targetDir, { overwrite: true });
+  await fs.copy(overlayDir, targetDir, {
+    overwrite: true,
+    filter: (src) => !isWorkspaceOnlyTestFile(src.split('/').pop() ?? ''),
+  });
+}
+
+/**
+ * Template test files (`*.test.ts`/`*.test.tsx`) run only in create-vexcms's own
+ * suite — scaffolded projects ship no test runner, so copying them would break
+ * the generated app's `tsc --noEmit` (vitest and @testing-library types are not
+ * among its dependencies).
+ *
+ * @param basename - The file's basename, e.g. `BrandMark.test.tsx`
+ * @returns True when the file is a workspace-only test and must not be scaffolded
+ */
+function isWorkspaceOnlyTestFile(basename: string): boolean {
+  return /\.test\.[cm]?[jt]sx?$/.test(basename);
 }

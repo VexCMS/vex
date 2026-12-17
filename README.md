@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/vexcms-wordmark.svg" alt="VexCMS" width="176" height="40">
+</p>
+
 # VexCMS
 
 > [!WARNING]
@@ -18,9 +22,9 @@
   <img src=".github/assets/preview.png" alt="The VexCMS admin panel editing a Roadmap page: a title, a slug, and an ordered Content field of Hero, Stats, and Roadmap blocks, with the collections and globals sidebar on the right." width="100%">
 </p>
 
-A type-safe headless CMS built natively on [Convex](https://convex.dev). VexCMS generates your
-Convex schema and typed query/mutation API from a single config file, with a self-hosted
-Next.js admin panel for editing content.
+**Mission control for your content.** A type-safe headless CMS built natively on
+[Convex](https://convex.dev). Vex generates your Convex schema and typed query/mutation API
+from a single config file, with a self-hosted Next.js admin panel for editing content.
 
 ## Quick Start
 

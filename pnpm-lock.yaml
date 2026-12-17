@@ -672,6 +672,9 @@ importers:
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.106.1(@types/react@19.2.18)(react@19.2.9)
+      '@tanstack/react-table':
+        specifier: 'catalog:'
+        version: 8.21.3(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@vercel/analytics':
         specifier: 'catalog:'
         version: 2.0.1(next@16.4.5(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@playwright/test@1.64.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9))(react@19.2.9)
@@ -1024,9 +1027,15 @@ importers:
       '@t3-oss/env-nextjs':
         specifier: 'catalog:'
         version: 0.13.11(typescript@6.0.3)(zod@4.6.7)
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@types/fs-extra':
         specifier: 'catalog:'
         version: 11.0.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.18
       '@types/validate-npm-package-name':
         specifier: 'catalog:'
         version: 4.0.2
@@ -1039,6 +1048,15 @@ importers:
       '@vexcms/test-utils':
         specifier: workspace:*
         version: link:../test-utils
+      jsdom:
+        specifier: 'catalog:'
+        version: 26.1.0
+      react:
+        specifier: 'catalog:'
+        version: 19.2.9
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.2.9(react@19.2.9)
       tsup:
         specifier: 'catalog:'
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.32)(typescript@6.0.3)(yaml@2.9.1)

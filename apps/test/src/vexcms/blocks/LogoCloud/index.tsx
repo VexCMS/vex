@@ -1,15 +1,14 @@
 import type { BlockComponentProps } from "@vexcms/react"
 
+import type { LogoCloudBlock } from "~/vex.types"
+
 export { logoCloudBlock } from "./config"
 
 /**
  * Logo Cloud — grid of logos. Test-only: no www equivalent.
  */
-export default function LogoCloudBlock({ block }: BlockComponentProps) {
-  const { logos, title } = block as {
-    logos?: { image: string; link?: string; name: string }[]
-    title?: string
-  }
+export default function LogoCloudBlockRenderer({ block }: BlockComponentProps<LogoCloudBlock>) {
+  const { logos, title } = block
 
   return (
     <section className="py-12">

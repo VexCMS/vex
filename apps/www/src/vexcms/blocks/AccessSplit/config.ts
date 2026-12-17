@@ -1,24 +1,27 @@
-import { array, defineBlock, group, select, text } from "@vexcms/core"
+import { array, defineBlock, group, text } from "@vexcms/core"
 
 import { code, paragraph } from "~/lib/richTextNodes"
+import { channelField, checklistIconField, procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 import { sectionFields } from "~/vexcms/fields/sectionFields"
 
 import { BLOCK_SLUG_ACCESS_SPLIT } from "../constants"
 
 /**
- * AccessSplit — the Features page's "Access control" section: the reversed
- * `split rev` layout (code window on the left, copy on the right), with a
- * ruled bullet list whose definitions can carry inline code, same as the
- * lead. Kept separate from `Split` because its bullets need
- * `inlineRichtext` (an inline mark around `"*": false`, `anonRole`, etc.)
- * where `Split`'s bullet text is plain.
+ * AccessSplit — the Features page's "Access control" section (PROC 05):
+ * the reversed `split rev` layout, now a Control Room checklist (Lucide
+ * icon per row, replacing the old tick list) beside `access.ts`, which the
+ * component renders at a fixed, byte-identical copy — same code the design
+ * hardcodes for this procedure — so the window can fill the checklist
+ * column's height without a CMS field driving its line count. The old
+ * outcomes/trace panel (round 6 Part D.4) isn't drawn: that feature is a
+ * later paid tier.
  */
 export const accessSplitBlock = defineBlock({
   slug: BLOCK_SLUG_ACCESS_SPLIT,
   label: "Access Split",
   fields: {
-    eyebrow: text({ label: "Eyebrow", defaultValue: "Access control" }),
+    procLabel: procLabelField({ defaultValue: "Access control" }),
     heading: text({
       label: "Heading",
       required: true,
@@ -39,35 +42,42 @@ export const accessSplitBlock = defineBlock({
           code({ text: "update" }),
           " and ",
           code({ text: "remove" }),
-          ", so a caller only ever gets what they are allowed to see. Where a rule names an index range, the narrowing happens in the database too."
+          ". Where a rule names an index range, the narrowing happens inside Convex too."
         ),
       ],
     }),
-    bullets: array({
-      label: "Bullets",
+    channel: { ...channelField({ defaultValue: "CH 07" }), label: "Code Channel" },
+    checklist: array({
+      label: "Checklist",
+      required: true,
       items: group({
-        label: "Bullet",
+        label: "Point",
         fields: {
-          label: text({ label: "Label", required: true }),
-          text: inlineRichtext({ label: "Text", required: true }),
+          icon: checklistIconField({ defaultValue: "Layers", required: true }),
+          title: text({ label: "Title", required: true }),
+          description: inlineRichtext({ label: "Description", required: true }),
         },
       }),
       defaultValue: [
         {
-          label: "Granular",
-          text: [paragraph("Per collection, operation, document and field.")],
+          icon: "Layers",
+          title: "Granular",
+          description: [paragraph("Per collection, operation, document and field.")],
         },
         {
-          label: "Deny by default",
-          text: [paragraph(code({ text: '"*": false' }), " until a rule grants access.")],
+          icon: "ShieldX",
+          title: "Deny by default",
+          description: [paragraph(code({ text: '"*": false' }), " until a rule grants access.")],
         },
         {
-          label: "Anonymous role",
-          text: [paragraph(code({ text: "anonRole" }), " lets public pages read without a session.")],
+          icon: "UserRound",
+          title: "Anonymous role",
+          description: [paragraph(code({ text: "anonRole" }), " lets public pages read without a session.")],
         },
         {
-          label: "Read-only admin",
-          text: [
+          icon: "Eye",
+          title: "Read-only admin",
+          description: [
             paragraph(
               code({ text: "adminPanel: { access: true }" }),
               " lets a visitor browse the admin read-only, which is how this site's Admin button works."
@@ -75,45 +85,6 @@ export const accessSplitBlock = defineBlock({
           ],
         },
       ],
-    }),
-    code: text({
-      label: "Code",
-      required: true,
-      defaultValue: [
-        "export const access = defineAccess({",
-        '  roles: ["admin", "editor", "guest"] as const,',
-        '  anonRole: "guest",',
-        "  resources: [posts],",
-        '  userCollectionSlug: "users",',
-        '  userRolesField: "roles",',
-        "  permissions: {",
-        '    admin: { "*": true },',
-        '    guest: {',
-        '      "*": false,',
-        "      posts: {",
-        "        read: {",
-        "          withIndex: {",
-        '            name: "by_status",',
-        '            range: (q) => q.eq("status", "published"),',
-        "          },",
-        "        },",
-        "      },",
-        "      adminPanel: { access: true },",
-        "    },",
-        "  },",
-        "})",
-      ].join("\n"),
-    }),
-    codeFilename: text({ label: "Code Filename", defaultValue: "src/vexcms/access.ts" }),
-    codeLanguage: select({
-      label: "Code Language",
-      options: [
-        { label: "TypeScript", value: "ts" },
-        { label: "TSX", value: "tsx" },
-        { label: "Shell", value: "bash" },
-        { label: "JSON", value: "json" },
-      ],
-      defaultValue: ["ts"],
     }),
     ...sectionFields(),
   },

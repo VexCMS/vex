@@ -1,6 +1,7 @@
 import { array, defineBlock, group, text } from "@vexcms/core"
 
 import { code, link, paragraph } from "~/lib/richTextNodes"
+import { procLabelField } from "~/vexcms/fields/console"
 import { inlineRichtext } from "~/vexcms/fields/inlineRichtext"
 import { sectionFields } from "~/vexcms/fields/sectionFields"
 
@@ -10,7 +11,7 @@ export const convexBandBlock = defineBlock({
   slug: BLOCK_SLUG_CONVEX_BAND,
   label: "Convex Band",
   fields: {
-    eyebrow: text({ label: "Eyebrow", defaultValue: "Under the hood" }),
+    procLabel: procLabelField({ defaultValue: "Under the hood" }),
     heading: text({
       label: "Heading",
       required: true,
@@ -27,21 +28,17 @@ export const convexBandBlock = defineBlock({
         ),
       ],
     }),
+    stateLabel: text({
+      label: "State Label",
+      description: 'The status board\'s per-row state word, e.g. "on by default".',
+      required: true,
+      defaultValue: "on by default",
+    }),
     moreLabel: text({
       label: "More Label",
       defaultValue: "See everything Vex adds",
     }),
     moreHref: text({ label: "More Href", defaultValue: "/features" }),
-    columnHeading: text({
-      label: "Column Heading",
-      required: true,
-      defaultValue: "Convex, by default",
-    }),
-    columnTag: text({
-      label: "Column Tag",
-      description: "Right-aligned mono note on the ledger column head, e.g. a domain.",
-      defaultValue: "convex.dev",
-    }),
     rows: array({
       label: "Rows",
       required: true,
@@ -62,7 +59,7 @@ export const convexBandBlock = defineBlock({
           description: [
             paragraph(
               "The media library is Convex storage behind an ",
-            code({ text: "upload" }),
+              code({ text: "upload" }),
               " field."
             ),
           ],

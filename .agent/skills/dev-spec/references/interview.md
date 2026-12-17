@@ -39,6 +39,12 @@ A phase is done when its frontier is empty — nothing left silently assumed.
 - Inputs and outputs (function signatures, API routes, UI surface)?
 - Any data/schema changes (tables, fields, migrations)?
 - Candidate `touches` globs for the spec frontmatter.
+- **Design port (porting a mockup/design reference into blocks or components)?** Run the
+  rules-first field-ownership protocol from `.agent/skills/design-to-code/references/
+  field-ownership.md`: propose an owner (field / computed / component-owned) per data item using
+  its heuristics, batch the proposals, and have the developer correct only the exceptions — never
+  present a blank per-item table. Record the resulting ownership decisions in spec.md's Design
+  Decisions.
 
 ## Phase 3 — Constraints + Scope
 

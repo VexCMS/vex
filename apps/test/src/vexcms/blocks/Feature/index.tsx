@@ -2,20 +2,16 @@ import type { BlockComponentProps } from "@vexcms/react"
 
 import Link from "next/link"
 
+import type { FeatureBlock } from "~/vex.types"
+
 export { featureBlock } from "./config"
 
 /**
  * Feature — single feature card. Test-only: distinct slug ("feature") from
  * www's grid-based "features" block, kept alongside it.
  */
-export default function FeatureBlock({ block }: BlockComponentProps) {
-  const { description, icon, linkHref, linkLabel, title } = block as {
-    description?: string
-    icon?: string
-    linkHref?: string
-    linkLabel?: string
-    title?: string
-  }
+export default function FeatureBlockRenderer({ block }: BlockComponentProps<FeatureBlock>) {
+  const { description, icon, linkHref, linkLabel, title } = block
 
   return (
     <section className="py-12">

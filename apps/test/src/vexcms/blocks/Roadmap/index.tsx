@@ -48,8 +48,8 @@ const FILTER_MIN_ITEMS = 8
  * Every group is rendered server-side and toggled with `hidden`, so filtering
  * costs no request and the page is complete with JavaScript disabled.
  */
-export default function RoadmapBlock({ block }: BlockComponentProps) {
-  const { heading, items, subheading } = block as RoadmapBlock
+export default function RoadmapBlock({ block }: BlockComponentProps<RoadmapBlock>) {
+  const { heading, items, subheading } = block
   const all = items ?? []
   const [filter, setFilter] = useState<"all" | RoadmapItemStatus>("all")
 

@@ -5,11 +5,14 @@ import Link from "next/link"
 
 import type { ServicesPackageBlock } from "~/vex.types"
 
+import { ChannelTag } from "~/components/console/ChannelTag"
+import { Checklist } from "~/components/console/Checklist"
 import { Container } from "~/components/Container"
-import { Eyebrow } from "~/components/Eyebrow"
 import { SectionShell } from "~/components/SectionShell"
 import { MARKETING_BUTTON_SIZE } from "~/lib/marketingButton"
+import { readSelect } from "~/lib/readSelect"
 import { cn } from "~/lib/utils"
+import { LUCIDE_CHECKLIST_ICONS } from "~/vexcms/fields/console"
 
 export { servicesPackageBlock } from "./config"
 
@@ -20,13 +23,14 @@ export { servicesPackageBlock } from "./config"
  * package, not an array — the services page sells exactly one fixed-price
  * product today.
  */
-export default function ServicesPackageBlockRenderer({ block }: BlockComponentProps) {
+export default function ServicesPackageBlockRenderer({ block }: BlockComponentProps<ServicesPackageBlock>) {
   const {
     actions,
     also,
     alsoHeading,
-    eyebrow,
+    channel,
     heading,
+    id,
     included,
     includedHeading,
     note,
@@ -35,10 +39,11 @@ export default function ServicesPackageBlockRenderer({ block }: BlockComponentPr
     paymentSteps,
     price,
     priceUnit,
+    procLabel,
     tone,
     joinPrevious,
     anchorId,
-  } = block as ServicesPackageBlock
+  } = block
 
   const items = actions ?? []
   const includedItems = included ?? []
@@ -46,16 +51,20 @@ export default function ServicesPackageBlockRenderer({ block }: BlockComponentPr
   const alsoItems = also ?? []
 
   return (
-    <SectionShell anchorId={anchorId} joinPrevious={joinPrevious} tone={tone}>
+    <SectionShell anchorId={anchorId} blockId={id} joinPrevious={joinPrevious} procLabel={procLabel} tone={tone}>
       <Container>
         <div className="mb-10 max-w-[760px]">
-          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
           <h2 className="text-foreground type-h2">{heading}</h2>
         </div>
 
-        <div className="grid overflow-hidden rounded-lg border border-border bg-card xl:grid-cols-3">
-          <div className="grid content-start gap-3.5 border-b border-border p-6 xl:border-r xl:border-b-0">
-            {packageEyebrow ? <Eyebrow className="mb-0">{packageEyebrow}</Eyebrow> : null}
+        <div className="grid overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-3">
+          <div className="grid content-start gap-3.5 border-b border-border p-6 lg:border-r lg:border-b-0">
+            <div className="flex items-center gap-2.5">
+              {channel ? <ChannelTag value={channel} /> : null}
+              {packageEyebrow ? (
+                <span className="type-label text-muted-foreground">{packageEyebrow}</span>
+              ) : null}
+            </div>
             <div className="flex items-baseline gap-2.5">
               <b className="font-sans text-5xl font-semibold tracking-[-0.05em] tabular-nums">{price}</b>
               {priceUnit ? <span className="font-mono text-[12.5px] text-muted-foreground">{priceUnit}</span> : null}
@@ -80,22 +89,20 @@ export default function ServicesPackageBlockRenderer({ block }: BlockComponentPr
             ) : null}
           </div>
 
-          <div className="border-b border-border p-6 xl:border-r xl:border-b-0">
+          <div className="border-b border-border p-6 lg:border-r lg:border-b-0">
             {includedHeading ? (
               <h3 className="text-foreground type-h3" style={{ marginBottom: "14px" }}>
                 {includedHeading}
               </h3>
             ) : null}
-            <ul className="m-0 grid gap-2 p-0 text-[14px] leading-[1.6]">
-              {includedItems.map((item, index) => (
-                <li className="grid grid-cols-[18px_1fr]" key={`${item.label}-${index}`}>
-                  <span aria-hidden className="font-mono text-primary">
-                    →
-                  </span>
-                  <span>{item.label}</span>
-                </li>
-              ))}
-            </ul>
+            <Checklist
+              className="mt-0 border-b-0"
+              rows={includedItems.map((item) => ({
+                description: "",
+                icon: readSelect({ fallback: "Check", options: LUCIDE_CHECKLIST_ICONS, value: item.icon }),
+                title: item.label,
+              }))}
+            />
           </div>
 
           <div className="p-6">

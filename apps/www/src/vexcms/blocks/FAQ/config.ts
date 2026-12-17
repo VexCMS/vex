@@ -1,6 +1,8 @@
 import { array, defineBlock, group, richtext, text } from "@vexcms/core"
 
-import { link, paragraph } from "~/lib/richTextNodes"
+import { code, link, paragraph } from "~/lib/richTextNodes"
+import { procLabelField } from "~/vexcms/fields/console"
+import { sectionFields } from "~/vexcms/fields/sectionFields"
 
 import { BLOCK_SLUG_FAQ } from "../constants"
 
@@ -8,19 +10,21 @@ export const faqBlock = defineBlock({
   slug: BLOCK_SLUG_FAQ,
   label: "FAQ",
   fields: {
+    ...sectionFields(),
+    procLabel: procLabelField({ defaultValue: "Questions" }),
     heading: text({
       label: "Heading",
       required: true,
-      defaultValue: "Frequently asked questions",
+      defaultValue: "Questions we keep getting.",
     }),
     supportLink: text({
       label: "Support Link",
-      defaultValue: "https://github.com/VexCMS/vex/issues",
+      defaultValue: "https://github.com/VexCMS/vex/discussions",
       description: "URL the support link points to. Leave blank to hide the link.",
     }),
     supportLabel: text({
       label: "Support Label",
-      defaultValue: "Open an issue →",
+      defaultValue: "Open a discussion →",
       description: "Visible text of the support link, including any trailing arrow.",
     }),
     items: array({
@@ -38,7 +42,7 @@ export const faqBlock = defineBlock({
           question: "What is VexCMS?",
           answer: [
             paragraph(
-              "A headless content management system that runs inside your Convex backend. You define collections in TypeScript. Vex generates the Convex schema and types and exports typed read and write functions, giving you and your team a real-time data management solution."
+              "A headless content management system that runs inside your Convex backend. You define collections in TypeScript and write your own functions; Vex generates the schema and types and gives you and your team a real-time data management solution."
             ),
           ],
         },
@@ -46,7 +50,7 @@ export const faqBlock = defineBlock({
           question: "How is this different from other headless CMS platforms?",
           answer: [
             paragraph(
-              "If you build on Convex, other headless CMSs keep your content in a second database, so that content loses Convex's real-time updates and scaling. Vex keeps your content with your application data. Convex is the database and your schema is code. Every read is a live subscription, not a request."
+              "If you're building on Convex, every other option requires a separate backend to hold your content, forcing that content to give up Convex's real-time and scaling benefits. Vex keeps your content with your application data. Convex is the backend and your schema is code. Every read is a live subscription, not a request."
             ),
           ],
         },
@@ -54,27 +58,48 @@ export const faqBlock = defineBlock({
           question: "Does it generate my queries?",
           answer: [
             paragraph(
-              "No. vex dev generates the Convex schema, the TypeScript types, and the Zod validators. You write your own queries and mutations and call the ",
-              link({ url: "https://docs.vexcms.dev/guides/local-api/", text: "Local API" }),
-              " (find, get, create, update, remove) inside them. Vex only steps into a query when access control is on: then the Local API returns only the documents the caller is allowed to read, and rejects writes they aren't allowed to make."
+              "No. You write your own Convex functions and call the Local API inside them. The only time Vex shapes a result is access control: when it's enabled, a call returns only what the calling user is permitted to see."
             ),
           ],
         },
         {
-          question: "Do I need to know Convex?",
+          question: "I already use Payload. Why would I switch?",
           answer: [
             paragraph(
-              "It helps, and it pays off. Everything you learn about Convex applies to your app, not to a CMS abstraction. Day to day, you write field definitions and the CLI does the rest."
+              "For Convex: a backend platform that scales with your users, with live queries and transactions and no server or cache to run. The familiar config is the footnote. Collections, globals, blocks and access rules carry over; see ",
+              link({ url: "/features#comparison", text: "the comparison" }),
+              " for more."
             ),
           ],
         },
         {
-          question: "Who builds Vex?",
+          question: "Is it production ready?",
           answer: [
             paragraph(
-              "VexCMS is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week; how fast a fix lands depends on its severity and on sponsorship. ",
-              link({ url: "https://github.com/sponsors/ianyimi", text: "Sponsoring" }),
-              " buys more of that time, which goes to bug fixes first and then the free roadmap."
+              "Not yet, but close. Lifecycle hooks with server-side validation, live preview, versioning and drafts, the richtext, json, email and textarea fields, the edit- and list-view overhauls and the responsive pass have all landed. ",
+              link({ url: "/roadmap", text: "Roadmap" })
+            ),
+          ],
+        },
+        {
+          question: "Which frameworks does it support?",
+          answer: [
+            paragraph(
+              "The data layer works with any Convex client. The admin panel is Next.js today, through ",
+              code({ text: "@vexcms/next" }),
+              " and ",
+              code({ text: "@vexcms/react" }),
+              ". A TanStack Start adapter is on the roadmap. Vote for it in ",
+              link({ url: "https://github.com/VexCMS/vex/discussions/97", text: "the feature discussion" }),
+              " to move it up the list."
+            ),
+          ],
+        },
+        {
+          question: "Who builds VexCMS?",
+          answer: [
+            paragraph(
+              "Vex is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week. Sponsorship buys more of that time, going to bug fixes first and then the roadmap."
             ),
           ],
         },

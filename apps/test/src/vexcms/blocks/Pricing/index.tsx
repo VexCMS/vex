@@ -2,23 +2,15 @@ import type { BlockComponentProps } from "@vexcms/react"
 
 import Link from "next/link"
 
+import type { PricingBlock } from "~/vex.types"
+
 export { pricingBlock } from "./config"
 
 /**
  * Pricing — single pricing card. Test-only: no www equivalent.
  */
-export default function PricingBlock({ block }: BlockComponentProps) {
-  const { badge, ctaHref, ctaLabel, description, features, highlighted, period, planName, price } = block as {
-    badge?: string
-    ctaHref?: string
-    ctaLabel?: string
-    description?: string
-    features?: string[]
-    highlighted?: boolean
-    period?: string
-    planName?: string
-    price?: string
-  }
+export default function PricingBlockRenderer({ block }: BlockComponentProps<PricingBlock>) {
+  const { badge, ctaHref, ctaLabel, description, features, highlighted, period, planName, price } = block
 
   return (
     <section className="py-12">

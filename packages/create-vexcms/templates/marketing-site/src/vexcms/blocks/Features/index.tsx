@@ -18,8 +18,8 @@ export { featuresBlock } from "./config"
  * cards would lose their separation there; the mesh reads identically in both
  * modes and suits the sharp radius.
  */
-export default function FeaturesBlock({ block }: BlockComponentProps) {
-  const { features, heading, subheading } = block as FeaturesBlock
+export default function FeaturesBlock({ block }: BlockComponentProps<FeaturesBlock>) {
+  const { features, heading, subheading } = block
   const items = features ?? []
 
   if (items.length === 0) {return null}

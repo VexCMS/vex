@@ -1,5 +1,6 @@
-import type { BlockComponentProps } from "@vexcms/react"
-import type { ComponentType } from "react"
+import type { BlockComponents } from "@vexcms/react"
+
+import type { FooterBlock, HeaderBlock as HeaderBlockType, PageBlock } from "~/vex.types"
 
 import AccessSplitBlock from "./AccessSplit"
 import CodegenShowcaseBlock from "./CodegenShowcase"
@@ -29,9 +30,9 @@ import ConvexBandBlock from "./ConvexBand"
 import CTABlock from "./CTA"
 import FAQBlock from "./FAQ"
 import FieldExplorerBlock from "./FieldExplorer"
-import FooterBlock from "./Footer"
+import FooterBlockComponent from "./Footer"
 import FoundingCheckoutBlock from "./FoundingCheckout"
-import HeaderBlock from "./Header"
+import HeaderBlockComponent from "./Header"
 import HomeHeroBlock from "./HomeHero"
 import IncludedLedgerBlock from "./IncludedLedger"
 import LiveDemoBlock from "./LiveDemo"
@@ -41,12 +42,14 @@ import RoadmapStatsBlock from "./RoadmapStats"
 import ServicesPackageBlock from "./ServicesPackage"
 
 /**
- * Block component map for `RenderBlocks` (Contract 1). Loosely typed as
- * `Record<string, …>` rather than a `TBlock`-keyed `BlockComponents<…>` —
- * the real per-slug `PageBlock` union only exists after `vex generate` runs
- * against this config, so this file can't reference it.
+ * Block component map for `RenderBlocks` (Contract 1). Keyed by every block
+ * union this registry serves — page blocks plus the single-variant header
+ * and footer content arrays — so each component's `BlockComponentProps<XBlock>`
+ * is narrowed and checked against its slug.
  */
-export const blockComponents: Record<string, ComponentType<BlockComponentProps>> = {
+export type AnyBlock = FooterBlock | HeaderBlockType | PageBlock
+
+export const blockComponents: BlockComponents<AnyBlock> = {
   [BLOCK_SLUG_ACCESS_SPLIT]: AccessSplitBlock,
   [BLOCK_SLUG_CODEGEN_SHOWCASE]: CodegenShowcaseBlock,
   [BLOCK_SLUG_COMPARISON]: ComparisonBlock,
@@ -56,9 +59,9 @@ export const blockComponents: Record<string, ComponentType<BlockComponentProps>>
   [BLOCK_SLUG_FAQ]: FAQBlock,
   [BLOCK_SLUG_FIELD_EXPLORER]: FieldExplorerBlock,
   [BLOCK_SLUG_LIVE_DEMO]: LiveDemoBlock,
-  [BLOCK_SLUG_FOOTER]: FooterBlock,
+  [BLOCK_SLUG_FOOTER]: FooterBlockComponent,
   [BLOCK_SLUG_FOUNDING_CHECKOUT]: FoundingCheckoutBlock,
-  [BLOCK_SLUG_HEADER]: HeaderBlock,
+  [BLOCK_SLUG_HEADER]: HeaderBlockComponent,
   [BLOCK_SLUG_HOME_HERO]: HomeHeroBlock,
   [BLOCK_SLUG_INCLUDED_LEDGER]: IncludedLedgerBlock,
   [BLOCK_SLUG_PAGE_HERO]: PageHeroBlock,

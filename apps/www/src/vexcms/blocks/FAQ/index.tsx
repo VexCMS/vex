@@ -5,30 +5,35 @@ import Link from "next/link"
 import type { FaqBlock } from "~/vex.types"
 
 import { Container } from "~/components/Container"
-import { Eyebrow } from "~/components/Eyebrow"
 import { FaqAccordion } from "~/components/FaqAccordion"
 import { SectionShell } from "~/components/SectionShell"
 
 export { faqBlock } from "./config"
 
 /**
- * FAQ — eyebrow + heading + support link left, questions right, always
+ * FAQ — PROC header + heading + support link left, questions right, always
  * closed. `4fr_8fr` at `xl` so the support link has a home and answers hold
  * a 68ch measure. Every question is a closed native `<details>` at every
  * width (`FaqAccordion`) — the answer stays in the SSR HTML regardless.
  */
-export default function FAQBlockRenderer({ block }: BlockComponentProps) {
-  const { heading, items, supportLabel, supportLink } = block as FaqBlock
+export default function FAQBlockRenderer({ block }: BlockComponentProps<FaqBlock>) {
+  const { anchorId, heading, id, items, joinPrevious, procLabel, supportLabel, supportLink, tone } = block
   const faqs = items ?? []
 
   if (faqs.length === 0) {return null}
 
   return (
-    <SectionShell>
+    <SectionShell
+      anchorId={anchorId}
+      blockId={id}
+      className="last:!pt-8 last:!pb-8"
+      joinPrevious={joinPrevious}
+      procLabel={procLabel}
+      tone={tone}
+    >
       <Container>
         <div className="grid gap-8 lg:grid-cols-[4fr_8fr] lg:items-start lg:gap-14">
           <div>
-            <Eyebrow>FAQ</Eyebrow>
             <h2 className="text-foreground type-h2">{heading}</h2>
             {supportLink && supportLabel ? (
               <Link
