@@ -117,7 +117,7 @@ catalog:
   validate-npm-package-name: 5.0.0
   # Direct dev dep of apps/www only for `vite/client` types (`import.meta.glob`
   # in src/testing/createConvexTest.ts); pinned to the version vitest resolves.
-  vite: 7.3.7
+  vite: 7.3.8
   vitest: 4.1.12
   # 0.1.0 (the `latest` dist-tag, published 2022) carries a known vulnerability
   # per Snyk; 1.0.0-pre.5 is the earliest non-vulnerable release and no stable

@@ -117,6 +117,24 @@
       "report": ".agent/docs/security/reviews/2026-12-10.md",
       "package": "css-what",
       "ghsa": "GHSA-9j36-46c5-8qff"
+    },
+    "alert#322": {
+      "kind": "alert",
+      "number": 322,
+      "verdict": "fix",
+      "reviewedAt": "2026-12-17T16:33:20.922Z",
+      "report": ".agent/docs/security/reviews/2026-12-17.md",
+      "package": "vite",
+      "ghsa": "GHSA-p4f5-76q4-ffq7"
+    },
+    "alert#323": {
+      "kind": "alert",
+      "number": 323,
+      "verdict": "fix",
+      "reviewedAt": "2026-12-17T16:33:21.782Z",
+      "report": ".agent/docs/security/reviews/2026-12-17.md",
+      "package": "vite",
+      "ghsa": "GHSA-p4f5-76q4-ffq7"
     }
   }
 }

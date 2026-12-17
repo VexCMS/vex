@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { deployToProduction } = vi.hoisted(() => ({ deployToProduction: vi.fn(() => true) }));
 const { recordTelemetryEvent } = vi.hoisted(() => ({ recordTelemetryEvent: vi.fn(async () => {}) }));
@@ -8,6 +8,8 @@ vi.mock("@vexcms/telemetry", () => ({
   recordTelemetryEvent,
   parseDeployKeyDeploymentName: ({ deployKey }: { deployKey: string }) =>
     deployKey.startsWith("prod:") ? deployKey.slice("prod:".length).split("|")[0] : undefined,
+  parseConvexDeploymentProdName: ({ convexDeployment }: { convexDeployment: string }) =>
+    convexDeployment.startsWith("prod:") ? convexDeployment.slice("prod:".length).split(" ")[0] : undefined,
 }));
 vi.mock("@vexcms/telemetry/config", () => ({
   anonymizeConfig: ({ config }: { config: unknown }) => config,
@@ -40,6 +42,13 @@ describe("deployCommand", () => {
   beforeEach(() => {
     deployToProduction.mockClear();
     deployToProduction.mockReturnValue(true);
+    // The developer's shell (or a sourced `.env.local`) may carry these; keep the tests hermetic.
+    vi.stubEnv("CONVEX_DEPLOY_KEY", "");
+    vi.stubEnv("CONVEX_DEPLOYMENT", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("strips --cmd from the interim push but keeps it on the final deploy", async () => {
