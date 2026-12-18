@@ -2,7 +2,7 @@
 
 import { lazy, Suspense } from "react"
 
-import { useHasMounted } from "~/lib/useHasMounted"
+import { useInView } from "~/lib/useInView"
 
 import { StaticFieldExplorerStage, type StaticFieldExplorerStageProps } from "./StaticFieldExplorerStage"
 
@@ -12,19 +12,25 @@ const FieldExplorerStage = lazy(() =>
 
 /**
  * Hands off from the server-rendered {@link StaticFieldExplorerStage} to the
- * real, interactive `FieldExplorerStage` after hydration — never during it.
- * The first client render stays on the static stage (matching what the
- * server sent, so there is no hydration mismatch); `useHasMounted` then
- * flips to the lazy import on the next commit, which keeps rendering the
- * SAME static stage as its `Suspense` fallback while the heavy form-leaf
- * chunk (`ArrayField`, `BlocksField` → `ui/dnd`, the richtext/JSON editors)
- * downloads, so the swap never changes the stage's outer size.
+ * real, interactive `FieldExplorerStage` once the stage scrolls near the
+ * viewport — never during hydration. An earlier version swapped
+ * unconditionally on mount (`useHasMounted`), which downloaded and ran the
+ * heavy form-leaf chunk (`ArrayField`, `BlocksField` → `ui/dnd`, the
+ * richtext/JSON editors, `DndProvider`) immediately after every visit's
+ * hydration even though the stage sits far enough down `/features`' PROC 01
+ * copy to miss a typical mobile viewport's first paint — a measured
+ * contributor to that page's total blocking time. `useInView` starts
+ * `false` on the server and the first client render alike, so there is
+ * still no hydration mismatch; its `ref` watches the static stage's own
+ * root node (no extra wrapper `<div>`), and the SAME static stage keeps
+ * rendering as the `Suspense` fallback while the real chunk downloads once
+ * in view, so the swap never changes the stage's outer size.
  */
 export function FieldExplorerIsland(props: StaticFieldExplorerStageProps) {
-  const mounted = useHasMounted()
+  const { inView, ref } = useInView<HTMLDivElement>()
 
-  if (!mounted) {
-    return <StaticFieldExplorerStage {...props} />
+  if (!inView) {
+    return <StaticFieldExplorerStage {...props} ref={ref} />
   }
 
   return (

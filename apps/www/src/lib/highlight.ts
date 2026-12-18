@@ -1,5 +1,8 @@
 import { createCssVariablesTheme, createHighlighter, type Highlighter, type ThemeRegistration } from "shiki"
 
+import { BLOCK_SLUG_FIELD_EXPLORER } from "~/vexcms/blocks/constants"
+import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "~/vexcms/blocks/FieldExplorer/fieldTypeCatalog"
+
 import { codeHighlightKey } from "./codeHighlightKey"
 import { CODE_LANGUAGES, type CodeLanguage, toCodeLanguage } from "./codeLanguage"
 
@@ -90,6 +93,12 @@ export type CodeHighlightMap = Record<string, string>
  * string `code` is a pane, wherever a future block puts it, and its language
  * comes from a sibling `language`/`codeLanguage` field.
  *
+ * The one exception is `field_explorer`: its "You write" pane shows config
+ * snippets from `fieldTypeCatalog.ts`, which the document only references by
+ * `types`. Those are highlighted here too (one per selected type, so chip
+ * switches also hit the map); a miss would make every visitor's browser
+ * download shiki and compile its grammars during page load.
+ *
  * @param blocks - The document's `blocks` array, as fetched.
  * @returns Highlighted HTML keyed by {@link codeHighlightKey}.
  */
@@ -104,6 +113,13 @@ export async function highlightPageBlocks(blocks: unknown): Promise<CodeHighligh
     if (node === null || typeof node !== "object") return
 
     const record = node as Record<string, unknown>
+    if (record.blockType === BLOCK_SLUG_FIELD_EXPLORER && Array.isArray(record.types)) {
+      for (const type of record.types) {
+        if (FIELD_EXPLORER_TYPES.includes(type as FieldExplorerType)) {
+          panes.push({ code: FIELD_EXPLORER_CONFIGS[type as FieldExplorerType], language: toCodeLanguage("ts") })
+        }
+      }
+    }
     if (typeof record.code === "string" && record.code.length > 0) {
       panes.push({
         code: record.code,

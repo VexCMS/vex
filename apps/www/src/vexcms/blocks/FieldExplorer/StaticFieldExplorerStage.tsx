@@ -1,5 +1,7 @@
 import type { RichTextDocument } from "@vexcms/core"
 
+import { forwardRef } from "react"
+
 import { CodePane } from "~/components/CodePane"
 import { WindowChrome } from "~/components/console/WindowChrome"
 import { RichTextContent } from "~/components/RichTextContent"
@@ -95,67 +97,81 @@ export interface StaticFieldExplorerStageProps {
  * "Admin" pane is a label/control skeleton, never a real leaf. Imports
  * nothing under `@vexcms/react/form` or `@vexcms/react/admin`, so it never
  * touches the site's initial-JS deny list (`scripts/check-site-bundle.mjs`).
+ *
+ * `forwardRef`, not a plain function: `FieldExplorerIsland`'s `useInView`
+ * attaches its `IntersectionObserver` straight to this root element — no
+ * extra wrapper `<div>` that could change the section's layout.
  */
-export function StaticFieldExplorerStage(props: StaticFieldExplorerStageProps) {
-  const activeItem = props.items.find((item) => item.type === props.defaultType) ?? props.items[0]
-  if (!activeItem) {return null}
+export const StaticFieldExplorerStage = forwardRef<HTMLDivElement, StaticFieldExplorerStageProps>(
+  function StaticFieldExplorerStage(props, ref) {
+    const activeItem = props.items.find((item) => item.type === props.defaultType) ?? props.items[0]
+    if (!activeItem) {
+      return null
+    }
 
-  return (
-    <div className="flex flex-col gap-6 lg:gap-4">
-      <div>
-        <div aria-label="Field type" className="flex flex-wrap gap-2" role="group">
-          {props.items.map((item) => (
-            <span
-              aria-pressed={item.type === props.defaultType}
-              className={cn(
-                "rounded-full border px-3 py-1.5 font-mono text-xs",
-                item.type === props.defaultType
-                  ? "border-primary bg-primary font-medium text-primary-foreground"
-                  : "border-border bg-background text-muted-foreground"
-              )}
-              key={item.type}
-            >
-              {item.type}
-            </span>
-          ))}
-        </div>
-        {props.footnote ? (
-          <RichTextContent className="mt-3 text-sm text-muted-foreground richtext-tight" content={props.footnote} inline />
-        ) : null}
-      </div>
-
-      <div className="min-w-0 overflow-hidden rounded-md border border-border bg-background lg:flex lg:items-stretch">
-        <div className="bg-code lg:min-w-0 lg:flex-1">
-          <CodePane
-            bodyClassName={FIELD_EXPLORER_CODE_HEIGHT}
-            channel="CH 01"
-            code={activeItem.config}
-            filename="src/vexcms/collections/products.ts"
-            label="You write"
-            language="ts"
-            tone="authored"
-          />
+    return (
+      <div className="flex flex-col gap-6 lg:gap-4" ref={ref}>
+        <div>
+          <div aria-label="Field type" className="flex flex-wrap gap-2" role="group">
+            {props.items.map((item) => (
+              <span
+                aria-pressed={item.type === props.defaultType}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 font-mono text-xs",
+                  item.type === props.defaultType
+                    ? "border-primary bg-primary font-medium text-primary-foreground"
+                    : "border-border bg-background text-muted-foreground"
+                )}
+                key={item.type}
+              >
+                {item.type}
+              </span>
+            ))}
+          </div>
+          {props.footnote ? (
+            <RichTextContent
+              className="mt-3 text-sm text-muted-foreground richtext-tight"
+              content={props.footnote}
+              inline
+            />
+          ) : null}
         </div>
 
-        <div className="flex flex-col border-t border-border lg:min-w-0 lg:flex-1 lg:border-t-0 lg:border-l">
-          <WindowChrome
-            channel="CH 02"
-            end={
-              <div className="flex items-center gap-3">
-                <span className="hidden text-xs text-muted-foreground sm:inline">{props.tryNote}</span>
-                <span className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground">
-                  {props.resetLabel}
-                </span>
-              </div>
-            }
-            label="Admin"
-          />
-          <div className={cn("space-y-2 overflow-y-auto p-1", FIELD_EXPLORER_STAGE_HEIGHT)}>
-            <div className="h-3 w-24 rounded bg-muted" />
-            <div className="h-9 w-full rounded-md border border-border" />
+        <div className="min-w-0 overflow-hidden rounded-md border border-border bg-background lg:flex lg:items-stretch">
+          <div className="bg-code lg:min-w-0 lg:flex-1">
+            <CodePane
+              bodyClassName={FIELD_EXPLORER_CODE_HEIGHT}
+              channel="CH 01"
+              code={activeItem.config}
+              filename="src/vexcms/collections/products.ts"
+              label="You write"
+              language="ts"
+              tone="authored"
+            />
+          </div>
+
+          <div className="flex flex-col border-t border-border lg:min-w-0 lg:flex-1 lg:border-t-0 lg:border-l">
+            <WindowChrome
+              channel="CH 02"
+              end={
+                <div className="flex items-center gap-3">
+                  <span className="hidden text-xs text-muted-foreground sm:inline">
+                    {props.tryNote}
+                  </span>
+                  <span className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground">
+                    {props.resetLabel}
+                  </span>
+                </div>
+              }
+              label="Admin"
+            />
+            <div className={cn("space-y-2 overflow-y-auto p-1", FIELD_EXPLORER_STAGE_HEIGHT)}>
+              <div className="h-3 w-24 rounded bg-muted" />
+              <div className="h-9 w-full rounded-md border border-border" />
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  )
-}
+    )
+  }
+)
