@@ -1,5 +1,56 @@
 # @vexcms/ui
 
+## 0.1.0-alpha.47
+
+### Patch Changes
+
+- b8deb8e: Admin sidebar header now renders the outlined VexCMS wordmark (the Trace alone when
+  the sidebar is collapsed to its icon rail) plus an "ADMIN" tag, replacing the plain
+  "VexCMS Admin" wordmark (brand v2, Control Room, final flat-tip mark).
+- f2fb83f: `DataTable`'s row-actions column header (`ListViewLayout`'s `useColumnsWithActions`) now carries
+  a visually-hidden "Actions" label instead of an empty string. The header's `<th>` was previously
+  real markup with no accessible name at all, which axe's `td-has-header`/`empty-table-header`
+  checks flag on any list view with 3+ rows and 3+ columns — every real admin list, and the
+  marketing site's `LiveDemo` block, which embeds the same `ListViewLayout`. No visual change
+  (`sr-only`): the header cell's rendered box is identical.
+- b8deb8e: `KeyValueField` now accepts an optional `valueLabel` prop, shown visibly over the value column
+  on every row the same way the key column's own label already is. Previously only the key
+  column carried a visible label (`"Key"` plus a required asterisk); a caller whose `renderValue`
+  is a bare control (a demo form, or a test harness) had no way to label the value column at all.
+  Omit `valueLabel` when `renderValue`'s own control already renders its own label (e.g. the real
+  admin's per-type field components, which render their own `FormFieldLayout`) — passing one on
+  top of that would double it up.
+- ec90cb0: `ListViewLayout`'s props gain an optional `tabsSlot?: ReactNode` — when given, it replaces the
+  inline `<SavedListViewTabs>` call entirely (same pattern as the existing `tableSlot`), so a
+  caller with no backend (sample data, no Convex client) can render its own inert tabs row
+  instead; omitted, `ListViewLayout` is unchanged. `ListViewLayout` and `ListViewLayoutProps` are
+  now exported from `@vexcms/react/admin`.
+- ec90cb0: Three new `@vexcms/react/form` leaves — `UploadField`, `RelationshipField`, `CommitTsField` —
+  join every other app-form field (`TextField`, `ArrayField`, …): plain props only
+  (`documents`/`searchResults` resolved by the caller, `onSearch`/`onLoadMore`/`isLoading` for
+  the picker, `onSelect`/`disableCreate`/`onCreate`), no Convex or `fieldDef` access. Both
+  array-storage leaves' picker is controllable (`isPickerOpen`/`onPickerOpenChange`, uncontrolled
+  local state when omitted); `RelationshipField` also takes an optional `renderDocumentPreview`
+  render prop. The admin panel's `fields/upload/Field.tsx` and `fields/relationship/Field.tsx` now
+  resolve the field's value and the picker's search page through existing hooks (`useQueries`/`get`,
+  `usePaginatedSearch`) and render these same leaves — wiring `isPickerOpen`/`onPickerOpenChange` to
+  the SAME nuqs URL state (`MODALS.editMedia`/`MODALS.relationshipPicker`) as before, and
+  `renderDocumentPreview` to a resolved `fieldDef.admin.components.preview` override — so there is
+  one implementation of each with NO behavior change for the real admin panel (deep links, the
+  back button, and the sibling-field picker race guard are unchanged). `fields/commitTs/Field.tsx`
+  is a one-line prop mapping onto the new `CommitTsField`. "Create"/"Upload new" stays a separate,
+  non-nuqs-tracked admin dialog (`ListViewCreateDocumentForm`/`MediaUploadForm`) outside the leaf's
+  picker. `fields/upload/EmptyInput.tsx`/`FilledInput.tsx` are removed (ported into the leaf, no
+  other consumer); `relationship/EmptyInput.tsx`/`FilledInput.tsx`/`RelationshipPicker.tsx`/
+  `RelationshipDocumentList.tsx` are unchanged and still power `fields/keyValue`'s id-keyed row
+  control and `relationship/FilterInput.tsx`'s filter-row picker — the leaf's own
+  empty/filled/picker markup is a copy-and-adapt of those pieces, not an import, since they read
+  Convex/permissions directly (forms.md's blocking rule), the same tradeoff `BytesField.tsx`
+  already took for `fields/upload/FilledInput.tsx`.
+- Updated dependencies [8566294]
+  - @vexcms/core@0.1.0-alpha.47
+  - @vexcms/better-auth@0.1.0-alpha.47
+
 ## 0.1.0-alpha.46
 
 ### Patch Changes
