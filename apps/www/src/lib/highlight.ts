@@ -1,11 +1,9 @@
 import { createCssVariablesTheme, createHighlighter, type Highlighter, type ThemeRegistration } from "shiki"
 
 import { codeHighlightKey } from "./codeHighlightKey"
+import { CODE_LANGUAGES, type CodeLanguage, toCodeLanguage } from "./codeLanguage"
 
-/** Languages the `language` select on CodeShowcase and Split can produce. */
-export const CODE_LANGUAGES = ["bash", "json", "ts", "tsx"] as const
-
-export type CodeLanguage = (typeof CODE_LANGUAGES)[number]
+export { CODE_LANGUAGES, type CodeLanguage, toCodeLanguage }
 
 /**
  * Shiki theme for every code pane, server and browser alike.
@@ -31,23 +29,6 @@ export const CODE_THEME: ThemeRegistration = createCssVariablesTheme({ name: "ve
  * tripping it.
  */
 export const CODE_TOKENIZE_TIME_LIMIT_MS = 5_000
-
-/**
- * Narrows an authored `language` value to one shiki is loaded for.
- *
- * The field is a `select`, so the value is an array and can also be a stale
- * string left by a hand-edit. Anything unrecognised falls back to `ts`, which
- * is what every pane in the seed uses.
- *
- * @param value - Raw field value.
- * @returns A language shiki has a grammar loaded for.
- */
-export function toCodeLanguage(value: string | string[] | undefined): CodeLanguage {
-  const raw = Array.isArray(value) ? value[0] : value
-  return (CODE_LANGUAGES as readonly string[]).includes(raw ?? "")
-    ? (raw as CodeLanguage)
-    : "ts"
-}
 
 let highlighterPromise: null | Promise<Highlighter> = null
 

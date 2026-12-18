@@ -188,9 +188,10 @@ export const SELECTION_CHECKBOX_WRAPPER_CLASS = "flex items-center justify-cente
  * table's own column-width allocation, zero cell padding plus a centering wrapper `<div>`
  * around the trigger instead of relying on padding to center it, and `group-hover/row:`/
  * `group-data-[state=selected]/row:` opaque equivalents so horizontally-scrolled content
- * passing underneath this cell specifically never shows through). The header cell is empty
- * (`ListViewLayout`'s `columnsWithActions` sets `header: ""`) but still gets the same sticky,
- * opaque, same-width treatment so the header row's divider lines up with the body's.
+ * passing underneath this cell specifically never shows through). The header cell is visually
+ * empty (`ListViewLayout`'s `columnsWithActions` renders only an `sr-only` "Actions" label —
+ * a real `<th>` for axe's `td-has-header` check, with no visible box) but still gets the same
+ * sticky, opaque, same-width treatment so the header row's divider lines up with the body's.
  *
  * The BODY cell's own z-index is `z-[5]` (not `z-10`) — the dots-menu
  * trigger painted ON TOP of the sticky header during vertical scroll instead of

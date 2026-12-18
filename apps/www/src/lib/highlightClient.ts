@@ -3,9 +3,10 @@ import type { Highlighter } from "shiki"
 import { createHighlighter } from "shiki"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 
-import type { CodeLanguage } from "./highlight"
+import type { CodeLanguage } from "./codeLanguage"
 
-import { CODE_LANGUAGES, CODE_THEME, CODE_TOKENIZE_TIME_LIMIT_MS } from "./highlight"
+import { CODE_LANGUAGES } from "./codeLanguage"
+import { CODE_THEME, CODE_TOKENIZE_TIME_LIMIT_MS } from "./highlight"
 
 let browserHighlighterPromise: null | Promise<Highlighter> = null
 

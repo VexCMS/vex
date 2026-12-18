@@ -317,7 +317,14 @@ export function useColumnsWithActions<TDoc extends TDocument = TDocument>(
       ...columns,
       {
         id: "actions",
-        header: "",
+        // Visually hidden, not empty: an axe `td-has-header`/`empty-table-header`
+        // finding (every row's `⋯` actions-menu `<td>` has no accessible header,
+        // since this column's own `<th>` had no text at all) — `sr-only` keeps the
+        // header cell's rendered box exactly as empty as before (no layout change,
+        // this column's width/border/sticky treatment is all `DataTableHeader`'s own
+        // class list, not this content), while giving axe's table-header algorithm
+        // real text to associate each actions `<td>` with.
+        header: () => <span className="sr-only">Actions</span>,
         cell: ({ row }) => (
           // `DataTable`'s sticky `right-0`, zero-padding `ACTIONS_CELL_*_CLASS` cell (the
           // sticky selection column, mirrored on the opposite edge) centers its content

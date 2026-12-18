@@ -8,6 +8,7 @@ import { VexAuthProvider } from "../../auth/VexAuthContext";
 import { getCollectionColumnDefs } from "../../fields";
 import { ListViewContextProvider, type ListViewContextState } from "./ListViewContext";
 import { ListViewLayout } from "./ListViewLayout";
+import { expectNoA11yViolations } from "../../testing/a11y";
 
 // `ListViewToolbar`'s own `ListViewModifiedControls` calls `useSavedListViews()`/
 // `useSaveView()` unconditionally regardless of `tabsSlot` (it only replaces the
@@ -159,5 +160,19 @@ describe("ListViewLayout", () => {
     expect(screen.getByText("All views")).toBeInTheDocument();
     // `SavedListViewTabs` renders Radix `Tabs.List`/`role="tablist"` — absent once `tabsSlot` replaces it.
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+  });
+
+  // Regression for a real axe `td-has-header` finding (PR #120 lighthouse CI): with
+  // `enableRowSelection` always on plus `useColumnsWithActions`'s trailing column, this
+  // table always has 4+ `<th>` columns (select, title, slug, actions) and 7 rows — large
+  // enough that axe's `td-has-header` check (>= 3 rows/cols) applies. The actions column's
+  // header cell used to render completely empty (`header: ""`), so axe found no non-empty
+  // header associated with the actions column's `<td>` cells.
+  it("has no axe violations, including td-has-header on the actions column", async () => {
+    const { container } = renderLayout({
+      tabsSlot: createElement("div", { "data-testid": "inert-tabs" }, "All"),
+    });
+    await act(async () => {});
+    await expectNoA11yViolations(container);
   });
 });

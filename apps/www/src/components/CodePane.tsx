@@ -3,7 +3,7 @@
 import { ChannelTag } from "~/components/console/ChannelTag"
 import { CopyButton } from "~/components/CopyButton"
 import { useCodeHighlight } from "~/context/CodeHighlightContext"
-import { toCodeLanguage } from "~/lib/highlight"
+import { toCodeLanguage } from "~/lib/codeLanguage"
 import { cn } from "~/lib/utils"
 
 export type CodePaneProps = {

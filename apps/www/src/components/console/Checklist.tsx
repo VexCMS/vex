@@ -1,7 +1,29 @@
 import type { ComponentType, ReactNode, SVGProps } from "react"
 
-import { Braces } from "lucide-react"
-import * as LucideIcons from "lucide-react"
+import {
+  Activity,
+  Blocks,
+  Braces,
+  Check,
+  Clock,
+  Database,
+  Eye,
+  FileCode,
+  GitBranch,
+  Globe,
+  KeyRound,
+  Layers,
+  Lock,
+  Palette,
+  Route,
+  ShieldCheck,
+  ShieldX,
+  Sparkles,
+  UserRound,
+  Users,
+  Webhook,
+  Zap,
+} from "lucide-react"
 import Link from "next/link"
 
 import { readSelect } from "~/lib/readSelect"
@@ -22,18 +44,55 @@ export interface ChecklistRow {
 type LucideIconComponent = ComponentType<SVGProps<SVGSVGElement>>
 
 /**
+ * One entry per {@link LUCIDE_CHECKLIST_ICONS} name, each a real named import
+ * above rather than `import * as LucideIcons from "lucide-react"` — the
+ * namespace form pulled all 1703 `lucide-react` icon modules into every
+ * page's first-load JS (measured: the site bundle budget's own `lucide-react`
+ * deny-list check), when a checklist row only ever needs one of these 22.
+ * The `satisfies` keeps this exhaustive: adding a name to
+ * `LUCIDE_CHECKLIST_ICONS` without a matching import/entry here is a type
+ * error, not a silently-missing icon.
+ */
+const CHECKLIST_ICONS = {
+  Activity,
+  Blocks,
+  Braces,
+  Check,
+  Clock,
+  Database,
+  Eye,
+  FileCode,
+  GitBranch,
+  Globe,
+  KeyRound,
+  Layers,
+  Lock,
+  Palette,
+  Route,
+  ShieldCheck,
+  ShieldX,
+  Sparkles,
+  UserRound,
+  Users,
+  Webhook,
+  Zap,
+} satisfies Record<(typeof LUCIDE_CHECKLIST_ICONS)[number], LucideIconComponent>
+
+/**
  * The checklist's Lucide icon per row, replacing the old tick box —
  * `design/reference/mission-control.css` `.ck .ic`. Falls back to `Braces`
  * for a row whose stored `icon` fell out of `LUCIDE_CHECKLIST_ICONS` (the
  * select is validated against it, but existing data can predate a removed
- * name) or isn't one of its real `lucide-react` exports.
+ * name) — `CHECKLIST_ICONS`'s own `satisfies` already guarantees every name
+ * still in the list maps to a real `lucide-react` import, so that half of
+ * the old fallback is now a compile-time guarantee, not a runtime check.
  */
 export function Checklist(props: { className?: string; rows: readonly ChecklistRow[]; }) {
   return (
     <ul className={cn("mt-7 border-b border-border", props.className)}>
       {props.rows.map((row, index) => {
         const iconName = readSelect({ fallback: "Braces", options: LUCIDE_CHECKLIST_ICONS, value: row.icon })
-        const Icon = ((LucideIcons as Record<string, unknown>)[iconName] as LucideIconComponent | undefined) ?? Braces
+        const Icon = CHECKLIST_ICONS[iconName]
         return (
           <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-3.5 border-t border-border py-3.5" key={index}>
             <span aria-hidden className="mt-0.5 grid place-items-start text-foreground">

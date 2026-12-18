@@ -1,10 +1,9 @@
 import type { BlockComponents } from "@vexcms/react"
 
+import dynamic from "next/dynamic"
+
 import type { FooterBlock, HeaderBlock as HeaderBlockType, PageBlock } from "~/vex.types"
 
-import AccessSplitBlock from "./AccessSplit"
-import CodegenShowcaseBlock from "./CodegenShowcase"
-import ComparisonBlock from "./Comparison"
 import {
   BLOCK_SLUG_ACCESS_SPLIT,
   BLOCK_SLUG_CODEGEN_SHOWCASE,
@@ -25,21 +24,6 @@ import {
   BLOCK_SLUG_ROADMAP_STATS,
   BLOCK_SLUG_SERVICES_PACKAGE,
 } from "./constants"
-import ConfigLedgerBlock from "./ConfigLedger"
-import ConvexBandBlock from "./ConvexBand"
-import CTABlock from "./CTA"
-import FAQBlock from "./FAQ"
-import FieldExplorerBlock from "./FieldExplorer"
-import FooterBlockComponent from "./Footer"
-import FoundingCheckoutBlock from "./FoundingCheckout"
-import HeaderBlockComponent from "./Header"
-import HomeHeroBlock from "./HomeHero"
-import IncludedLedgerBlock from "./IncludedLedger"
-import LiveDemoBlock from "./LiveDemo"
-import PageHeroBlock from "./PageHero"
-import RoadmapBlock from "./Roadmap"
-import RoadmapStatsBlock from "./RoadmapStats"
-import ServicesPackageBlock from "./ServicesPackage"
 
 /**
  * Block component map for `RenderBlocks` (Contract 1). Keyed by every block
@@ -49,25 +33,38 @@ import ServicesPackageBlock from "./ServicesPackage"
  */
 export type AnyBlock = FooterBlock | HeaderBlockType | PageBlock
 
+/**
+ * Every entry is `next/dynamic`, not a static import — `blockComponents` is
+ * one shared map every page's `SiteHeader`/`SiteFooter`/`PageContent` reads
+ * (Contract 1's `RenderBlocks`), so a static import here put EVERY block's
+ * client JS (all 18, ~139 KB, including `FoundingCheckout`'s Paddle SDK) in
+ * EVERY page's first-load bundle — measured over the site bundle budget on
+ * `/` and `/[slug]`, neither of which renders most of these block types.
+ * `ssr: true` (the default, named here so it reads as a deliberate choice)
+ * keeps each block server-rendered exactly as before — no SSR HTML change,
+ * so this cannot shift layout — while Turbopack now ships each block's own
+ * client JS as its own chunk, fetched only by a page whose content actually
+ * contains that block type.
+ */
 export const blockComponents: BlockComponents<AnyBlock> = {
-  [BLOCK_SLUG_ACCESS_SPLIT]: AccessSplitBlock,
-  [BLOCK_SLUG_CODEGEN_SHOWCASE]: CodegenShowcaseBlock,
-  [BLOCK_SLUG_COMPARISON]: ComparisonBlock,
-  [BLOCK_SLUG_CONFIG_LEDGER]: ConfigLedgerBlock,
-  [BLOCK_SLUG_CONVEX_BAND]: ConvexBandBlock,
-  [BLOCK_SLUG_CTA]: CTABlock,
-  [BLOCK_SLUG_FAQ]: FAQBlock,
-  [BLOCK_SLUG_FIELD_EXPLORER]: FieldExplorerBlock,
-  [BLOCK_SLUG_LIVE_DEMO]: LiveDemoBlock,
-  [BLOCK_SLUG_FOOTER]: FooterBlockComponent,
-  [BLOCK_SLUG_FOUNDING_CHECKOUT]: FoundingCheckoutBlock,
-  [BLOCK_SLUG_HEADER]: HeaderBlockComponent,
-  [BLOCK_SLUG_HOME_HERO]: HomeHeroBlock,
-  [BLOCK_SLUG_INCLUDED_LEDGER]: IncludedLedgerBlock,
-  [BLOCK_SLUG_PAGE_HERO]: PageHeroBlock,
-  [BLOCK_SLUG_ROADMAP]: RoadmapBlock,
-  [BLOCK_SLUG_ROADMAP_STATS]: RoadmapStatsBlock,
-  [BLOCK_SLUG_SERVICES_PACKAGE]: ServicesPackageBlock,
+  [BLOCK_SLUG_ACCESS_SPLIT]: dynamic(() => import("./AccessSplit"), { ssr: true }),
+  [BLOCK_SLUG_CODEGEN_SHOWCASE]: dynamic(() => import("./CodegenShowcase"), { ssr: true }),
+  [BLOCK_SLUG_COMPARISON]: dynamic(() => import("./Comparison"), { ssr: true }),
+  [BLOCK_SLUG_CONFIG_LEDGER]: dynamic(() => import("./ConfigLedger"), { ssr: true }),
+  [BLOCK_SLUG_CONVEX_BAND]: dynamic(() => import("./ConvexBand"), { ssr: true }),
+  [BLOCK_SLUG_CTA]: dynamic(() => import("./CTA"), { ssr: true }),
+  [BLOCK_SLUG_FAQ]: dynamic(() => import("./FAQ"), { ssr: true }),
+  [BLOCK_SLUG_FIELD_EXPLORER]: dynamic(() => import("./FieldExplorer"), { ssr: true }),
+  [BLOCK_SLUG_LIVE_DEMO]: dynamic(() => import("./LiveDemo"), { ssr: true }),
+  [BLOCK_SLUG_FOOTER]: dynamic(() => import("./Footer"), { ssr: true }),
+  [BLOCK_SLUG_FOUNDING_CHECKOUT]: dynamic(() => import("./FoundingCheckout"), { ssr: true }),
+  [BLOCK_SLUG_HEADER]: dynamic(() => import("./Header"), { ssr: true }),
+  [BLOCK_SLUG_HOME_HERO]: dynamic(() => import("./HomeHero"), { ssr: true }),
+  [BLOCK_SLUG_INCLUDED_LEDGER]: dynamic(() => import("./IncludedLedger"), { ssr: true }),
+  [BLOCK_SLUG_PAGE_HERO]: dynamic(() => import("./PageHero"), { ssr: true }),
+  [BLOCK_SLUG_ROADMAP]: dynamic(() => import("./Roadmap"), { ssr: true }),
+  [BLOCK_SLUG_ROADMAP_STATS]: dynamic(() => import("./RoadmapStats"), { ssr: true }),
+  [BLOCK_SLUG_SERVICES_PACKAGE]: dynamic(() => import("./ServicesPackage"), { ssr: true }),
 }
 
 export { footerBlocks, headerBlocks, pageBlocks } from "./config"
