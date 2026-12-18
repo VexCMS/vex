@@ -15,7 +15,8 @@ import { internal } from "../_generated/api"
 import { vexInternalMutation } from "../vex"
 import { readFoundingEnv } from "./env"
 import { deleteListings, saveMemberDetails } from "./listing"
-import { findMember } from "./lookup"
+import { findClaim, findMember } from "./lookup"
+import { resolveBuyer } from "./members"
 import { countSeatsTaken } from "./seats"
 import { paddleEventValidator } from "./validators"
 
@@ -25,10 +26,14 @@ import { paddleEventValidator } from "./validators"
  * delivery is a no-op. Founding-member changes come from
  * `reduceFoundingMember`; a completed sale that leaves the member active also
  * stores the GitHub username and listing name the buyer gave before paying
- * (the transaction's `custom_data`, re-validated). Its effects (NOTIFY, the email fetch, the over-cap
- * refund) are scheduled, so the webhook answers inside Paddle's 5 s window.
- * Throws — and the webhook answers 500, so Paddle retries — when a completed
- * transaction arrives before the founding product and seat cap are configured.
+ * (the transaction's `custom_data`, re-validated) and links the row to its
+ * buyer (`customData.userId`, else the transaction's `foundingClaims` row),
+ * never relinking an already-linked row. The linked user's own GitHub
+ * username, when present, wins over a typed one. Its effects (NOTIFY, the
+ * email fetch, the over-cap refund) are scheduled, so the webhook answers
+ * inside Paddle's 5 s window. Throws — and the webhook answers 500, so
+ * Paddle retries — when a completed transaction arrives before the founding
+ * product and seat cap are configured.
  */
 export const applyPaddleEvent = vexInternalMutation({
   args: { event: paddleEventValidator },
@@ -79,6 +84,12 @@ export const applyPaddleEvent = vexInternalMutation({
       seatsTaken: await countSeatsTaken({ ctx, excludeTransactionId: event.transactionId }),
     })
 
+    const checkoutData = event.kind === "transactionCompleted" ? readFoundingCheckoutData(event.customData) : null
+    const buyer =
+      checkoutData && !row?.userId
+        ? await resolveBuyer({ ctx, userId: checkoutData.userId ?? (await findClaim({ ctx, transactionId: event.transactionId }))?.userId ?? null })
+        : null
+
     if (reduction.member) {
       const data = {
         lastEventAt: reduction.member.lastEventAt,
@@ -86,6 +97,7 @@ export const applyPaddleEvent = vexInternalMutation({
         transactionId: reduction.member.transactionId,
         ...(reduction.member.customerId === null ? {} : { customerId: reduction.member.customerId }),
         ...(reduction.member.purchasedAt === null ? {} : { purchasedAt: reduction.member.purchasedAt }),
+        ...(buyer ? { userId: buyer.userId } : {}),
       }
       if (row) {
         await update({ access: { bypass: true }, collection: TABLE_SLUG_FOUNDING_MEMBERS, ctx, data, id: row._id })
@@ -93,8 +105,12 @@ export const applyPaddleEvent = vexInternalMutation({
         await create({ access: { bypass: true }, collection: TABLE_SLUG_FOUNDING_MEMBERS, ctx, data })
       }
     }
-    if (event.kind === "transactionCompleted" && reduction.member?.status === FOUNDING_MEMBER_STATUSES.active) {
-      await saveMemberDetails({ ctx, details: readFoundingCheckoutData(event.customData), transactionId: event.transactionId })
+    if (event.kind === "transactionCompleted" && reduction.member?.status === FOUNDING_MEMBER_STATUSES.active && checkoutData) {
+      await saveMemberDetails({
+        ctx,
+        details: { ...checkoutData, githubUsername: buyer?.githubUsername ?? checkoutData.githubUsername },
+        transactionId: event.transactionId,
+      })
     }
 
     for (const effect of reduction.effects) {

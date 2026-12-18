@@ -51,7 +51,7 @@ Binding for NOTIFY, phase E and Release. Details: `.agent/docs/specs/2026-12-01-
 | P3 | Webhook URL | `https://<deployment>.convex.site/paddle/webhook` (a Convex HTTP action, not a www route). `scripts/paddle.mjs destination` owns its creation and the secret. | phase E, Release |
 | P4 | CSP | `apps/www/src/lib/csp.ts` allows the Paddle CDN (`script-src`/`style-src`/`connect-src`) and the `buy` frames (`frame-src`), both sandbox and live, as measured on a prod build. | REVIEW |
 | P5 | Privacy promise | Paddle.js loads only when a buyer opens a checkout, so there's no PricePreview. Any later pricing UI must keep this. | REVIEW, NOTIFY |
-| P6 | What founding membership sells | Developer, 2026-12-02 (revised the same day). Until Pro launches, members get priority on their own **bug reports** (feature requests excluded), and their votes on roadmap and feature-request discussions count **10×**. When Pro launches, the bug priority ends and members get Pro free for their own projects. The free Pro licence is a stated thank-you, not the purchase. The GitHub username and the optional README display name are collected **before payment** on `/founding` and sent as Paddle checkout `customData`; the webhook re-validates them and stores them (`foundingMembers.githubUsername`, `foundingListings`). Payment-link checkouts get the same form after paying. The 2027-12-31 "nothing shipped" refund clause is removed; the 14-day refund remains. Changed: `/founding`, Terms, Refunds, Privacy (Paddle carries the username and display name), and the Paddle product copy. Still open: `04-pricing.md`; Paddle's written answer on the pre-order question and the tax category (`go-live.md` § 1); how the 10× votes are tallied. | REVIEW, Release |
+| P6 | What founding membership sells | Developer, 2026-12-02 (revised the same day). Until Pro launches, members get priority on their own **bug reports** (feature requests excluded), and their votes on roadmap and feature-request discussions count **10×**. When Pro launches, the bug priority ends and members get Pro free for their own projects. The free Pro licence is a stated thank-you, not the purchase. The GitHub username and the optional README display name are collected **before payment** on `/founding` and sent as Paddle checkout `customData`; the webhook re-validates them and stores them (`foundingMembers.githubUsername`, `foundingListings`). Payment-link checkouts get the same form after paying. The 2027-12-31 "nothing shipped" refund clause is removed; the 14-day refund remains. Changed: `/founding`, Terms, Refunds, Privacy (Paddle carries the username and display name), and the Paddle product copy. Still open: `04-pricing.md`; Paddle's written answer on the pre-order question and the tax category (`go-live.md` § 1); how the 10× votes are tallied. **Amended 2026-12-12 (SIGNIN):** the username comes from the GitHub sign-in when present. | REVIEW, Release, founding sign-in |
 
 ## NOTIFY (2026-12-09)
 
@@ -65,4 +65,17 @@ Binding for REVIEW, Release and any later spec that posts to Discord. Details:
 | N3 | Paging | Every OPS channel is "All messages" at launch. Money and failure posts also @mention `DISCORD_MENTION_USER_ID`, so they still push after a channel is scaled back. | — |
 | N4 | Sandbox | Production posts sandbox events into the real channels; their cards' footer reads `🧪 Paddle sandbox` (the digest's Founding field is titled `· 🧪 sandbox`). Both follow `PADDLE_ENV`, so Release needs no NOTIFY change. | Release |
 | N5 | Release posts | GitHub releases post to the public `#releases` announcement channel; publishing to followers is a manual Publish. | Release |
-| N6 | Founding Member role | The Discord role exists but stays empty until a purchase is tied to a user and that user links a Discord ID (backlog). | founding sign-in |
+| N6 | Founding Member role | The Discord role exists but stays empty until a purchase is tied to a user and that user links a Discord ID (backlog). **Amended 2026-12-12 (SIGNIN):** purchases are tied to users (SIGNIN S1); the role's path is Linked Roles (S6). | founding sign-in |
+
+## SIGNIN (2026-12-12)
+
+Binding for REVIEW, Release and `backlog.md`. Details: `.agent/docs/specs/2026-12-10-founding-sign-in/`.
+
+| # | Topic | Decision | Specs that change |
+|---|---|---|---|
+| S1 | Account required | Buying founding membership needs a non-anonymous www account. The link is `foundingMembers.userId`, set from `customData.userId` on a direct checkout or a `foundingClaims` row on a payment-link checkout, validated by the webhook's `resolveBuyer`. | REVIEW |
+| S2 | GitHub OAuth | Better Auth's `github` provider runs beside email/password. `user.githubUsername` is the P6 username source when present, refreshed on every GitHub sign-in. | REVIEW |
+| S3 | Credential | The session replaces the transaction-ID credential: `founding.membership.mine` is the session-keyed read, `saveDetails`/`removeListing` are the session-keyed writes. | — |
+| S4 | Deletion | Self-service on `/account` and an admin delete both unlink the buyer's member rows and delete their claims; the purchase record and any README listing stay. | — |
+| S5 | Purge | `anonymousUsers.ts`'s purge never deletes a user who owns a `foundingMembers` row. | — |
+| S6 | Discord role path | The Founding Member Discord role stays unbuilt; its path is Linked Roles, joined on `foundingMembers.userId` (`backlog.md`). | backlog |

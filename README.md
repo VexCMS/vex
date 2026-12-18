@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/vexcms-wordmark.svg" alt="VexCMS" width="176" height="40">
+</p>
+
 # VexCMS
 
 > [!WARNING]
@@ -18,9 +22,9 @@
   <img src=".github/assets/preview.png" alt="The VexCMS admin panel editing a Roadmap page: a title, a slug, and an ordered Content field of Hero, Stats, and Roadmap blocks, with the collections and globals sidebar on the right." width="100%">
 </p>
 
-A type-safe headless CMS built natively on [Convex](https://convex.dev). VexCMS generates your
-Convex schema and typed query/mutation API from a single config file, with a self-hosted
-Next.js admin panel for editing content.
+**Mission control for your content.** A type-safe headless CMS built natively on
+[Convex](https://convex.dev). Vex generates your Convex schema and typed query/mutation API
+from a single config file, with a self-hosted Next.js admin panel for editing content.
 
 ## Quick Start
 
@@ -138,9 +142,9 @@ hooks, admin customization, list views), and the generated API reference live at
 ## Roadmap
 
 Next comes `vex init`, then the plugin launch (a plugin system, a plugin marketplace and a free
-agent plugin), then a form builder, SEO fields and localization, then brownfield adoption. After
-that, scheduled publishing, a TanStack Start adapter, outbound webhooks, and API keys and team
-management ship in the order the
+agent plugin), then a form builder, SEO fields and localization. After that comes brownfield
+adoption, then scheduled publishing, a TanStack Start adapter, outbound webhooks, and API keys
+and team management ship in the order the
 [roadmap vote](https://github.com/VexCMS/vex/discussions/97) sets. All of it is
 free, in the Apache-2.0 core. See the full [roadmap](https://docs.vexcms.dev/roadmap/).
 

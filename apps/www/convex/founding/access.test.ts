@@ -9,9 +9,10 @@ import { create } from "~/vexcms/api"
 
 import { api } from "../_generated/api"
 
-const FOUNDING_COLLECTIONS = ["foundingMembers", "foundingListings", "paddleEvents"] as const
+const FOUNDING_COLLECTIONS = ["foundingMembers", "foundingListings", "foundingClaims", "paddleEvents"] as const
 
 const FOUNDING_FIXTURES = {
+  foundingClaims: { transactionId: "txn_01", userId: "user_01" },
   foundingListings: { displayName: "Ada", transactionId: "txn_01" },
   foundingMembers: {
     customerId: "ctm_01",

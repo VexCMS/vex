@@ -46,13 +46,13 @@ a string (on `convex@1.49.0`, `better-auth@1.7.18`, `@convex-dev/better-auth@0.1
 Unzip it. The component's tables are under `_components/betterAuth/<table>/documents.jsonl`. This
 file is also your way back: `convex import` restores it.
 
-## 2. Switch to the VexCMS auth wiring
+## 2. Switch to the Vex auth wiring
 
 Follow [Add VexCMS to an existing Next.js app](/guides/add-to-existing-app/), with these
 differences:
 
 - **Remove the component.** Delete `app.use(betterAuth)` from `convex/convex.config.ts`, and your
-  `createClient(components.betterAuth)` auth file. VexCMS's `convex/auth/` replaces it, and its
+  `createClient(components.betterAuth)` auth file. Vex's `convex/auth/` replaces it, and its
   `convex/http.ts` routes replace `authComponent.registerRoutes`.
 - **Keep the same secret and site URL.** Leave `BETTER_AUTH_SECRET` and `SITE_URL` on the
   deployment as they are. Better Auth encrypts each TOTP secret with `BETTER_AUTH_SECRET`, so a

@@ -1,17 +1,14 @@
 import type { BlockComponentProps } from "@vexcms/react"
 
+import type { TestimonialBlock } from "~/vex.types"
+
 export { testimonialBlock } from "./config"
 
 /**
  * Testimonial — customer quote with author info. Test-only: no www equivalent.
  */
-export default function TestimonialBlock({ block }: BlockComponentProps) {
-  const { authorAvatar, authorName, authorRole, quote } = block as {
-    authorAvatar?: string
-    authorName?: string
-    authorRole?: string
-    quote?: string
-  }
+export default function TestimonialBlockRenderer({ block }: BlockComponentProps<TestimonialBlock>) {
+  const { authorAvatar, authorName, authorRole, quote } = block
 
   return (
     <section className="py-12">

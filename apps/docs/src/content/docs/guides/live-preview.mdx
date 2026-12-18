@@ -248,7 +248,7 @@ url: { server: async ({ doc, vex }) => … }  // resolved on Convex
 
 The `{ server }` form runs on Convex, so it can look the database up — e.g. find the
 page that references the document being edited. It receives **`vex`**, the read-only
-VexCMS API (`find`/`get`/`search`/`findIterator`/`normalizeId`/`globals`/`system`) that
+Vex API (`find`/`get`/`search`/`findIterator`/`normalizeId`/`globals`/`system`) that
 field `validate()` callbacks and collection hooks also get. It returns flat globals and
 populated relationships and shares the access resolver, so it's typed against your real
 collections and indexes after `vex generate`. The raw Convex `ctx` is passed too, but read

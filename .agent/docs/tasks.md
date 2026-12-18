@@ -21,6 +21,8 @@
 - 2026-12-06-remove-dead-types-and-files
 - 2026-12-06-console-noise-guard
 - 2026-12-09-launch-notifications
+- Pre-launch review (REVIEW, phase G)
+- 2026-12-15-www-redesign
 
 ## Inbox
 ### v0.1.0 launch track — work in this order (`.agent/docs/product/v0.1.0-launch-plan.md`)
@@ -85,3 +87,4 @@
 - Live preview across pages (spec 2026-11-11-live-preview-cross-page)
 - Adopt existing tables: guide + schema collision warning (spec 2026-11-25-adopt-existing-tables)
 - Package-manager support (spec 2026-11-27-package-manager-support)
+- 2026-12-16-control-room

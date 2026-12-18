@@ -1,5 +1,6 @@
-import type { BlockComponentProps } from "@vexcms/react"
-import type { ComponentType } from "react"
+import type { BlockComponents } from "@vexcms/react"
+
+import type { FooterBlock as FooterBlockType, HeaderBlock as HeaderBlockType, PageBlock } from "~/vex.types"
 
 import CodeShowcaseBlock from "./CodeShowcase"
 import {
@@ -32,16 +33,18 @@ import StatsBlock from "./Stats"
 import TestimonialBlock from "./Testimonial"
 
 /**
- * Block component map for `RenderBlocks` (Contract 1). Loosely typed as
- * `Record<string, …>` rather than a `TBlock`-keyed `BlockComponents<…>` —
- * the real per-slug `PageBlock` union only exists after `vex generate` runs
- * against this config, so this file can't reference it.
+ * Block component map for `RenderBlocks` (Contract 1). Keyed by every block
+ * union this registry serves — page blocks plus the single-variant header
+ * and footer content arrays — so each component's `BlockComponentProps<XBlock>`
+ * is narrowed and checked against its slug.
  *
  * Includes www's real-site blocks (constant-keyed) plus test-only blocks
  * (literal-keyed, no www equivalent — "feature", "testimonial", "logo-cloud",
  * "pricing", "content").
  */
-export const blockComponents: Record<string, ComponentType<BlockComponentProps>> = {
+export type AnyBlock = PageBlock | HeaderBlockType | FooterBlockType
+
+export const blockComponents: BlockComponents<AnyBlock> = {
   [BLOCK_SLUG_CODE_SHOWCASE]: CodeShowcaseBlock,
   [BLOCK_SLUG_CTA]: CTABlock,
   [BLOCK_SLUG_FAQ]: FAQBlock,

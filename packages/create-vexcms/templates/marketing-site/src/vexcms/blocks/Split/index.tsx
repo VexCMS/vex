@@ -22,7 +22,7 @@ const BULLET_COLUMN_THRESHOLD = 8
  * reversed source order, so the reading order stays text-first for assistive
  * technology no matter which side the media sits on.
  */
-export default function SplitBlock({ block }: BlockComponentProps) {
+export default function SplitBlock({ block }: BlockComponentProps<SplitBlock>) {
   const {
     body,
     bullets,
@@ -34,7 +34,7 @@ export default function SplitBlock({ block }: BlockComponentProps) {
     image,
     media,
     mediaPosition,
-  } = block as SplitBlock
+  } = block
 
   const requested = readOption(media, ["code", "image", "none"] as const, "code")
   // A fresh scaffold has an empty media library. Rather than paint a

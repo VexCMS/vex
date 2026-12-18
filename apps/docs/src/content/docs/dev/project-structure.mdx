@@ -3,8 +3,8 @@ title: Project Structure
 description: What a package, an app, and a template are in the VexCMS monorepo, and how they depend on each other.
 ---
 
-VexCMS is a pnpm + Turborepo monorepo. Three kinds of directory live in it, and
-each means something specific.
+VexCMS is a pnpm + Turborepo monorepo with three kinds of directory: packages,
+apps, and templates.
 
 ## Packages, apps, and templates
 
@@ -15,10 +15,10 @@ Packages never read environment variables or assume a particular host
 framework; `@vexcms/next` is the one exception that is itself a framework
 adapter, not a host.
 
-An **app** (`apps/*`) is a real, deployed Next.js application that consumes
-the published package surface — `apps/test` (the dogfood/admin host used for
-day-to-day development, port **3020**) and `apps/docs` (this Astro +
-Starlight site, port 4321). Apps import `@vexcms/*` packages exactly the way
+An **app** (`apps/*`) is a site in the monorepo: `apps/www` (the Next.js
+site at vexcms.dev, built on Vex itself, port **3030**), `apps/test` (the Next.js
+dogfood/admin host used for day-to-day development, port **3020**) and
+`apps/docs` (this Astro + Starlight site, port 4321). The Next.js apps import `@vexcms/*` packages exactly the way
 a user's own app would; there is no special internal-only import path.
 
 A **template** (`packages/create-vexcms/templates/*`) is a scaffold a user's

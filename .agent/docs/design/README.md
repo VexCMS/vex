@@ -2,6 +2,10 @@
 
 This folder contains all design assets for VexCMS. It is structured for use with Claude Design — load any theme folder's `DESIGN.md` as the primary design system context.
 
+**Brand source of truth (round 6+):** `.agent/docs/product/brand.md` (Control Room) governs colour,
+type, voice, motion and the console parts for the marketing site, admin panel, docs, templates
+and this harness. The folders below predate it; where they conflict, `brand.md` wins.
+
 ## Folder Structure
 
 ```

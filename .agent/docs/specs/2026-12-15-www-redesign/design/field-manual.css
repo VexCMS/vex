@@ -1,0 +1,113 @@
+/* ==========================================================================
+   FIELD MANUAL + LIVE
+   Concept B's editorial skin over Live Wire's blocks and demos. Loaded after
+   redesign.css; everything is scoped to .fm and uses the same theme tokens.
+   ========================================================================== */
+.fm { --rule: var(--foreground); }
+
+/* Ground: faint graph paper under the masthead, fading out */
+.fm .mpaper { position: absolute; inset: 0 0 auto 0; height: 980px; pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.fm .hdr { background: transparent; border-bottom: 2px solid var(--rule); position: relative; }
+
+/* Masthead */
+.fm .mhero { position: relative; padding: 24px 0 44px; }
+.fm .mrun { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); padding-bottom: 10px; border-bottom: 1px solid var(--hairline-strong); }
+.fm .mrun span:nth-child(2) { color: var(--primary); }
+.fm .bigt { font-weight: 700; font-size: 46px; line-height: .94; letter-spacing: -.055em; margin: 28px 0; text-wrap: balance; }
+.fm .mcols { display: grid; gap: 20px; border-top: 2px solid var(--rule); padding-top: 18px; }
+.fm .mcols > .mnote { margin: 0; }
+.fm .mcols .lead { color: var(--foreground); }
+.fm .mact { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@container site (min-width: 768px) { .fm .bigt { font-size: 78px; } .fm .mhero { padding: 32px 0 64px; } }
+@container site (min-width: 1024px) {
+  .fm .bigt { font-size: 108px; max-width: 13ch; margin: 40px 0 36px; }
+  .fm .mcols { grid-template-columns: 2fr 5fr 5fr; gap: 40px; }
+}
+
+/* Figures: every demo is a numbered, captioned plate */
+.fm .mfig { margin: 40px 0 0; }
+.fm .figcap { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font: 12px/1.5 var(--mono); color: var(--muted-foreground); border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 8px; }
+.fm .figcap b { color: var(--foreground); font-weight: 600; margin-right: 6px; }
+.fm .figlive { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.fm .pl, .fm .win, .fm .cs, .fm .term, .fm .install, .fm .btn, .fm .fx-chips button, .fm .pl-tabs button { border-radius: 0; }
+.fm .pl { border: 1px solid var(--rule); box-shadow: none; }
+.fm .pl-bar { background: var(--background); border-bottom: 1px solid var(--rule); }
+.fm .pl .win-h { border-bottom-color: var(--hairline-strong); }
+.fm .pl .pane-config .win-h::before, .fm .pl .pane-schema .win-h::before, .fm .pl .pane-admin .win-h::before { font: 600 11px var(--mono); color: var(--primary); margin-right: 2px; }
+.fm .pl .pane-config .win-h::before { content: "§01"; }
+.fm .pl .pane-schema .win-h::before { content: "§02"; }
+.fm .pl .pane-admin .win-h::before { content: "§03"; }
+@container site (min-width: 1024px) { .fm .pl-pane + .pl-pane { border-left-color: var(--rule); } }
+.fm .mfig .win, .fm .mfig .cs { border-color: var(--rule); }
+.fm .fx-out .win { border-color: var(--rule); }
+
+/* Facts as a ruled table */
+.fm .mfacts dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 2px solid var(--rule); }
+.fm .mfacts dl > div { padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+.fm .mfacts dt { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.fm .mfacts dd { margin: 6px 0 0; font: 700 34px/1 var(--sans); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+@container site (min-width: 768px) {
+  .fm .mfacts dl { grid-template-columns: repeat(4, 1fr); }
+  .fm .mfacts dl > div { padding: 18px 20px 18px 0; border-bottom: 0; }
+  .fm .mfacts dl > div + div { border-left: 1px solid var(--hairline); padding-left: 20px; }
+}
+
+/* Sections: a heavy rule, a margin column, a body column */
+.fm .msec { border-top: 2px solid var(--rule); padding: 48px 0; position: relative; }
+.fm .msec.mband, .fm .msec.mend { background: var(--card); }
+.fm .mgrid { display: grid; gap: 20px; }
+.fm .mmargin { display: grid; gap: 6px; align-content: start; }
+.fm .mnum { font: 600 13px var(--mono); color: var(--primary); }
+.fm .mtitle { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.fm .mnote { font: 12px/1.55 var(--mono); color: var(--muted-foreground); border-left: 2px solid var(--hairline-strong); padding-left: 10px; margin: 8px 0 0; }
+.fm .mnote code { font-size: 11px; white-space: normal; }
+.fm .mbody { min-width: 0; }
+.fm .h2 { font-weight: 700; letter-spacing: -.045em; }
+@container site (max-width: 767px) {
+  .fm .mmargin { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; }
+  .fm .mmargin .mnote { grid-column: 1 / -1; }
+  .fm .mmargin .mnote + .mnote { display: none; }
+}
+@container site (min-width: 768px) { .fm .msec { padding: 72px 0; } }
+@container site (min-width: 1024px) {
+  .fm .msec { padding: 96px 0; }
+  .fm .mgrid { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; }
+}
+
+/* Numbered spec lists (1.1, 1.2 …) */
+.fm .msub { font: 600 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; margin: 36px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.fm .mspec { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.fm .msub + .mspec { margin-top: 0; border-top: 0; }
+.fm .mspec li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--hairline); }
+.fm .mspec-n { font: 500 12px/1.7 var(--mono); color: var(--primary); }
+.fm .mspec li > div { display: grid; gap: 4px; min-width: 0; }
+.fm .mspec .h3 { font-size: 16px; }
+.fm .mspec p { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+.fm .mspec code.proof { display: block; margin-top: 4px; font: 12px/1.5 var(--mono); color: var(--syn-str); white-space: pre-wrap; }
+.fm .mspec .more { margin-top: 2px; }
+@container site (min-width: 1024px) {
+  .fm .mspec li { grid-template-columns: 56px minmax(0, 1fr); }
+  .fm .mspec li > div { grid-template-columns: 240px minmax(0, 1fr); column-gap: 28px; }
+  .fm .mspec li > div > .h3 { grid-row: span 3; }
+  .fm .mspec li > div > :not(.h3) { grid-column: 2; }
+}
+
+/* FAQ: Q.01 numbering, the margin column replaces the section head */
+.fm .mfaq .faq { grid-template-columns: 1fr !important; gap: 0; }
+.fm .mfaq .sechead { display: none; }
+.fm .mfaq .qas { counter-reset: q; border-top: 1px solid var(--rule); }
+.fm .mfaq .qa { counter-increment: q; }
+.fm .mfaq .q::before { content: "Q." counter(q, decimal-leading-zero); display: block; font: 500 11px var(--mono); color: var(--primary); letter-spacing: .04em; margin-bottom: 4px; }
+
+/* Payload comparison and closing procedure */
+.fm .cmp { border-top: 1px solid var(--rule); }
+.fm .mend .mnum { font-size: 16px; }
+.fm .ftr { border-top: 2px solid var(--rule); }
+.fm .install { border-color: var(--rule); }
+.fm .mfacts dd { white-space: nowrap; }
+@container site (max-width: 479px) { .fm .mfacts dd { font-size: 28px; } }

@@ -3,8 +3,10 @@
 import "./globals.css";
 
 import { isVexConfigError, summarizeVexConfigError } from "@vexcms/core";
-import { buttonVariants, cn, VexConfigErrorBanner } from "@vexcms/react";
+import { buttonVariants, VexConfigErrorBanner } from "@vexcms/react";
 import { useEffect } from "react";
+
+import { cn } from "~/lib/utils";
 
 /**
  * Last-resort boundary for errors the root layout itself throws. The root layout already turns a

@@ -4,12 +4,17 @@ import starlight from '@astrojs/starlight';
 import starlightTypedoc, { typeDocSidebarGroup } from 'starlight-typedoc';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
+// Starlight's default theme ships with this config (title, favicon, fonts). It
+// does not yet carry Control x Ember tokens or the Archivo/Martian Mono faces —
+// `.agent/docs/product/brand.md` (§4 Colour, §5 Type) is the source of truth
+// when the docs theme is themed.
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://docs.vexcms.dev',
 	integrations: [
 		starlight({
 			title: 'VexCMS',
+			logo: { src: './public/vexcms-trace.svg', replacesTitle: false },
 			components: { Head: './src/components/Head.astro' },
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/VexCMS/vex' },

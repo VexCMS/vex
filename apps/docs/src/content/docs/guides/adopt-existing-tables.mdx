@@ -3,13 +3,13 @@ title: Adopt an existing Convex table
 description: Point a VexCMS collection at a Convex table that already holds data, without migrating it — a collection whose slug matches the table, every Convex validator mapped to the field that describes it.
 ---
 
-If your Convex app already has a table full of documents, a VexCMS collection can take it over
-without moving or rewriting any data. You describe the table with fields until the schema VexCMS
+If your Convex app already has a table full of documents, a Vex collection can take it over
+without moving or rewriting any data. You describe the table with fields until the schema Vex
 generates matches the `defineTable` you wrote by hand, then swap one for the other. Your existing
 queries and mutations keep working, because the table, its documents and its index names stay the
 same.
 
-This guide assumes VexCMS already runs in your app: `vex dev` starts and `/admin` loads (see the
+This guide assumes Vex already runs in your app: `vex dev` starts and `/admin` loads (see the
 [quickstart](/guides/quickstart/)). Try it first on a dev deployment that holds a copy of your
 data (`convex export`, then `convex import` into the dev deployment).
 
@@ -46,7 +46,7 @@ Add it to `collections` in `vex.config.ts`, and give it access rules like any ot
 (see [access control](/guides/access-control/)).
 
 **`timestamps: false`.** By default every collection carries an `updatedAt` field
-(`v.optional(v.commitTs())`) with a `by_updatedAt` index, and VexCMS stamps it on every write.
+(`v.optional(v.commitTs())`) with a `by_updatedAt` index, and Vex stamps it on every write.
 Turning timestamps off keeps the table's shape as it is.
 
 **No drafts.** Leave `versions.drafts` off. Drafts add four `vex_` fields, and published reads
@@ -59,7 +59,7 @@ which stamps every existing document as published.
 Fields are optional unless you set `required: true`. So a bare validator becomes a field with
 `required: true`, and `v.optional(x)` becomes the field for `x` with no `required` option.
 
-| Convex validator | VexCMS field | Notes |
+| Convex validator | Vex field | Notes |
 | --- | --- | --- |
 | `v.string()` | `text()` | `textarea()`, `email()`, `url()` and `color()` store `v.string()` too. Pick the one with the input you want. |
 | `v.number()`, `v.float64()` | `number()` | A millisecond timestamp can use [`date()`](/fields/date/), which also stores `v.number()`. |
@@ -157,7 +157,7 @@ export const posts = defineCollection({
 A few shapes have no field that stores exactly the same validator:
 
 - `v.null()` on its own.
-- `v.id("_storage")`, or an id into a table that isn't a VexCMS collection.
+- `v.id("_storage")`, or an id into a table that isn't a Vex collection.
 - An object union whose members share no literal key.
 - A union whose members share a runtime kind, such as `v.union(v.literal("a"), v.string())`.
 - An array of objects without the `blockType` key that [`blocks()`](/fields/blocks/) stores. Don't
@@ -180,7 +180,7 @@ same name:
 - **Search indexes:** `searchIndex: { name: "search_title", filterFields: [] }` on a `text()`,
   `textarea()` or `email()` field.
 
-VexCMS adds some indexes of its own:
+Vex adds some indexes of its own:
 
 - Every `relationship()` field gets `by_<fieldKey>`, unless the field declares its own `index`
   (as `author` does above) or the collection lists an index with that name.
@@ -206,7 +206,7 @@ Describe these differences in the "posts" collection, then replace the hand-writ
 
 - **Fields only in `convex/schema.ts`:** add a field for each one. If you don't, every document
   that holds the field fails validation.
-- **Fields only in `vex.schema.ts`:** a field VexCMS added. It's safe when it's optional;
+- **Fields only in `vex.schema.ts`:** a field Vex added. It's safe when it's optional;
   otherwise, existing documents fail validation.
 - **Different validators:** match the mapping table above, or accept a looser validator (see
   [When no field matches exactly](#when-no-field-matches-exactly)).
@@ -232,10 +232,10 @@ duplicate index names.
   as equal. Other spellings of the same validator show up as different.
 
 
-## Hiding a non-CMS table from the admin
+## Hiding an internal table from the admin
 
-Not every table adopted this way is CMS content. A queue, cache, or other internal table can
-still go through VexCMS for its schema, types, and [server API](/guides/local-api/), while
+Not every table adopted this way holds content editors manage. A queue, cache, or other internal
+table can still go through Vex for its schema, types, and [Local API](/guides/local-api/), while
 staying out of the admin panel entirely — set `admin.hidden: true`:
 
 ```ts title="src/vexcms/collections/jobQueue.ts"
@@ -261,6 +261,6 @@ own top-level admin surfaces disappear.
 
 ## Not covered yet
 
-VexCMS can't yet generate a collection from an existing `defineTable`, or point a collection at a
+Vex can't yet generate a collection from an existing `defineTable`, or point a collection at a
 table with a different name. Both are part of **Brownfield adoption** on the
 [roadmap](/roadmap/).

@@ -36,7 +36,7 @@ whether you're building a field admin component or a config-referenced form else
 your app.
 
 **`Icon` loads icons lazily, on public pages and in the admin panel alike.** Icon names
-usually come from CMS data you don't control ahead of time, so `Icon` renders a same-sized
+usually come from content you don't control ahead of time, so `Icon` renders a same-sized
 placeholder and loads only the one icon it was asked for, into a reserved box with no
 layout shift. The admin panel uses the same lazy `Icon` for its sidebar, collection/global
 icons, and menu items — there's no separate eager admin icon component.
@@ -45,7 +45,7 @@ icons, and menu items — there's no separate eager admin icon component.
 
 ## How the adapter system works
 
-VexCMS uses a **Higher-Kinded Type (HKT)** pattern to describe framework components in a generic, type-safe way. The core idea:
+Vex uses a **Higher-Kinded Type (HKT)** pattern to describe framework components in a generic, type-safe way. The core idea:
 
 1. Each field type (`text`, `number`, etc.) defines `FieldComponentProps<TField>` and `CellComponentProps<TField>` — the props each component must accept.
 2. Your framework defines an HKT that maps a props type to your framework's component type.
@@ -727,7 +727,7 @@ export default async function AdminPage({
 }
 ```
 
-**`convex/vex/collections.ts`** (copy from the VexCMS template):
+**`convex/vex/collections.ts`** (copy from the Vex template):
 The `list`, `get`, `create`, `update`, and `remove` functions must exist at `vex.collections.*` — that is where `vexConvexApi` points. Copy the template from `apps/test/convex/vex/collections.ts`.
 
 ---
@@ -744,7 +744,7 @@ The `list`, `get`, `create`, `update`, and `remove` functions must exist at `vex
 | `update` | mutation | `{ collection: string; id: string; data: Record<string, unknown> }` | `void` |
 | `remove` | mutation | `{ collection: string; id: string }` | `void` |
 
-The collection slug in `vex.config.ts` must match the Convex table name in your schema. VexCMS enforces this convention rather than maintaining a separate mapping.
+The collection slug in `vex.config.ts` must match the Convex table name in your schema. Vex enforces this convention instead of keeping a separate mapping.
 
 ---
 

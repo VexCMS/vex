@@ -25,133 +25,173 @@ export interface UserDocument extends VexDocumentShape {
   isAnonymous?: boolean
   userId?: string
   roles: string[]
+  githubUsername?: string
 }
-export type HeroBlock = {
-  blockType: "hero"
+export type PageHeroBlock = {
+  blockType: "page_hero"
   blockName?: string
   id: string
-  variant?: ("full" | "compact")[]
-  badgeText?: string
-  badgeLink?: string
+  procLabel: string
   heading: string
-  subheading?: string
-  installCommand?: string
+  lead?: RichTextDocument
+  statusChip?: string
   primaryCtaLabel?: string
   primaryCtaHref?: string
   secondaryCtaLabel?: string
   secondaryCtaHref?: string
 }
 
-export type StatsBlock = {
-  blockType: "stats"
+export type HomeHeroBlock = {
+  blockType: "home_hero"
   blockName?: string
   id: string
-  heading?: string
-  subheading?: string
-  items: {
-    id?: string
-    /**
-     * Free text, not a number — "0", "12" and "~30s" all render. Any unit belongs in
-     * the string.
-     */
-    value: string
-    label: string
-    description?: string
-  }[]
+  procLabel?: string
+  pillText?: string
+  pillHref?: string
+  heading: string
+  lead?: RichTextDocument
+  primaryCtaLabel?: string
+  primaryCtaHref?: string
+  secondaryCtaLabel?: string
+  secondaryCtaHref?: string
+  installCommand?: string
+  facts: { id?: string; value: string; label: string }[]
+  demoCaption?: string
+  demoAdminTitle?: string
+  demoAdminPreview?: string
+  demoStatusIdle?: string
+  demoStatusDone?: string
+  terminalChannel?: string
+  readoutChannel?: string
 }
 
-export type FeaturesBlock = {
-  blockType: "features"
+export type ConfigLedgerBlock = {
+  blockType: "config_ledger"
   blockName?: string
   id: string
+  procLabel?: string
   heading: string
-  subheading?: string
-  features: {
+  lead: RichTextDocument
+  caption: string
+  channelLocal?: string
+  channelResult?: string
+  moreLabel?: string
+  moreHref?: string
+  rows: {
     id?: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
     title: string
-    description: string
+    description: RichTextDocument
     /**
-     * Lucide icon name
+     * Optional proof in mono, one or more lines of real user code.
      */
-    icon?: string
+    code?: string
+    linkLabel?: string
+    linkHref?: string
   }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
 }
 
-export type CodeShowcaseBlock = {
-  blockType: "code_showcase"
+export type ConvexBandBlock = {
+  blockType: "convex_band"
   blockName?: string
   id: string
+  procLabel?: string
   heading: string
-  subheading?: string
-  panes: {
-    id?: string
-    /**
-     * Shown uppercase in the chrome bar.
-     */
-    label: string
-    filename?: string
-    language?: ("ts" | "tsx" | "bash" | "json")[]
-    /**
-     * Hand-written panes carry the primary-coloured label — the only signal separating
-     * human input from generated output.
-     */
-    authored?: ("authored" | "generated")[]
-    code: string
-    caption?: string
-  }[]
-}
-
-export type SplitBlock = {
-  blockType: "split"
-  blockName?: string
-  id: string
-  eyebrow?: string
-  heading: string
-  body: string
-  bullets?: {
-    id?: string
-    /**
-     * Lucide icon name
-     */
-    icon?: string
-    text: string
-  }[]
-  media?: ("code" | "image" | "none")[]
-  code?: string
-  codeFilename?: string
-  codeLanguage?: ("ts" | "tsx" | "bash" | "json")[]
-  image?: Id<"images">[]
-  mediaPosition?: ("right" | "left")[]
-}
-
-export type HowItWorksBlock = {
-  blockType: "how_it_works"
-  blockName?: string
-  id: string
-  heading: string
-  subheading?: string
-  steps: {
-    id?: string
-    /**
-     * Lucide icon name
-     */
-    icon?: string
-    title: string
-    description: string
-  }[]
+  lead: RichTextDocument
+  stateLabel: string
+  moreLabel?: string
+  moreHref?: string
+  rows: { id?: string; title: string; description: RichTextDocument }[]
+  joinPrevious?: boolean
+  anchorId?: string
 }
 
 export type RoadmapBlock = {
   blockType: "roadmap"
   blockName?: string
   id: string
+  procLabel?: string
   heading: string
   subheading?: string
+  filterNote?: string
+  plannedHeading?: string
+  laterHeading?: string
+  shippedHeading?: string
+  shippedStateLabel?: string
+  voteLabel?: string
+  voteHref?: string
   items: {
     id?: string
     feature: string
+    /**
+     * Shown on the Next timeline node and the Later row.
+     */
     description?: string
+    /**
+     * One-line version used in the Shipped ledger row.
+     */
+    summary?: string
+    /**
+     * 1–4 orders a non-shipped item on the Next timeline. Blank falls into Later,
+     * whatever the status.
+     */
+    phase?: ("1" | "2" | "3" | "4")[]
     status: ("shipped" | "in-progress" | "planned" | "exploring" | "future")[]
+    linkLabel?: string
+    linkHref?: string
+  }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type RoadmapStatsBlock = {
+  blockType: "roadmap_stats"
+  blockName?: string
+  id: string
+  procLabel?: string
+  items: {
+    id?: string
+    /**
+     * Free text, not a number — "0.1.0-alpha" and "20" both render. Any unit belongs
+     * in the string.
+     */
+    value: string
+    label: string
+    note?: string
+    /**
+     * For a note that lists package or field names, e.g. "core · react · next".
+     */
+    monoNote?: boolean
   }[]
 }
 
@@ -159,9 +199,13 @@ export type FaqBlock = {
   blockType: "faq"
   blockName?: string
   id: string
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+  procLabel?: string
   heading: string
-  subheading?: string
   supportLink?: string
+  supportLabel?: string
   items: { id?: string; question: string; answer: RichTextDocument }[]
 }
 
@@ -169,17 +213,28 @@ export type CtaBlock = {
   blockType: "cta"
   blockName?: string
   id: string
+  procLabel?: string
+  channel?: string
   heading: string
-  subheading?: string
+  subheading?: RichTextDocument
   actions?: { id?: string; label: string; href: string }[]
+  reelCaption?: string
+  steps?: { id?: string; label: string; command?: string; output?: string; note?: string }[]
 }
 
 export type FoundingCheckoutBlock = {
   blockType: "founding_checkout"
   blockName?: string
   id: string
-  heading: string
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+  procLabel: string
+  channel?: string
   subheading?: string
+  price: string
+  priceNote?: string
+  seatsLabel: string
   items: { id?: string; question: string; answer: RichTextDocument }[]
   buttonLabel: string
   note?: string
@@ -201,19 +256,265 @@ export type FoundingCheckoutBlock = {
   savedBody: string
   githubSavedLabel: string
   overCapBody: string
+  signInButtonLabel: string
+  signInNote: string
+  githubFromAccountHint: string
+  memberActiveLabel: string
+  memberDisputedLabel: string
+  memberSaveLabel: string
+  listingRemoveLabel: string
+}
+
+export type FieldExplorerBlock = {
+  blockType: "field_explorer"
+  blockName?: string
+  id: string
+  procLabel: string
+  heading: string
+  lead: RichTextDocument
+  footnote?: RichTextDocument
+  resetLabel: string
+  tryNote: string
+  types: (
+    | "text"
+    | "textarea"
+    | "number"
+    | "checkbox"
+    | "select"
+    | "date"
+    | "url"
+    | "email"
+    | "color"
+    | "upload"
+    | "relationship"
+    | "group"
+    | "array"
+    | "blocks"
+    | "richtext"
+    | "json"
+    | "keyValue"
+    | "bytes"
+    | "variant"
+    | "commitTs"
+  )[]
+}
+
+export type LiveDemoBlock = {
+  blockType: "live_demo"
+  blockName?: string
+  id: string
+  procLabel: string
+  heading: string
+  lead: RichTextDocument
+  channel?: string
+  bullets: {
+    id?: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
+    label: string
+    text: RichTextDocument
+    /**
+     * Optional. One or more lines, separated by newlines, shown as a code block under
+     * the text (e.g. file paths).
+     */
+    proof?: string
+  }[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type IncludedLedgerBlock = {
+  blockType: "included_ledger"
+  blockName?: string
+  id: string
+  procLabel?: string
+  heading: string
+  lead: RichTextDocument
+  stateLabel: string
+  moreLabel?: string
+  moreHref?: string
+  groups: {
+    id?: string
+    /**
+     * CH tag shown on this panel's chrome, e.g. "CH 04".
+     */
+    channel?: string
+    title: string
+    rows: { id?: string; title: string; description: RichTextDocument }[]
+  }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type CodegenShowcaseBlock = {
+  blockType: "codegen_showcase"
+  blockName?: string
+  id: string
+  procLabel?: string
+  heading: string
+  lead: RichTextDocument
+  caption: string
+  configChannel?: string
+  schemaChannel?: string
+  terminalChannel?: string
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type AccessSplitBlock = {
+  blockType: "access_split"
+  blockName?: string
+  id: string
+  procLabel?: string
+  heading: string
+  lead: RichTextDocument
+  channel?: string
+  checklist: {
+    id?: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
+    title: string
+    description: RichTextDocument
+  }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
+}
+
+export type ComparisonBlock = {
+  blockType: "comparison"
+  blockName?: string
+  id: string
+  procLabel?: string
+  heading: string
+  subheading?: string
+  fromLabel: string
+  toLabel: string
+  rows: { id?: string; from: string; to: string; note?: RichTextDocument }[]
+}
+
+export type ServicesPackageBlock = {
+  blockType: "services_package"
+  blockName?: string
+  id: string
+  procLabel?: string
+  heading: string
+  channel?: string
+  packageEyebrow: string
+  price: string
+  priceUnit?: string
+  note?: string
+  actions?: { id?: string; label: string; href: string }[]
+  includedHeading?: string
+  included?: {
+    id?: string
+    label: string
+    /**
+     * The Lucide icon this point's row renders.
+     */
+    icon?: (
+      | "Braces"
+      | "Blocks"
+      | "KeyRound"
+      | "GitBranch"
+      | "Activity"
+      | "Users"
+      | "Palette"
+      | "Route"
+      | "Layers"
+      | "ShieldX"
+      | "UserRound"
+      | "Eye"
+      | "Lock"
+      | "Zap"
+      | "Database"
+      | "FileCode"
+      | "Globe"
+      | "Sparkles"
+      | "Check"
+      | "ShieldCheck"
+      | "Clock"
+      | "Webhook"
+    )[]
+  }[]
+  paymentHeading?: string
+  paymentSteps?: { id?: string; text: string }[]
+  alsoHeading?: string
+  also?: { id?: string; label: string; tag: string }[]
+  tone?: ("default" | "band")[]
+  joinPrevious?: boolean
+  anchorId?: string
 }
 
 export type PageBlock =
-  | HeroBlock
-  | StatsBlock
-  | FeaturesBlock
-  | CodeShowcaseBlock
-  | SplitBlock
-  | HowItWorksBlock
+  | PageHeroBlock
+  | HomeHeroBlock
+  | ConfigLedgerBlock
+  | ConvexBandBlock
   | RoadmapBlock
+  | RoadmapStatsBlock
   | FaqBlock
   | CtaBlock
   | FoundingCheckoutBlock
+  | FieldExplorerBlock
+  | LiveDemoBlock
+  | IncludedLedgerBlock
+  | CodegenShowcaseBlock
+  | AccessSplitBlock
+  | ComparisonBlock
+  | ServicesPackageBlock
 
 export interface PagesDocument extends VexDocumentShape {
   _id: Id<"pages">
@@ -298,8 +599,10 @@ export type FooterBlock = {
   id: string
   logoText?: string
   logoImage?: Id<"images">[]
+  tagline?: string
   copyright?: string
   links?: { id?: string; label: string; href: string }[]
+  groups?: { id?: string; title: string; links?: { id?: string; label: string; href: string }[] }[]
   socialLinks?: {
     id?: string
     platform: string
@@ -706,6 +1009,7 @@ export interface FoundingMember extends VexDocumentShape {
   customerId?: string
   email?: string
   githubUsername?: string
+  userId?: string
   status: FoundingMemberStatusOption
   purchasedAt?: number
   lastEventAt: number
@@ -715,6 +1019,12 @@ export interface FoundingListing extends VexDocumentShape {
   _id: Id<"foundingListings">
   transactionId: string
   displayName: string
+}
+
+export interface FoundingClaim extends VexDocumentShape {
+  _id: Id<"foundingClaims">
+  transactionId: string
+  userId: string
 }
 
 export interface PaddleEvent extends VexDocumentShape {
@@ -867,6 +1177,7 @@ export type CollectionSlug =
   | "telemetryDeploymentDays"
   | "foundingMembers"
   | "foundingListings"
+  | "foundingClaims"
   | "paddleEvents"
   | "session"
   | "account"
@@ -898,6 +1209,7 @@ export type DocumentBySlug = {
   telemetryDeploymentDays: TelemetryDeploymentDay
   foundingMembers: FoundingMember
   foundingListings: FoundingListing
+  foundingClaims: FoundingClaim
   paddleEvents: PaddleEvent
   session: SessionDocument
   account: AccountDocument
@@ -930,6 +1242,7 @@ declare module "@vexcms/core" {
       | "telemetryDeploymentDays"
       | "foundingMembers"
       | "foundingListings"
+      | "foundingClaims"
       | "paddleEvents"
       | "session"
       | "account"
@@ -957,6 +1270,7 @@ declare module "@vexcms/core" {
       telemetryDeploymentDays: TelemetryDeploymentDay
       foundingMembers: FoundingMember
       foundingListings: FoundingListing
+      foundingClaims: FoundingClaim
       paddleEvents: PaddleEvent
       session: SessionDocument
       account: AccountDocument
@@ -970,7 +1284,7 @@ declare module "@vexcms/core" {
     }
     CollectionsFieldTypeMap: {
       user: {
-        text: "name" | "email" | "image" | "role" | "banReason" | "userId"
+        text: "name" | "email" | "image" | "role" | "banReason" | "userId" | "githubUsername"
         checkbox: "emailVerified" | "banned" | "isAnonymous"
         date: "createdAt" | "updatedAt" | "banExpires"
         array: "roles"
@@ -1113,13 +1427,16 @@ declare module "@vexcms/core" {
         select: "hostKinds"
       }
       foundingMembers: {
-        text: "transactionId" | "customerId" | "githubUsername"
+        text: "transactionId" | "customerId" | "githubUsername" | "userId"
         email: "email"
         select: "status"
         date: "purchasedAt" | "lastEventAt"
       }
       foundingListings: {
         text: "transactionId" | "displayName"
+      }
+      foundingClaims: {
+        text: "transactionId" | "userId"
       }
       paddleEvents: {
         text: "eventId" | "eventType"
@@ -1179,13 +1496,7 @@ declare module "@vexcms/core" {
     }
     CollectionsPopulateMap: {
       user: {}
-      pages: {
-        blocks: {
-          kind: "blocks"
-          blocks: { split: { image: { kind: "upload"; target: "images" } } }
-        }
-        ogImage: { kind: "upload"; target: "images" }
-      }
+      pages: { ogImage: { kind: "upload"; target: "images" } }
       posts: { ogImage: { kind: "upload"; target: "images" } }
       policies: {}
       headers: {
@@ -1213,6 +1524,7 @@ declare module "@vexcms/core" {
       telemetryDeploymentDays: {}
       foundingMembers: {}
       foundingListings: {}
+      foundingClaims: {}
       paddleEvents: {}
       session: { userId: { kind: "relationship"; target: "user"; scalar: true } }
       account: { userId: { kind: "relationship"; target: "user"; scalar: true } }
@@ -1286,11 +1598,16 @@ declare module "@vexcms/core" {
         by_customerId: readonly ["customerId"]
         by_email: readonly ["email"]
         by_githubUsername: readonly ["githubUsername"]
+        by_userId: readonly ["userId"]
         by_status: readonly ["status"]
         by_purchasedAt: readonly ["purchasedAt"]
         by_lastEventAt: readonly ["lastEventAt"]
       }
       foundingListings: { by_transactionId: readonly ["transactionId"] }
+      foundingClaims: {
+        by_transactionId: readonly ["transactionId"]
+        by_userId: readonly ["userId"]
+      }
       paddleEvents: { by_eventId: readonly ["eventId"]; by_occurredAt: readonly ["occurredAt"] }
       session: {
         by_expiresAt: readonly ["expiresAt"]

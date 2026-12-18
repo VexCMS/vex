@@ -84,7 +84,7 @@ export function WelcomePage() {
         <h1 className="text-4xl font-bold tracking-tight">VexCMS</h1>
         <p className="mt-3 text-lg text-muted-foreground">
           {bootstrapped
-            ? "Your content management system is ready."
+            ? "Your admin panel is ready."
             : "Welcome! Create your admin account to get started."}
         </p>
       </div>

@@ -1,58 +1,79 @@
 import type { BlockComponentProps } from "@vexcms/react"
 
-import { buttonVariants, cn, Icon, isIconName } from "@vexcms/react"
+import { buttonVariants, Icon, isIconName } from "@vexcms/react"
 import Link from "next/link"
 
 import type { FooterBlock } from "~/vex.types"
 
-import { BrandMark } from "~/components/BrandMark"
 import { Container } from "~/components/Container"
 import { MediaImage } from "~/components/MediaImage"
+import { PhoneDetails } from "~/components/PhoneDetails"
+import { Wordmark } from "~/components/Wordmark"
+import { cn } from "~/lib/utils"
 
 export { footerBlock } from "./config"
 
 /**
- * Site footer — one rule, one row of links, one line of law.
+ * Site footer — brand column, four link groups from 768px up.
  *
- * Deliberately not a four-column sitemap: `links` is a flat array with no
- * group field, so column headings would be content the CMS cannot store. A
- * single wrapping row is the shape the data actually has.
+ * `groups[].links` is the primary shape; the flat `links` array (today's
+ * only shape) is kept as the fallback a footer with no `groups` set — every
+ * footer seeded by the unmodified create-vexcms template — still renders
+ * from. Each group is a `PhoneDetails`: CSS-only closed dropdown under
+ * 768px, plain inert-summary column at 768px+ (`globals.css`'s
+ * `details[data-phone-closed]::details-content` rule, no JS involved).
  */
-export default function FooterBlockRenderer({ block }: BlockComponentProps) {
-  const { copyright, links, logoImage, logoText, socialLinks } = block as FooterBlock
+export default function FooterBlockRenderer({ block }: BlockComponentProps<FooterBlock>) {
+  const { copyright, groups, links, logoImage, logoText, socialLinks, tagline } = block
 
+  const groupList = groups ?? []
   const items = links ?? []
   const socials = socialLinks ?? []
 
   return (
-    <footer className="py-12 md:py-14">
+    <footer className="border-t border-border pt-12 pb-7">
       <Container>
-        <div
-          className={cn(
-            "flex flex-col items-start justify-between gap-8 md:flex-row md:gap-12",
-            // The rule only exists to separate the links from the legal line.
-            items.length > 0 && "border-b border-border pb-8"
-          )}
-        >
-          <div className="flex shrink-0 items-center gap-2 text-foreground">
-            {logoImage?.length ? (
-              <MediaImage alt={logoText ?? ""} className="h-5 w-auto" height={20} value={logoImage} width={96} />
-            ) : (
-              <>
-                <BrandMark className="size-4 text-primary" />
-                {logoText ? (
-                  <span className="text-[15px] font-extrabold tracking-[-0.03em]">{logoText}</span>
-                ) : null}
-              </>
-            )}
+        <div className="grid grid-cols-1 gap-x-4 gap-y-0 md:grid-cols-[1.6fr_repeat(4,1fr)] md:gap-y-7">
+          <div className="mb-5 flex shrink-0 flex-col gap-3 md:mb-0">
+            <div className="flex items-center gap-2 text-foreground">
+              {logoImage?.length ? (
+                <MediaImage alt={logoText ?? ""} className="h-5 w-auto" height={20} value={logoImage} width={96} />
+              ) : (
+                <Wordmark heightPx={26} />
+              )}
+            </div>
+            {tagline ? <p className="max-w-[260px] text-sm text-muted-foreground">{tagline}</p> : null}
           </div>
 
-          {items.length > 0 ? (
-            <ul className="grid w-full grid-cols-2 gap-x-7 gap-y-2 md:flex md:w-auto md:max-w-[640px] md:flex-wrap md:justify-end">
+          {groupList.length > 0 ? (
+            groupList.map((group) => (
+              <PhoneDetails
+                className="py-3.5 md:py-0"
+                key={group.title}
+                summary={
+                  <span className="-my-[4px] block py-[4px] text-[13px] leading-[1.3] font-semibold text-foreground md:mb-2 md:my-0 md:py-0">{group.title}</span>
+                }
+              >
+                <ul className="flex flex-col gap-1 pt-1 pb-3.5 md:pt-0 md:pb-0">
+                  {(group.links ?? []).map((link) => (
+                    <li key={`${link.label}-${link.href}`}>
+                      <Link
+                        className="-my-[3px] block py-[3px] text-sm leading-[1.35] text-muted-foreground transition-colors duration-[180ms] ease-[var(--ease-emphasized)] hover:text-foreground"
+                        href={link.href}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </PhoneDetails>
+            ))
+          ) : items.length > 0 ? (
+            <ul className="col-span-full grid grid-cols-2 gap-x-7 gap-y-2 md:col-span-4 md:flex md:flex-wrap md:justify-end">
               {items.map((link) => (
                 <li key={`${link.label}-${link.href}`}>
                   <Link
-                    className="text-sm text-muted-foreground transition-colors duration-[180ms] ease-[var(--ease-emphasized)] hover:text-foreground"
+                    className="-my-[3px] block py-[3px] text-sm text-muted-foreground transition-colors duration-[180ms] ease-[var(--ease-emphasized)] hover:text-foreground"
                     href={link.href}
                   >
                     {link.label}
@@ -63,7 +84,14 @@ export default function FooterBlockRenderer({ block }: BlockComponentProps) {
           ) : null}
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-5 pt-5 md:flex-row md:items-center">
+        <div
+          className={cn(
+            "flex flex-col items-start justify-between gap-5 pt-[18px] md:flex-row md:items-center",
+            // The rule and the 40px gap above it only exist to separate the
+            // links from the legal line.
+            (groupList.length > 0 || items.length > 0) && "mt-10 border-t border-border"
+          )}
+        >
           {copyright ? (
             <p className="text-[13px] text-muted-foreground">
               © {new Date().getFullYear()} {copyright}

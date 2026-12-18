@@ -2,6 +2,7 @@ import { date, defineCollection, email, select, text } from "@vexcms/core";
 
 import {
   FOUNDING_MEMBER_STATUSES,
+  TABLE_SLUG_FOUNDING_CLAIMS,
   TABLE_SLUG_FOUNDING_LISTINGS,
   TABLE_SLUG_FOUNDING_MEMBERS,
   TABLE_SLUG_PADDLE_EVENTS,
@@ -16,7 +17,9 @@ export * from "./foundingCheckoutData";
  * GitHub username the buyer gave at checkout (for bug-report priority and
  * weighted roadmap votes), and the state the webhook runs on (`status`,
  * `purchasedAt`, `lastEventAt`). `purchasedAt` stays empty when an adjustment
- * for the transaction arrived before its `transaction.completed`.
+ * for the transaction arrived before its `transaction.completed`. `userId`
+ * is the buyer's account in the host app, set by the webhook from the
+ * checkout or a claim, cleared when that account is deleted.
  */
 export const foundingMembers = defineCollection({
   slug: TABLE_SLUG_FOUNDING_MEMBERS,
@@ -38,6 +41,7 @@ export const foundingMembers = defineCollection({
         { field: "status", width: 110 },
         { field: "email", width: 240 },
         { field: "githubUsername", width: 180 },
+        { field: "userId", width: 260 },
         { field: "customerId", width: 260 },
         { field: "purchasedAt", width: 170 },
         { field: "lastEventAt", width: 170 },
@@ -64,6 +68,10 @@ export const foundingMembers = defineCollection({
     githubUsername: text({
       label: "GitHub Username",
       index: "by_githubUsername",
+    }),
+    userId: text({
+      label: "User ID",
+      index: "by_userId",
     }),
     status: select({
       label: "Status",
@@ -126,6 +134,45 @@ export const foundingListings = defineCollection({
     displayName: text({
       label: "Display Name",
       required: true,
+    }),
+  },
+});
+
+/**
+ * Payment-link checkouts a signed-in buyer claimed before paying: transaction
+ * → host-app user.
+ */
+export const foundingClaims = defineCollection({
+  slug: TABLE_SLUG_FOUNDING_CLAIMS,
+  interfaceName: "FoundingClaim",
+  timestamps: false,
+  disableCreate: true,
+  labels: {
+    singular: "Founding Claim",
+    plural: "Founding Claims",
+  },
+  admin: {
+    useAsTitle: "transactionId",
+    icon: "Link",
+    view: {
+      sort: { field: "_creationTime", order: "desc" },
+      columns: [
+        { field: "transactionId", pinned: "left", width: 260 },
+        { field: "userId", width: 260 },
+      ],
+      bulkActions: { delete: false },
+    },
+  },
+  fields: {
+    transactionId: text({
+      label: "Transaction ID",
+      required: true,
+      index: "by_transactionId",
+    }),
+    userId: text({
+      label: "User ID",
+      required: true,
+      index: "by_userId",
     }),
   },
 });

@@ -1,0 +1,689 @@
+/* ============================================================================
+   VexCMS · globals.css — Control × Ember (Brand v2, round 6)
+   ----------------------------------------------------------------------------
+   Round 6 changes, all marked "R6" below:
+   - Default palette is now "Control × Ember": ember unchanged, neutrals take a
+     faint cool tint (hue 255). "Stark × Ember" stays as a theme preset.
+   - Two brand faces join Geist: Archivo (display) and Martian Mono (labels,
+     telemetry). Fonts load through next/font (see fonts.ts); this file only
+     names the CSS variables.
+   - Derived console tokens: led-off, led-on, panel, rail.
+   - Utilities: type-display now uses Archivo; new type-label, led, led-on.
+   - Motion: demo rewind and an opt-in per-cell change pulse (admin backlog).
+   ----------------------------------------------------------------------------
+   Source of design intent: .agent/docs/design/claude-design/admin.css (Claude Design
+   export). That file uses bespoke tokens (--page, --fg-muted, --line-bold,
+   --accent / --accent-tint / --accent-ink, …); this file translates them
+   into shadcn-named tokens so every React component in @vexcms/react keeps
+   working with no per-component overrides.
+
+   Read .agent/docs/design/claude-design/README.md before editing.
+
+   Key semantic decisions (different from naive shadcn):
+   - Brand CTA  → --primary       (admin.css `--accent`)        ember solid
+   - Highlight  → --accent        (admin.css `--accent-tint`)   ember tint
+   - Ink/active → --accent-fg     (admin.css `--accent-ink`)    deep ember
+   - Default surfaces (--card, --popover) = SAME tone (admin.css `--surface`)
+   - --muted / --raised = third elevation level (admin.css `--raised`)
+     used for table headers, modal foots, hover bgs, badge.muted.
+
+   All values are oklch.
+   ============================================================================ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@vexcms/next/styles";
+
+/* `@vexcms/next/styles` and `@vexcms/react/styles` each declare an `@source` for
+   their own `dist`, relative to wherever the package is installed — this app's
+   `node_modules` or a hoisted workspace root — so the admin's utilities are
+   generated without listing the packages here. */
+@source not "../../public";
+
+@utility focus-ring {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* ── Type scale — `design/redesign.css` `.display`/`.h2`/`.h3`/`.lead`/
+   `.small`, stepped on its `@container site` 768/1024 breakpoints. The
+   design keys these off the page's own near-viewport-width wrapper, which
+   on this site is just the viewport — so plain `min-width` media queries
+   reproduce it exactly, with no container-query wrapper needed. Every block
+   heading/lead/support-copy uses one of these instead of hand-rolling its
+   own font-size/line-height/letter-spacing/tracking. ─────────────────────── */
+@utility type-display {
+  /* R6: Archivo, set slightly wide. */
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+@media (min-width: 768px) {
+  .type-display {
+    font-size: 56px;
+  }
+}
+@media (min-width: 1024px) {
+  .type-display {
+    font-size: 72px;
+  }
+}
+
+/* `.h2`'s own @container steps (30/40/48) are the literal CSS, but the
+   design mockup's preview wraps every demo inside the review page's own
+   `.doc-sec`, whose `.doc-sec h2 { font-size: 40px; …; margin: 0 0 12px; }`
+   rule (higher specificity than `.h2` alone) pins every previewed h2 to a
+   flat 40px / 12px margin-bottom at every width — confirmed at both the
+   1280 and 390 preview frames. The developer judges fidelity against those
+   screenshots, so this (not the three-step 30/40/48 scale, nor the
+   literal `margin: 0`) is the target here. */
+@utility type-h2 {
+  /* R6: Archivo. */
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 650;
+  font-size: 40px;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin-bottom: 12px;
+}
+
+/* `.h3`'s own literal rule is 17px/550/-.012em/margin:0, but every real
+   `<h3>` tag in the design preview is ALSO caught by the review page's
+   `.doc h3 { font-size: 20px; letter-spacing: -.015em; font-weight: 600;
+   margin: 0 0 8px; }` (same `.doc-sec h2` story as `type-h2` above) —
+   confirmed at the roadmap preview's section dividers ("Next, in order" /
+   "Shipped"), 20px/8px-margin at both 1280 and 390. Matching the
+   screenshots, not the literal rule. */
+@utility type-h3 {
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+}
+
+/* `.lead`'s own literal rule has `margin: 0`, but every lead paragraph in
+   the design preview is a real `<p>` tag, and the review page's `.doc p {
+   margin: 0 0 12px; }` (specificity `(0,1,1)`) beats `.lead`'s `(0,1,0)` —
+   same `.doc-sec h2`/`.doc h3` story as `type-h2`/`type-h3` above. That
+   wrapper also pins every lead to its base 17px: the `@container (min-width:
+   768px) { .lead { font-size: 18px; } }` step never reaches a previewed
+   lead either (confirmed at the home/features/roadmap CTA leads, 1280 and
+   390 both render 17px). Matching the screenshots: 17px/12px margin-bottom
+   at every width, not the literal zero-margin two-step scale. */
+@utility type-lead {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+  text-wrap: pretty;
+  margin-bottom: 12px;
+}
+
+/* R6: chrome labels. PROC numbers, CH tags, status, table headers, field-group
+   legends, sidebar group titles. Never sentences, never values. */
+@utility type-label {
+  font-family: var(--font-label);
+  font-stretch: 87.5%;
+  font-weight: 500;
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+}
+
+/* R6: live readouts (rail values, counts). Martian Mono's figures are fixed width. */
+@utility type-readout {
+  font-family: var(--font-label);
+  font-stretch: 87.5%;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+}
+
+/* R6: square status LED. Always paired with a word; 7px, never round. */
+@utility led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  flex: none;
+  background: var(--color-led-off);
+}
+@utility led-on {
+  background: var(--color-led-on);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-led-on) 20%, transparent);
+}
+
+@utility type-small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+  --color-background:                 var(--background);
+  --color-foreground:                 var(--foreground);
+  --color-card:                       var(--card);
+  --color-card-foreground:            var(--card-foreground);
+  --color-popover:                    var(--popover);
+  --color-popover-foreground:         var(--popover-foreground);
+
+  /* ── Brand / accents ──────────────────────────────────────────────────── */
+  --color-primary:                    var(--primary);            /* ember solid */
+  --color-primary-foreground:         var(--primary-foreground);
+  --color-secondary:                  var(--secondary);
+  --color-secondary-foreground:       var(--secondary-foreground);
+  --color-accent:                     var(--accent);             /* ember tint */
+  --color-accent-foreground:          var(--accent-foreground);  /* ember ink */
+
+  /* ── Neutral hover & muted ────────────────────────────────────────────── */
+  --color-muted:                      var(--muted);              /* = --raised */
+  --color-muted-foreground:           var(--muted-foreground);
+
+  /* ── Borders & inputs ─────────────────────────────────────────────────── */
+  --color-border:                     var(--border);             /* default separators */
+  --color-input:                      var(--input);              /* input borders */
+  --color-ring:                       var(--ring);               /* solid ember focus */
+
+  /* ── Status ───────────────────────────────────────────────────────────── */
+  --color-destructive:                var(--destructive);
+  --color-destructive-foreground:     var(--destructive-foreground);
+
+  /* ── Sidebar ──────────────────────────────────────────────────────────── */
+  --color-sidebar:                    var(--sidebar);
+  --color-sidebar-foreground:         var(--sidebar-foreground);
+  --color-sidebar-primary:            var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent:             var(--sidebar-accent);
+  --color-sidebar-accent-foreground:  var(--sidebar-accent-foreground);
+  --color-sidebar-border:             var(--sidebar-border);
+  --color-sidebar-ring:               var(--sidebar-ring);
+
+  /* ── Charts ───────────────────────────────────────────────────────────── */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* ── Fonts ────────────────────────────────────────────────────────────── */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  /* R6: brand faces. Archivo for headlines and the wordmark; Martian Mono for
+     chrome labels (PROC, CH, status, table headers) and live readouts. */
+  --font-display: var(--font-archivo), var(--font-geist-sans), system-ui, sans-serif;
+  --font-label: var(--font-martian-mono), var(--font-geist-mono), ui-monospace, monospace;
+
+  /* ── Radii — Vex is sharp ─────────────────────────────────────────────── */
+  --radius-sm:  2px;   /* controls: buttons, inputs, menu items, type chips */
+  --radius-md:  4px;   /* cards, popovers, table wraps */
+  --radius-lg:  8px;   /* modals, dialogs */
+  --radius-xl:  12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 9999px; /* pill badges & avatars */
+
+  /* ── Shadows ──────────────────────────────────────────────────────────── */
+  --shadow-xs:  var(--shadow-xs-val);
+  --shadow-sm:  var(--shadow-sm-val);
+  --shadow-md:  var(--shadow-md-val);
+  --shadow-lg:  var(--shadow-lg-val);
+  --shadow-pop: var(--shadow-pop-val);
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  --ease-emphasized: cubic-bezier(.2, .8, .2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
+  --duration-signal: 600ms; /* a sync signal crossing the wire — live list, hero → shader */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-io: cubic-bezier(.6, 0, .2, 1);
+
+  /* ── Section rhythm — every block's vertical padding derives from these ── */
+  --spacing-section:    3.5rem;  /*  56px  mobile  */
+  --spacing-section-md: 5rem;    /*  80px  tablet  */
+  --spacing-section-xl: 7rem;    /* 112px  desktop */
+
+  /* ── Derived surface & syntax tokens — color-mix() from the DB tokens
+     above, never stored in the themes collection record, so a theme edit in
+     the admin re-skins code panes, rails and syntax colour alike.
+     `--color-syn-string` is the one token whose FORMULA (not just its
+     operands) differs per mode — see the `--syn-string` declarations in
+     `:root`/`.dark` below. Every other one below computes identically in
+     both modes because `--foreground`, `--background`, `--card` and
+     `--muted-foreground` already do. ──────────────────────────────────── */
+  --color-hairline-strong: color-mix(in oklab, var(--foreground) 20%, var(--background));
+  --color-code:            color-mix(in oklab, var(--card) 55%, var(--background));
+  --color-live:            var(--primary);
+  --color-mark:            var(--accent);
+  --color-syn-fg:          var(--foreground);
+  --color-syn-dim:         var(--muted-foreground);
+  --color-syn-keyword:     var(--foreground);
+  --color-syn-ident:       color-mix(in oklab, var(--foreground) 76%, var(--background));
+  --color-syn-punct:       color-mix(in oklab, var(--muted-foreground) 80%, var(--background));
+  --color-syn-string:      var(--syn-string);
+  /* R6: console tokens. Computed, never stored in a theme record. */
+  --color-led-off:         color-mix(in oklab, var(--foreground) 16%, var(--background));
+  --color-led-on:          var(--primary);
+  --color-panel:           color-mix(in oklab, var(--card) 55%, var(--background));
+  --color-rail:            var(--card);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   LIGHT — Control × Ember (R6). Was Stark × Ember; only the neutrals moved.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --font-sans: var(--font-geist-sans);
+  /* Surfaces — three elevation levels */
+  --background:                  oklch(96.5% 0.003 255);        /* R6 #F2F3F5 */
+  --foreground:                  oklch(14%   0.006 255);        /* R6 #08090C */
+  --card:                        oklch(100%  0    0);            /* #FFFFFF */
+  --card-foreground:             oklch(14%   0.006 255);
+  --popover:                     oklch(100%  0    0);            /* same as card */
+  --popover-foreground:          oklch(14%   0.006 255);
+
+  /* Brand — ember on --primary */
+  --primary:                     oklch(54%   0.175 42);          /* #BD3E00 */
+  --primary-foreground:          oklch(100%  0    0);
+  --syn-string:                  var(--primary); /* code-pane string colour; dark overrides the FORMULA, not just the operand */
+
+  /* Neutral secondary */
+  --secondary:                   oklch(98%   0.002 255);        /* R6 */
+  --secondary-foreground:        oklch(14%   0.006 255);
+
+  /* Highlight = ember TINT (matches admin.css --accent-tint) */
+  --accent:                      oklch(96%   0.025 42);          /* #FEF0E8 */
+  --accent-foreground:           oklch(52%   0.180 40);          /* ember ink */
+
+  /* Neutral hover & muted (= admin.css --hover / --raised) */
+  --muted:                       oklch(98%   0.002 255);        /* R6 = raised */
+  --muted-foreground:            oklch(50%   0.012 255);        /* R6 #5F646A */
+
+  /* Borders */
+  --border:                      oklch(86%   0.006 255);        /* R6 #CED1D5 */
+  --input:                       oklch(55%   0.01  255);        /* R6 inputs */
+  --ring:                        oklch(60.5% 0.175 42);          /* solid ember */
+
+  /* Status */
+  --destructive:                 oklch(54%   0.198 27);          /* #C82525 */
+  --destructive-foreground:      oklch(98%   0    0);
+
+  /* Base radius — used by anything reading var(--radius) directly */
+  --radius: 4px;
+
+  /* Sidebar */
+  --sidebar:                     oklch(98%   0.002 255);        /* R6 */
+  --sidebar-foreground:          oklch(14%   0.006 255);
+  --sidebar-primary:             oklch(60.5% 0.175 42);          /* ember */
+  --sidebar-primary-foreground:  oklch(100%  0     0);
+  --sidebar-accent:              oklch(96.5% 0.003 255);
+  --sidebar-accent-foreground:   oklch(14%   0.006 255);
+  --sidebar-border:              oklch(86%   0.006 255);
+  --sidebar-ring:                oklch(60.5% 0.175 42);
+
+  /* Charts */
+  --chart-1: oklch(60.5% 0.175 42);
+  --chart-2: oklch(45%   0     0);
+  --chart-3: oklch(72%   0.100 60);
+  --chart-4: oklch(60%   0.040 30);
+  --chart-5: oklch(78%   0     0);
+
+  /* Shadows — soft elevation in light */
+  --shadow-xs-val:  0 1px 2px  rgba(10, 10, 10, 0.04);
+  --shadow-sm-val:  0 1px 3px  rgba(10, 10, 10, 0.08);
+  --shadow-md-val:  0 4px 12px rgba(10, 10, 10, 0.08);
+  --shadow-lg-val:  0 12px 32px rgba(10, 10, 10, 0.12);
+  --shadow-pop-val: 0 12px 28px rgba(10, 10, 10, 0.14),
+                    0 1px 3px   rgba(10, 10, 10, 0.06);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   DARK — Control × Ember dark (R6). Ember unchanged; neutrals cool-tinted.
+   Hotter ember (#F07040) for contrast. No flat shadows.
+   ──────────────────────────────────────────────────────────────────────────── */
+.dark {
+  /* Surfaces */
+  --background:                  oklch(14%   0.006 255);         /* R6 #08090C */
+  --foreground:                  oklch(95%   0.004 255);         /* R6 #EDEFF1 */
+  --card:                        oklch(18%   0.008 255);         /* R6 #0F1215 */
+  --card-foreground:             oklch(95%   0.004 255);
+  --popover:                     oklch(18%   0.008 255);         /* same as card */
+  --popover-foreground:          oklch(95%   0.004 255);
+
+  /* Brand */
+  --primary:                     oklch(72%   0.175 50);          /* #F07040 */
+  --primary-foreground:          oklch(14%   0.006 255);
+  --syn-string:                  color-mix(in oklab, var(--primary) 62%, var(--foreground));
+
+  /* Secondary */
+  --secondary:                   oklch(21%   0.009 255);         /* R6 #16191C */
+  --secondary-foreground:        oklch(95%   0.004 255);
+
+  /* Highlight — translucent ember tint */
+  --accent:                      oklch(72%   0.175 50 / 0.12);
+  --accent-foreground:           oklch(72%   0.175 50);          /* ember itself in dark */
+
+  /* Neutral hover & muted */
+  --muted:                       oklch(21%   0.009 255);         /* R6 = raised in dark */
+  --muted-foreground:            oklch(70%   0.012 255);         /* R6 #9A9FA6 */
+
+  /* Borders */
+  --border:                      oklch(27%   0.01  255);         /* R6 #23272B */
+  --input:                       oklch(42%   0.012 255);         /* R6 */
+  --ring:                        oklch(72%   0.175 50);
+
+  /* Status */
+  --destructive:                 oklch(63%   0.210 27);          /* #EF4444 */
+  --destructive-foreground:      oklch(95%   0.004 255);
+
+  /* Sidebar */
+  --sidebar:                     oklch(10%   0.006 255);         /* R6 */
+  --sidebar-foreground:          oklch(95%   0.004 255);
+  --sidebar-primary:             oklch(72%   0.175 50);
+  --sidebar-primary-foreground:  oklch(14%   0.006 255);
+  --sidebar-accent:              oklch(21%   0.009 255);
+  --sidebar-accent-foreground:   oklch(95%   0.004 255);
+  --sidebar-border:              oklch(27%   0.01  255);
+  --sidebar-ring:                oklch(72%   0.175 50);
+
+  /* Charts */
+  --chart-1: oklch(72%   0.175 50);
+  --chart-2: oklch(78%   0     0);
+  --chart-3: oklch(78%   0.120 65);
+  --chart-4: oklch(60%   0.060 30);
+  --chart-5: oklch(45%   0     0);
+
+  /* Shadows — flat in dark; only overlays use --shadow-pop */
+  --shadow-xs-val:  0 0 #0000;
+  --shadow-sm-val:  0 0 #0000;
+  --shadow-md-val:  0 0 #0000;
+  --shadow-lg-val:  0 0 #0000;
+  --shadow-pop-val: 0 18px 40px rgba(0, 0, 0, 0.55),
+                    0 1px 0 var(--border) inset;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   SHIKI CSS-VARIABLES THEME
+   `lib/highlight.ts` highlights with shiki's `createCssVariablesTheme()`, so
+   the generated HTML carries `style="color:var(--shiki-token-keyword)"` (etc)
+   instead of a baked-in hex — these are the values it reads, mapped onto the
+   `--color-syn-*` scale above so a theme edit recolours code panes too.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --shiki-foreground: var(--color-syn-fg);
+  --shiki-token-comment: var(--color-syn-dim);
+  --shiki-token-keyword: var(--color-syn-keyword);
+  --shiki-token-constant: var(--color-syn-keyword);
+  --shiki-token-parameter: var(--color-syn-ident);
+  --shiki-token-function: var(--color-syn-ident);
+  --shiki-token-string: var(--color-syn-string);
+  --shiki-token-string-expression: var(--color-syn-string);
+  --shiki-token-punctuation: var(--color-syn-punct);
+  --shiki-token-link: var(--color-syn-string);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings:
+      "ss01" 1,
+      "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Focus-visible is global and is never removed or restyled per block. It
+     must stay legible against bg-background AND bg-code. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--color-primary) 22%, transparent);
+  }
+
+  /* Links and inline `code` marks inside richtext content — leads, bullet
+     copy, FAQ answers, anywhere an `inlineRichtext()`/`richtext()` field
+     reaches the page through `RichTextContent`'s `.prose-field` wrapper. */
+  .prose-field a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
+  }
+  .prose-field a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Inline `code` mark (`inlineRichtext()`'s one allowed mark) — subtle,
+     never a bright highlight: mono, small, the secondary surface, a
+     hairline border. `StaticLeaf` (`@vexcms/richtext-plate/render`) sets a
+     hardcoded inline `style` on this element, so overriding it needs
+     `!important`. `:not(pre) > code` leaves `pre > code` (CodePane's
+     highlighted blocks) untouched. */
+  .prose-field :not(pre) > code {
+    background-color: var(--color-secondary) !important;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm) !important;
+    padding: 0.05em 0.32em !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.86em !important;
+    color: var(--color-foreground);
+    white-space: nowrap;
+  }
+
+  code,
+  pre {
+    font-feature-settings:
+      "ss01" 1,
+      "calt" 1;
+    tab-size: 2;
+  }
+
+  /* Smooth scrolling is scoped to explicit in-page anchor navigation, never
+     applied to `html` globally.
+
+     A global `scroll-behavior: smooth` animates *every* programmatic scroll,
+     including the position restoration that popovers, dialogs and scroll
+     locks perform. A 20px correction then reads as the page gliding away
+     under the cursor, and a restore-to-saved-offset reads as a scroll to the
+     top. `:target` limits it to the one case the design actually asked for. */
+  html:has(:target) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   MOTION KIT
+   The one decorative loop on the entire site: the Roadmap "In progress" dot.
+   ──────────────────────────────────────────────────────────────────────────── */
+@keyframes livepulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-dot {
+  animation: livepulse 2s var(--ease-emphasized) infinite;
+}
+
+/* CodeShowcase's live-demo typewriter: each character of the field line
+   being "typed" fades in on its own delay (24ms/char, set per-span via
+   `--i`), landing on a blinking caret — opacity-only, so it runs on the
+   compositor and (being plain CSS) plays identically in the server-sent
+   placeholder before any JS hydrates. */
+@keyframes demo-char-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes demo-caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.demo-char {
+  animation: demo-char-in 1ms linear forwards;
+  animation-delay: calc(var(--i) * 24ms);
+  opacity: 0;
+}
+.demo-caret {
+  animation:
+    demo-char-in 1ms linear forwards,
+    demo-caret-blink 1s step-end calc(var(--i) * 24ms + 1ms) infinite;
+  opacity: 0;
+}
+
+/* R6: demo rewind. When a looping demo (hero CodeShowcase, Codegen) finishes
+   its hold, the lines it added fade, then close up, so the braces come back
+   together before it replays. Opacity and max-height only, inside panes of a
+   fixed height, so nothing outside the pane moves. */
+.demo-rewindable {
+  max-height: 1.8em;
+  overflow: hidden;
+  transition:
+    opacity 320ms var(--ease-out),
+    max-height 420ms var(--ease-io) 340ms;
+}
+[data-rewinding] .demo-rewindable {
+  opacity: 0;
+  max-height: 0;
+}
+
+/* R6 (admin backlog, opt-in): per-cell change pulse. One cell, one short
+   fade; never a row. Applied by the list view only when the collection or
+   user setting turns it on. */
+@keyframes cell-pulse {
+  0% {
+    box-shadow: inset 0 -2px 0 var(--color-primary);
+    background-color: color-mix(in oklch, var(--color-primary) 14%, transparent);
+  }
+  100% {
+    box-shadow: inset 0 -2px 0 transparent;
+    background-color: transparent;
+  }
+}
+[data-cell-pulse] {
+  animation: cell-pulse 900ms var(--ease-out);
+}
+
+/* Reduced motion is a full stop, not a shortened duration: the final state is
+   painted immediately — opacity 1, no blur, no translate. */
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none !important;
+  }
+
+  .demo-char {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .demo-caret {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .demo-rewindable {
+    transition: none !important;
+  }
+
+  [data-cell-pulse] {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Pangea dnd placeholder — thin dashed line instead of full-height gap */
+[data-rfd-placeholder] {
+  height: 3px !important;
+  min-height: 3px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border-top: 2px dashed var(--border) !important;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────
+   Matches the admin panel's `.vex-scroll-area` treatment (@vexcms/react's
+   styles.css): transparent track so the scrollbar reads as part of the
+   surface, and a permanently visible semi-transparent thumb rather than an
+   overlay bar that hides how much content is left. Applied to the document
+   scroller here, since the marketing site scrolls the window.
+   ────────────────────────────────────────────────────────────────────────── */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 25%, transparent) transparent;
+}
+
+html::-webkit-scrollbar,
+body ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track,
+html::-webkit-scrollbar-corner,
+body ::-webkit-scrollbar-track,
+body ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+body ::-webkit-scrollbar-thumb {
+  /* Transparent border + `background-clip: content-box` is the only way to
+     inset a webkit thumb without painting the track. */
+  background-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body ::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklch, var(--foreground) 45%, transparent);
+}
+
+/* ── PhoneDetails (footer groups, etc.) ──────────────────────────────────────
+   `~/components/PhoneDetails` renders a `<details data-phone-closed>` CLOSED
+   by default — correct for phones with no JS involved, no layout shift. From
+   `md` (768px) up, `::details-content` is forced visible regardless of the
+   `open` attribute (so the column reads as always-expanded) and the
+   `<summary>` already goes `pointer-events: none` at `md` in the component's
+   own classes, so it reads as a heading, not a toggle. The marker/chevron is
+   also hidden at every width by the component's own classes.
+   ────────────────────────────────────────────────────────────────────────── */
+@media (width >= 48rem) {
+  details[data-phone-closed]::details-content {
+    block-size: auto;
+    content-visibility: visible;
+  }
+}

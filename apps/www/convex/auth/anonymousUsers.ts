@@ -1,5 +1,6 @@
 import { internal } from "@convex/_generated/api"
 import { internalMutation } from "@convex/_generated/server"
+import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
 
 import { ANONYMOUS_USER_MAX_AGE_MS, ANONYMOUS_USER_PURGE_BATCH_SIZE, TABLE_SLUG_ACCOUNTS, TABLE_SLUG_API_KEYS, TABLE_SLUG_SESSIONS, TABLE_SLUG_USERS } from "~/db/constants"
 import { find, remove } from "~/vexcms/api"
@@ -23,6 +24,10 @@ import { find, remove } from "~/vexcms/api"
  * (`ctx.scheduler.runAfter(0, ...)`) so a large backlog drains over
  * consecutive runs instead of blocking the cron's own schedule.
  *
+ * Never deletes a user who owns a founding purchase (`foundingMembers.userId`,
+ * `by_userId`): a buyer can never be purged even if their account is also
+ * anonymous (impossible through the webhook, which never links one).
+ *
  * @returns `{ deleted, rescheduled }` — `deleted` is the number of user rows
  * removed this run; `rescheduled` is whether another run was scheduled
  * because the batch was full.
@@ -40,7 +45,19 @@ export const purgeExpired = internalMutation({
       withIndex: { name: "by_creation_time", range: (q) => q.lt("_creationTime", cutoff) },
     })
 
+    let deleted = 0
     for (const candidate of candidates) {
+      const [owned] = await find({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        limit: 1,
+        withIndex: { name: "by_userId", range: (q) => q.eq("userId", candidate._id) },
+      })
+      if (owned) {
+        continue
+      }
+
       const sessions = await find({
         access: { bypass: true },
         collection: TABLE_SLUG_SESSIONS,
@@ -72,6 +89,7 @@ export const purgeExpired = internalMutation({
       }
 
       await remove({ access: { bypass: true }, collection: TABLE_SLUG_USERS, ctx, ids: [candidate._id] })
+      deleted++
     }
 
     const rescheduled = candidates.length === ANONYMOUS_USER_PURGE_BATCH_SIZE
@@ -79,6 +97,6 @@ export const purgeExpired = internalMutation({
       await ctx.scheduler.runAfter(0, internal.auth.anonymousUsers.purgeExpired, {})
     }
 
-    return { deleted: candidates.length, rescheduled }
+    return { deleted, rescheduled }
   },
 })

@@ -6,9 +6,9 @@ description: Stores ordered lists of strings, numbers, booleans, or nested objec
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 An `array()` field stores an ordered list of values. Items can be strings,
-numbers, booleans, or nested VexCMS fields — including other arrays for
+numbers, booleans, or nested Vex fields — including other arrays for
 multi-dimensional structures. Each item is validated by a nested field
-definition (`items`), which supports every VexCMS field type.
+definition (`items`), which supports every Vex field type.
 
 Common uses: tags, skill lists, multi-select options, nested blocks, matrix
 data, and any ordered list where each element has a defined structure.
@@ -24,7 +24,7 @@ rendered as sub-fields using the `items` field type's input component.
 | `items.label` | `string` | `"Item"` | Singular label for a single item, used in add/remove controls (e.g. "Add Tag"). Set on the `items` field builder, not on `array()` itself. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `TArrayType[]` | `[]` | Pre-filled array shown in the admin form when creating a new document. |
-| `items` | `AdminField` | — | **Required.** The field type used to validate each item in the array. Any VexCMS field builder (including nested `array()`). Object-shaped (`group()`) items get a framework-injected, stable `id` on each item. |
+| `items` | `AdminField` | — | **Required.** The field type used to validate each item in the array. Any Vex field builder (including nested `array()`). Object-shaped (`group()`) items get a framework-injected, stable `id` on each item. |
 | `min` | `number \| [number, string]` | — | Minimum number of items allowed. Bare number, or a `[value, customError]` tuple for a custom error message. |
 | `max` | `number \| [number, string]` | — | Maximum number of items allowed. Bare number, or a `[value, customError]` tuple. |
 | `description` | `string` | — | Helper text shown below the field input. |

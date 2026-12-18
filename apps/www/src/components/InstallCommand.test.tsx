@@ -3,8 +3,22 @@ import userEvent from "@testing-library/user-event"
 import { act } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { PACKAGE_MANAGER_STORAGE_KEY } from "~/lib/usePackageManager"
 
 import { createCommands, InstallCommand } from "./InstallCommand"
+
+beforeEach(() => {
+  window.localStorage.clear()
+  Element.prototype.hasPointerCapture ??= () => false
+  Element.prototype.releasePointerCapture ??= () => undefined
+  Element.prototype.setPointerCapture ??= () => undefined
+})
+
+afterEach(() => {
+  window.localStorage.clear()
+})
 
 describe("createCommands", () => {
   it("derives every manager's create command from the seeded pnpm one", () => {
@@ -50,9 +64,6 @@ describe("InstallCommand", () => {
   })
 
   it("shows and copies the chosen manager's command without resizing the row", async () => {
-    Element.prototype.hasPointerCapture ??= () => false
-    Element.prototype.releasePointerCapture ??= () => undefined
-    Element.prototype.setPointerCapture ??= () => undefined
     const user = userEvent.setup()
     const { container } = render(<InstallCommand command="pnpm create vexcms@alpha" />)
     const visible = () => container.querySelector("code > span:not([aria-hidden])")?.textContent
@@ -68,5 +79,25 @@ describe("InstallCommand", () => {
     await waitFor(() => expect(visible()).toBe("deno run -A npm:create-vexcms@alpha"))
     expect(screen.getByRole("combobox", { name: "Package manager" }).textContent).toContain("deno")
     expect(container.querySelector('button[aria-label="Copy install command (deno)"]')).not.toBeNull()
+  })
+
+  it("switches together with another install row sharing the same manager", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <InstallCommand command="pnpm create vexcms@alpha" />
+        <InstallCommand command="pnpm create vexcms@alpha my-app" />
+      </>
+    )
+    const [first, second] = screen.getAllByRole("combobox", { name: "Package manager" })
+
+    await user.click(first)
+    await user.click(await screen.findByRole("option", { name: "bun" }))
+
+    await waitFor(() => {
+      expect(first.textContent).toContain("bun")
+      expect(second.textContent).toContain("bun")
+    })
+    expect(window.localStorage.getItem(PACKAGE_MANAGER_STORAGE_KEY)).toBe("bun")
   })
 })

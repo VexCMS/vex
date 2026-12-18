@@ -7,6 +7,12 @@ export const TABLE_SLUG_FOUNDING_LISTINGS = "foundingListings" as const;
 /** Table slug of the processed-webhook ledger (one row per Paddle `event_id`). */
 export const TABLE_SLUG_PADDLE_EVENTS = "paddleEvents" as const;
 
+/** Table slug of a payment-link checkout a signed-in buyer claimed before paying: transaction → host-app user. */
+export const TABLE_SLUG_FOUNDING_CLAIMS = "foundingClaims" as const;
+
+/** Longest user ID the checkout carries; Convex IDs are 32. */
+export const FOUNDING_USER_ID_MAX_LENGTH = 64;
+
 /**
  * A founding member's state, driven only by Paddle's webhooks:
  * - `active`: paid and counted against the seat cap.

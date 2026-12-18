@@ -1,5 +1,15 @@
 /* ============================================================================
-   VexCMS · globals.css — Stark × Ember (shadcn-faithful translation)
+   VexCMS · globals.css — Control × Ember (Brand v2, round 6)
+   ----------------------------------------------------------------------------
+   Round 6 changes, all marked "R6" below:
+   - Default palette is now "Control × Ember": ember unchanged, neutrals take a
+     faint cool tint (hue 255). "Stark × Ember" stays as a theme preset.
+   - Two brand faces join Geist: Archivo (display) and Martian Mono (labels,
+     telemetry). Fonts load through next/font (see fonts.ts); this file only
+     names the CSS variables.
+   - Derived console tokens: led-off, led-on, panel, rail.
+   - Utilities: type-display now uses Archivo; new type-label, led, led-on.
+   - Motion: demo rewind and an opt-in per-cell change pulse (admin backlog).
    ----------------------------------------------------------------------------
    Source of design intent: .agent/docs/design/claude-design/admin.css (Claude Design
    export). That file uses bespoke tokens (--page, --fg-muted, --line-bold,
@@ -34,6 +44,143 @@
 @utility focus-ring {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
+}
+
+/* The site `<main>`'s last direct child (the page's last rendered section)
+   stretches to fill any leftover height the sticky-footer layout
+   (`min-h-svh` + `flex-1 main`) leaves on a short page, so that section's
+   own `ContainerRails` — not blank, rail-less space — reaches the footer. */
+@utility main-fill-last {
+  & > *:last-child {
+    flex: 1;
+  }
+}
+
+/* ── Type scale — `design/redesign.css` `.display`/`.h2`/`.h3`/`.lead`/
+   `.small`, stepped on its `@container site` 768/1024 breakpoints. The
+   design keys these off the page's own near-viewport-width wrapper, which
+   on this site is just the viewport — so plain `min-width` media queries
+   reproduce it exactly, with no container-query wrapper needed. Every block
+   heading/lead/support-copy uses one of these instead of hand-rolling its
+   own font-size/line-height/letter-spacing/tracking. ─────────────────────── */
+@utility type-display {
+  /* R6: Archivo, set slightly wide. */
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  /* Explicit axis too: engines that drop the @font-face width range (WebKit
+     maps next/font's `font-stretch` declaration to `font-width`) still widen. */
+  font-variation-settings: "wdth" 108;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+@media (min-width: 768px) {
+  .type-display {
+    font-size: 56px;
+  }
+}
+@media (min-width: 1024px) {
+  .type-display {
+    font-size: 72px;
+  }
+}
+
+/* `.h2`'s own @container steps (30/40/48) are the literal CSS, but the
+   design mockup's preview wraps every demo inside the review page's own
+   `.doc-sec`, whose `.doc-sec h2 { font-size: 40px; …; margin: 0 0 12px; }`
+   rule (higher specificity than `.h2` alone) pins every previewed h2 to a
+   flat 40px / 12px margin-bottom at every width — confirmed at both the
+   1280 and 390 preview frames. The developer judges fidelity against those
+   screenshots, so this (not the three-step 30/40/48 scale, nor the
+   literal `margin: 0`) is the target here. */
+@utility type-h2 {
+  /* R6: Archivo. */
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-variation-settings: "wdth" 108;
+  font-weight: 650;
+  font-size: 40px;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin-bottom: 12px;
+}
+
+/* `.h3`'s own literal rule is 17px/550/-.012em/margin:0, but every real
+   `<h3>` tag in the design preview is ALSO caught by the review page's
+   `.doc h3 { font-size: 20px; letter-spacing: -.015em; font-weight: 600;
+   margin: 0 0 8px; }` (same `.doc-sec h2` story as `type-h2` above) —
+   confirmed at the roadmap preview's section dividers ("Next, in order" /
+   "Shipped"), 20px/8px-margin at both 1280 and 390. Matching the
+   screenshots, not the literal rule. */
+@utility type-h3 {
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+}
+
+/* `.lead`'s own literal rule has `margin: 0`, but every lead paragraph in
+   the design preview is a real `<p>` tag, and the review page's `.doc p {
+   margin: 0 0 12px; }` (specificity `(0,1,1)`) beats `.lead`'s `(0,1,0)` —
+   same `.doc-sec h2`/`.doc h3` story as `type-h2`/`type-h3` above. That
+   wrapper also pins every lead to its base 17px: the `@container (min-width:
+   768px) { .lead { font-size: 18px; } }` step never reaches a previewed
+   lead either (confirmed at the home/features/roadmap CTA leads, 1280 and
+   390 both render 17px). Matching the screenshots: 17px/12px margin-bottom
+   at every width, not the literal zero-margin two-step scale. */
+@utility type-lead {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+  text-wrap: pretty;
+  margin-bottom: 12px;
+}
+
+/* R6: chrome labels. PROC numbers, CH tags, status, table headers, field-group
+   legends, sidebar group titles. Never sentences, never values. */
+@utility type-label {
+  font-family: var(--font-label);
+  font-stretch: 87.5%;
+  font-variation-settings: "wdth" 87.5;
+  font-weight: 500;
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+}
+
+/* R6: live readouts (rail values, counts). Martian Mono's figures are fixed width. */
+@utility type-readout {
+  font-family: var(--font-label);
+  font-stretch: 87.5%;
+  font-variation-settings: "wdth" 87.5;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+}
+
+/* R6: square status LED. Always paired with a word; 7px, never round. */
+@utility led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  flex: none;
+  background: var(--color-led-off);
+}
+@utility led-on {
+  background: var(--color-led-on);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-led-on) 20%, transparent);
+}
+
+@utility type-small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -88,6 +235,10 @@
   /* ── Fonts ────────────────────────────────────────────────────────────── */
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
+  /* R6: brand faces. Archivo for headlines and the wordmark; Martian Mono for
+     chrome labels (PROC, CH, status, table headers) and live readouts. */
+  --font-display: var(--font-archivo), var(--font-geist-sans), system-ui, sans-serif;
+  --font-label: var(--font-martian-mono), var(--font-geist-mono), ui-monospace, monospace;
 
   /* ── Radii — Vex is sharp ─────────────────────────────────────────────── */
   --radius-sm:  2px;   /* controls: buttons, inputs, menu items, type chips */
@@ -110,61 +261,73 @@
   --duration-fast: 120ms;
   --duration-base: 180ms;
   --duration-slow: 260ms;
+  --duration-signal: 600ms; /* a sync signal crossing the wire — live list, hero → shader */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-io: cubic-bezier(.6, 0, .2, 1);
 
   /* ── Section rhythm — every block's vertical padding derives from these ── */
-  --spacing-section:    3.5rem;  /*  56px  mobile  */
-  --spacing-section-md: 5rem;    /*  80px  tablet  */
-  --spacing-section-xl: 7rem;    /* 112px  desktop */
+  --spacing-section:    4rem;    /*  64px  mobile  (.crs) */
+  --spacing-section-md: 5.5rem;  /*  88px  tablet  */
+  --spacing-section-xl: 6.5rem;  /* 104px  desktop */
 
-  /* ── Code pane — FIXED IN BOTH THEMES ─────────────────────────────────────
-     The one deliberate exception to "the theme decides colour": code panes
-     stay dark under a light theme. That is what lets shiki run a single
-     server pass with one theme and ship no highlighter to the client.
-     These are @theme tokens, never part of the themes collection record. */
-  --color-code-bg:     oklch(11%   0     0);
-  --color-code-chrome: oklch(15.5% 0     0);
-  --color-code-border: oklch(24%   0     0);
-  --color-code-fg:     oklch(84%   0     0);
-  --color-code-dim:    oklch(58%   0     0);  /* comments, shell prompts        */
-  --color-code-key:    oklch(72%   0.16 42);  /* keywords, primitives, booleans */
-  --color-code-ident:  oklch(96%   0     0);  /* functions, type names          */
-  --color-code-string: oklch(70%   0     0);  /* strings, slugs                 */
-  --color-code-punct:  oklch(45%   0     0);
+  /* ── Derived surface & syntax tokens — color-mix() from the DB tokens
+     above, never stored in the themes collection record, so a theme edit in
+     the admin re-skins code panes, rails and syntax colour alike.
+     `--color-syn-string` is the one token whose FORMULA (not just its
+     operands) differs per mode — see the `--syn-string` declarations in
+     `:root`/`.dark` below. Every other one below computes identically in
+     both modes because `--foreground`, `--background`, `--card` and
+     `--muted-foreground` already do. ──────────────────────────────────── */
+  --color-hairline-strong: color-mix(in oklab, var(--foreground) 20%, var(--background));
+  --color-code:            color-mix(in oklab, var(--card) 55%, var(--background));
+  --color-live:            var(--primary);
+  --color-mark:            var(--accent);
+  --color-syn-fg:          var(--foreground);
+  --color-syn-dim:         var(--muted-foreground);
+  --color-syn-keyword:     var(--foreground);
+  --color-syn-ident:       color-mix(in oklab, var(--foreground) 76%, var(--background));
+  --color-syn-punct:       color-mix(in oklab, var(--muted-foreground) 80%, var(--background));
+  --color-syn-string:      var(--syn-string);
+  /* R6: console tokens. Computed, never stored in a theme record. */
+  --color-led-off:         color-mix(in oklab, var(--foreground) 16%, var(--background));
+  --color-led-on:          var(--primary);
+  --color-panel:           color-mix(in oklab, var(--card) 55%, var(--background));
+  --color-rail:            var(--card);
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   LIGHT — Stark × Ember
-   page #F5F5F5 · surface #FFFFFF · raised #FAFAFA · fg #0A0A0A
+   LIGHT — Control × Ember (R6). Was Stark × Ember; only the neutrals moved.
    ──────────────────────────────────────────────────────────────────────────── */
 :root {
   --font-sans: var(--font-geist-sans);
   /* Surfaces — three elevation levels */
-  --background:                  oklch(96.1% 0    0);            /* #F5F5F5 */
-  --foreground:                  oklch(13.7% 0    0);            /* #0A0A0A */
+  --background:                  oklch(96.5% 0.003 255);        /* R6 #F2F3F5 */
+  --foreground:                  oklch(14%   0.006 255);        /* R6 #08090C */
   --card:                        oklch(100%  0    0);            /* #FFFFFF */
-  --card-foreground:             oklch(13.7% 0    0);
+  --card-foreground:             oklch(14%   0.006 255);
   --popover:                     oklch(100%  0    0);            /* same as card */
-  --popover-foreground:          oklch(13.7% 0    0);
+  --popover-foreground:          oklch(14%   0.006 255);
 
   /* Brand — ember on --primary */
   --primary:                     oklch(54%   0.175 42);          /* #BD3E00 */
   --primary-foreground:          oklch(100%  0    0);
+  --syn-string:                  var(--primary); /* code-pane string colour; dark overrides the FORMULA, not just the operand */
 
   /* Neutral secondary */
-  --secondary:                   oklch(98%   0    0);            /* #FAFAFA */
-  --secondary-foreground:        oklch(13.7% 0    0);
+  --secondary:                   oklch(98%   0.002 255);        /* R6 */
+  --secondary-foreground:        oklch(14%   0.006 255);
 
   /* Highlight = ember TINT (matches admin.css --accent-tint) */
   --accent:                      oklch(96%   0.025 42);          /* #FEF0E8 */
   --accent-foreground:           oklch(52%   0.180 40);          /* ember ink */
 
   /* Neutral hover & muted (= admin.css --hover / --raised) */
-  --muted:                       oklch(98%   0    0);            /* #FAFAFA = raised */
-  --muted-foreground:            oklch(50.5% 0    0);            /* #717171 */
+  --muted:                       oklch(98%   0.002 255);        /* R6 = raised */
+  --muted-foreground:            oklch(50%   0.012 255);        /* R6 #5F646A */
 
   /* Borders */
-  --border:                      oklch(85%   0    0);            /* #D4D4D4 — default */
-  --input:                       oklch(54.6% 0    0);            /* #6B6B6B — inputs */
+  --border:                      oklch(86%   0.006 255);        /* R6 #CED1D5 */
+  --input:                       oklch(55%   0.01  255);        /* R6 inputs */
   --ring:                        oklch(60.5% 0.175 42);          /* solid ember */
 
   /* Status */
@@ -175,13 +338,13 @@
   --radius: 4px;
 
   /* Sidebar */
-  --sidebar:                     oklch(98%   0     0);           /* #FAFAFA */
-  --sidebar-foreground:          oklch(13.7% 0     0);
+  --sidebar:                     oklch(98%   0.002 255);        /* R6 */
+  --sidebar-foreground:          oklch(14%   0.006 255);
   --sidebar-primary:             oklch(60.5% 0.175 42);          /* ember */
   --sidebar-primary-foreground:  oklch(100%  0     0);
-  --sidebar-accent:              oklch(96.1% 0     0);
-  --sidebar-accent-foreground:   oklch(13.7% 0     0);
-  --sidebar-border:              oklch(85%   0     0);
+  --sidebar-accent:              oklch(96.5% 0.003 255);
+  --sidebar-accent-foreground:   oklch(14%   0.006 255);
+  --sidebar-border:              oklch(86%   0.006 255);
   --sidebar-ring:                oklch(60.5% 0.175 42);
 
   /* Charts */
@@ -201,52 +364,52 @@
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   DARK — Stark × Ember dark
-   page #0A0A0A · surface #141414 · raised #1E1E1E · fg #F4F4F4
+   DARK — Control × Ember dark (R6). Ember unchanged; neutrals cool-tinted.
    Hotter ember (#F07040) for contrast. No flat shadows.
    ──────────────────────────────────────────────────────────────────────────── */
 .dark {
   /* Surfaces */
-  --background:                  oklch(13.7% 0     0);           /* #0A0A0A */
-  --foreground:                  oklch(95%   0     0);           /* #F4F4F4 */
-  --card:                        oklch(17.4% 0     0);           /* #141414 */
-  --card-foreground:             oklch(95%   0     0);
-  --popover:                     oklch(17.4% 0     0);           /* same as card */
-  --popover-foreground:          oklch(95%   0     0);
+  --background:                  oklch(14%   0.006 255);         /* R6 #08090C */
+  --foreground:                  oklch(95%   0.004 255);         /* R6 #EDEFF1 */
+  --card:                        oklch(18%   0.008 255);         /* R6 #0F1215 */
+  --card-foreground:             oklch(95%   0.004 255);
+  --popover:                     oklch(18%   0.008 255);         /* same as card */
+  --popover-foreground:          oklch(95%   0.004 255);
 
   /* Brand */
   --primary:                     oklch(72%   0.175 50);          /* #F07040 */
-  --primary-foreground:          oklch(13.7% 0     0);
+  --primary-foreground:          oklch(14%   0.006 255);
+  --syn-string:                  color-mix(in oklab, var(--primary) 62%, var(--foreground));
 
   /* Secondary */
-  --secondary:                   oklch(20%   0     0);           /* #1E1E1E */
-  --secondary-foreground:        oklch(95%   0     0);
+  --secondary:                   oklch(21%   0.009 255);         /* R6 #16191C */
+  --secondary-foreground:        oklch(95%   0.004 255);
 
   /* Highlight — translucent ember tint */
   --accent:                      oklch(72%   0.175 50 / 0.12);
   --accent-foreground:           oklch(72%   0.175 50);          /* ember itself in dark */
 
   /* Neutral hover & muted */
-  --muted:                       oklch(20%   0     0);           /* = raised in dark */
-  --muted-foreground:            oklch(70%   0     0);           /* #A0A0A0 */
+  --muted:                       oklch(21%   0.009 255);         /* R6 = raised in dark */
+  --muted-foreground:            oklch(70%   0.012 255);         /* R6 #9A9FA6 */
 
   /* Borders */
-  --border:                      oklch(25%   0     0);           /* #2A2A2A */
-  --input:                       oklch(40%   0     0);           /* #5A5A5A */
+  --border:                      oklch(27%   0.01  255);         /* R6 #23272B */
+  --input:                       oklch(42%   0.012 255);         /* R6 */
   --ring:                        oklch(72%   0.175 50);
 
   /* Status */
   --destructive:                 oklch(63%   0.210 27);          /* #EF4444 */
-  --destructive-foreground:      oklch(95%   0     0);
+  --destructive-foreground:      oklch(95%   0.004 255);
 
   /* Sidebar */
-  --sidebar:                     oklch(7%    0     0);           /* #050505 */
-  --sidebar-foreground:          oklch(95%   0     0);
+  --sidebar:                     oklch(10%   0.006 255);         /* R6 */
+  --sidebar-foreground:          oklch(95%   0.004 255);
   --sidebar-primary:             oklch(72%   0.175 50);
-  --sidebar-primary-foreground:  oklch(13.7% 0     0);
-  --sidebar-accent:              oklch(20%   0     0);
-  --sidebar-accent-foreground:   oklch(95%   0     0);
-  --sidebar-border:              oklch(25%   0     0);
+  --sidebar-primary-foreground:  oklch(14%   0.006 255);
+  --sidebar-accent:              oklch(21%   0.009 255);
+  --sidebar-accent-foreground:   oklch(95%   0.004 255);
+  --sidebar-border:              oklch(27%   0.01  255);
   --sidebar-ring:                oklch(72%   0.175 50);
 
   /* Charts */
@@ -265,6 +428,26 @@
                     0 1px 0 var(--border) inset;
 }
 
+/* ────────────────────────────────────────────────────────────────────────────
+   SHIKI CSS-VARIABLES THEME
+   `lib/highlight.ts` highlights with shiki's `createCssVariablesTheme()`, so
+   the generated HTML carries `style="color:var(--shiki-token-keyword)"` (etc)
+   instead of a baked-in hex — these are the values it reads, mapped onto the
+   `--color-syn-*` scale above so a theme edit recolours code panes too.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --shiki-foreground: var(--color-syn-fg);
+  --shiki-token-comment: var(--color-syn-dim);
+  --shiki-token-keyword: var(--color-syn-keyword);
+  --shiki-token-constant: var(--color-syn-keyword);
+  --shiki-token-parameter: var(--color-syn-ident);
+  --shiki-token-function: var(--color-syn-ident);
+  --shiki-token-string: var(--color-syn-string);
+  --shiki-token-string-expression: var(--color-syn-string);
+  --shiki-token-punctuation: var(--color-syn-punct);
+  --shiki-token-link: var(--color-syn-string);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -278,7 +461,7 @@
   }
 
   /* Focus-visible is global and is never removed or restyled per block. It
-     must stay legible against bg-background AND the fixed dark code pane. */
+     must stay legible against bg-background AND bg-code. */
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
@@ -288,16 +471,47 @@
     background-color: color-mix(in oklch, var(--color-primary) 22%, transparent);
   }
 
-  /* Links inside `text` field output. There is no richtext field, so this is
-     the only styling prose from the CMS ever receives. */
+  /* Links and inline `code` marks inside richtext content — leads, bullet
+     copy, FAQ answers, anywhere an `inlineRichtext()`/`richtext()` field
+     reaches the page through `RichTextContent`'s `.prose-field` wrapper. */
   .prose-field a {
-    color: var(--color-primary);
+    color: inherit;
     text-decoration-line: underline;
-    text-underline-offset: 4px;
-    text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);
+    text-underline-offset: 2px;
+    text-decoration-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
   }
   .prose-field a:hover {
     text-decoration-color: currentColor;
+  }
+
+  /* Inline `code` mark (`inlineRichtext()`'s one allowed mark) — subtle,
+     never a bright highlight: mono, small, the secondary surface, a
+     hairline border. `StaticLeaf` (`@vexcms/richtext-plate/render`) sets a
+     hardcoded inline `style` on this element, so overriding it needs
+     `!important`. `:not(pre) > code` leaves `pre > code` (CodePane's
+     highlighted blocks) untouched. */
+  .prose-field :not(pre) > code {
+    background-color: var(--color-secondary) !important;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm) !important;
+    padding: 0.05em 0.32em !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.86em !important;
+    color: var(--color-foreground);
+    white-space: nowrap;
+  }
+
+  /* Opt-in for `RichTextContent` usages set inside a tight console row
+     (checklist description, comparison cells, etc.) where the surrounding
+     element already sets the line-height/spacing the row needs. `StaticLeaf`
+     (`@vexcms/richtext-plate/render`) hardcodes `margin`/`line-height` as an
+     inline `style` on every `<p>`, so overriding it needs `!important` too —
+     same story as the inline `code` mark above. Only usable from `@layer
+     base` (or unlayered CSS): a Tailwind-generated `@layer utilities` class
+     loses to the plain inline style once `!important` reverses layer order. */
+  .prose-field.richtext-tight p {
+    margin: 0 !important;
+    line-height: inherit !important;
   }
 
   code,
@@ -323,17 +537,8 @@
 
 /* ────────────────────────────────────────────────────────────────────────────
    MOTION KIT
-   The `reveal` keyframe and `.item` live in
-   src/components/motion-primitives/reveal.module.css — do not duplicate them.
-   Only the two rules that must be global are declared here.
+   The one decorative loop on the entire site: the Roadmap "In progress" dot.
    ──────────────────────────────────────────────────────────────────────────── */
-
-/* Stagger contract — the group sets the step, each item reads its index. */
-.reveal-group > * {
-  --reveal-delay: calc(var(--reveal-stagger, 60ms) * var(--i, 0));
-}
-
-/* The one decorative loop on the entire site: the Roadmap "In progress" dot. */
 @keyframes livepulse {
   0%,
   100% {
@@ -348,12 +553,134 @@
   animation: livepulse 2s var(--ease-emphasized) infinite;
 }
 
+/* CodeShowcase's live-demo typewriter: each character of the field line
+   being "typed" fades in on its own delay (24ms/char, set per-span via
+   `--i`), while a 2px caret travels across the text's own width in
+   lockstep — `steps(n, end)`, `--n` the visible (non-indent) character
+   count, `--d` the leading-indent char count it waits out before moving,
+   so it starts exactly where the text's first visible glyph sits, not at
+   the pane's edge. Opacity/transform-only, so it runs on the compositor
+   and (being plain CSS) plays identically in the server-sent placeholder
+   before any JS hydrates. */
+@keyframes demo-char-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes demo-caret-move {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(calc(var(--n) * 1ch));
+  }
+}
+@keyframes demo-caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.demo-char {
+  animation: demo-char-in 1ms linear forwards;
+  animation-delay: calc(var(--i) * 24ms);
+  opacity: 0;
+}
+.demo-caret {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-primary);
+  opacity: 0;
+  animation:
+    demo-caret-move calc(var(--n) * 24ms) steps(var(--n), end) calc(var(--d) * 24ms) forwards,
+    demo-caret-blink 1s step-end calc((var(--d) + var(--n)) * 24ms + 1ms) infinite;
+}
+
+/* R6: demo rewind + live close-up. When a looping demo (hero CodeShowcase,
+   Codegen) finishes its hold, the lines it added fade, then close up, so
+   the braces come back together before it replays — and while it plays,
+   the closing brace sits one reserved line below the last revealed one,
+   stepping down with every save, like a real editor, not jumping straight
+   to its final position (developer review 2026-12-16 round 5). FLIP, not
+   a real height change either way: a field line's own box
+   (`.demo-rewindable`) never resizes — reserved at `1.8em` from first
+   paint, forever, fading opacity only (staggered via `--demo-slot` into a
+   ripple) — and the lines after it (`},`/`})`, or the schema's trailing
+   system field/index lines, `.demo-closeup`) only ever `translateY`,
+   driven live by `--demo-shift` (the lines still pending above it — see
+   `renderDemoLines`), never resize either. Opacity and transform are both
+   invisible to the Layout Instability API (confirmed empirically — it
+   never scores either, with or without a transition, unless paired with
+   an actual box-size change), so none of this — the per-save step down,
+   or the rewind's close-up — costs any measured layout shift (CLS fix,
+   developer review 2026-12-16 rounds 4-5; superseded the round 2/3
+   max-height collapse, which did still score). */
+.demo-rewindable {
+  max-height: 1.8em;
+  overflow: hidden;
+  transition: opacity 420ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--demo-slot, 0) * 70ms);
+}
+[data-rewinding] .demo-rewindable {
+  opacity: 0;
+}
+.demo-closeup {
+  transform: translateY(calc(var(--demo-shift, 0) * -1.8em));
+  transition: transform 420ms var(--ease-io);
+}
+
+/* R6 (admin backlog, opt-in): per-cell change pulse. One cell, one short
+   fade; never a row. Applied by the list view only when the collection or
+   user setting turns it on. */
+@keyframes cell-pulse {
+  0% {
+    box-shadow: inset 0 -2px 0 var(--color-primary);
+    background-color: color-mix(in oklch, var(--color-primary) 14%, transparent);
+  }
+  100% {
+    box-shadow: inset 0 -2px 0 transparent;
+    background-color: transparent;
+  }
+}
+[data-cell-pulse] {
+  animation: cell-pulse 900ms var(--ease-out);
+}
+
 /* Reduced motion is a full stop, not a shortened duration: the final state is
    painted immediately — opacity 1, no blur, no translate. */
 @media (prefers-reduced-motion: reduce) {
-  .item,
-  .live-dot,
-  .reveal-group > * {
+  .live-dot {
+    animation: none !important;
+  }
+
+  .demo-char {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .demo-caret {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .demo-rewindable {
+    transition: none !important;
+  }
+
+  .demo-flash-in {
+    animation: none !important;
+  }
+
+  [data-cell-pulse] {
     animation: none !important;
   }
 
@@ -411,4 +738,129 @@ body ::-webkit-scrollbar-thumb {
 html::-webkit-scrollbar-thumb:hover,
 body ::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(in oklch, var(--foreground) 45%, transparent);
+}
+
+/* ── PhoneDetails (footer groups, etc.) ──────────────────────────────────────
+   `~/components/PhoneDetails` renders a `<details data-phone-closed>` CLOSED
+   by default — correct for phones with no JS involved, no layout shift. From
+   `md` (768px) up, `::details-content` is forced visible regardless of the
+   `open` attribute (so the column reads as always-expanded) and the
+   `<summary>` already goes `pointer-events: none` at `md` in the component's
+   own classes, so it reads as a heading, not a toggle. The marker/chevron is
+   also hidden at every width by the component's own classes.
+   ────────────────────────────────────────────────────────────────────────── */
+@media (width >= 48rem) {
+  details[data-phone-closed]::details-content {
+    block-size: auto;
+    content-visibility: visible;
+  }
+}
+
+/* ── CONSOLE PARTS (R6) ───────────────────────────────────────────────────
+   `~/components/console/*`'s own keyframes — ported from `design/reference/
+   mission-control.css` (`.ln.typing`/`.rail .rv`) — plus the Tailwind
+   classes they attach to. Not `@utility`: these only ever need the one
+   fixed declaration, never a per-use value, so a plain class is simpler
+   than a utility that would take no arguments anyway.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* Reel: line-at-a-time clip-reveal typing (22–24ms/char, `--console-n` set
+   per line to its char count) with a moving caret, and the instant flash
+   for a non-typed step. The caret travels only across the text's own
+   width — `--console-d` (leading/prefix char count the caret waits out,
+   static `left` offset) and `--console-cn` (the remaining visible chars
+   the caret itself crosses) — never the full-width line container. */
+@keyframes console-type {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes console-caret-move {
+  to {
+    transform: translateX(calc(var(--console-cn, 1) * 1ch));
+  }
+}
+.console-reel-line[data-typing] > .console-reel-line-in {
+  clip-path: inset(0 100% 0 0);
+  animation: console-type calc(var(--console-n, 1) * 22ms) steps(var(--console-n, 1), end) forwards;
+}
+.console-reel-line[data-typing]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: calc(var(--console-d, 0) * 1ch);
+  width: 2px;
+  background: var(--color-primary);
+  animation:
+    console-caret-move calc(var(--console-cn, 1) * 22ms) steps(var(--console-cn, 1), end)
+      calc(var(--console-d, 0) * 22ms) forwards;
+}
+@keyframes console-flash {
+  from {
+    background: color-mix(in oklab, var(--color-primary) 18%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+.console-reel-line[data-flash] {
+  animation: console-flash 900ms var(--ease-out);
+}
+/* The shared `TerminalLog`'s flash-in reveal (home hero CH 04, Codegen
+   reel terminal pane) — the same `console-flash` keyframe as the reel's
+   typed/code panes, but running automatically on mount instead of via a
+   toggled `data-flash` attribute: a new terminal line is always a
+   genuinely new DOM node (array-append, keyed by index), so it plays once
+   with no timer/attribute bookkeeping. Background-only, never a box-size
+   change, so it costs nothing on either page's CLS budget. */
+.demo-flash-in {
+  animation: console-flash 900ms var(--ease-out);
+}
+
+/* Telemetry rail: a value flashes once on change, and marquees (holding at
+   each end) when it outgrows its fixed `ch` slot. */
+@keyframes console-rail-tick {
+  from {
+    background: color-mix(in oklab, var(--color-primary) 22%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+.console-rail-tick {
+  animation: console-rail-tick 600ms var(--ease-out);
+}
+@keyframes console-rail-marquee {
+  0%,
+  18% {
+    transform: translateX(0);
+  }
+  82%,
+  100% {
+    transform: translateX(calc(-1 * var(--console-ov, 0px)));
+  }
+}
+.console-rail-marquee {
+  animation: console-rail-marquee var(--console-mqt, 5s) ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-reel-line[data-typing] > .console-reel-line-in {
+    clip-path: none;
+    animation: none;
+  }
+  .console-reel-line[data-typing]::after {
+    display: none;
+    animation: none;
+  }
+  .console-reel-line[data-flash] {
+    animation: none;
+  }
+  .console-rail-tick {
+    animation: none;
+  }
+  .console-rail-marquee {
+    animation: none;
+  }
 }

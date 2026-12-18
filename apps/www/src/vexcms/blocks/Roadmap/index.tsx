@@ -1,289 +1,250 @@
-"use client"
-
 import type { BlockComponentProps } from "@vexcms/react"
 
-import { cn, ScrollArea, ScrollBar, Tabs, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger } from "@vexcms/react"
-import { Check } from "lucide-react"
 import { useState } from "react"
 
 import type { RoadmapBlock } from "~/vex.types"
 
+import { StatusBoard } from "~/components/console/StatusBoard"
 import { Container } from "~/components/Container"
+import { PhoneDetails } from "~/components/PhoneDetails"
 import { SectionHeader } from "~/components/SectionHeader"
+import { SectionShell } from "~/components/SectionShell"
+import { readSelect } from "~/lib/readSelect"
+import { cn } from "~/lib/utils"
+
+import { ROADMAP_PHASES, ROADMAP_STATUSES } from "./config"
 
 export { roadmapBlock } from "./config"
 
+type RoadmapFilter = "all" | "planned" | "shipped"
+type RoadmapItem = RoadmapBlock["items"][number]
+type RoadmapStatus = (typeof ROADMAP_STATUSES)[number]
 
-
-/**
- * Derived from the generated block type, never hand-written: `vex dev` emits
- * the literal union straight from the `select` options, so adding a status to
- * the config is a compile error here until this renderer handles it.
- */
-type RoadmapItemStatus = RoadmapBlock["items"][number]["status"][number]
+const PHASE_ORDINAL: Record<string, string> = { "1": "first", "2": "second", "3": "third", "4": "fourth" }
 
 /**
- * Print order, and it is deliberately not the brief's Shipped-first order.
- * In progress is the page's news; Shipped is 15 rows of reassurance people
- * skim. Putting the reassurance first buries the news.
+ * Roadmap — a filtered three-way split: a "Next" timeline (every non-shipped
+ * item with a phase, 1–4, in phase order), a "Later" list (everything else
+ * not shipped — unphased, any of the four non-shipped statuses), and a
+ * "Shipped" ledger. Filter counts are derived from `items` on every render,
+ * never stored, so an editor adding an item never has to also update a
+ * count field. "Planned" in the filter means every non-shipped status, not
+ * only `status: "planned"` — an `in-progress`, `exploring` or `future` item
+ * is still counted and shown there.
  */
-const GROUP_ORDER: RoadmapItemStatus[] = ["in-progress", "planned", "future", "exploring", "shipped"]
-
-const GROUP_LABEL: Record<RoadmapItemStatus, string> = {
-  exploring: "Exploring",
-  future: "Future",
-  "in-progress": "In progress",
-  planned: "Planned",
-  shipped: "Shipped",
-}
-
-/** Below this many items the filter is noise — four short groups fit on one
- *  screen and the tab row costs more than it saves. */
-const FILTER_MIN_ITEMS = 8
-
-/**
- * Roadmap — four buckets of wildly different size, solved by giving each a
- * different density rather than a different colour.
- *
- * Every group is rendered server-side and toggled with `hidden`, so filtering
- * costs no request and the page is complete with JavaScript disabled.
- */
-export default function RoadmapBlock({ block }: BlockComponentProps) {
-  const { heading, items, subheading } = block as RoadmapBlock
+export default function RoadmapBlock({ block }: BlockComponentProps<RoadmapBlock>) {
+  const {
+    heading,
+    filterNote,
+    items,
+    laterHeading,
+    plannedHeading,
+    procLabel,
+    shippedHeading,
+    shippedStateLabel,
+    subheading,
+    voteHref,
+    voteLabel,
+    ...section
+  } = block
   const all = items ?? []
-  const [filter, setFilter] = useState<"all" | RoadmapItemStatus>("all")
+  const [filter, setFilter] = useState<RoadmapFilter>("all")
 
   if (all.length === 0) {return null}
 
-  const grouped = GROUP_ORDER.map((status) => ({
-    entries: all.filter((item) => readStatus(item.status) === status),
-    status,
-  })).filter((group) => group.entries.length > 0)
+  const { later, next, shipped } = partitionItems(all)
+  const plannedCount = next.length + later.length
+  const shippedCount = shipped.length
 
-  const showFilter = all.length >= FILTER_MIN_ITEMS
-  const activeTriggerId = filter === "all" ? "roadmap-tab-all" : `roadmap-tab-${filter}`
+  const showNext = filter !== "shipped" && next.length > 0
+  const showLater = filter !== "shipped" && later.length > 0
+  const showShipped = filter !== "planned" && shipped.length > 0
 
   return (
-    <section className="py-14 md:py-20 xl:py-24">
+    <SectionShell
+      anchorId={section.anchorId}
+      blockId={block.id}
+      joinPrevious={section.joinPrevious}
+      procLabel={procLabel}
+      tone={section.tone}
+    >
       <Container>
         <SectionHeader heading={heading} subheading={subheading} />
 
-        {showFilter ? (
-          <Tabs
-            className="mb-10"
-            onValueChange={(value) => setFilter(value as "all" | RoadmapItemStatus)}
-            value={filter}
-          >
-            <ScrollArea>
-              <TabsList className="h-10 w-full justify-start rounded-none border-b border-border bg-transparent p-0">
-                <TabsTrigger
-                  aria-controls="roadmap-panel"
-                  className="rounded-sm px-3 py-[5px] text-[13px] font-medium"
-                  id="roadmap-tab-all"
-                  value="all"
-                >
-                  All {all.length}
-                </TabsTrigger>
-                {grouped.map((group) => (
-                  <TabsTrigger
-                    aria-controls="roadmap-panel"
-                    className="rounded-sm px-3 py-[5px] text-[13px] font-medium"
-                    id={`roadmap-tab-${group.status}`}
-                    key={group.status}
-                    value={group.status}
-                  >
-                    {GROUP_LABEL[group.status]} {group.entries.length}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              <ScrollBar orientation="horizontal" />
-            </ScrollArea>
-          </Tabs>
-        ) : null}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <div aria-label="Filter roadmap" className="flex gap-2 lg:hidden" role="group">
+            {([
+              ["all", "All", all.length],
+              ["planned", "Planned", plannedCount],
+              ["shipped", "Shipped", shippedCount],
+            ] as const).map(([value, label, count]) => (
+              <button
+                aria-pressed={filter === value}
+                className={cn(
+                  "rounded-sm border border-border px-3 py-1.5 font-mono text-xs",
+                  filter === value ? "bg-foreground text-background" : "text-muted-foreground"
+                )}
+                key={value}
+                onClick={() => setFilter(value)}
+                type="button"
+              >
+                {label} <span className="tabular-nums">{count}</span>
+              </button>
+            ))}
+          </div>
+          {filterNote ? <span className="font-mono text-xs text-muted-foreground">{filterNote}</span> : null}
+        </div>
 
-        <div
-          aria-labelledby={showFilter ? activeTriggerId : undefined}
-          className="flex flex-col gap-11"
-          id={showFilter ? "roadmap-panel" : undefined}
-          role={showFilter ? "tabpanel" : undefined}
-          tabIndex={showFilter ? 0 : undefined}
-        >
-          {grouped.map((group) => (
-            <div
-              className={cn(filter !== "all" && filter !== group.status && "hidden")}
-              key={group.status}
+        <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <div className="space-y-8">
+            {showNext ? (
+              <PhoneDetails defaultOpenOnPhone summary={<h3 className="-my-[2px] mb-4 py-[2px] text-sm font-semibold">{plannedHeading}</h3>}>
+                <NextTimeline items={next} />
+              </PhoneDetails>
+            ) : null}
+            {showLater ? (
+              <PhoneDetails summary={<h3 className="-my-[2px] mb-4 py-[2px] text-sm font-semibold">{laterHeading}</h3>}>
+                <LaterList items={later} />
+                {voteLabel && voteHref ? (
+                  <a className="mt-4 inline-block text-xs font-medium text-primary" href={voteHref}>
+                    {voteLabel} →
+                  </a>
+                ) : null}
+              </PhoneDetails>
+            ) : null}
+          </div>
+          {showShipped ? (
+            <PhoneDetails
+              summary={
+                <h3 className="-my-[2px] mb-4 py-[2px] text-sm font-semibold">
+                  {shippedHeading} · {shippedCount}
+                </h3>
+              }
             >
-              <div className="flex items-center gap-3">
-                <h3 className="sr-only">{GROUP_LABEL[group.status]}</h3>
-                <StatusBadge status={group.status} />
-                <span className="font-mono text-xs text-muted-foreground">
-                  {group.entries.length}
-                </span>
-                <span aria-hidden className="h-px flex-1 bg-border" />
-              </div>
-
-              {group.status === "in-progress" ? (
-                <div
-                  className={cn(
-                    "mt-5 grid gap-4",
-                    // A single card should not sit in a half-empty row.
-                    group.entries.length >= 2 && "md:grid-cols-2"
-                  )}
-                >
-                  {group.entries.map((item, index) => (
-                    <div
-                      className="rounded-md border border-border bg-card p-5"
-                      key={`${item.feature}-${index}`}
-                    >
-                      <p className="text-[17px] font-semibold text-foreground">{item.feature}</p>
-                      {item.description ? (
-                        <p className="mt-2 text-sm leading-[1.6] text-muted-foreground">
-                          {item.description}
-                        </p>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {group.status === "planned" ? (
-                <ul className="mt-4 grid list-none md:grid-cols-2 md:gap-x-10">
-                  {group.entries.map((item, index) => (
-                    <li
-                      className="flex gap-3 border-b border-border py-[11px]"
-                      key={`${item.feature}-${index}`}
-                    >
-                      <span
-                        aria-hidden
-                        className="mt-[7px] size-[5px] shrink-0 rounded-4xl border border-muted-foreground"
-                      />
-                      <span>
-                        <span className="text-[15px] text-foreground">{item.feature}</span>
-                        {item.description ? (
-                          <span className="block text-[13.5px] leading-[1.55] text-muted-foreground">
-                            {item.description}
-                          </span>
-                        ) : null}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-
-              {group.status === "exploring" || group.status === "future" ? (
-                <ul className="mt-4 flex list-none flex-wrap gap-2">
-                  {group.entries.map((item, index) => {
-                    const chip = (
-                      <span
-                        className={cn(
-                          "inline-block rounded-sm border border-dashed border-border px-3 py-[7px] text-sm text-muted-foreground",
-                          item.description && "cursor-help"
-                        )}
-                      >
-                        {item.feature}
-                      </span>
-                    )
-                    return (
-                      <li key={`${item.feature}-${index}`}>
-                        {item.description ? (
-                          <Tooltip>
-                            <TooltipTrigger render={chip} />
-                            <TooltipContent>{item.description}</TooltipContent>
-                          </Tooltip>
-                        ) : (
-                          chip
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : null}
-
-              {group.status === "shipped" ? (
-                // Quieter than every other bucket on purpose: 15 rows of
-                // reassurance that people skim rather than read.
-                <ul className="mt-4 grid list-none md:grid-cols-2 md:gap-x-10">
-                  {group.entries.map((item, index) => (
-                    <li
-                      className="flex gap-3 border-b border-border/60 py-2"
-                      key={`${item.feature}-${index}`}
-                    >
-                      <Check aria-hidden className="mt-[3px] size-3.5 shrink-0 text-primary" />
-                      <span>
-                        <span className="text-[14.5px] text-muted-foreground">{item.feature}</span>
-                        {item.description ? (
-                          <span className="block text-[13px] leading-[1.5] text-muted-foreground">
-                            {item.description}
-                          </span>
-                        ) : null}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          ))}
+              <ShippedBoard items={shipped} stateLabel={shippedStateLabel ?? "shipped"} />
+            </PhoneDetails>
+          ) : null}
         </div>
       </Container>
-    </section>
+    </SectionShell>
+  )
+}
+
+function LaterList({ items }: { items: RoadmapItem[] }) {
+  return (
+    <ul className="divide-y divide-border border-t border-border">
+      {items.map((item, index) => {
+        const status = readStatus(item)
+        const muted = status === "exploring" || status === "future"
+        return (
+          <li className="grid gap-0.5 py-3" key={`${item.feature}-${index}`}>
+            <p className={cn("text-[15px] font-semibold", muted ? "text-muted-foreground" : "text-foreground")}>
+              {item.feature}
+              {muted ? (
+                <span className="ml-2 rounded-full border border-border px-2 py-0.5 align-middle font-mono text-[11px] font-normal text-muted-foreground">
+                  {status}
+                </span>
+              ) : null}
+            </p>
+            {item.description ? (
+              <p className="text-sm leading-[1.6] text-pretty text-muted-foreground">{item.description}</p>
+            ) : null}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function NextTimeline({ items }: { items: RoadmapItem[] }) {
+  return (
+    <ol className="relative space-y-6 pl-10">
+      <span aria-hidden className="absolute top-2 bottom-2 left-3 w-px bg-hairline-strong" />
+      {items.map((item, index) => {
+        const phase = readPhase(item)
+        const status = readStatus(item)
+        const isNext = index === 0
+        return (
+          <li className="relative" key={`${item.feature}-${index}`}>
+            <span
+              aria-hidden
+              className={cn(
+                "absolute top-0 -left-10 flex size-6 items-center justify-center rounded-full border bg-background font-mono text-[11px] font-medium",
+                isNext ? "border-primary text-primary ring-4 ring-mark" : "border-hairline-strong text-muted-foreground"
+              )}
+            >
+              {phase ?? index + 1}
+            </span>
+            <p className="font-mono text-xs text-muted-foreground">
+              After 0.1.0{phase ? ` · ${PHASE_ORDINAL[phase] ?? phase}` : ""}
+              {status === "in-progress" ? " · in progress" : ""}
+            </p>
+            <h4 className="mt-1 text-[15px] font-semibold text-foreground">{item.feature}</h4>
+            {item.description ? (
+              <p className="mt-1.5 text-sm leading-[1.6] text-pretty text-muted-foreground">{item.description}</p>
+            ) : null}
+            {item.linkLabel && item.linkHref ? (
+              <a className="mt-1.5 inline-block text-xs font-medium text-primary" href={item.linkHref}>
+                {item.linkLabel} →
+              </a>
+            ) : null}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
 /**
- * `select` stores an array; the first entry is the selection.
- *
- * No validation or casting: codegen emits the literal union straight from the
- * config's options, so `status[0]` is already narrowed and an unhandled value
- * is a compile error rather than a runtime fallback.
- *
- * @param status - The stored `status` value.
- * @returns The selected status, defaulting to `planned` for an empty array.
+ * Next = every non-shipped item with a phase (1–4), in phase order. Later =
+ * every other non-shipped item (unphased, whatever its specific status).
+ * Shipped = status "shipped", regardless of phase. The five-status select
+ * is kept — `in-progress`, `exploring` and `future` only change the node
+ * style within Next/Later, never the bucket.
  */
-function readStatus(status: RoadmapItemStatus[]): RoadmapItemStatus {
-  return status[0] ?? "planned"
+function partitionItems(items: RoadmapItem[]) {
+  const next: RoadmapItem[] = []
+  const later: RoadmapItem[] = []
+  const shipped: RoadmapItem[] = []
+  for (const item of items) {
+    const status = readStatus(item)
+    if (status === "shipped") {
+      shipped.push(item)
+      continue
+    }
+    if (readPhase(item)) {
+      next.push(item)
+    } else {
+      later.push(item)
+    }
+  }
+  next.sort((a, b) => Number(readPhase(a) ?? "0") - Number(readPhase(b) ?? "0"))
+  return { next, later, shipped }
+}
+
+function readPhase(item: RoadmapItem) {
+  const value = Array.isArray(item.phase) ? item.phase[0] : item.phase
+  return value && (ROADMAP_PHASES as readonly string[]).includes(value) ? value : undefined
+}
+
+function readStatus(item: RoadmapItem): RoadmapStatus {
+  return readSelect({ value: item.status, options: ROADMAP_STATUSES, fallback: "planned" })
 }
 
 /**
- * Status badge. All four share one geometry and differ only in border, fill,
- * and leading glyph — no second accent hue is introduced, and status is never
- * carried by colour alone.
+ * The shipped list's `StatusBoard` carries far more rows than its other
+ * callers (`ConvexBand`/`IncludedLedger`, a handful of items each) — the
+ * className overrides below only drop its own doubled gap (the grid's
+ * `gap-y-1.5` plus an identical `mt-1.5` on the title) and tighten its
+ * padding/line-height, never touching the shared component other callers
+ * rely on.
  */
-function StatusBadge({ status }: { status: RoadmapItemStatus }) {
-  const base =
-    "inline-flex items-center gap-1.5 rounded-4xl border px-2.5 py-[3px] text-xs font-medium tracking-[0.04em] uppercase"
-
-  if (status === "in-progress") {
-    return (
-      <span className={cn(base, "border-primary/40 bg-primary/5 text-primary")}>
-        {/* The one blessed decorative loop on the site. */}
-        <span aria-hidden className="live-dot size-[5px] rounded-4xl bg-primary" />
-        {GROUP_LABEL[status]}
-      </span>
-    )
-  }
-  if (status === "planned") {
-    return (
-      <span className={cn(base, "border-border text-muted-foreground")}>
-        <span
-          aria-hidden
-          className="size-[5px] rounded-4xl border border-current bg-transparent"
-        />
-        {GROUP_LABEL[status]}
-      </span>
-    )
-  }
-  if (status === "exploring") {
-    // Dashed is the "not committed" signal.
-    return (
-      <span className={cn(base, "border-dashed border-border text-muted-foreground")}>
-        {GROUP_LABEL[status]}
-      </span>
-    )
-  }
+function ShippedBoard({ items, stateLabel }: { items: RoadmapItem[]; stateLabel: string }) {
   return (
-    <span className={cn(base, "border-border bg-card text-muted-foreground")}>
-      <Check aria-hidden className="size-3 text-primary" />
-      {GROUP_LABEL[status]}
-    </span>
+    <StatusBoard
+      className="[&_li]:p-3.5 [&_b]:mt-0 [&_b]:leading-[1.3]"
+      rows={items.map((item) => ({ description: item.summary, title: item.feature }))}
+      stateLabel={stateLabel}
+    />
   )
 }

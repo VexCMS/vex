@@ -4,8 +4,8 @@ description: What vex and create-vexcms send, why, and the exact payload shape.
 ---
 
 VexCMS's CLI (`vex`), scaffolder (`create-vexcms`) and the admin panel of every deployed
-VexCMS site collect **pseudonymous** usage data so 0.1.x development targets the field types,
-features and config shapes real projects actually use, and so the north star — weekly active
+Vex site collect **pseudonymous** usage data so 0.1.x development targets the field types,
+features and config shapes real projects use, and so the north star — weekly active
 admin deployments — is measurable. Telemetry is **on by default**. It never collects a name,
 email, domain, IP address, file path or any of your content, and every field ever sent is
 listed on this page, with a real example payload.
@@ -14,12 +14,12 @@ listed on this page, with a real example payload.
 a one-way hash per editor) so activity can be followed over time, without us ever being able
 to tell who or what is behind an id. Under the GDPR that is pseudonymous data, not anonymous
 data, and we treat it that way: it's collected on the basis of legitimate interest (improving
-VexCMS), kept only by the maintainers, and deleted on request — see
+Vex), kept only by the maintainers, and deleted on request — see
 [Retention and access](#retention-and-access).
 
 Two kinds of events exist. **CLI events** (`dev`, `deploy`, `create`) come from `vex` and
 `create-vexcms`, running on your machine or in CI. **Runtime events** (`server-init`,
-`admin-init`) come from the Next.js admin page of a running, deployed VexCMS site — see
+`admin-init`) come from the Next.js admin page of a running, deployed Vex site — see
 [Runtime events](#runtime-events) below.
 
 ## When events are sent
@@ -94,7 +94,7 @@ Every CLI event shares this envelope (`CliTelemetryEvent`):
 
 ## Runtime events
 
-Every deployed VexCMS admin panel (any site using `NextAdminPage`) sends two kinds of events,
+Every deployed Vex admin panel (any site using `NextAdminPage`) sends two kinds of events,
 independent of the CLI:
 
 | Event | Fires | Timing |
@@ -1336,7 +1336,7 @@ want your data deleted, see [Retention and access](#retention-and-access).
 ## Retention and access
 
 Events are retained **indefinitely** in the vendor-owned Convex deployment that receives
-them. Only the VexCMS maintainers (the vendor) can read this data — it is never shared, sold,
+them. Only the Vex maintainers (the vendor) can read this data — it is never shared, sold,
 or made available to any other party. The legal basis for collecting it is legitimate
 interest: knowing which features real projects use, and whether deployed sites keep being
 used, decides what gets built next.

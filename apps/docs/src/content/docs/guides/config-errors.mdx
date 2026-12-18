@@ -3,7 +3,7 @@ title: Config errors
 description: What the admin's "config failed to load" banner means, and how to fix each kind of config error.
 ---
 
-VexCMS checks your config while `vex.config.ts` and `vex.config.server.ts` load. When a check
+Vex checks your config while `vex.config.ts` and `vex.config.server.ts` load. When a check
 fails, the admin panel shows a banner explaining it instead of a crashed page. The banner links
 here, to the section for its category.
 
@@ -106,6 +106,6 @@ collection's. Register the adapter, or fix the slug. See
 
 ## Unexpected
 
-Something other than a VexCMS config check threw while the config module was loading: a typo, an
+Something other than a Vex config check threw while the config module was loading: a typo, an
 import that resolves to `undefined`, or an environment variable read at module load. In
 development the banner shows the error; in production, check the server logs.

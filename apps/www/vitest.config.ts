@@ -1,7 +1,20 @@
+import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { defineConfig } from "vitest/config"
+import { defineConfig, type Plugin } from "vitest/config"
+
+function glslRaw(): Plugin {
+  return {
+    name: "glsl-raw",
+    transform(_code, id) {
+      if (!id.endsWith(".glsl")) return null
+      const source = readFileSync(id, "utf-8")
+      return { code: `export default ${JSON.stringify(source)}`, map: null }
+    },
+  }
+}
 
 export default defineConfig({
+  plugins: [glslRaw()],
   test: {
     // Threads, not `forks`: fork workers outlive a crashed/interrupted run.
     // See packages/core/vitest.config.ts.

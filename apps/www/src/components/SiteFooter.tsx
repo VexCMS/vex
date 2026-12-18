@@ -2,13 +2,11 @@
 
 import { convexQuery } from "@convex-dev/react-query"
 import { api } from "@convex/_generated/api"
-import { type RenderableBlock, RenderBlocks, useLivePreviewDocumentQuery } from "@vexcms/react"
+import { RenderBlocks, useLivePreviewDocumentQuery } from "@vexcms/react"
 
 import type { FootersDocument } from "~/vex.types"
 
 import { blockComponents } from "~/vexcms/blocks"
-
-type PageBlockLike = RenderableBlock
 
 export function SiteFooter({
   initialData,
@@ -25,7 +23,7 @@ export function SiteFooter({
     "footers",
   )
 
-  const content = footer?.content as null | PageBlockLike[] | undefined
+  const content = footer?.content
   if (!content) {return null}
 
   return (

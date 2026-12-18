@@ -22,21 +22,27 @@ import {
   TABLE_SLUG_USERS,
   TESTIMONIAL_SOURCES,
 } from "~/db/constants";
-import { bulletItem, heading, link, paragraph } from "~/lib/richTextNodes";
+import { bulletItem, code, heading, link, paragraph } from "~/lib/richTextNodes";
 import config from "~/vex.config.server";
 import {
-  BLOCK_SLUG_CODE_SHOWCASE,
+  BLOCK_SLUG_ACCESS_SPLIT,
+  BLOCK_SLUG_CODEGEN_SHOWCASE,
+  BLOCK_SLUG_COMPARISON,
+  BLOCK_SLUG_CONFIG_LEDGER,
+  BLOCK_SLUG_CONVEX_BAND,
   BLOCK_SLUG_CTA,
   BLOCK_SLUG_FAQ,
-  BLOCK_SLUG_FEATURES,
+  BLOCK_SLUG_FIELD_EXPLORER,
   BLOCK_SLUG_FOOTER,
   BLOCK_SLUG_FOUNDING_CHECKOUT,
   BLOCK_SLUG_HEADER,
-  BLOCK_SLUG_HERO,
-  BLOCK_SLUG_HOW_IT_WORKS,
+  BLOCK_SLUG_HOME_HERO,
+  BLOCK_SLUG_INCLUDED_LEDGER,
+  BLOCK_SLUG_LIVE_DEMO,
+  BLOCK_SLUG_PAGE_HERO,
   BLOCK_SLUG_ROADMAP,
-  BLOCK_SLUG_SPLIT,
-  BLOCK_SLUG_STATS,
+  BLOCK_SLUG_ROADMAP_STATS,
+  BLOCK_SLUG_SERVICES_PACKAGE,
 } from "~/vexcms/blocks/constants";
 import { footers, headers, pages, products } from "~/vexcms/collections";
 import { create, find, globals, update } from "~/vexcms/api";
@@ -47,14 +53,91 @@ import { type MutationCtx } from "./_generated/server";
 import { vexInternalMutation } from "./vex";
 
 /**
- * The 6 tweakcn theme presets, lifted verbatim from
- * `apps/test/convex/seed.ts`'s `THEME_PRESETS` (32-token light/dark palettes
- * matching `themeColors.ts`'s `ThemeColorTokenKey` set).
+ * `THEME_PRESETS`: "Control × Ember" (brand v2 default; its ember stays the
+ * same as "Stark × Ember", only the neutrals moved to a faint cool tint at
+ * hue 255) plus the 6 tweakcn theme presets, lifted verbatim from
+ * `apps/test/convex/seed.ts`'s `THEME_PRESETS` (32-token light/dark
+ * palettes matching `themeColors.ts`'s `ThemeColorTokenKey` set).
  */
+const CONTROL_EMBER = {
+  name: "Control × Ember",
+  fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
+  radius: "4px",
+  light: {
+    background: "oklch(96.5% 0.003 255)",
+    foreground: "oklch(14% 0.006 255)",
+    card: "oklch(100% 0 0)",
+    cardForeground: "oklch(14% 0.006 255)",
+    popover: "oklch(100% 0 0)",
+    popoverForeground: "oklch(14% 0.006 255)",
+    primary: "oklch(54% 0.175 42)",
+    primaryForeground: "oklch(100% 0 0)",
+    secondary: "oklch(98% 0.002 255)",
+    secondaryForeground: "oklch(14% 0.006 255)",
+    muted: "oklch(98% 0.002 255)",
+    mutedForeground: "oklch(50% 0.012 255)",
+    accent: "oklch(96% 0.025 42)",
+    accentForeground: "oklch(52% 0.180 40)",
+    destructive: "oklch(54% 0.198 27)",
+    destructiveForeground: "oklch(98% 0 0)",
+    border: "oklch(86% 0.006 255)",
+    input: "oklch(55% 0.01 255)",
+    ring: "oklch(60.5% 0.175 42)",
+    chart1: "oklch(60.5% 0.175 42)",
+    chart2: "oklch(45% 0.008 255)",
+    chart3: "oklch(72% 0.100 60)",
+    chart4: "oklch(60% 0.040 30)",
+    chart5: "oklch(78% 0.006 255)",
+    sidebar: "oklch(98% 0.002 255)",
+    sidebarForeground: "oklch(14% 0.006 255)",
+    sidebarPrimary: "oklch(60.5% 0.175 42)",
+    sidebarPrimaryForeground: "oklch(100% 0 0)",
+    sidebarAccent: "oklch(96.5% 0.003 255)",
+    sidebarAccentForeground: "oklch(14% 0.006 255)",
+    sidebarBorder: "oklch(86% 0.006 255)",
+    sidebarRing: "oklch(60.5% 0.175 42)",
+  },
+  dark: {
+    background: "oklch(14% 0.006 255)",
+    foreground: "oklch(95% 0.004 255)",
+    card: "oklch(18% 0.008 255)",
+    cardForeground: "oklch(95% 0.004 255)",
+    popover: "oklch(18% 0.008 255)",
+    popoverForeground: "oklch(95% 0.004 255)",
+    primary: "oklch(72% 0.175 50)",
+    primaryForeground: "oklch(14% 0.006 255)",
+    secondary: "oklch(21% 0.009 255)",
+    secondaryForeground: "oklch(95% 0.004 255)",
+    muted: "oklch(21% 0.009 255)",
+    mutedForeground: "oklch(70% 0.012 255)",
+    accent: "oklch(72% 0.175 50 / 0.12)",
+    accentForeground: "oklch(72% 0.175 50)",
+    destructive: "oklch(63% 0.210 27)",
+    destructiveForeground: "oklch(95% 0.004 255)",
+    border: "oklch(27% 0.01 255)",
+    input: "oklch(42% 0.012 255)",
+    ring: "oklch(72% 0.175 50)",
+    chart1: "oklch(72% 0.175 50)",
+    chart2: "oklch(78% 0.006 255)",
+    chart3: "oklch(78% 0.120 65)",
+    chart4: "oklch(60% 0.060 30)",
+    chart5: "oklch(45% 0.008 255)",
+    sidebar: "oklch(10% 0.006 255)",
+    sidebarForeground: "oklch(95% 0.004 255)",
+    sidebarPrimary: "oklch(72% 0.175 50)",
+    sidebarPrimaryForeground: "oklch(14% 0.006 255)",
+    sidebarAccent: "oklch(21% 0.009 255)",
+    sidebarAccentForeground: "oklch(95% 0.004 255)",
+    sidebarBorder: "oklch(27% 0.01 255)",
+    sidebarRing: "oklch(72% 0.175 50)",
+  },
+} as const;
+
 const THEME_PRESETS = [
+  CONTROL_EMBER,
   {
     name: "Stark × Ember",
-    fontFamily: "Geist, Inter, system-ui, sans-serif",
+    fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
     radius: "4px",
     light: {
       background: "oklch(96.1% 0 0)",
@@ -273,7 +356,7 @@ const THEME_PRESETS = [
   },
   {
     name: "T3 Chat",
-    fontFamily: "Geist, Inter, system-ui, sans-serif",
+    fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
     radius: "0.5rem",
     light: {
       background: "oklch(97.54% 0.00844 325.64)",
@@ -500,7 +583,7 @@ const LEGAL_ENTITY_NAME = "VexCMS LLC";
 const LEGAL_ENTITY_ADDRESS = "2108 N St, Ste N, Sacramento, CA 95816";
 
 /** "Last updated" on every policy: the date their text last changed. Bump it with any wording change. */
-const POLICIES_LAST_UPDATED = Date.UTC(2026, 11, 2);
+const POLICIES_LAST_UPDATED = Date.UTC(2026, 11, 12);
 
 const PADDLE_BUYER_TERMS_URL = "https://www.paddle.com/legal/checkout-buyer-terms";
 const PADDLE_PRIVACY_URL = "https://www.paddle.com/legal/privacy";
@@ -537,10 +620,15 @@ const termsBody: RichTextDocument = [
     link({ url: "/refunds", text: "refund policy" }),
     " explains when you can get your money back.",
   ),
+  heading({ level: 2, text: "Your account" }),
+  // LAWYER REVIEW: account required, one membership per account
+  paragraph(
+    "Buying founding membership requires a vexcms.dev account. Keep your sign-in details safe: you're responsible for what happens under your account. A founding membership belongs to the account that bought it, one per account, and can't be transferred. Deleting your account doesn't refund a purchase; the refund policy covers that.",
+  ),
   heading({ level: 2, text: "Founding membership" }),
   // LAWYER REVIEW: what founding membership sells
   paragraph(
-    "Founding membership is a one-time payment. Until Pro launches, it gives you priority on your own bug reports: we triage and fix bugs you report before others. Feature requests aren't bugs and get no priority. Your votes on roadmap and feature-request discussions also carry extra weight, with no end date. Both use the GitHub username you give at checkout, which is optional.",
+    "Founding membership is a one-time payment. Until Pro launches, it gives you priority on your own bug reports: we triage and fix bugs you report before others. Feature requests aren't bugs and get no priority. Your votes on roadmap and feature-request discussions also carry extra weight, with no end date. Both use the GitHub username from your GitHub sign-in, or the one you enter at checkout, which is optional.",
   ),
   paragraph(
     "When Pro launches, bug-report priority ends, your extra vote weight stays, and founding members get Pro free, as described below.",
@@ -688,11 +776,16 @@ const privacyBody: RichTextDocument = [
     link({ url: "https://buttondown.com/legal/privacy", text: "Buttondown's privacy policy" }),
     ".",
   ),
+  heading({ level: 3, text: "Your account" }),
+  // LAWYER REVIEW: account record and deletion
+  paragraph(
+    "Buying founding membership needs a vexcms.dev account; browsing, the docs and the read-only demo still don't. Your account stores your name and email address, and either a hashed password or, if you sign in with GitHub, your GitHub user id, username, profile picture address and an encrypted GitHub access token used only to sign you in. Each session stores a token, its expiry and your browser's user agent; we don't record your IP address. Legal basis: performing our contract with you. You can delete your account on your account page at any time; deletion is permanent.",
+  ),
   heading({ level: 3, text: "Founding member purchases" }),
   paragraph(
     "Purchases go through Paddle, our reseller and merchant of record. Paddle collects your payment and billing details as an independent controller under ",
     link({ url: PADDLE_PRIVACY_URL, text: "its own privacy notice" }),
-    "; we never see your card details. From Paddle we receive your email address, name, country, and Paddle's customer and transaction ids. If you enter a GitHub username or a README display name before paying, it travels with your checkout through Paddle and we store it with your purchase record. We use these to prioritise your bug reports, weight your roadmap votes, honour the free Pro licence, answer support requests and handle refunds. Legal basis: performing our contract with you.",
+    "; we never see your card details. From Paddle we receive your email address, name, country, and Paddle's customer and transaction ids. Your checkout carries your account id to Paddle, and we keep your purchase record tied to your account. If you signed in with GitHub we use that username; otherwise you can enter one before paying. A README display name you choose travels the same way. Deleting your account removes the tie; the purchase record itself stays as long as tax and accounting law requires. We use these to prioritise your bug reports, weight your roadmap votes, honour the free Pro licence, answer support requests and handle refunds. Legal basis: performing our contract with you.",
   ),
   // LAWYER REVIEW: listing consent
   heading({ level: 3, text: "The Founding members list" }),
@@ -735,6 +828,7 @@ const privacyBody: RichTextDocument = [
   bulletItem("Convex: the database behind the site, the live demo and telemetry"),
   bulletItem("Buttondown: release emails"),
   bulletItem("Google Workspace: email"),
+  bulletItem("GitHub: signing in with GitHub, as an independent controller"),
   bulletItem("Paddle: purchases, as merchant of record and an independent controller"),
   bulletItem("Stripe: services invoices"),
   bulletItem("Professional advisers, and authorities where the law requires it"),
@@ -746,6 +840,7 @@ const privacyBody: RichTextDocument = [
   heading({ level: 2, text: "How long we keep it" }),
   bulletItem("Analytics: as Vercel's policies describe"),
   bulletItem("Anonymous demo accounts: 24 hours"),
+  bulletItem("Accounts: until you delete yours"),
   bulletItem("CLI and runtime telemetry: until you ask us to delete it"),
   bulletItem(
     "Purchase records: while the founding membership exists, then as long as tax and accounting law requires",
@@ -788,7 +883,7 @@ export type SeedReport = {
 type SeedMode = "insert" | "patch";
 
 /**
- * Builds the whole marketing site: the 6 theme presets ("Stark × Ember" active
+ * Builds the whole marketing site: the 7 theme presets ("Control × Ember" active
  * by default), site settings, a header, a footer, and the three pages, every
  * one assembled from block field data rather than bespoke JSX.
  *
@@ -830,14 +925,14 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
       } else {
         skipped.push(`theme:${preset.name}`);
       }
-      if (preset.name === "Stark × Ember") {
+      if (preset.name === "Control × Ember") {
         activeThemeId = existing._id;
       }
       continue;
     }
     const id = await create({ access: { bypass: true }, collection: TABLE_SLUG_THEMES, ctx, data: preset });
     created.push(`theme:${preset.name}`);
-    if (preset.name === "Stark × Ember") {
+    if (preset.name === "Control × Ember") {
       activeThemeId = id;
     }
   }
@@ -850,7 +945,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
   const siteSettingsDoc = {
     name: "VexCMS",
     description:
-      "Define your collections in TypeScript. VexCMS generates the Convex schema and types, and ships a real-time admin panel your whole team can use.",
+      "Mission control for your content. VexCMS generates the Convex schema and types, and ships a real-time admin panel your whole team can use.",
     activeTheme: activeThemeId ? [activeThemeId] : [],
   };
   if (existingSettings && mode !== "patch") {
@@ -933,6 +1028,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockName: "Site Footer",
           id: "main-footer",
           logoText: "VexCMS",
+          tagline: "Mission control for your content.",
           copyright: "VexCMS. Apache-2.0 licensed. Built on Convex.",
           links: [
             { label: "Features", href: "/features" },
@@ -944,6 +1040,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Newsletter", href: "https://buttondown.com/vexcms" },
             { label: "Sponsor", href: "https://github.com/sponsors/ianyimi" },
             { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/zaye" },
+            { label: "Services", href: "/services" },
+            { label: "Founding", href: "/founding" },
             { label: "Brand", href: "/brand" },
             { label: "npm", href: "https://www.npmjs.com/package/@vexcms/core" },
             { label: "Licence", href: "https://github.com/VexCMS/vex/blob/master/LICENSE" },
@@ -951,8 +1049,6 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Refunds", href: "/refunds" },
             { label: "Privacy", href: "/privacy" },
             { label: "Accessibility", href: "/accessibility" },
-            { label: "Founding", href: "/founding" },
-            { label: "Services", href: "/services" },
             { label: "Convex", href: "https://convex.dev" },
           ],
           socialLinks: [
@@ -961,6 +1057,47 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               platform: "GitHub Sponsors",
               href: "https://github.com/sponsors/ianyimi",
               icon: "Heart",
+            },
+          ],
+          groups: [
+            {
+              title: "Product",
+              links: [
+                { label: "Features", href: "/features" },
+                { label: "Roadmap", href: "/roadmap" },
+                { label: "Docs", href: "https://docs.vexcms.dev" },
+                { label: "Quickstart", href: "https://docs.vexcms.dev/guides/quickstart/" },
+                { label: "Admin", href: "/admin" },
+              ],
+            },
+            {
+              title: "Community",
+              links: [
+                { label: "Discussions", href: "https://github.com/VexCMS/vex/discussions" },
+                { label: "Newsletter", href: "https://buttondown.com/vexcms" },
+                { label: "Sponsor", href: "https://github.com/sponsors/ianyimi" },
+                { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/zaye" },
+              ],
+            },
+            {
+              title: "Project",
+              links: [
+                { label: "Services", href: "/services" },
+                { label: "Founding", href: "/founding" },
+                { label: "Brand", href: "/brand" },
+                { label: "npm", href: "https://www.npmjs.com/package/@vexcms/core" },
+                { label: "Convex", href: "https://convex.dev" },
+              ],
+            },
+            {
+              title: "Legal",
+              links: [
+                { label: "Terms", href: "/terms" },
+                { label: "Refunds", href: "/refunds" },
+                { label: "Privacy", href: "/privacy" },
+                { label: "Accessibility", href: "/accessibility" },
+                { label: "Licence", href: "https://github.com/VexCMS/vex/blob/master/LICENSE" },
+              ],
             },
           ],
         },
@@ -985,6 +1122,39 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
     ctx,
     withIndex: { name: "by_slug", range: (q) => q.eq("slug", "home") },
   });
+  /**
+   * "Scaffold it and see." — one ordinary `cta` block, spread verbatim into
+   * home, features and roadmap. No global block, no shared-CTA special case;
+   * every page's `cta` entry is still its own document row,
+   * just built from this const plus its own `id`.
+   */
+  const SCAFFOLD_CTA = {
+    procLabel: "Launch sequence",
+    channel: "CH 08",
+    heading: "Scaffold it and see.",
+    subheading: [
+      paragraph(
+        "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours. Or explore ",
+        link({ url: "/admin", text: "/admin" }),
+        " running this site. ",
+        link({ url: "https://docs.convex.dev/realtime", text: "Why Convex →" }),
+      ),
+    ],
+    actions: [
+      { label: "Explore the admin", href: "/admin" },
+      { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
+    ],
+    reelCaption:
+      "The launch sequence: scaffold, develop, build pages, deploy the backend, deploy the site. Each step sits beside its command.",
+    steps: [
+      { label: "Scaffold", command: "pnpm create vexcms@alpha", output: "a Next.js app with Convex, Better Auth and the admin panel, wired" },
+      { label: "Develop", command: "vex dev", output: "[vex] Watching 8 files for changes..." },
+      { label: "Build pages", note: "open /admin → Pages and build yours from typed blocks" },
+      { label: "Deploy the backend", command: "npx convex deploy", output: "your schema and functions are live on Convex" },
+      { label: "Deploy the site", command: "npx vercel --prod", output: "your site is live on your domain, with the admin panel at /admin", note: "any Next.js host works; give it your CONVEX_DEPLOY_KEY" },
+    ],
+  } as const;
+
   const homePageDoc: WithoutSystemFields<Doc<typeof TABLE_SLUG_PAGES>> = assignArrayItemIds({
     fields: pages.fields,
     data: {
@@ -994,304 +1164,155 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
       // seeded row without this is invisible on the public site.
       blocks: [
         {
-          blockType: BLOCK_SLUG_HERO,
+          blockType: BLOCK_SLUG_HOME_HERO,
           blockName: "Hero",
           id: "home-hero",
-          variant: ["full"],
-          installCommand: "pnpm create vexcms@alpha",
-          badgeText: "Public alpha — now on npm",
-          badgeLink: "https://www.npmjs.com/package/@vexcms/core",
-          heading: "The content backend for everything Convex.",
-          subheading:
-            "Define your collections in TypeScript. VexCMS generates the Convex schema and types. The typed read and write functions ship in the packages. Your clients get a real-time admin panel. No API layer. No second database.",
+          procLabel: "Overview",
+          pillText: "Public alpha — now on npm",
+          pillHref: "https://www.npmjs.com/package/@vexcms/core",
+          heading: "Mission control for your content.",
+          lead: [
+            paragraph(
+              "Define your collections in TypeScript. Vex generates the Convex schema and collection types. The Local API in the core package keeps every read and write fully typed. You and your clients get a real-time admin panel. No API layer. No separate backend.",
+            ),
+          ],
           primaryCtaLabel: "Get started",
           primaryCtaHref: "https://docs.vexcms.dev/guides/quickstart/",
           secondaryCtaLabel: "View on GitHub",
           secondaryCtaHref: "https://github.com/VexCMS/vex",
+          installCommand: "pnpm create vexcms@alpha",
+          facts: [
+            { value: "20", label: "field types" },
+            { value: "8", label: "npm packages" },
+            { value: "0", label: "separate backends" },
+            { value: "Apache-2.0", label: "core licence" },
+          ],
+          demoCaption:
+            "Demo: a Posts collection is written one field at a time, on a loop. After each save, vex dev regenerates the Convex schema and the admin form gains that field. It loops with a hold at the end; while it holds or is paused, the form is live and you can type into it. On wide screens the separators between panes resize them.",
+          demoAdminTitle: "Post",
+          demoAdminPreview: "Live preview",
+          demoStatusIdle: "regenerated in 38 ms · 6 fields",
+          demoStatusDone: "Every field is saved.",
+          terminalChannel: "CH 04",
+          readoutChannel: "CH 05",
         },
         {
-          blockType: BLOCK_SLUG_STATS,
-          blockName: "Stats",
-          id: "home-stats",
-          items: [
+          blockType: BLOCK_SLUG_CONFIG_LEDGER,
+          blockName: "Config Ledger",
+          id: "home-config-ledger",
+          procLabel: "Your config",
+          heading: "One config. Your entire backend.",
+          lead: [
+            paragraph(
+              code({ text: "vex.config.ts" }),
+              " is the only place you write your content model. Vex maintains the Convex tables, Zod validators, admin forms, and TypeScript types from your config.",
+            ),
+          ],
+          caption:
+            "A Convex query that calls the Local API, then its live result. An editor saves, and the new result is pushed to the page.",
+          channelLocal: "CH 06",
+          channelResult: "CH 07",
+          moreLabel: "Explore Features",
+          moreHref: "/features",
+          rows: [
             {
-              value: "1",
-              label: "command to a running CMS",
-              description:
-                "pnpm create vexcms@alpha scaffolds Next.js, Convex, auth, and the admin panel in one step",
+              icon: ["Braces"],
+              title: "The Local API",
+              description: [
+                paragraph(
+                  code({ text: "find" }),
+                  ", ",
+                  code({ text: "get" }),
+                  ", ",
+                  code({ text: "create" }),
+                  ", ",
+                  code({ text: "update" }),
+                  " and ",
+                  code({ text: "remove" }),
+                  ", created once in ",
+                  code({ text: "src/vexcms/api.ts" }),
+                  " with ",
+                  code({ text: "vexServerApi()" }),
+                  ", and called inside your own Convex functions.",
+                ),
+              ],
+              code: "import { find } from \"~/vexcms/api\"\nawait find({ ctx, collection: \"posts\" })",
+              linkLabel: "Local API docs",
+              linkHref: "https://docs.vexcms.dev/guides/local-api/",
             },
             {
-              value: "0",
-              label: "API layers to maintain",
-              description:
-                "Convex is the database. No connection string, no REST or GraphQL tier in between",
+              icon: ["Blocks"],
+              title: "Pages from typed blocks",
+              description: [
+                paragraph(
+                  "A ",
+                  code({ text: "blocks" }),
+                  " field is a discriminated union: one config and one renderer per block.",
+                ),
+              ],
+              code: "PageBlock = Hero | LiveDemo | FAQ | CTA",
             },
             {
-              value: "20",
-              label: "field types",
-              description:
-                "text, url, number, checkbox, select, date, color, upload, relationship, group, array, blocks, richtext, email, textarea, json, keyValue, bytes, variant, commitTs",
+              icon: ["KeyRound"],
+              title: "An admin you can hand over",
+              description: [paragraph("A route in your own app, behind your own auth.")],
+              code: "app/(vexcms)/admin/[[...path]]/page.tsx",
             },
             {
-              value: "8",
-              label: "packages on npm",
-              description:
-                "core, react, next, cli, better-auth, file-storage-convex, richtext-plate, create-vexcms",
+              icon: ["GitBranch"],
+              title: "Drafts & live preview",
+              description: [paragraph("Publish promotes a draft. Autosave never touches what is live.")],
             },
           ],
         },
         {
-          blockType: BLOCK_SLUG_FEATURES,
-          blockName: "Features",
-          id: "home-features",
-          heading: "One config. The whole backend.",
-          subheading:
-            "Your collection definitions are the only place you write your content model. The Convex tables, the TypeScript types, the Zod validators, the admin forms, and the access rules all come from them.",
-          features: [
-            {
-              title: "Schema and types, generated",
-              description:
-                "vex dev watches your collections and writes the Convex schema, the TypeScript interfaces, and the Zod validators. You never hand-maintain schema.ts again.",
-              icon: "Wand",
-            },
-            {
-              title: "Typed reads, ready to use",
-              description:
-                "The packages export find, get, create, update, and remove for both the server and the client. Call them inside your own Convex functions, or through the local API from a server component.",
-              icon: "Plug",
-            },
-            {
-              title: "Types all the way to the component",
-              description:
-                "Fields, relationships, and return shapes are checked from the table to the JSX. Rename a field and the compiler hands you every call site.",
-              icon: "ShieldCheck",
-            },
-            {
-              title: "An admin panel you can hand to a client",
-              description:
-                "It is a route in your own app, not a dashboard on someone else's domain. Every list view is a live Convex subscription. Rows and totals update as people work.",
-              icon: "Radio",
-            },
-            {
-              title: "Access control that runs in the query",
-              description:
-                "Rules per document and per field. Constraints compile to a withIndex range inside the Convex query. Per-call overrides and an anonymous role are built in.",
-              icon: "Lock",
-            },
-            {
-              title: "Page building from typed blocks",
-              description:
-                "A blocks field composes typed content blocks into a discriminated union. Each block pairs one config with one React renderer. This page is built from them.",
-              icon: "LayoutGrid",
-            },
+          blockType: BLOCK_SLUG_CONVEX_BAND,
+          blockName: "Convex Band",
+          id: "home-convex-band",
+          procLabel: "Under the hood",
+          heading: "What your project gets from Convex",
+          lead: [
+            paragraph(
+              "Vex is built for Convex and nothing else. Everything below comes from Convex, and your project gets it by default. See ",
+              link({ url: "https://convex.dev", text: "convex.dev" }),
+              " for more.",
+            ),
           ],
-        },
-        {
-          blockType: BLOCK_SLUG_CODE_SHOWCASE,
-          blockName: "Code Showcase",
-          id: "home-code-showcase",
-          heading: "You write the collection. Vex writes the schema.",
-          subheading:
-            "On the left, a blog's Posts collection, written once by hand. On the right, the Convex table vex dev emits from it. Validators, ids, and indexes included. Never edited by hand.",
-          panes: [
+          stateLabel: "on by default",
+          moreLabel: "See everything Vex adds",
+          moreHref: "/features",
+          rows: [
+            { title: "Scheduling & crons", description: [paragraph("Publish at a time, expire a banner, reindex overnight.")] },
             {
-              label: "You write",
-              filename: "src/vexcms/collections/posts.ts",
-              language: ["ts"],
-              authored: ["authored"],
-              code: `export const posts = defineCollection({
-  slug: "posts",
-  admin: { useAsTitle: "title", icon: "Newspaper" },
-  fields: {
-    title: text({ label: "Title", required: true }),
-    slug: text({ label: "Slug", required: true, index: "by_slug" }),
-    excerpt: text({ label: "Excerpt" }),
-    featured: checkbox({ label: "Featured" }),
-    readingMinutes: number({ label: "Reading Minutes" }),
-    coverImage: upload({ to: "images", label: "Cover Image" }),
-    author: relationship({ label: "Author", collection: { slug: "authors" } }),
-    tags: array({ label: "Tags", items: text({ label: "Tag" }) }),
-    seo: group({
-      label: "SEO",
-      fields: {
-        metaTitle: text({ label: "Meta Title" }),
-        metaDescription: text({ label: "Meta Description" }),
-      },
-    }),
-  },
-  labels: { singular: "Post", plural: "Posts" },
-})`,
+              title: "File storage",
+              description: [
+                paragraph("The media library is Convex storage behind an ", code({ text: "upload" }), " field."),
+              ],
             },
+            { title: "Full-text & vector search", description: [paragraph("Over your content, from the backend that stores it.")] },
             {
-              label: "VexCMS generates",
-              filename: "convex/vex.schema.ts",
-              language: ["ts"],
-              authored: ["generated"],
-              code: `// ⚠️ AUTO-GENERATED BY VEX CMS — DO NOT EDIT ⚠️
-// Run 'vex dev' or 'vex generate' to update this file.
-
-import { defineTable } from "convex/server"
-import { v } from "convex/values"
-
-export const posts = defineTable({
-  title: v.string(),
-  slug: v.string(),
-  excerpt: v.optional(v.string()),
-  featured: v.optional(v.boolean()),
-  readingMinutes: v.optional(v.number()),
-  coverImage: v.optional(v.array(v.id("images"))),
-  author: v.optional(v.array(v.id("authors"))),
-  tags: v.optional(v.array(v.string())),
-  seo: v.optional(
-    v.object({ metaTitle: v.optional(v.string()), metaDescription: v.optional(v.string()) })
-  ),
-})
-  .index("by_slug", ["slug"])
-  .index("by_author", ["author"])`,
+              title: "Components",
+              description: [
+                paragraph("Workflows, work pools and agents as drop-in building blocks, on the same backend."),
+              ],
             },
-          ],
-        },
-        {
-          blockType: BLOCK_SLUG_SPLIT,
-          blockName: "Built on Convex",
-          id: "home-split-convex",
-          eyebrow: "Built on Convex",
-          heading: "Everything Convex does, your CMS does too.",
-          body: "VexCMS is built for Convex and nothing else. That is the trade. In return, none of the guarantees below are features we had to build. They are Convex's, and they come with the install. Every one is documented on convex.dev.",
-          bullets: [
-            {
-              icon: "Radio",
-              text: "Live queries. Every read is a subscription, so edits land in every open client. Nothing to poll, no cache to invalidate.",
-            },
-            {
-              icon: "ShieldCheck",
-              text: "ACID transactions. A mutation that touches five documents either lands completely or not at all.",
-            },
-            {
-              icon: "Clock",
-              text: "Scheduling and crons. Publish at a time, expire a banner, reindex overnight.",
-            },
-            {
-              icon: "HardDrive",
-              text: "File storage. The media library is Convex storage sitting behind an upload field.",
-            },
-            {
-              icon: "Search",
-              text: "Full-text and vector search over your content, from the same backend that stores it.",
-            },
-            {
-              icon: "Lock",
-              text: "Convex's security and compliance posture, inherited whole rather than re-implemented.",
-            },
-          ],
-          media: ["code"],
-          mediaPosition: ["right"],
-          codeFilename: "convex/posts.ts",
-          codeLanguage: ["ts"],
-          code: `import { find } from "@vexcms/core/server"
-
-import config from "~/vex.config.server"
-
-import { query } from "./_generated/server"
-
-// An ordinary Convex query. Because it is an ordinary Convex
-// query, every client reading it is subscribed to it — that is
-// Convex's doing, not something VexCMS bolted on top.
-export const featuredPosts = query({
-  args: {},
-  handler: async (ctx) =>
-    find({
-      ctx,
-      config,
-      collection: "posts",
-      withIndex: { name: "by_featured", range: (q) => q.eq("featured", true) },
-      access: { bypass: true },
-    }),
-})`,
-        },
-        {
-          blockType: BLOCK_SLUG_SPLIT,
-          blockName: "Coming from Payload",
-          id: "home-split-payload",
-          eyebrow: "Coming from Payload",
-          heading: "The config you already know, on a backend that subscribes.",
-          body: "Collections, fields, globals, blocks, access control: the shapes are the ones you already write. Your content modelling carries over. What changes is the layer underneath.",
-          bullets: [
-            {
-              icon: "FileCode",
-              text: "defineCollection and defineGlobal, with the field helpers you expect from a code-first CMS.",
-            },
-            {
-              icon: "Blocks",
-              text: "A blocks field that composes typed content blocks into a real page builder.",
-            },
-            {
-              icon: "Lock",
-              text: "Document- and field-level access control, with rules that compile to an indexed range.",
-            },
-            {
-              icon: "Image",
-              text: "An upload field over a searchable media library, backed by Convex file storage.",
-            },
-            {
-              icon: "Users",
-              text: "Email, password, and OAuth through Better Auth, with organisations and API keys as plugins.",
-            },
-            {
-              icon: "Database",
-              text: "No database to run, no adapter to pick, no cache to invalidate. Convex is all three.",
-            },
-          ],
-          media: ["none"],
-          mediaPosition: ["right"],
-        },
-        {
-          blockType: BLOCK_SLUG_HOW_IT_WORKS,
-          blockName: "How It Works",
-          id: "home-how-it-works",
-          heading: "From nothing to a live CMS in four steps.",
-          subheading:
-            "The scaffolder wires Convex, auth, and the admin panel together. Your part is the field definitions.",
-          steps: [
-            {
-              icon: "Terminal",
-              title: "Scaffold the project",
-              description:
-                "pnpm create vexcms@alpha gives you a Next.js app with Convex, Better Auth, and the admin panel already wired together",
-            },
-            {
-              icon: "Code",
-              title: "Define your collections",
-              description:
-                "Declare fields with defineCollection and the field helpers. vex dev watches the file and regenerates the Convex schema, the types, and the validators as you type",
-            },
-            {
-              icon: "LayoutGrid",
-              title: "Build the pages",
-              description:
-                "Compose pages from typed blocks. Each block pairs one config with one renderer. Editors manage them from the admin panel",
-            },
-            {
-              icon: "Rocket",
-              title: "Deploy",
-              description:
-                "Push to Convex and deploy the Next.js app. Every read is a subscription, so content changes reach open clients on their own",
-            },
+            { title: "Security & compliance", description: [paragraph("Convex's security and compliance cover your content too.")] },
           ],
         },
         {
           blockType: BLOCK_SLUG_FAQ,
           blockName: "FAQ",
           id: "home-faq",
+          procLabel: "Questions",
           heading: "Questions we keep getting.",
-          subheading: "",
           supportLink: "https://github.com/VexCMS/vex/discussions",
+          supportLabel: "Open a discussion →",
           items: [
             {
               question: "What is VexCMS?",
               answer: [
                 paragraph(
-                  "A headless CMS that runs inside your Convex backend. You define collections in TypeScript. VexCMS generates the Convex schema and types, exports typed read and write functions, and gives your team a real-time admin panel.",
+                  "A headless content management system that runs inside your Convex backend. You define collections in TypeScript and write your own functions; Vex generates the schema and types and gives you and your team a real-time data management solution.",
                 ),
               ],
             },
@@ -1299,7 +1320,7 @@ export const featuredPosts = query({
               question: "How is this different from other headless CMS platforms?",
               answer: [
                 paragraph(
-                  "Most of them put a REST or GraphQL API in front of a database you configure and pay for separately. VexCMS has neither. Convex is the database and your schema is code. Every read is a live subscription, not a request.",
+                  "If you're building on Convex, every other option requires a separate backend to hold your content, forcing that content to give up Convex's real-time and scaling benefits. Vex keeps your content with your application data. Convex is the backend and your schema is code. Every read is a live subscription, not a request.",
                 ),
               ],
             },
@@ -1307,7 +1328,7 @@ export const featuredPosts = query({
               question: "Does it generate my queries?",
               answer: [
                 paragraph(
-                  "No. vex dev generates the Convex schema, the TypeScript types, and the Zod validators. The read and write functions — find, get, create, update, remove — ship in the packages. You call them inside your own Convex functions, or through the local API from a server component. Your query layer stays yours.",
+                  "No. You write your own Convex functions and call the Local API inside them. The only time Vex shapes a result is access control: when it's enabled, a call returns only what the calling user is permitted to see.",
                 ),
               ],
             },
@@ -1315,15 +1336,9 @@ export const featuredPosts = query({
               question: "I already use Payload. Why would I switch?",
               answer: [
                 paragraph(
-                  "The config is familiar, so your content modelling transfers. You drop the database to operate, the adapter layer, and the cache invalidation. You pick up everything Convex ships: live queries, transactions, scheduling, file storage, and search.",
-                ),
-              ],
-            },
-            {
-              question: "Do I need to know Convex?",
-              answer: [
-                paragraph(
-                  "It helps, and it pays off. Everything you learn about Convex applies to your app, not to a CMS abstraction. Day to day, you write field definitions and the CLI does the rest.",
+                  "For Convex: a backend platform that scales with your users, with live queries and transactions and no server or cache to run. The familiar config is the footnote. Collections, globals, blocks and access rules carry over; see ",
+                  link({ url: "/features#comparison", text: "the comparison" }),
+                  " for more.",
                 ),
               ],
             },
@@ -1331,7 +1346,8 @@ export const featuredPosts = query({
               question: "Is it production ready?",
               answer: [
                 paragraph(
-                  "Not yet. A handful of specs stand between the current alpha and the 0.1.0 tag, in a published order. Lifecycle hooks with server-side validation, live preview, versioning and drafts, the richtext/json/email/textarea fields, the edit-view and list-view overhauls, and the field input consistency pass have all landed; the remaining big one is a responsive pass. The roadmap page has the full list.",
+                  "Not yet, but close. Lifecycle hooks with server-side validation, live preview, versioning and drafts, the richtext, json, email and textarea fields, the edit- and list-view overhauls and the responsive pass have all landed. ",
+                  link({ url: "/roadmap", text: "Roadmap" }),
                 ),
               ],
             },
@@ -1339,22 +1355,16 @@ export const featuredPosts = query({
               question: "Which frameworks does it support?",
               answer: [
                 paragraph(
-                  "The data layer works with any Convex client. The admin panel is Next.js today, through @vexcms/next and @vexcms/react. Those packages also ship prerendering, sitemap and robots helpers, and cache purging on save. A TanStack Start adapter is on the post-launch list.",
-                ),
-              ],
-            },
-            {
-              question: "What does it cost?",
-              answer: [
-                paragraph(
-                  "The core is Apache-2.0 and stays that way: every field type, the admin panel, the CLI, RBAC, drafts, live preview, and hooks. You pay Convex for usage, and Convex has a free tier. Paid add-ons will come later, as separate packages. The core stays Apache-2.0, and nothing free becomes paid.",
-                ),
-                paragraph(
-                  "Want to back the project directly? Become a ",
-                  link({ url: "/founding", text: "founding member" }),
-                  ". Need a site built on VexCMS? See ",
-                  link({ url: "/services", text: "services" }),
-                  ".",
+                  "The data layer works with any Convex client. The admin panel is Next.js today, through ",
+                  code({ text: "@vexcms/next" }),
+                  " and ",
+                  code({ text: "@vexcms/react" }),
+                  ". A TanStack Start adapter is on the roadmap. Vote for it in ",
+                  link({
+                    url: "https://github.com/VexCMS/vex/discussions/97",
+                    text: "the feature discussion",
+                  }),
+                  " to move it up the list.",
                 ),
               ],
             },
@@ -1362,7 +1372,7 @@ export const featuredPosts = query({
               question: "Who builds VexCMS?",
               answer: [
                 paragraph(
-                  "VexCMS is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week; how fast a fix lands depends on its severity and on sponsorship. Sponsorship pays for time on the free core: faster bug fixes first, then the free roadmap.",
+                  "Vex is built and maintained by one developer, @ianyimi, in their free time. New issues are triaged within a week. Sponsorship buys more of that time, going to bug fixes first and then the roadmap.",
                 ),
               ],
             },
@@ -1372,14 +1382,7 @@ export const featuredPosts = query({
           blockType: BLOCK_SLUG_CTA,
           blockName: "CTA",
           id: "home-cta",
-          heading: "Scaffold it and see.",
-          subheading:
-            "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours.",
-          actions: [
-            { label: "Get started", href: "https://docs.vexcms.dev/guides/quickstart/" },
-            { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
-            { label: "Why Convex", href: "https://docs.convex.dev/realtime" },
-          ],
+          ...SCAFFOLD_CTA,
         },
       ],
     },
@@ -1411,277 +1414,344 @@ export const featuredPosts = query({
       // seeded row without this is invisible on the public site.
       blocks: [
         {
-          blockType: BLOCK_SLUG_HERO,
-          blockName: "Hero",
+          blockType: BLOCK_SLUG_PAGE_HERO,
+          blockName: "Page Hero",
           id: "features-hero",
-          variant: ["compact"],
-          badgeText: "Features",
-          heading: "Everything that comes out of one collection definition.",
-          subheading:
-            "The Convex tables, the TypeScript types, the Zod validators, the admin forms, the typed read and write functions, and the access rules. Written once, in TypeScript.",
+          procLabel: "Features",
+          heading: "Everything you get from one config.",
+          lead: [
+            paragraph(
+              "The Convex tables, the collection types, the Zod validators, the admin forms, the access rules, and the Local API that enforces them. Written once, in TypeScript.",
+            ),
+          ],
           primaryCtaLabel: "Get started",
           primaryCtaHref: "https://docs.vexcms.dev/guides/quickstart/",
+          secondaryCtaLabel: "Read the docs",
+          secondaryCtaHref: "https://docs.vexcms.dev/",
         },
         {
-          blockType: BLOCK_SLUG_FEATURES,
-          blockName: "Features",
-          id: "features-features",
-          heading: "What you get, concretely.",
-          subheading:
-            "Everything below is shipped in the published packages and running in this site's admin panel. Anything still in progress lives on the roadmap.",
-          features: [
-            {
-              title: "Twenty field types",
-              description:
-                "text, url, number, checkbox, select, date, color, upload, relationship, group, array, blocks, richtext, email, textarea, json, keyValue, bytes, variant, and commitTs — plus tabs, collapsible, row, and ui layout fields and admin.condition for conditional fields.",
-              icon: "Type",
-            },
-            {
-              title: "Schema and type generation",
-              description:
-                "vex generate and vex dev write convex/vex.schema.ts, your TypeScript interfaces, and matching Zod validators straight from defineCollection.",
-              icon: "Wand",
-            },
-            {
-              title: "Real-time data tables",
-              description:
-                "Pagination, live totals, and bulk operations over a Convex subscription. Two editors working the same collection watch each other's changes arrive.",
-              icon: "Table",
-            },
-            {
-              title: "Media library",
-              description:
-                "An upload field with a searchable, paginated picker over Convex file storage, available anywhere a document takes an image.",
-              icon: "Image",
-            },
-            {
-              title: "Roles, documents, and fields",
-              description:
-                "Rules per collection, per operation, per document, and per field, plus per-call access.action and access.bypass overrides and an anonymous role for public reads.",
-              icon: "Lock",
-            },
-            {
-              title: "Globals for the one-off content",
-              description:
-                "defineGlobal gives you singletons — site settings, a header, a footer — with the same fields, the same forms, and the same access rules as a collection.",
-              icon: "Boxes",
-            },
-            {
-              title: "Database-driven themes",
-              description:
-                "32 shadcn tokens per mode, light and dark, stored as OKLCH and applied on first paint. Change one and every open tab follows without a reload.",
-              icon: "Palette",
-            },
-            {
-              title: "SEO, prerendering, and purge on save",
-              description:
-                "vexMetadata, vexStaticParams, createVexSitemap, and createVexRobots for the public side, plus a revalidate route that drops the cached page when an editor hits save.",
-              icon: "Search",
-            },
-            {
-              title: "A test kit for your own components",
-              description:
-                "@vexcms/react/testing exports the suites we run against every field input. Your custom fields can be held to the same contract.",
-              icon: "CircleCheck",
-            },
+          blockType: BLOCK_SLUG_FIELD_EXPLORER,
+          blockName: "Field Explorer",
+          id: "features-field-explorer",
+          procLabel: "Field types",
+          heading: "Twenty field types, one helper each.",
+          lead: [paragraph("Pick a type to see the config you write and the admin field it renders.")],
+          footnote: [
+            paragraph(
+              "Plus tabs, collapsible, row and ui layout fields, and admin.condition for fields that come and go.",
+            ),
+          ],
+          resetLabel: "Reset",
+          tryNote: "Try it. Nothing here is saved.",
+          types: [
+            "text",
+            "textarea",
+            "number",
+            "checkbox",
+            "select",
+            "date",
+            "url",
+            "email",
+            "color",
+            "upload",
+            "relationship",
+            "group",
+            "array",
+            "blocks",
+            "richtext",
+            "json",
+            "keyValue",
+            "bytes",
+            "variant",
+            "commitTs",
           ],
         },
         {
-          blockType: BLOCK_SLUG_SPLIT,
-          blockName: "Admin panel",
-          id: "features-split-admin",
-          eyebrow: "Admin panel",
-          heading: "A panel you can hand to a client.",
-          body: "The admin panel is a route in your own Next.js app, behind your own auth, on your own domain. It reads the same collection definitions your code does. Add a field and the form updates with no UI work.",
+          blockType: BLOCK_SLUG_LIVE_DEMO,
+          blockName: "Live Demo",
+          id: "features-live-demo",
+          procLabel: "Build tools for your clients",
+          heading: "A panel you can hand to clients.",
+          lead: [
+            paragraph(
+              "The admin panel is a route in your own Next.js app, behind your own auth, on your own domain. Add a field and the form updates with no UI work.",
+            ),
+          ],
+          channel: "CH 03",
           bullets: [
             {
-              icon: "Radio",
-              text: "Every list view is a Convex subscription, so rows and totals update while you watch.",
+              icon: ["Activity"],
+              label: "Live lists",
+              text: [paragraph("Every list view is a Convex subscription; rows and totals update while you watch.")],
             },
             {
-              icon: "Users",
-              text: "Roles decide what each person can see and change, down to the individual field.",
+              icon: ["Users"],
+              label: "Roles",
+              text: [paragraph("Decide what each person can see and change, down to the field.")],
             },
             {
-              icon: "Palette",
-              text: "Themes live in the database. Branding the panel is content work, not a deploy.",
+              icon: ["Palette"],
+              label: "Themes",
+              text: [paragraph("Themes live in Convex, so you can rebrand from the UI.")],
             },
             {
-              icon: "Image",
-              text: "A media picker with search and pagination over Convex file storage.",
-            },
-          ],
-          media: ["code"],
-          mediaPosition: ["right"],
-          codeFilename: "app/(vexcms)/admin/[[...path]]/page.tsx",
-          codeLanguage: ["tsx"],
-          code: `import { canAccessAdminPanel } from "@vexcms/core"
-import { NextAdminPage } from "@vexcms/next/server"
-import { redirect } from "next/navigation"
-
-import { getToken, getUserOrg } from "~/auth/server"
-import config from "~/vex.config.server"
-
-// The whole panel is one route in your app. Gate it however you
-// gate anything else, then hand it the config you already wrote.
-export default async function AdminPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ path?: string[] }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
-  const token = await getToken()
-  if (!token) redirect("/auth/sign-in?redirectTo=/admin")
-
-  const auth = await getUserOrg()
-  if (!canAccessAdminPanel({ access: config.access, user: auth.user, organization: auth.organization })) {
-    redirect("/unauthorized")
-  }
-
-  return (
-    <NextAdminPage
-      config={config}
-      params={params}
-      searchParams={searchParams}
-      tokenPromise={Promise.resolve(token)}
-      authPromise={Promise.resolve(auth)}
-    />
-  )
-}`,
-        },
-        {
-          blockType: BLOCK_SLUG_CODE_SHOWCASE,
-          blockName: "Code Showcase",
-          id: "features-code-showcase",
-          heading: "One collection. Every layer, typed.",
-          subheading:
-            "A testimonials collection any marketing site would have, and the Convex table vex dev writes from it. Validators, media ids, and the index you asked for, none of it typed out by hand.",
-          panes: [
-            {
-              label: "You write",
-              filename: "src/vexcms/collections/testimonials.ts",
-              language: ["ts"],
-              authored: ["authored"],
-              code: `export const testimonials = defineCollection({
-  slug: "testimonials",
-  admin: { useAsTitle: "author", icon: "Quote" },
-  fields: {
-    quote: text({ label: "Quote", required: true }),
-    author: text({ label: "Author", required: true }),
-    role: text({ label: "Role" }),
-    company: text({ label: "Company", index: "by_company" }),
-    companyUrl: url({ label: "Company URL" }),
-    avatar: upload({ to: "images", label: "Avatar" }),
-    rating: number({ label: "Rating" }),
-    featured: checkbox({ label: "Featured" }),
-    plan: select({
-      label: "Plan",
-      options: [
-        { label: "Free", value: "free" },
-        { label: "Pro", value: "pro" },
-        { label: "Enterprise", value: "enterprise" },
-      ],
-      defaultValue: ["pro"],
-    }),
-  },
-  labels: { singular: "Testimonial", plural: "Testimonials" },
-})`,
-            },
-            {
-              label: "VexCMS generates",
-              filename: "convex/vex.schema.ts",
-              language: ["ts"],
-              authored: ["generated"],
-              code: `// ⚠️ AUTO-GENERATED BY VEX CMS — DO NOT EDIT ⚠️
-// Run 'vex dev' or 'vex generate' to update this file.
-
-import { defineTable } from "convex/server"
-import { v } from "convex/values"
-
-export const testimonials = defineTable({
-  quote: v.string(),
-  author: v.string(),
-  role: v.optional(v.string()),
-  company: v.optional(v.string()),
-  companyUrl: v.optional(v.string()),
-  avatar: v.optional(v.array(v.id("images"))),
-  rating: v.optional(v.number()),
-  featured: v.optional(v.boolean()),
-  plan: v.optional(v.array(v.union(v.literal("free"), v.literal("pro"), v.literal("enterprise")))),
-}).index("by_company", ["company"])`,
+              icon: ["Route"],
+              label: "Your routes",
+              text: [paragraph("Mounted from a page and a layout in your app.")],
+              proof: "app/(vexcms)/admin/layout.tsx\napp/(vexcms)/admin/[[...path]]/page.tsx",
             },
           ],
         },
         {
-          blockType: BLOCK_SLUG_SPLIT,
-          blockName: "Access control",
-          id: "features-split-access",
-          eyebrow: "Access control",
-          heading: "A scoped read stays scoped, inside the query.",
-          body: "Access rules carry withIndex ranges and where predicates, applied to the query itself. The narrowing happens in the database, not in a filter over documents you already paid to read.",
-          bullets: [
+          blockType: BLOCK_SLUG_INCLUDED_LEDGER,
+          blockName: "Included Ledger",
+          id: "features-included-ledger",
+          procLabel: "Ready today",
+          heading: "What's included today",
+          lead: [
+            paragraph(
+              "Everything below is shipped in the published packages and running in this site's admin panel. Anything still in progress lives on the roadmap.",
+            ),
+          ],
+          moreLabel: "Explore Roadmap",
+          moreHref: "/roadmap",
+          stateLabel: "shipped",
+          groups: [
             {
-              icon: "Lock",
-              text: "Rules per collection, per operation, per document, and per field.",
+              channel: "SYS 01",
+              title: "Content model",
+              rows: [
+                {
+                  title: "Schema & type generation",
+                  description: [
+                    paragraph(
+                      code({ text: "vex generate" }),
+                      " and ",
+                      code({ text: "vex dev" }),
+                      " write ",
+                      code({ text: "convex/vex.schema.ts" }),
+                      ", your collection types and Zod validators from ",
+                      code({ text: "defineCollection" }),
+                      ".",
+                    ),
+                  ],
+                },
+                {
+                  title: "Globals",
+                  description: [
+                    paragraph(
+                      code({ text: "defineGlobal" }),
+                      " singletons for site settings, headers, and footers. They use the same fields, forms, and access rules as a collection.",
+                    ),
+                  ],
+                },
+                {
+                  title: "Lifecycle hooks",
+                  description: [
+                    paragraph(
+                      code({ text: "beforeChange" }),
+                      " and ",
+                      code({ text: "afterChange" }),
+                      ", plus an async ",
+                      code({ text: "validate()" }),
+                      " typed to your data model.",
+                    ),
+                  ],
+                },
+              ],
             },
             {
-              icon: "Search",
-              text: "Indexed rules rather than filtering a page of results after the fact.",
+              channel: "SYS 02",
+              title: "Admin",
+              rows: [
+                {
+                  title: "Media library",
+                  description: [
+                    paragraph("A searchable, paginated picker over Convex file storage, anywhere a document takes an image."),
+                  ],
+                },
+                {
+                  title: "Themes in Convex",
+                  description: [
+                    paragraph("32 shadcn tokens per mode, stored as OKLCH and applied on first paint. Every open tab follows."),
+                  ],
+                },
+                {
+                  title: "Versioning & drafts",
+                  description: [
+                    paragraph("Reads return the published document; prior versions restore from the edit view."),
+                  ],
+                },
+              ],
             },
             {
-              icon: "Users",
-              text: "An anonymous role, so public pages read without a session.",
-            },
-            {
-              icon: "ShieldCheck",
-              text: "Per-call access.action and access.bypass for server code you already trust.",
+              channel: "SYS 03",
+              title: "Delivery",
+              rows: [
+                {
+                  title: "SEO & prerendering",
+                  description: [
+                    paragraph(
+                      code({ text: "vexMetadata" }),
+                      ", ",
+                      code({ text: "vexStaticParams" }),
+                      ", ",
+                      code({ text: "createVexSitemap" }),
+                      " and ",
+                      code({ text: "createVexRobots" }),
+                      " for the public side.",
+                    ),
+                  ],
+                },
+                {
+                  title: "Purge on save",
+                  description: [
+                    paragraph("A revalidate route drops the cached page when an editor hits save."),
+                  ],
+                },
+                {
+                  title: "A test kit",
+                  description: [
+                    paragraph(
+                      code({ text: "@vexcms/react/testing" }),
+                      " exports the suites we run against every field input.",
+                    ),
+                  ],
+                },
+              ],
             },
           ],
-          media: ["code"],
-          mediaPosition: ["left"],
-          codeFilename: "src/vexcms/access.ts",
-          codeLanguage: ["ts"],
-          code: `export const access = defineAccess({
-  roles: ["admin", "editor", "guest"] as const,
-  anonRole: "guest",
-  resources: [posts],
-  permissions: {
-    admin: { "*": true },
-    editor: {
-      posts: {
-        // Editors browse their own posts, resolved straight off
-        // the by_author index — no post-read filtering.
-        read: {
-          withIndex: ({ user }) => ({ name: "by_author", range: (ix) => ix.eq("authorId", user._id) }),
         },
-        update: true,
-      },
-    },
-    guest: {
-      posts: {
-        // Compiles to withIndex("by_status", ix => ix.eq("status", "published"))
-        // on the query itself, so drafts are never read at all.
-        read: {
-          withIndex: { name: "by_status", range: (ix) => ix.eq("status", "published") },
+        {
+          blockType: BLOCK_SLUG_CODEGEN_SHOWCASE,
+          blockName: "Codegen Showcase",
+          id: "features-codegen-showcase",
+          procLabel: "Codegen",
+          heading: "A collection and the schema it generates",
+          lead: [
+            paragraph(
+              "Add fields to a collection and save. ",
+              code({ text: "vex dev" }),
+              " writes the columns, and an index when a field names one.",
+            ),
+          ],
+          caption:
+            "Two fields are added to a testimonials collection. After each save, vex dev rewrites the Convex table: a new column, and an index for the indexed field.",
+          configChannel: "CH 04",
+          schemaChannel: "CH 05",
+          terminalChannel: "CH 06",
         },
-      },
-    },
-  },
-})`,
+        {
+          blockType: BLOCK_SLUG_ACCESS_SPLIT,
+          blockName: "Access Split",
+          id: "features-access-split",
+          procLabel: "Access control",
+          heading: "Every call returns only what the caller may see.",
+          lead: [
+            paragraph(
+              "Access rules live in your config. The Local API enforces them on every ",
+              code({ text: "find" }),
+              ", ",
+              code({ text: "get" }),
+              ", ",
+              code({ text: "create" }),
+              ", ",
+              code({ text: "update" }),
+              " and ",
+              code({ text: "remove" }),
+              ". Where a rule names an index range, the narrowing happens inside Convex too.",
+            ),
+          ],
+          channel: "CH 07",
+          checklist: [
+            { icon: ["Layers"], title: "Granular", description: [paragraph("Per collection, operation, document and field.")] },
+            {
+              icon: ["ShieldX"],
+              title: "Deny by default",
+              description: [paragraph(code({ text: '"*": false' }), " until a rule grants access.")],
+            },
+            {
+              icon: ["UserRound"],
+              title: "Anonymous role",
+              description: [paragraph(code({ text: "anonRole" }), " lets public pages read without a session.")],
+            },
+            {
+              icon: ["Eye"],
+              title: "Read-only admin",
+              description: [
+                paragraph(
+                  code({ text: "adminPanel: { access: true }" }),
+                  " lets a visitor browse the admin read-only, which is how this site's Admin button works.",
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          blockType: BLOCK_SLUG_COMPARISON,
+          blockName: "Comparison",
+          id: "features-comparison",
+          procLabel: "Coming from Payload",
+          heading: "A Payload-level DX",
+          subheading: "Your content modelling carries over. What changes is the layer underneath.",
+          fromLabel: "Payload",
+          toLabel: "Vex",
+          rows: [
+            {
+              from: "CollectionConfig · GlobalConfig",
+              to: "defineCollection · defineGlobal",
+              note: [paragraph("Same shapes, typed field helpers.")],
+            },
+            {
+              from: "Blocks field",
+              to: "blocks",
+              note: [paragraph("A typed discriminated union; one renderer per block.")],
+            },
+            {
+              from: "Access functions",
+              to: "Access rules",
+              note: [paragraph("Enforced by the Local API on every call.")],
+            },
+            {
+              from: "Upload collections",
+              to: "upload field",
+              note: [paragraph("Over Convex file storage, with a searchable picker.")],
+            },
+            {
+              from: "Auth collection",
+              to: "Better Auth",
+              note: [paragraph("Email, password, OAuth; orgs and API keys as plugins.")],
+            },
+            {
+              from: "Database adapter",
+              to: "None",
+              note: [paragraph("Convex is the backend, the adapter and the cache.")],
+            },
+            {
+              from: "Local API · payload.find()",
+              to: "Local API · find · get · create · update · remove",
+              note: [
+                paragraph(
+                  "Created once in ",
+                  code({ text: "src/vexcms/api.ts" }),
+                  " with ",
+                  code({ text: "vexServerApi()" }),
+                  ", called inside your own Convex functions.",
+                ),
+              ],
+            },
+            {
+              from: "beforeChange · afterChange",
+              to: "Same hook names",
+              note: [paragraph("Plus an async ", code({ text: "validate()" }), " with a typed ctx.")],
+            },
+          ],
         },
         {
           blockType: BLOCK_SLUG_CTA,
           blockName: "CTA",
           id: "features-cta",
-          heading: "Scaffold it and see.",
-          subheading:
-            "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours.",
-          actions: [
-            { label: "Get started", href: "https://docs.vexcms.dev/guides/quickstart/" },
-            { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
-            { label: "Why Convex", href: "https://docs.convex.dev/realtime" },
-          ],
+          ...SCAFFOLD_CTA,
         },
       ],
     },
@@ -1713,38 +1783,37 @@ export const testimonials = defineTable({
       // seeded row without this is invisible on the public site.
       blocks: [
         {
-          blockType: BLOCK_SLUG_HERO,
-          blockName: "Hero",
+          blockType: BLOCK_SLUG_PAGE_HERO,
+          blockName: "Page Hero",
           id: "roadmap-hero",
-          variant: ["compact"],
-          badgeText: "Roadmap",
-          heading: "What's shipped, what's next, and what's not planned.",
-          subheading:
-            "VexCMS is in public alpha, built in the open. This page is edited right here in the admin panel, not in a source file.",
-          primaryCtaLabel: "Get started",
-          primaryCtaHref: "https://docs.vexcms.dev/guides/quickstart/",
+          procLabel: "Roadmap",
+          heading: "What's shipped, and what's coming",
+          lead: [
+            paragraph("Vex is in public alpha, built in the open. This page is edited in the admin panel."),
+          ],
+          statusChip: "Live · edited in the admin panel {updatedAt}",
         },
         {
-          blockType: BLOCK_SLUG_STATS,
-          blockName: "Stats",
+          blockType: BLOCK_SLUG_ROADMAP_STATS,
+          blockName: "Roadmap Stats",
           id: "roadmap-stats",
+          procLabel: "By the numbers",
           items: [
             {
               value: "20",
               label: "field types",
-              description: "From text and select to blocks, relationships and richtext",
+              note: "From text and select to blocks, relationships and richtext",
             },
             {
               value: "8",
               label: "packages",
-              description:
-                "core, react, next, cli, better-auth, file-storage-convex, richtext-plate, create-vexcms",
+              note: "core · react · next · cli · better-auth · file-storage-convex · richtext-plate · create-vexcms",
+              monoNote: true,
             },
             {
               value: "0.1.0-alpha",
               label: "on npm today",
-              description:
-                "0.1.0 tags when the launch checklist is done. The free roadmap keeps shipping after it",
+              note: "0.1.0 tags when the launch checklist is done",
             },
           ],
         },
@@ -1752,206 +1821,223 @@ export const testimonials = defineTable({
           blockType: BLOCK_SLUG_ROADMAP,
           blockName: "Roadmap",
           id: "roadmap-roadmap",
+          procLabel: "Shipped & planned",
+          shippedStateLabel: "shipped",
           heading: "Roadmap",
           subheading:
-            "Shipped means it is in the published packages and running in this site. Planned means it is committed to 0.1.0, listed in the order it ships. Everything past that is an intention, not a promise.",
+            "Shipped means it’s in the published packages and running on this site. Phases 1–4 ship in order after 0.1.0. Your votes shape what comes after, and it’s an intention, not a promise.",
+          filterNote: "Your votes shape what comes after",
+          plannedHeading: "Next, in order",
+          laterHeading: "Later, in no particular order",
+          shippedHeading: "Shipped",
+          voteLabel: "Vote in GitHub Discussions",
+          voteHref: "https://github.com/VexCMS/vex/discussions/97",
           items: [
             {
-              feature: "20 Field Types",
+              feature: "20 field types",
+              summary: "text to commitTs, blocks and richtext included",
               description:
                 "text, number, checkbox, select, date, url, email, textarea, json, relationship, upload, array, group, blocks, color, richtext, keyValue, bytes, variant, and commitTs.",
               status: ["shipped"],
             },
             {
-              feature: "Convex Schema & Type Codegen",
+              feature: "Schema & type codegen",
+              summary: "No hand-written schema.ts to drift",
               description:
-                "vex dev and vex generate write your Convex schema, TypeScript types, and Zod validators from defineCollection. There is no hand-written schema.ts to drift.",
+                "vex dev and vex generate write your Convex schema, TypeScript types, and Zod validators from defineCollection.",
               status: ["shipped"],
             },
             {
-              feature: "Real-Time Admin Panel",
+              feature: "Real-time admin panel",
+              summary: "Live totals and bulk operations",
               description:
-                "A data table with pagination, live totals, and bulk operations. Every list view is a Convex subscription. Two people on one collection see each other work.",
+                "A data table with pagination, live totals, and bulk operations. Every list view is a Convex subscription.",
               status: ["shipped"],
             },
             {
               feature: "Globals",
-              description:
-                "defineGlobal singletons for site settings, headers, footers, and anything else there is exactly one of.",
+              summary: "Singletons for settings, headers, footers",
+              description: "defineGlobal singletons for site settings, headers, footers, and anything else there is exactly one of.",
               status: ["shipped"],
             },
             {
-              feature: "Media Library",
-              description:
-                "A Convex file storage adapter with a searchable, paginated picker built into every upload field.",
+              feature: "Media library",
+              summary: "Searchable, paginated picker",
+              description: "A Convex file storage adapter with a searchable, paginated picker built into every upload field.",
               status: ["shipped"],
             },
             {
-              feature: "Document & Field-Level RBAC",
+              feature: "Document & field-level RBAC",
+              summary: "Compiles to withIndex ranges",
               description:
-                "Rules per collection, operation, document, and field. Constraints compile to withIndex ranges inside the query. Per-call overrides and an anonRole fallback are built in.",
+                "Rules per collection, operation, document, and field. Per-call overrides and an anonRole fallback are built in.",
               status: ["shipped"],
             },
             {
-              feature: "Custom Theme System",
+              feature: "Custom theme system",
+              summary: "32 tokens per mode, live in every tab",
               description:
-                "Themes in the database with 32 shadcn tokens per mode, light and dark, stored as OKLCH and applied on first paint. Changing one updates every open tab.",
+                "Themes in the database with 32 shadcn tokens per mode, stored as OKLCH and applied on first paint.",
               status: ["shipped"],
             },
             {
-              feature: "Better Auth Integration",
-              description:
-                "Email, password, and OAuth out of the box, with organisations and API keys available as plugins.",
+              feature: "Better Auth integration",
+              summary: "Email, password, OAuth; orgs and API keys",
+              description: "Email, password, and OAuth out of the box, with organisations and API keys available as plugins.",
               status: ["shipped"],
             },
             {
-              feature: "SEO, Prerendering & Revalidation",
+              feature: "SEO, prerendering & revalidation",
+              summary: "Purges the cached page on save",
               description:
-                "vexMetadata, vexStaticParams, createVexSitemap, and createVexRobots, plus a revalidate route that purges the cached page when an editor saves.",
+                "vexMetadata, vexStaticParams, createVexSitemap, and createVexRobots, plus a revalidate route that purges the cached page.",
               status: ["shipped"],
             },
             {
-              feature: "CLI & Scaffolder",
-              description:
-                "vex dev, vex generate, and create-vexcms. The scaffolder offers a bare project or a full marketing-site template.",
+              feature: "CLI & scaffolder",
+              summary: "vex dev, vex generate, create-vexcms",
+              description: "vex dev, vex generate, and create-vexcms. The scaffolder offers a bare project or a full marketing-site template.",
               status: ["shipped"],
             },
             {
-              feature: "Data-Table Integrity & Config Honesty",
-              description:
-                "Every key under admin.view has a consumer. No documented flag does nothing.",
+              feature: "Data-table integrity & config honesty",
+              summary: "Every admin.view key has a consumer",
+              description: "Every key under admin.view has a consumer. No documented flag does nothing.",
               status: ["shipped"],
             },
             {
-              feature: "Public API Honesty Pass",
-              description:
-                "Nothing exported may lie about what it does. Every documented flag has a consumer, and every consumer is documented.",
+              feature: "Public API honesty pass",
+              summary: "Nothing exported lies about what it does",
+              description: "Every documented flag has a consumer, and every consumer is documented.",
               status: ["shipped"],
             },
             {
-              feature: "Lifecycle Hooks & Server-Side Validation",
+              feature: "Lifecycle hooks & validation",
+              summary: "Enforced through the Local API too",
               description:
-                "beforeChange and afterChange, plus one write-validation stage. min and max are enforced through the Local API, not only in the admin form. An async validate() receives a ctx typed to your own data model, so transactional uniqueness checks are sound; it throws to reject.",
+                "beforeChange and afterChange, plus an async validate() typed to your data model. min and max are enforced through the Local API, not only in the admin form.",
               status: ["shipped"],
             },
             {
-              feature: "Live Preview",
-              description:
-                "Unsaved form state, streamed onto your real route — the preview is your production page, not a parallel render path. Collections and globals alike, with the preview URL declared centrally or per collection, and resolvable on the server when the path lives in the database. Origin-allowlisted and gated per request.",
+              feature: "Live preview",
+              summary: "Unsaved changes stream onto your real page",
+              description: "Unsaved form state, streamed onto your real route, so the preview is your production page.",
               status: ["shipped"],
             },
             {
-              feature: "Versioning & Drafts",
-              description:
-                "A real draft and publish workflow. Reads return the published document, readDrafts returns drafts, and publish promotes. Autosave never touches what is live. Prior versions are restorable from the edit view.",
+              feature: "Versioning & drafts",
+              summary: "Autosave never touches what is live",
+              description: "A draft and publish workflow. Autosave never touches what is live. Prior versions are restorable from the edit view.",
               status: ["shipped"],
             },
             {
-              feature: "Richtext Field",
+              feature: "Richtext field",
+              summary: "Plate.js editor and renderer",
               description:
-                "A richtext() field in core, wired to the Plate.js editor and renderer from @vexcms/richtext-plate, with inline images from the media library.",
+                "A richtext() field in core, wired to the Plate.js editor and renderer from @vexcms/richtext-plate, with inline images.",
               status: ["shipped"],
             },
             {
-              feature: "Field Input Consistency Pass",
-              description:
-                "Every input has correct empty, loading, error, and read-only states, the relationship field included. The media picker honours the upload field's accept filter.",
+              feature: "Field input consistency pass",
+              summary: "Empty, loading, error, read-only",
+              description: "Every input has correct empty, loading, error, and read-only states, the relationship field included.",
               status: ["shipped"],
             },
             {
-              feature: "Edit-View Overhaul",
-              description:
-                "An unsaved-changes guard, so a misclick cannot cost you work. Duplicate for documents and for blocks. Every built-in header action is a slot contribution you can hide, reorder, or replace.",
+              feature: "Edit-view overhaul",
+              summary: "Unsaved-changes guard, duplicate",
+              description: "An unsaved-changes guard, so a misclick cannot cost you work. Duplicate for documents and for blocks.",
               status: ["shipped"],
             },
             {
-              feature: "List-View Overhaul",
-              description:
-                "Per-collection search, sortable columns, column visibility, page-size control, and saved views. Each control ships together with the config key that drives it.",
+              feature: "List-view overhaul",
+              summary: "Search, sort, columns, saved views",
+              description: "Per-collection search, sortable columns, column visibility, page-size control, and saved views.",
               status: ["shipped"],
             },
             {
-              feature: "Responsive & Mobile Pass",
-              description:
-                "Every admin and marketing surface audited at seven widths, from 375 to 1536. No clipped controls, and every primary action reachable on a phone.",
+              feature: "Responsive & mobile pass",
+              summary: "Seven widths, 375 to 1536",
+              description: "Every admin and marketing surface audited at seven widths, from 375 to 1536.",
               status: ["shipped"],
             },
             {
-              feature: "JSON, Email & Textarea Fields",
-              description:
-                "Cheap leaf fields: email() with format validation, textarea() with a character counter, and json() backed by a CodeMirror editor.",
+              feature: "JSON, email & textarea fields",
+              summary: "CodeMirror-backed json()",
+              description: "Three simple fields: email() with format validation, textarea() with a character counter, and json() backed by a CodeMirror editor.",
               status: ["shipped"],
             },
             {
-              feature: "Conditional Fields, Tabs & Layout Fields",
+              feature: "Conditional, tabs & layout fields",
+              summary: "Same rules on client and server",
               description:
-                "admin.condition({ data, siblingData }) shows or hides any field, enforced identically on client and server. tabs, collapsible, row, and ui organize and extend the edit form, legal anywhere a fields record is.",
+                "admin.condition shows or hides any field, enforced identically on client and server. tabs, collapsible, row, and ui organize and extend the edit form.",
               status: ["shipped"],
             },
             {
-              feature: "Input Masks & Admin Extension Points",
-              description:
-                "admin.mask on text/email/number/url with project-wide fields.inputMasks defaults. Experimental per-field and project-wide component overrides, plus block/array action-menu contributions.",
+              feature: "Input masks & extension points",
+              summary: "Project-wide mask defaults",
+              description: "admin.mask on text/email/number/url with project-wide fields.inputMasks defaults, plus block/array action-menu contributions.",
               status: ["shipped"],
             },
             {
-              feature: "Block Clipboard",
-              description:
-                "Copy and paste blocks across fields, documents, and collections from a localStorage clipboard, validated against the target block definition.",
+              feature: "Block clipboard",
+              summary: "Copy blocks across documents",
+              description: "Copy and paste blocks across fields, documents, and collections from a localStorage clipboard.",
               status: ["shipped"],
             },
             {
-              feature: "Stale-Write Guard",
-              description:
-                "When two editors change the same field, the second save is rejected instead of silently overwriting the first. The edit view names the field and offers reload or overwrite. Edits to different fields still merge.",
+              feature: "Stale-write guard",
+              summary: "A conflicting save is rejected and the field named",
+              description: "When two editors change the same field, the second save is rejected instead of silently overwriting the first.",
               status: ["shipped"],
             },
             {
               feature: "vex init",
-              description:
-                "After 0.1.0, phase 1: one command adds VexCMS to an existing Next.js + Convex app. It never changes your existing Convex tables.",
+              phase: ["1"],
+              description: "One command adds VexCMS to an existing Next.js + Convex app. It never changes your existing Convex tables.",
               status: ["planned"],
             },
             {
-              feature: "Plugin Launch",
+              feature: "Plugin launch",
+              phase: ["2"],
               description:
-                "After 0.1.0, phase 2: the extension points 0.1.0 ships become a supported plugin API for collections, fields, hooks, access rules and admin views. It launches with a plugin marketplace and a free agent plugin.",
+                "The extension points 0.1.0 ships become a supported plugin API for collections, fields, hooks, access rules and admin views. It launches with a plugin marketplace and a free agent plugin.",
               status: ["planned"],
             },
             {
-              feature: "Form Builder, SEO Fields & Localization",
+              feature: "Form builder, SEO fields and localization",
+              phase: ["3"],
               description:
-                "After 0.1.0, phase 3: forms for site visitors with generated validation and stored submissions; meta title, description, Open Graph image, canonical URL and redirects; per-field locale values with locale-aware drafts.",
+                "Forms for site visitors with generated validation and stored submissions; meta title, description, Open Graph image, canonical URL and redirects; per-field locale values with locale-aware drafts.",
               status: ["planned"],
             },
             {
-              feature: "Brownfield Adoption",
-              description:
-                "After 0.1.0, phase 4: add VexCMS to an existing Convex app table by table, without migrating the data it already holds. Until then, the adoption guide covers adopting a table by hand: https://docs.vexcms.dev/guides/adopt-existing-tables/",
+              feature: "Brownfield adoption",
+              phase: ["4"],
+              description: "Add VexCMS to an existing Convex app table by table, without migrating the data it already holds.",
+              linkLabel: "Adoption guide",
+              linkHref: "https://docs.vexcms.dev/guides/adopt-existing-tables/",
               status: ["planned"],
             },
             {
-              feature: "Scheduled Publishing",
-              description:
-                "After 0.1.0, phase 5 (ordered by the roadmap vote: https://github.com/VexCMS/vex/discussions/97): publish and unpublish at a set time, on Convex's scheduler.",
+              feature: "Scheduled publishing",
+              description: "Publish and unpublish at a set time, on Convex's scheduler.",
               status: ["planned"],
             },
             {
-              feature: "TanStack Start Adapter",
-              description:
-                "After 0.1.0, phase 5 (ordered by the roadmap vote): the admin panel and the caching helpers on a second framework.",
+              feature: "TanStack Start adapter",
+              description: "The admin panel and the caching helpers on a second framework.",
               status: ["planned"],
             },
             {
-              feature: "Outbound Webhooks",
-              description:
-                "After 0.1.0, phase 5 (ordered by the roadmap vote): notify other services when content changes.",
+              feature: "Outbound webhooks",
+              description: "Notify other services when content changes.",
               status: ["planned"],
             },
             {
-              feature: "API Keys & Team Management",
-              description:
-                "After 0.1.0, phase 5 (ordered by the roadmap vote): invite people, assign roles, and issue scoped keys for reading content from outside.",
+              feature: "API keys and team management",
+              description: "Invite people, assign roles, and issue scoped keys for reading content from outside.",
               status: ["planned"],
             },
           ],
@@ -1960,14 +2046,7 @@ export const testimonials = defineTable({
           blockType: BLOCK_SLUG_CTA,
           blockName: "CTA",
           id: "roadmap-cta",
-          heading: "Scaffold it and see.",
-          subheading:
-            "One command gives you a Next.js app, a Convex deployment, auth, the admin panel, and a marketing site like this one. Seeded, editable, and yours.",
-          actions: [
-            { label: "Get started", href: "https://docs.vexcms.dev/guides/quickstart/" },
-            { label: "View on GitHub", href: "https://github.com/VexCMS/vex" },
-            { label: "Why Convex", href: "https://docs.convex.dev/realtime" },
-          ],
+          ...SCAFFOLD_CTA,
         },
       ],
     },
@@ -1997,29 +2076,34 @@ export const testimonials = defineTable({
       slug: "brand",
       blocks: [
         {
-          blockType: BLOCK_SLUG_HERO,
-          blockName: "Hero",
+          blockType: BLOCK_SLUG_PAGE_HERO,
+          blockName: "Page Hero",
           id: "brand-hero",
-          variant: ["compact"],
-          badgeText: "Brand",
+          procLabel: "Brand",
           heading: "Logos, wordmark, and brand assets.",
-          subheading:
-            "The VexCMS wordmark and mark, in light and dark, plus 1024px PNG exports. Use them unmodified — don't recolor, stretch, or add effects.",
+          lead: [
+            paragraph(
+              "The VexCMS wordmark and mark, in light and dark, plus 1024px PNG exports. Use them unmodified. Don't recolor, stretch, or add effects.",
+            ),
+          ],
         },
         {
           blockType: BLOCK_SLUG_CTA,
           blockName: "Call to Action",
           id: "brand-downloads",
           heading: "Download",
-          subheading: "SVG for print and the web, PNG for everything else.",
+          subheading: [paragraph("SVG for print and the web, PNG for everything else.")],
           actions: [
+            { label: "Download all, ZIP", href: "/brand/vexcms-brand-kit.zip" },
             { label: "Logo (light), SVG", href: "/brand/vexcms-logo-light.svg" },
             { label: "Logo (dark), SVG", href: "/brand/vexcms-logo-dark.svg" },
             { label: "Mark only, SVG", href: "/brand/vexcms-mark.svg" },
+            { label: "Key, SVG", href: "/brand/vexcms-key.svg" },
             { label: "Logo (light), PNG", href: "/brand/vexcms-logo-light.png" },
             { label: "Logo (dark), PNG", href: "/brand/vexcms-logo-dark.png" },
             { label: "Mark only, PNG", href: "/brand/vexcms-mark.png" },
             { label: "Mark only, 240px PNG", href: "/brand/vexcms-mark-240.png" },
+            { label: "Key, PNG", href: "/brand/vexcms-key.png" },
           ],
         },
       ],
@@ -2051,21 +2135,24 @@ export const testimonials = defineTable({
         slug: "accessibility",
         blocks: [
           {
-            blockType: BLOCK_SLUG_HERO,
-            blockName: "Hero",
+            blockType: BLOCK_SLUG_PAGE_HERO,
+            blockName: "Page Hero",
             id: "accessibility-hero",
-            variant: ["compact"],
-            badgeText: "Accessibility",
-            heading: "VexCMS aims for WCAG 2.2 AA, plus a stronger focus indicator.",
-            subheading:
-              "This page states our conformance target, how we test it, and every known gap, so you always know exactly where this site stands.",
+            procLabel: "Accessibility",
+            heading: "WCAG 2.2 A",
+            lead: [
+              paragraph(
+                "This page states our conformance target, how we test it, and every known gap on this site.",
+              ),
+            ],
           },
           {
             blockType: BLOCK_SLUG_FAQ,
             blockName: "FAQ",
             id: "accessibility-faq",
             heading: "Accessibility FAQ",
-            subheading: "",
+            procLabel: "Questions",
+            joinPrevious: false,
             supportLink: "",
             items: [
               {
@@ -2099,7 +2186,7 @@ export const testimonials = defineTable({
               {
                 question: "Who do I contact about this?",
                 answer: [
-                  paragraph("Questions about accessibility or this page: hello@vexcms.dev."),
+                  paragraph("Questions about accessibility or this page: ", mailto("hello@vexcms.dev"), "."),
                 ],
               },
             ],
@@ -2132,23 +2219,30 @@ export const testimonials = defineTable({
       slug: "founding",
       blocks: [
         {
-          blockType: BLOCK_SLUG_HERO,
-          blockName: "Hero",
+          blockType: BLOCK_SLUG_PAGE_HERO,
+          blockName: "Page Hero",
           id: "founding-hero",
-          variant: ["compact"],
-          badgeText: "Founding members",
-          heading: "Back the project",
-          subheading:
-            "VexCMS is built and maintained by one developer. If you want to back that work directly — not wait for a feature, not negotiate a contract — this is the way to do it today.",
+          procLabel: "Founding members",
+          heading: "Back the project.",
+          lead: [
+            paragraph(
+              "Vex is built and maintained by one developer. Founding membership is the way to back that work directly today.",
+            ),
+          ],
         },
         {
           blockType: BLOCK_SLUG_FOUNDING_CHECKOUT,
           blockName: "Founding checkout",
           id: "founding-checkout",
-          heading: "Founding member",
+          joinPrevious: false,
+          procLabel: "Founding member",
+          channel: "CH 09",
           // LAWYER REVIEW: what founding membership sells
           subheading:
-            "Priority on your bug reports until Pro launches, extra weight on your roadmap votes for good, and Pro free for your own projects when it launches.",
+            "Priority on your bug reports until Pro launches, extra weight on your roadmap votes, and Pro free for your own projects when it launches.",
+          price: "$795",
+          priceNote: "one time",
+          seatsLabel: "{taken} of {total} founding seats taken",
           buttonLabel: "Back as a founding member — $795",
           note: "One-time payment. Paddle, our merchant of record, runs the checkout and emails your receipt.",
           soldOutLabel:
@@ -2174,7 +2268,23 @@ export const testimonials = defineTable({
           listedBody: "You're on the list. Your name appears at the next README update.",
           overCapBody:
             "The last founding seat sold just before your payment went through, so we've refunded it in full. Paddle emails you when the refund is processed.",
+          signInButtonLabel: "Back the project",
+          signInNote:
+            "Founding membership belongs to your vexcms.dev account. Sign in or create one.",
+          githubFromAccountHint: "From your GitHub sign-in.",
+          memberActiveLabel: "You're a founding member. Thank you.",
+          memberDisputedLabel: "Your payment is under review, so your listing is hidden for now.",
+          memberSaveLabel: "Save",
+          listingRemoveLabel: "Remove me from the list",
           items: [
+            {
+              question: "Do I need an account?",
+              answer: [
+                paragraph(
+                  "Yes. Founding membership belongs to your vexcms.dev account, so you sign in or create one before paying. Sign in with GitHub and your username is filled in for you.",
+                ),
+              ],
+            },
             {
               question: "What do I get?",
               // LAWYER REVIEW: what founding membership sells
@@ -2183,11 +2293,11 @@ export const testimonials = defineTable({
                   "Until Pro launches, priority on your own bug reports: open them on GitHub as usual and we triage and fix them before others. Feature requests aren't bugs and get no priority — instead, your votes on roadmap and feature-request discussions carry extra weight, for as long as we hold those votes.",
                 ),
                 paragraph(
-                  "Both work through the GitHub username you can enter before paying. When Pro launches, bug-report priority ends, your extra vote weight stays, and you get Pro free for your own projects.",
+                  "Both work through your GitHub username: sign in with GitHub, or enter it before paying. When Pro launches, bug-report priority ends, your extra vote weight stays, and you get Pro free for your own projects.",
                 ),
                 paragraph("Founding member — $795, one time."),
                 paragraph(
-                  "Prices go up as the project reaches milestones. Limited to the first 30 founding seats, expandable to 50 later.",
+                  "Prices go up as the project reaches milestones. Limited to the first 30 founding seats.",
                 ),
               ],
             },
@@ -2277,66 +2387,72 @@ export const testimonials = defineTable({
       slug: "services",
       blocks: [
         {
-          blockType: BLOCK_SLUG_HERO,
-          blockName: "Hero",
+          blockType: BLOCK_SLUG_PAGE_HERO,
+          blockName: "Page Hero",
           id: "services-hero",
-          variant: ["compact"],
-          badgeText: "Services",
-          heading: "A marketing site on VexCMS, built by the person who builds VexCMS.",
-          subheading:
-            "I take on a small number of client builds alongside the open-source work: one fixed-price package, and everything else quoted case by case.",
+          procLabel: "Services",
+          heading: "Your app, built on Convex and Vex by the person who builds Vex.",
+          lead: [
+            paragraph(
+              "Internal tools or customer-facing products: I build the web application on Convex and Vex, then hand it over with an admin panel your team can run it from. The price depends on how complex the app is.",
+            ),
+          ],
+          primaryCtaLabel: "Email agency@vexcms.dev",
+          primaryCtaHref: "mailto:agency@vexcms.dev",
+        },
+        {
+          blockType: BLOCK_SLUG_SERVICES_PACKAGE,
+          blockName: "Services Package",
+          id: "services-package",
+          procLabel: "A fixed-price starting point",
+          channel: "CH 05",
+          heading: "A marketing site at a fixed price",
+          packageEyebrow: "Marketing site",
+          price: "$6,500",
+          priceUnit: "fixed",
+          note:
+            "Fixed price, for about 30 hours of work. Work beyond that scope, such as extra pages, custom integrations or anything outside the template, is quoted at $150–175 an hour before it starts.",
+          actions: [{ label: "Start a project", href: "mailto:agency@vexcms.dev" }],
+          includedHeading: "What's in it",
+          included: [
+            { label: "Schema design", icon: ["Check"] },
+            { label: "Collections for pages, blocks and media", icon: ["Check"] },
+            { label: "A themed Next.js frontend", icon: ["Check"] },
+            { label: "Your content, seeded", icon: ["Check"] },
+            { label: "Handed over to you", icon: ["Check"] },
+          ],
+          paymentHeading: "How do payment and sign-off work?",
+          paymentSteps: [
+            { text: "50% when the agreement is signed, 50% on delivery." },
+            {
+              text: "After delivery you have 10 business days to sign off. If you haven't by then, the build counts as accepted.",
+            },
+            {
+              // LAWYER REVIEW: services payment and auto-acceptance
+              text: `Invoices come directly from ${LEGAL_ENTITY_NAME} through Stripe. Services aren't sold through Paddle and Paddle's terms don't apply to them; the agreement we sign governs the project.`,
+            },
+          ],
+          alsoHeading: "Everything else is quoted after a conversation",
+          also: [
+            { label: "Internal tools", tag: "quoted" },
+            { label: "Migrations from Payload", tag: "quoted" },
+            { label: "Vex on an existing Convex app", tag: "quoted" },
+            { label: "Paid feature development", tag: "hourly" },
+          ],
         },
         {
           blockType: BLOCK_SLUG_FAQ,
           blockName: "FAQ",
           id: "services-faq",
-          heading: "Services",
-          subheading: "",
+          heading: "Questions about working together",
+          procLabel: "Questions",
           supportLink: "",
           items: [
-            {
-              question: "What's in the package?",
-              answer: [
-                paragraph(
-                  "A new VexCMS project built from the marketing-site template: schema design, collections for pages, blocks and media, a themed Next.js frontend, your content seeded, then handed over to you.",
-                ),
-              ],
-            },
-            {
-              question: "What does it cost?",
-              answer: [
-                paragraph("$6,500, fixed price, for about 30 hours of work."),
-                paragraph(
-                  "Anything beyond that scope — extra pages, custom integrations, work outside the template — is quoted at $150–175 an hour before it starts.",
-                ),
-              ],
-            },
-            {
-              question: "How do payment and sign-off work?",
-              // LAWYER REVIEW: services payment and auto-acceptance
-              answer: [
-                bulletItem("50% when the agreement is signed, 50% on delivery."),
-                bulletItem(
-                  "After delivery you have 10 business days to sign off. If you haven't by then, the build counts as accepted.",
-                ),
-                bulletItem(
-                  `Invoices come directly from ${LEGAL_ENTITY_NAME} through Stripe. Services aren't sold through Paddle and Paddle's terms don't apply to them; the agreement we sign governs the project.`,
-                ),
-              ],
-            },
-            {
-              question: "What else do you take on?",
-              answer: [
-                paragraph(
-                  "Internal tools, migrations from Payload, setting VexCMS up on an existing Convex app, and paid feature development. These are quoted case by case, after a conversation about scope; feature work is billed at the hourly rate.",
-                ),
-              ],
-            },
             {
               question: "Who owns the code?",
               answer: [
                 paragraph(
-                  "Code written specifically for your project is yours. General improvements to VexCMS that come out of the work land in the open-source core or a free plugin, so everyone gets them.",
+                  "Code written specifically for your project is yours. General improvements to Vex that come out of the work land in the open-source core or a free plugin, so everyone gets them.",
                 ),
               ],
             },
@@ -2346,8 +2462,8 @@ export const testimonials = defineTable({
           blockType: BLOCK_SLUG_CTA,
           blockName: "Call to Action",
           id: "services-cta",
-          heading: "Start a project",
-          subheading: "Tell me what you're building and when you need it.",
+          heading: "Start a project.",
+          subheading: [paragraph("Tell me what you're building and when you need it.")],
           actions: [{ label: "Email agency@vexcms.dev", href: "mailto:agency@vexcms.dev" }],
         },
       ],

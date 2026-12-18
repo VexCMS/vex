@@ -1,11 +1,12 @@
 "use client";
 
 import { isVexConfigError, summarizeVexConfigError } from "@vexcms/core";
-import { buttonVariants, cn, VexConfigErrorBanner } from "@vexcms/react";
+import { buttonVariants, VexConfigErrorBanner } from "@vexcms/react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { TOUR_PATH } from "~/lib/routes";
+import { cn } from "~/lib/utils";
 
 /**
  * Error boundary for every route under `/admin`: a render error in the admin

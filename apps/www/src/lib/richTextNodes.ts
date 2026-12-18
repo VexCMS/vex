@@ -1,11 +1,12 @@
-import type { RichTextElement } from "@vexcms/core"
+import type { RichTextElement, RichTextText } from "@vexcms/core"
 
 /**
  * One inline child accepted by {@link paragraph} and {@link bulletItem} — a
- * plain string becomes a `{ text }` leaf, and a {@link link} node is passed
- * through as-is so a paragraph can mix prose with links.
+ * plain string becomes a `{ text }` leaf, a {@link code} or hand-built text
+ * leaf is passed through as-is, and a {@link link} node is passed through
+ * as-is too, so a paragraph can mix prose with links and inline code.
  */
-export type RichTextInline = string | RichTextElement
+export type RichTextInline = string | RichTextElement | RichTextText
 
 function toInlineChild(child: RichTextInline): RichTextElement["children"][number] {
   return typeof child === "string" ? { text: child } : child
@@ -63,4 +64,15 @@ export function bulletItem(...children: RichTextInline[]): RichTextElement {
  */
 export function link(props: { url: string; text: string }): RichTextElement {
   return { type: "a", url: props.url, children: [{ text: props.text }] }
+}
+
+/**
+ * Builds a `code`-marked text leaf (`{ text, code: true }`), for use as a
+ * {@link paragraph} child — `inlineRichtext()`'s one allowed mark.
+ *
+ * @param props.text - The leaf's plain-text content.
+ * @returns A `RichTextText` carrying the `code` mark.
+ */
+export function code(props: { text: string }): RichTextText {
+  return { text: props.text, code: true }
 }

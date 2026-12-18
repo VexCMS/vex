@@ -15,11 +15,13 @@ import { create, find, remove, update } from "~/vexcms/api"
 
 import type { MutationCtx } from "../_generated/server"
 
-import { internalQuery, query } from "../_generated/server"
+import { internalQuery } from "../_generated/server"
 import { scheduleDiscordMessage } from "../notify/discord"
 import { NOTIFY_RATE_LIMIT_NAMES } from "../notify/rateLimits"
 import { vexInternalMutation, vexMutation } from "../vex"
 import { findListings, findMember } from "./lookup"
+import { requireBuyer } from "./membership"
+import { findMembersForUser, pickMembership } from "./members"
 import { formatFoundingListingEmbed } from "./notify"
 
 /**
@@ -97,77 +99,97 @@ export async function saveMemberDetails(props: { ctx: MutationCtx; details: Foun
 }
 
 /**
- * Where one checkout's founding membership stands, keyed by the transaction ID
- * Paddle.js handed the buyer's browser. `state` is `pending` until the webhook
- * has recorded the purchase, then `eligible` (active, not listed), `listed`,
- * `overCap` (the sale came after the last seat and is being refunded), or
- * `ineligible` (refunded or disputed). `githubUsername` is the saved username
- * of an active member, so the buyer can check it; otherwise `null`.
- */
-export const status = query({
-  args: { transactionId: v.string() },
-  returns: v.object({
-    githubUsername: v.union(v.string(), v.null()),
-    state: v.union(
-      v.literal("pending"),
-      v.literal("eligible"),
-      v.literal("listed"),
-      v.literal("overCap"),
-      v.literal("ineligible"),
-    ),
-  }),
-  handler: async (ctx, args) => {
-    const member = await findMember({ ctx, transactionId: args.transactionId })
-    if (!member?.purchasedAt) {
-      return { githubUsername: null, state: "pending" as const }
-    }
-    if (member.status === FOUNDING_MEMBER_STATUSES.overCap) {
-      return { githubUsername: null, state: "overCap" as const }
-    }
-    if (member.status !== FOUNDING_MEMBER_STATUSES.active) {
-      return { githubUsername: null, state: "ineligible" as const }
-    }
-    const [listing] = await findListings({ ctx, transactionId: args.transactionId })
-    return { githubUsername: member.githubUsername ?? null, state: listing ? ("listed" as const) : ("eligible" as const) }
-  },
-})
-
-/**
- * Saves details an active founding member adds after paying, for checkouts
- * that couldn't collect them up front (Paddle payment links): a GitHub
+ * Saves details an active founding member adds after paying: a GitHub
  * username, and/or a display name for the public listing (1–60 characters).
- * Calling it again replaces either. The transaction ID is the only
- * credential: it reaches the buyer's browser from Paddle.js on
- * `checkout.completed`.
+ * Calling it again replaces either. Keyed by the caller's session, not a
+ * transaction ID: it acts on the seat-holding membership
+ * (`pickMembership`) of the signed-in, non-anonymous caller. A GitHub
+ * username argument is ignored for a caller whose account already carries
+ * one (the verified value always wins). For every other caller, omitting
+ * the argument leaves the stored username alone; sending it empty clears
+ * it.
  *
- * @throws ConvexError when the purchase isn't recorded as active, a value is invalid, or both are empty.
+ * @throws ConvexError when signed out or a guest, a value is invalid,
+ * nothing at all is being saved or cleared, or the caller holds no active
+ * membership.
  */
 export const saveDetails = vexMutation({
-  args: { displayName: v.optional(v.string()), githubUsername: v.optional(v.string()), transactionId: v.string() },
+  args: { displayName: v.optional(v.string()), githubUsername: v.optional(v.string()) },
   returns: v.null(),
   handler: async (ctx, args) => {
+    const buyer = await requireBuyer({ ctx })
     const rawName = args.displayName?.trim() ?? ""
     const listingName = rawName.length > 0 ? normalizeListingName(rawName) : null
     if (rawName.length > 0 && !listingName) {
       throw new ConvexError(`Display name must be 1–${LISTING_DISPLAY_NAME_MAX_LENGTH} characters`)
     }
-    const username = normalizeGithubUsername(args.githubUsername ?? "")
-    if (username.length > 0 && !isValidGithubUsername(username)) {
-      throw new ConvexError("That isn't a valid GitHub username")
+    let usernameToSave: string | null | undefined
+    if (buyer.githubUsername) {
+      usernameToSave = buyer.githubUsername
+    } else if (args.githubUsername === undefined) {
+      usernameToSave = undefined
+    } else {
+      const typedUsername = normalizeGithubUsername(args.githubUsername)
+      if (typedUsername.length > 0 && !isValidGithubUsername(typedUsername)) {
+        throw new ConvexError("That isn't a valid GitHub username")
+      }
+      usernameToSave = typedUsername.length > 0 ? typedUsername : null
     }
-    if (!listingName && username.length === 0) {
+    if (!listingName && usernameToSave === undefined) {
       throw new ConvexError("Enter a GitHub username or a display name")
     }
-    const member = await findMember({ ctx, transactionId: args.transactionId })
-    if (!member?.purchasedAt || member.status !== FOUNDING_MEMBER_STATUSES.active) {
-      throw new ConvexError("No active founding membership for this checkout")
+    const members = await findMembersForUser({ ctx, userId: buyer.userId })
+    const membership = pickMembership({ members })
+    if (membership?.status !== FOUNDING_MEMBER_STATUSES.active) {
+      throw new ConvexError("No active founding membership")
     }
-    await saveMemberDetails({
-      ctx,
-      details: { githubUsername: username.length > 0 ? username : null, listingName },
-      transactionId: args.transactionId,
-    })
+    if (usernameToSave !== undefined) {
+      await update({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        data: { githubUsername: usernameToSave ?? undefined },
+        id: membership._id,
+      })
+    }
+    if (listingName) {
+      await saveMemberDetails({
+        ctx,
+        details: { githubUsername: null, listingName, userId: null },
+        transactionId: membership.transactionId,
+      })
+    }
     return null
+  },
+})
+
+/**
+ * Self-service opt-out: deletes the listings of the caller's seat-holding
+ * membership (`pickMembership`), and posts a `removed` #sales card when at
+ * least one row was deleted.
+ *
+ * @throws ConvexError when signed out or a guest.
+ * @returns How many listing rows were deleted.
+ */
+export const removeListing = vexMutation({
+  args: {},
+  returns: v.number(),
+  handler: async (ctx) => {
+    const buyer = await requireBuyer({ ctx })
+    const members = await findMembersForUser({ ctx, userId: buyer.userId })
+    const membership = pickMembership({ members })
+    if (!membership) {
+      return 0
+    }
+    const deleted = await deleteListings({ ctx, transactionId: membership.transactionId })
+    if (deleted > 0) {
+      await scheduleDiscordMessage({
+        ctx,
+        message: { channel: "sales", embed: formatFoundingListingEmbed({ change: "removed" }) },
+        rateLimit: { key: membership.transactionId, name: NOTIFY_RATE_LIMIT_NAMES.foundingListingPost },
+      })
+    }
+    return deleted
   },
 })
 

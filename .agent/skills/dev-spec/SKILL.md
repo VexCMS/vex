@@ -2,7 +2,9 @@
 name: dev-spec
 description: Use BEFORE any non-trivial code change — new features, adapters, API changes,
   anything touching multiple files. Triggers on "write a spec", "spec out X", "/dev-spec",
-  or when the work is clearly substantial. Skip for typos and single-line tweaks.
+  or when the work is clearly substantial. Also honors an optional probe request ("probe
+  a solution", "use probes to verify") — spec claims get proven by built test code.
+  Skip for typos and single-line tweaks.
 harness_model_role: slow
 ---
 
@@ -17,6 +19,10 @@ harness_model_role: slow
 ## Steps
 1. **Interview** — load `references/interview.md`; run its question phases. Use the structured
    question tool if available (`ask_user_question` / `AskUserQuestion`); else a numbered list.
+   The work is a design port (porting a mockup/Figma/reference design into blocks or components)?
+   Also load `.agent/skills/design-to-code/SKILL.md` and its `field-ownership.md` +
+   `fidelity-gates.md` references now — the field-ownership rules-first proposal runs inside this
+   interview step, not as a separate pass.
 2. **Explore** — check `.agent/dependencies/registry.md`; read dep source when relevant. For
    high-care projects read `docs/standards/naming-conventions.md` FIRST — before writing any
    code in the spec — then `anti-patterns.md`, `preferences.md`, then the domain files from
@@ -27,8 +33,16 @@ harness_model_role: slow
    default source of truth; deviate only when it doesn't fit, and say so for developer review.
    For frontend work, plan the zero-layout-shift path (what the server prefetches, which state
    lives in cookies or the URL) per `standards/frontend/layout-stability.md`.
-3. **Edge cases** — present design questions, edge cases, scope check. Confirm in/out of scope.
-   Renaming/removing anything that exists? Load `.agent/skills/shared-references/cascade-checks.md`.
+3. **Edge cases** — present design questions, edge cases, scope check. Confirm in/out of
+   scope. For each edge case, record the most plausible wrong implementation and the check
+   that catches it (interview.md) — this becomes spec.md's `## Edge cases` section, one
+   bullet per case. Renaming/removing anything that exists? Load
+   `.agent/skills/shared-references/cascade-checks.md`.
+   **Probes (on request)** — the request asked to probe the solution / verify with probes?
+   Load `references/probes.md` and run its protocol now: every load-bearing claim in the
+   design gets proven or corrected by built code (ideally via an implementation subagent
+   that reports back bugs + learnings) before the spec is written. Findings land in
+   `## Probe Findings` in spec.md.
 4. **Build order** — load `references/build-order.md`; order task groups by its rules. Live
    in-browser verification of every change stays its own group. After it, the last task group is
    always `Manual checklist [agent]` (load `references/manual-checklist.md`).

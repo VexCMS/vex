@@ -113,6 +113,12 @@ rules:
     description: Each block is a PascalCase directory (named for the block, matching its blockType literal in title case) holding config.ts (the defineBlock() call) and index.tsx (the renderer); blocks/config.ts and blocks/index.ts at the top level only aggregate. See /dev/naming-conventions/#vexcms-block-module.
     examples: ["blocks/LogoCloud/config.ts", "blocks/LogoCloud/index.tsx", "blocks/Hero/config.ts"]
     counter_examples: ["blocks/logo-cloud.ts", "blocks/LogoCloud/LogoCloudConfig.ts"]
+  - id: www-block-module
+    pattern: '^(config|index|constants)\.(ts|tsx)$|^index\.test\.tsx$|^[A-Z][A-Za-z0-9]*(\.test)?\.tsx$|^[a-z][A-Za-z0-9]*(\.test)?\.ts$'
+    scope: ["apps/www/src/vexcms/blocks/*/**"]
+    description: A www block folder holds config.ts and index.tsx like every block, plus the parts of a demo island when the block has one — PascalCase components (`Static<Name>` for the server-rendered settled placeholder, `<Name>Island` for the lazy gate, the island component itself) and camelCase non-component modules (sample data, a playback state machine, a form mapping), each with an optional colocated test. Nothing in a block folder is imported by another block.
+    examples: ["blocks/FieldExplorer/StaticFieldExplorerStage.tsx", "blocks/LiveDemo/LiveDemoIsland.tsx", "blocks/CodeShowcase/demoPlayback.ts", "blocks/FieldExplorer/sampleData.ts"]
+    counter_examples: ["blocks/LiveDemo/live-demo-table.tsx", "blocks/CodeShowcase/DemoPlayback.ts"]
   - id: script-files
     pattern: '^[A-Za-z][A-Za-z0-9-]*(\.test)?\.(mjs|sh)$'
     scope: ["scripts/**/*.mjs", "scripts/**/*.sh"]
@@ -149,6 +155,12 @@ rules:
     description: Host-app `components/` root is PascalCase components named after their default export (mirrors react-components-pascal), each optionally with a colocated `.test.tsx`; `ui/` keeps the shadcn exception below, `providers/` keeps its fixed roles, and `motion-primitives/` (marketing-site derived apps only) is a feature subfolder of plain PascalCase widgets, not a components/providers-style fixed-role folder. See /dev/naming-conventions/#host-app-components-pascal.
     examples: ["components/BrandMark.tsx", "components/SiteFooter.tsx", "components/motion-primitives/AnimatedGroup.tsx"]
     counter_examples: ["components/component-example.tsx", "components/motion-primitives/animated-group.tsx"]
+  - id: host-app-component-folders
+    pattern: '^(index|[A-Z][A-Za-z0-9]*)(\.test)?\.tsx$|^(use[A-Z][A-Za-z0-9]*|[a-z][A-Za-z0-9]*)(\.test)?\.ts$|^[a-z][A-Za-z0-9]*\.glsl$'
+    scope: ["apps/www/src/components/HeroShader/**"]
+    description: A www component that needs several files lives in a PascalCase folder named after it, with `index.tsx` as its default export, PascalCase sub-components, camelCase hooks (`use*.ts`) and helpers, and GLSL shaders as `vertex.glsl`/`fragment.glsl` (the owner's R3F convention). Add a folder to the scope when it is created.
+    examples: ["components/HeroShader/index.tsx", "components/HeroShader/HeroStage.tsx", "components/HeroShader/useShaderPause.ts", "components/HeroShader/fragment.glsl"]
+    counter_examples: ["components/HeroShader/hero-stage.tsx", "components/HeroShader/Fragment.glsl"]
   - id: host-app-ui-kebab
     pattern: '^[a-z][a-z0-9-]*(\.test)?\.(tsx|ts)$|^[A-Z][A-Za-z0-9]*(\.test)?\.tsx$|^(use|create)[A-Z][A-Za-z0-9]*\.tsx?$|^(index|context|constants|types|utils)\.tsx?$'
     scope: ["apps/test/src/components/ui/**", "apps/www/src/components/ui/**", "packages/create-vexcms/templates/*/src/components/ui/**"]

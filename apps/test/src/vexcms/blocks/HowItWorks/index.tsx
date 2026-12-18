@@ -21,8 +21,8 @@ const WIDE_RAIL_LIMIT = 8
  * dot-and-line SVG is replaced by border utilities, which cost nothing and
  * follow the theme.
  */
-export default function HowItWorksBlockRenderer({ block }: BlockComponentProps) {
-  const { heading, steps, subheading } = block as HowItWorksBlock
+export default function HowItWorksBlockRenderer({ block }: BlockComponentProps<HowItWorksBlock>) {
+  const { heading, steps, subheading } = block
   const items = steps ?? []
 
   if (items.length === 0) {return null}

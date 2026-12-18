@@ -18,6 +18,9 @@ import { BlocksField } from "./BlocksField";
 import { GroupField } from "./GroupField";
 import { VariantField } from "./VariantField";
 import { KeyValueField } from "./KeyValueField";
+import { UploadField } from "./UploadField";
+import { RelationshipField } from "./RelationshipField";
+import { CommitTsField } from "./CommitTsField";
 
 /**
  * The app form's `useAppForm` / `withForm` pair — registers every
@@ -49,6 +52,9 @@ export const { useAppForm, withForm } = createFormHook({
     GroupField,
     VariantField,
     KeyValueField,
+    UploadField,
+    RelationshipField,
+    CommitTsField,
   },
   formComponents: {},
 });

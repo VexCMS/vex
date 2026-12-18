@@ -27,12 +27,14 @@ import {
   policies,
   foundingMembers,
   foundingListings,
+  foundingClaims,
   paddleEvents,
 } from "./vex.schema"
 
 export default defineSchema({
   foundingMembers,
   foundingListings,
+  foundingClaims,
   paddleEvents,
   policies,
   posts,

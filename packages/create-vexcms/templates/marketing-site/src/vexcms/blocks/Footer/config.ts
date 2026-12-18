@@ -31,7 +31,6 @@ export const footerBlock = defineBlock({
       }),
       defaultValue: [
         { label: "Features", href: "/features" },
-        { label: "Pricing", href: "/pricing" },
         { label: "Roadmap", href: "/roadmap" },
         { label: "Documentation", href: "https://docs.vexcms.dev" },
         { label: "GitHub", href: "https://github.com/VexCMS/vex" },
@@ -54,7 +53,6 @@ export const footerBlock = defineBlock({
       }),
       defaultValue: [
         { platform: "GitHub", href: "https://github.com/VexCMS/vex", icon: "Github" },
-        { platform: "X", href: "https://x.com/vexcms", icon: "Twitter" },
       ],
     }),
   },

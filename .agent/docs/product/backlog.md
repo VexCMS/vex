@@ -2284,19 +2284,44 @@ members are recognizable once the server opens to the community.
 
 **Why.** Founding members get perks the community should see; the role already exists, empty.
 
-**Lift.** Medium. The purchase must first be tied to a www user (the founding sign-in spec), then
-that user links a Discord account: a Discord OAuth link on a www account page plus a bot call that
-adds the role, or Discord Linked Roles (an OAuth2 app with `role_connections.write` and a
-verification URL). Either way the Discord user ID becomes personal data tied to a purchase, so
-/privacy must name Discord for it.
+**Lift.** Medium. Founding sign-in (done) ties every purchase to a www user
+(`foundingMembers.userId`) and supplies a GitHub username when the buyer signed in with GitHub,
+but builds no Discord link. The path is **Discord Linked Roles**: register an OAuth2 app with
+`role_connections.write` and a verification URL on www; a member opens it, signs in (or is
+already signed in), and a new route reads their `foundingMembers.userId` row and pushes
+`is_founding_member` through `PUT /users/@me/applications/{app}/role-connection` — no bot token,
+no stored Discord OAuth tokens beyond what Linked Roles itself requires. The join key
+(`foundingMembers.userId`) already exists; what's missing is the Discord OAuth app, a stored
+Discord user ID (personal data, so /privacy must name Discord for it) and the route.
 
-**Blockers.** The founding sign-in work (final sprint § 8 prompt); a privacy-notice change.
+**Blockers.** A Discord OAuth app (developer); a privacy-notice change naming Discord.
 
 **Why deferred.** Developer, 2026-12-09: create the role now, build the assignment before the
 server opens publicly.
 
 **Detail.** `.agent/docs/specs/2026-12-09-launch-notifications/vendor-setup.md` § 1;
 `sources.md` (Linked Roles).
+
+## Link GitHub to a password account
+
+**What.** Let a signed-in password-account user add a GitHub sign-in to the same account, from
+`/account`, instead of ending up with two separate accounts.
+
+**Why.** Better Auth's implicit account linking requires `requireLocalEmailVerified` (default
+`true`), and this app has no mailer, so an unverified email/password account never auto-links to
+a GitHub sign-in with the same email — it fails with `account not linked` (founding sign-in
+spec's edge cases). A buyer who signed up with email/password, then tries GitHub, hits that error
+with no way through except a second account.
+
+**Lift.** Small. Better Auth's client already ships `linkSocial` (`authClient.linkSocial({
+provider: "github" })`) for an authenticated session; the work is a button on `/account` and a
+callback redirect, not new server logic. Out of scope for founding sign-in (decision, Out of
+Scope) because the spec's own buyers reach `/founding` fine either way.
+
+**Blockers.** None.
+
+**Detail.** `.agent/docs/specs/2026-12-10-founding-sign-in/spec.md` § Verified facts (Better Auth
+1.7.18), § Edge cases, § Out of Scope.
 
 ---
 
@@ -2327,3 +2352,203 @@ outage loses events unless they're redelivered by hand.
 
 **Detail.** `.agent/docs/specs/2026-12-09-launch-notifications/vendor-setup.md` § 3 (current
 setup); the card helpers in `apps/www/convex/notify/discord.ts`.
+
+## Port the vexcms.dev redesign to the marketing-site template
+
+**What.** Carry `2026-12-15-www-redesign` into `packages/create-vexcms/templates/marketing-site` with the template-sync skill: derived tokens, `sectionFields()`, `inlineRichtext()`, the restyled Hero/Stats/Features/Split/Roadmap/FAQ/CTA/Header/Footer, `cta.steps` replacing How It Works, and the Comparison and Offer blocks. The hero shader, the config demo, the field explorer and the live list are separate choices: they need three/R3F and the `@vexcms/react` app-form leaves in a published alpha.
+**Why.** `apps/www` is the template's source of truth. Until the port, a new marketing scaffold looks like the old site.
+**Lift.** About one template-sync run: block configs and renderers copied with the app-to-template translation rules, the seed rewritten generically, and `verify-scaffold.mjs` in every package-manager mode (AP-020).
+**Blocked by.** The redesign landing; a published alpha carrying the new `@vexcms/react` leaves (only for the demo blocks).
+**Deferred because.** Developer, 2026-12-15: www first, before the REVIEW sign-off; a template change needs a full scaffold run.
+**Detail.** `.agent/docs/specs/2026-12-15-www-redesign/spec.md` Design Decision 25.
+
+## Per-field richtext editor features
+
+**What.** Let a `richtext()` field restrict its own editor features (for example inline `code` and links only), instead of the editor-wide `plateEditor({ features })`.
+**Why.** www's `inlineRichtext()` enforces "code and link marks only" with a server `validate`, but the admin toolbar still offers bold, headings and lists on those fields, and an editor finds out only on save.
+**Lift.** A `features` (or `editor`) option on `RichTextFieldInput`, passed through `VexEditorComponentProps` to `PlateEditorField`, plus tests in core and `@vexcms/richtext-plate`.
+**Blocked by.** Nothing.
+**Deferred because.** Developer, 2026-12-15: an app-level validate is enough for the redesign.
+**Detail.** `.agent/docs/specs/2026-12-15-www-redesign/spec.md` Design Decision 17.
+
+---
+
+## Control Room admin pass (Part E) + admin font fallbacks
+
+**What.** Apply the Control Room brand (`.agent/docs/product/brand.md` § 8) to the admin panel:
+connection status as a square LED + Martian Mono label (CONNECTED/RECONNECTING/OFFLINE), table
+headers/field-group legends/sidebar group titles in `type-label`, list/edit titles in Archivo,
+list count as a "7 rows · live" tag, tabular figures on numeric/date cells, "Control × Ember" as
+the admin default theme. Admin font fallbacks: the admin package doesn't vendor Archivo/Martian
+Mono, so it needs `--font-display`/`--font-label` CSS variables that fall back to the host app's
+loaded faces (or system fallbacks) when they're absent, matching spec `2026-12-16-control-room`
+Design Decision 3's scope split (Archivo + Martian Mono load on vexcms.dev only; scaffolds fall
+back to Geist).
+**Why.** Design Decision 3 of `2026-12-16-control-room` scopes Part E (admin) and the admin
+package's font-variable reads to a later spec; the marketing-site brand pass ships first.
+**Lift.** Medium: one pass over `packages/react`'s admin shell, list view, field-group legends and
+sidebar, plus the two CSS variables and their fallback chain, with tests per changed primitive.
+**Blocked by.** `2026-12-16-control-room` landing (brand tokens, theme preset, fonts) and the
+developer's review of it.
+**Detail.** `.agent/docs/specs/2026-12-16-control-room/spec.md` Design Decision 3, Out of Scope;
+`.agent/docs/specs/2026-12-16-control-room/design/brand/BRAND.md` § 8.
+
+## Lessons: design-to-code + block-field ownership
+
+**Shipped.** `.agent/skills/design-to-code/` (standalone skill, SKILL.md + references/
+field-ownership.md, fidelity-gates.md, animation.md, typing.md, process.md), wired into
+`.agent/skills/dev-spec/` (SKILL.md step 1, `references/interview.md` Phase 2) and
+`.agent/skills/implement/` (SKILL.md step 2b). See `.agent/docs/specs/
+2026-12-17-www-design-lessons/spec.md`.
+
+**What.** Write a lessons doc (after `2026-12-16-control-room` ships and the developer reviews it)
+capturing every correction given across the two design-to-code passes
+(`2026-12-15-www-redesign` and `2026-12-16-control-room`), for the dev-spec and implement skills to
+read on the next design port. Seed list (already known from `2026-12-15-www-redesign`, extend
+with Control Room's own corrections once reviewed):
+- One block per design section; a worker per block folder; one integrator owns the registry
+  (`blocks/{constants,config,index}.ts`) and `convex/seed.ts` — never the section workers.
+- Fields hold only visible copy. Demo/vex-specific sample data (hero config demo code, live list
+  rows, field-explorer type catalogue, reel scripts) stays component-owned, not in a field; a
+  field never carries a `mode`/`variant`/`show*`/tone/layout knob.
+- The dev-spec interview must ask leading field-ownership questions up front, per field or group
+  of fields ("is this copy, or is this computed/component data?") — modelled on this spec's round
+  2 table (`2026-12-16-control-room/spec.md` Design Decision 4): one row per data item, one
+  "owner" column (field vs computed vs component).
+- Per-section fidelity gate, blocking before a worker reports done: design vs app screenshots at
+  1280/390, dark/light, with measured heights AND element-top offsets in both directions (a
+  shorter app height is a mismatch too, not just a taller one).
+- Design truth is the rendered reference, including its own doc-chrome quirks (mockup-tool
+  artifacts like a phone-bezel's shrunk content width, or a flat `line-height` the mock's authoring
+  tool used that the app's real type scale doesn't carry) — the code wins only on CLI output, file
+  paths and other code-reality facts, never on the mockup's own layout.
+- Most drift traces back to a handful of shared foundations, not the individual blocks: a section
+  wrapper rendering `Container` twice, `tailwind-merge`'s custom utility groups not crossing
+  responsive modifiers correctly, the measured `type-*` scale (h1/h2/h3/lead margins) not carrying
+  the design's own CSS rules, and a loaded custom font variable not actually wired into the
+  component that's supposed to use it. Fix these once, centrally, before chasing per-block pixels.
+- Every fidelity-gate measurement needs its own isolated headless tab (`browser.open({ name })`),
+  not a shared/contended one — a shared tab gets its active page reassigned mid-measurement by a
+  concurrent session, producing numbers that look plausible but aren't real.
+- Dates/times in seed data and tests are formatted with an explicit UTC timezone, never the host's
+  local zone (the developer runs the test suite with `TZ=UTC` and plain, unset `TZ`, both must
+  agree).
+- Block components are written straight against `BlockComponentProps<TheirBlock>` from the start,
+  not the bare `BlockComponentProps` default plus a `block as TheirBlock` cast — and the registry's
+  `blockComponents` map against `BlockComponents<PageBlock>` (or the app's full union), not
+  `Record<string, ComponentType<BlockComponentProps>>`. Two crashed passes left this half-converted
+  across `apps/test`, `apps/www`, and the `create-vexcms` templates before a dedicated pass found
+  every straggler via `grep`-ing for `as \w+Block\b` repo-wide, including `SiteHeader`/`SiteFooter`
+  wrappers that had narrowed `RenderBlocks`' own content prop with a stray `RenderableBlock` cast
+  that wasn't needed once the generated `HeaderBlock`/`FooterBlock` type already matched.
+- Developer review of the Control Room pass (2026-12-16) caught what the measured gates missed —
+  behaviour and feel, not heights. Capture these as gate rows next time:
+  - Animation fidelity: rewinds must fade every element (text cut instantly while the rest faded);
+    the typing caret must travel from the start to the end of the *text*, not the container;
+    reel/launch pacing must be slow enough to read each step.
+  - Coupled demo panels must update together (the hero's `vex dev` terminal and readout stayed
+    static while CH01 typed). Verify every panel's live state over a full loop.
+  - Syntax highlighting in every code/terminal surface, including animated ones.
+  - Chrome behaviour: the telemetry rail had a stray horizontal scrollbar, scrolled away instead
+    of sticking under the header, and needed hide-on-scroll-down/reveal-on-scroll-up on every page.
+  - Interactive demos must behave like the real admin: field explorer had blank richtext, image
+    picker icons, missing array/group collapsibles, empty blocks, misaligned keyValue labels, and
+    on-input validation; demo controls that do nothing must be disabled or made to work.
+  - Layout shift inside interactive panels (switching field types resized CH01): reserve the
+    tallest state's height.
+  - Content sizing to the viewport: the hero should fit one screen; a table showing "7 of 7"
+    must show all 7; headings need padding below; a filter that hides items without reflowing
+    is pointless on wide screens.
+  - A real mobile pass in the browser (header Admin button was cut off) beyond the 390 overflow e2e.
+  - Looping demos hit the CLS gate only via FLIP: reserve every line slot from first paint (reveal
+    by opacity), and drive the "close up" motion with a static-offset transform during the rewind
+    (transform isn't scored by Layout Instability; max-height collapse is, even slow/staggered).
+  - "Make it more compact" means trimming whitespace, never shrinking the content that is the
+    point of the section (the hero demo panes were shrunk until the code was unreadable).
+  - A fade that "works" in computed style can still read as instant: the rewind used a steep
+    ease-out (opacity 0.8→0.3 in 50 ms). Sample the opacity curve over time and match the timing
+    of the element the developer says looks right (the admin form's fade).
+  - Every animated surface coupled to a loop must reset smoothly too: terminal lines and titles
+    swapped instantly on rewind until they got the same fade.
+**Why.** Both passes used the same method; writing it down once, after the developer's final
+review, keeps the next design port from re-discovering the same bugs (foundation-level CSS drift,
+field-ownership ambiguity, shared-tab measurement noise).
+**Lift.** Small: a single doc, written from `2026-12-15-www-redesign`'s `screenshots/sections/
+SWEEP.md` + `NOTES.md` and `2026-12-16-control-room`'s own fidelity-gate notes, plus the dev-spec
+and implement skills' leading-question/gate steps updated to point at it.
+**Blocked by.** `2026-12-16-control-room` implementation finishing and the developer's review of
+it (so the doc captures that pass's corrections too, not just the first one's).
+**Detail.** `.agent/docs/specs/2026-12-15-www-redesign/screenshots/sections/{SWEEP,NOTES}.md`;
+`.agent/docs/specs/2026-12-16-control-room/spec.md` Design Decision 4 (the round-2 field-ownership
+table), Out of Scope.
+
+---
+
+## Opt-in per-cell change pulse (list views)
+
+**What.** A per-collection, per-user toggle that flashes only the cell whose value a live
+subscription just changed — never the whole row — using the `[data-cell-pulse]` keyframe
+already vendored in `design/brand/globals.css` (900ms fade, reduced-motion override included).
+Off by default. Config shape: `admin.list.changePulse` on `CollectionConfig.admin` (alongside the
+existing `admin.view` shape, `packages/core/src/collections/types.ts`), plus a per-user toggle
+persisted the same way list density/peek-tab/peek-width already are — merged into the
+consolidated `vex-admin` cookie via `writeAdminCookie`
+(`packages/react/src/collections/listView/writeListViewConfigCookies.ts`), not a new DB row.
+
+**Why.** `2026-12-16-control-room` Part F investigated two questions before this item could be
+scoped: (1) list views render subscribed value changes in place today with no animation at all —
+`DataTableBody` keys rows by `_id` and has no changed-cell detection; `highlightedRowId` is the
+Inspect-peek row, unrelated — and a row that moves because the change affected the active sort
+simply appears at its new array index on the next render, with no reorder transition; (2) a
+`useQuery`/`usePaginatedQuery` subscriber receives a full, already-consistent query result per
+effective push, not a diff and not one push per mutation — Convex's sync engine reruns the query
+against whatever snapshot the transaction log has reached when it next walks subscriptions, so
+several rapid commits can and often do collapse into a single push. The pulse is therefore a
+client-side cell-level diff against the previous snapshot, not a protocol change.
+
+**Scope.**
+- Off by default; toggled per collection (`admin.list.changePulse`) and per user.
+- Pulses only the changed cell, never a row: `[data-cell-pulse]` (`globals.css`), 900ms.
+- At most once per cell per second.
+- Coalesced per animation frame — multiple pushes inside one frame commit (and diff) once.
+- Skipped for the current user's own edits (the mutation the current session just issued).
+- Skipped under reduced motion (the existing `prefers-reduced-motion` override in `globals.css`
+  already drops the animation; the diff/flag logic must also skip scheduling it, not just rely on
+  CSS, so reduced-motion sessions never pay the diff cost either).
+- Skipped when more than N cells changed in one update — then just update values with no pulse at
+  all (today's unanimated behavior), matching the "busy table" case F2 found: many rapid commits
+  folding into one large push is the expected failure mode a flood of individual pulses would make
+  worse, not better.
+
+**API shape.** A per-cell diff pass over consecutive `allResults` snapshots inside (or layered on
+top of) `usePaginatedQuery`'s sync effect (`packages/react/src/hooks/usePaginatedQuery.ts`,
+the `setAllResults(result.page)` branch): for each row present in both the previous and new
+snapshot, compare field values; for every field whose value changed, schedule a `[data-cell-pulse]`
+flag on that `(rowId, field)` pair, gated by the per-second-per-cell and per-user-origin rules
+above, and surfaced to `DataTableBody` so it can set the attribute on the matching `<TableCell>`
+for one animation cycle. The user-origin check needs the issuing mutation's own identity (or a
+client-generated request id threaded through `useMutation`) compared against the current session,
+so a save the viewer just made never pulses their own cell.
+
+**Test plan.**
+- Unit: the diff function — same row/field unchanged → no flag; changed value → flag; row added
+  or removed between snapshots → no spurious flags; more than N changed cells in one diff → no
+  flags at all (bulk-update path).
+- Unit: per-cell throttle — two changes to the same `(rowId, field)` within 1s → only the first
+  pulses; the second after the window → pulses again.
+- Unit: own-edit skip — a diff whose change originated from the current session's own mutation →
+  no flag for that cell, independent of value.
+- Unit: reduced motion — flag scheduling itself is skipped (not just the CSS animation), so the
+  diff never runs unnecessary work under `prefers-reduced-motion`.
+- Component: `DataTableBody`/`DataTable` — a cell that receives a flag renders with
+  `data-cell-pulse` for one cycle then clears it; a cell without a flag never gets the attribute.
+- Integration: `CollectionListView` against the fake Convex test backend — two mutations fired in
+  quick succession against the same field produce at most one pulse, matching the per-second cap.
+
+**Lift.** Unassessed — not built this round per the prompt ("backlog only").
+
+**Why deferred.** Part F3 explicitly scopes this as research-and-backlog, not an implementation
+task, for `2026-12-16-control-room`.
+
+**Detail.** `.agent/docs/research/2026-12-16-list-updates.md` (F1/F2); `design/brand/globals.css`
+`[data-cell-pulse]`/`.demo-rewindable` (`2026-12-16-control-room/design/`); PROMPT.md Part F.

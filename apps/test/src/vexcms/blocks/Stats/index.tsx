@@ -22,8 +22,8 @@ const LONG_VALUE_CHARS = 6
  * values are top-aligned per cell rather than baseline-aligned to each other,
  * so `"0"`, `"12"` and `"~30s"` all sit correctly next to one another.
  */
-export default function StatsBlock({ block }: BlockComponentProps) {
-  const { heading, items, subheading } = block as StatsBlock
+export default function StatsBlock({ block }: BlockComponentProps<StatsBlock>) {
+  const { heading, items, subheading } = block
   const stats = items ?? []
 
   if (stats.length === 0) {return null}

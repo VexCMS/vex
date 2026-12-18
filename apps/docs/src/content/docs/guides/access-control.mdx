@@ -3,9 +3,9 @@ title: Access Control (RBAC)
 description: Role-based permissions for collections, globals, and custom actions with defineAccess — index-pushed constraint rules, deny-by-default posture, per-call server overrides, and a read-only public admin via anonRole.
 ---
 
-VexCMS ships role-based access control via `defineAccess()` — a single permission matrix
-covering every collection, global, and custom action, enforced on the server API and
-available (advisory) on the client for UI gating.
+Vex has role-based access control through `defineAccess()` — a single permission matrix
+covering every collection, global, and custom action, enforced by the [Local API](/guides/local-api/)
+and available (advisory) on the client for UI gating.
 
 ## How it works
 
@@ -179,7 +179,7 @@ posts: {
 
 ### 2. A plain callback — the escape hatch
 
-Reach for a bare callback only when the rule genuinely can't be expressed as field
+Reach for a bare callback only when the rule can't be expressed as field
 comparisons — the cases `withIndex`/`where`/`filter` can't reach, or a rule that needs to
 inspect `organization` or run arbitrary logic. `data` is the concrete document when the
 caller supplies one (edit views), or omitted for a quantified check (nav/list gating), in
@@ -347,7 +347,7 @@ hasPermission({ access, user, resource: "siteSettings", action: "update" });    
 hasPermission({ access, user, resource: "siteSettings", action: "update", scope: "any" });  // → true
 ```
 
-A role with no field map anywhere takes byte-identical paths to today — every existing call
+A role with no field map anywhere takes the same code paths as before field maps — every existing call
 site that never passes `changes` is unaffected. Denial is reported as a `VexAccessError`
 carrying the usual `{ code: "ACCESS_DENIED", resource, action }` plus an optional `field` —
 present only when the denial is field-scoped:
@@ -592,7 +592,7 @@ an unreadable id would otherwise leave behind.
 ## Read-only public admin via `anonRole`
 
 `anonRole` supplies a fallback role when the caller has no session at all — the exact
-mechanism behind a public, read-only admin panel with zero auth friction:
+mechanism behind a public, read-only admin panel that needs no sign-in:
 
 ```ts
 export const access = defineAccess({
@@ -657,9 +657,8 @@ async function guardAdminRequest(request: NextRequest) {
 ```
 
 Both checks are pure config decisions: an app that never sets `anonRole` (or sets it
-without granting `adminPanel.access`) gets byte-identical behavior to before — neither
-gate's fast path ever fires, and every unauthenticated request still redirects to sign-in
-exactly as it always did.
+without granting `adminPanel.access`) behaves exactly as if neither check existed — neither
+gate's fast path ever fires, and every unauthenticated request still redirects to sign-in.
 
 A direct mutation attempt from that same anonymous caller is still rejected server-side —
 `guest` never declares `create`/`update`/`delete`, so those actions fall through the
@@ -746,7 +745,7 @@ function NewPostButton() {
 `hasPermission` from `@vexcms/core` raw at every call site — build a one-file
 wrapper that closes over your access config and auth context once, so call
 sites never fetch `user`/`organization` themselves. This is the pattern the
-VexCMS site itself uses:
+Vex site itself uses:
 
 ```tsx
 // src/auth/hasPermission.ts — written once
@@ -845,7 +844,7 @@ export const access = defineAccess({
   comparison that a bare callback expresses as `({ data }) => data.visibility === "public"`
   reads every matching row into JS just to throw most of them away; the same rule as
   `withIndex`/`where` compiles into the query itself. Reach for a callback only once
-  `withIndex`/`where`/`filter` genuinely can't express the check.
+  `withIndex`/`where`/`filter` can't express the check.
 - **Deny-by-default has no override knob.** There is no `defaultPermissionMode` input field
   — express an allow-everything posture as a role-level `"*": true`, which is greppable
   per-role instead of an invisible global default.
@@ -853,7 +852,7 @@ export const access = defineAccess({
   creates a real user with a non-empty role set, so `anonRole`'s empty-roles condition never
   fires.
 - **Client checks are advisory, full stop.** `usePermission`/`hasPermission` on the client
-  gate UI only; the server API (`vexServerApi` / `hasPermission` inside a Convex handler) is
+  gate UI only; the Local API (`vexServerApi` / `hasPermission` inside a Convex handler) is
   the actual enforcement point, and is what you should test against.
 - **`access.action`/`access.bypass` are server-function parameters, never Convex `args`.**
   Accepting them from a client-supplied `args` validator lets a caller pick an action no

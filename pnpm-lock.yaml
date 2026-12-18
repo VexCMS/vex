@@ -99,6 +99,9 @@ catalogs:
     '@playwright/test':
       specifier: 1.64.1
       version: 1.64.1
+    '@react-three/fiber':
+      specifier: 9.8.2
+      version: 9.8.2
     '@t3-oss/env-nextjs':
       specifier: 0.13.11
       version: 0.13.11
@@ -138,6 +141,9 @@ catalogs:
     '@types/react-dom':
       specifier: 19.2.7
       version: 19.2.7
+    '@types/three':
+      specifier: 0.187.0
+      version: 0.187.0
     '@types/validate-npm-package-name':
       specifier: 4.0.2
       version: 4.0.2
@@ -309,6 +315,9 @@ catalogs:
     tailwindcss:
       specifier: 4.3.4
       version: 4.3.4
+    three:
+      specifier: 0.187.0
+      version: 0.187.0
     tsup:
       specifier: 9.0.0
       version: 9.0.0
@@ -334,8 +343,8 @@ catalogs:
       specifier: 5.0.0
       version: 5.0.0
     vite:
-      specifier: 7.3.7
-      version: 7.3.7
+      specifier: 7.3.8
+      version: 7.3.8
     vitest:
       specifier: 4.1.12
       version: 4.1.12
@@ -626,7 +635,7 @@ importers:
         version: 8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       vitest-axe:
         specifier: 'catalog:'
         version: 1.0.0-pre.5(vitest@4.1.12)
@@ -651,6 +660,9 @@ importers:
       '@daveyplate/better-auth-ui':
         specifier: 'catalog:'
         version: 3.4.0(patch_hash=bdd6241c4270b2b3b1980fc49713b44b328080cdad1be17f026ec10a83eb0afb)(ced151581ebfe08aac68bdfedd4de0af)
+      '@react-three/fiber':
+        specifier: 'catalog:'
+        version: 9.8.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)
       '@t3-oss/env-nextjs':
         specifier: 'catalog:'
         version: 0.13.11(typescript@6.0.3)(zod@4.6.7)
@@ -660,6 +672,9 @@ importers:
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.106.1(@types/react@19.2.18)(react@19.2.9)
+      '@tanstack/react-table':
+        specifier: 'catalog:'
+        version: 8.21.3(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@vercel/analytics':
         specifier: 'catalog:'
         version: 2.0.1(next@16.4.5(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@playwright/test@1.64.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9))(react@19.2.9)
@@ -729,6 +744,9 @@ importers:
       tailwind-merge:
         specifier: 'catalog:'
         version: 3.7.0
+      three:
+        specifier: 'catalog:'
+        version: 0.187.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -769,6 +787,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.2.7(@types/react@19.2.18)
+      '@types/three':
+        specifier: 'catalog:'
+        version: 0.187.0
       '@vexcms/cli':
         specifier: workspace:*
         version: link:../../packages/cli
@@ -831,10 +852,10 @@ importers:
         version: 8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3)
       vite:
         specifier: 'catalog:'
-        version: 7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
+        version: 7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
       vitest-axe:
         specifier: 'catalog:'
         version: 1.0.0-pre.5(vitest@4.1.12)
@@ -885,7 +906,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/cli:
     dependencies:
@@ -922,7 +943,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/core:
     dependencies:
@@ -971,7 +992,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/create-vexcms:
     dependencies:
@@ -1006,9 +1027,15 @@ importers:
       '@t3-oss/env-nextjs':
         specifier: 'catalog:'
         version: 0.13.11(typescript@6.0.3)(zod@4.6.7)
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@types/fs-extra':
         specifier: 'catalog:'
         version: 11.0.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.18
       '@types/validate-npm-package-name':
         specifier: 'catalog:'
         version: 4.0.2
@@ -1021,6 +1048,15 @@ importers:
       '@vexcms/test-utils':
         specifier: workspace:*
         version: link:../test-utils
+      jsdom:
+        specifier: 'catalog:'
+        version: 26.1.0
+      react:
+        specifier: 'catalog:'
+        version: 19.2.9
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.2.9(react@19.2.9)
       tsup:
         specifier: 'catalog:'
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.32)(typescript@6.0.3)(yaml@2.9.1)
@@ -1029,7 +1065,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1059,7 +1095,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/next:
     dependencies:
@@ -1138,7 +1174,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1175,7 +1211,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/react:
     dependencies:
@@ -1329,7 +1365,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       vitest-axe:
         specifier: 'catalog:'
         version: 1.0.0-pre.5(vitest@4.1.12)
@@ -1338,25 +1374,25 @@ importers:
     dependencies:
       '@platejs/basic-nodes':
         specifier: 'catalog:'
-        version: 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+        version: 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@platejs/code-block':
         specifier: 'catalog:'
-        version: 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+        version: 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@platejs/link':
         specifier: 'catalog:'
-        version: 53.3.5(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+        version: 53.3.5(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@platejs/list':
         specifier: 'catalog:'
-        version: 53.3.13(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+        version: 53.3.13(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@platejs/media':
         specifier: 'catalog:'
-        version: 53.1.4(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+        version: 53.1.4(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@platejs/table':
         specifier: 'catalog:'
-        version: 53.0.9(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+        version: 53.0.9(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       platejs:
         specifier: 'catalog:'
-        version: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+        version: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
     devDependencies:
       '@testing-library/react':
         specifier: 'catalog:'
@@ -1402,7 +1438,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/telemetry:
     devDependencies:
@@ -1426,7 +1462,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/test-utils:
     devDependencies:
@@ -1444,7 +1480,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/tsconfig: {}
 
@@ -2167,6 +2203,9 @@ packages:
       tailwindcss: '>=3.0.0'
       zod: '>=3.0.0'
 
+  '@dimforge/rapier3d-compat@0.12.0':
+    resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
+
   '@dotenvx/dotenvx@1.75.1':
     resolution: {integrity: sha512-/BITOC9dmS/edY2zQwZNicQ059O6RKabtQfyEafV0nGtfYRNHYy1DIPiYVcov40+tob9hfmBnbR963dS+EQ1DQ==}
     hasBin: true
@@ -2188,17 +2227,26 @@ packages:
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
 
+  '@emnapi/core@2.0.0-beta.2':
+    resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
+
   '@emnapi/runtime@1.11.1':
     resolution: {integrity: sha512-vgj7R3y3Wgx24IQaGPA/R6YFXLHVMOZ0uVEyIQPaWs+rd1AzfEMXlAC22FYwO1XkKR6NPsq7mUandH8oIRdZFw==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
+  '@emnapi/runtime@2.0.0-beta.2':
+    resolution: {integrity: sha512-JcrSPzPvZuNZvJqPTF9Fw25LbOJ8avzFVlaf2grmH4Cku0oGP47tRgqPZadcfj3YoZMHkFVnCYFbQM8I+i5QEw==}
+
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
 
   '@emnapi/wasi-threads@1.2.3':
     resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
+
+  '@emnapi/wasi-threads@2.2.0':
+    resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
   '@es-joy/jsdoccomment@0.50.2':
     resolution: {integrity: sha512-YAdE/IJSpwbOTiaURNCKECdAwqrJuFiZhylmesBcIRawtYKnBR2wxPhoIewMg+Yu+QuYvHfJNReWpoxGBKOChA==}
@@ -3068,6 +3116,13 @@ packages:
   '@mswjs/interceptors@0.41.9':
     resolution: {integrity: sha512-VVPPgHyQ6ShqnrmDWuxjmUIsO9gWyOZFmuOfLd9LfBGQJwZfy0gvv9pbHSJuoFNIYC7ZDX9aoFwowjcdSC4E8w==}
     engines: {node: '>=18'}
+
+  '@napi-rs/wasm-runtime@1.2.6':
+    resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    peerDependencies:
+      '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
+      '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -4219,8 +4274,39 @@ packages:
     peerDependencies:
       react: ^18.0 || ^19.0 || ^19.0.0-rc
 
+  '@react-three/fiber@9.8.2':
+    resolution: {integrity: sha512-6s0ejw0bT1myQ/aLLugcil8/zBmNnnHw/AISWF1yfDLOxfX3yYaTS+0IkpJITEnm/SSMLtxje6CJDt0i5Wu1Sw==}
+    peerDependencies:
+      expo: '>=43.0'
+      expo-asset: '>=8.4'
+      expo-file-system: '>=11.0'
+      expo-gl: '>=11.0'
+      react: '>=19 <19.4'
+      react-dom: '>=19 <19.4'
+      react-native: '>=0.78'
+      three: '>=0.156'
+    peerDependenciesMeta:
+      expo:
+        optional: true
+      expo-asset:
+        optional: true
+      expo-file-system:
+        optional: true
+      expo-gl:
+        optional: true
+      react-dom:
+        optional: true
+      react-native:
+        optional: true
+
   '@rolldown/binding-android-arm-eabi@1.2.16':
     resolution: {integrity: sha512-ia3DwAs0OsMGS7+IConptSiyk9pEXkOx/AbJ2n/lAGxH3QkWQus1t8d7gnAT38FCU2sQu8lUbeR6AiZFv4JxaA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm]
+    os: [android]
+
+  '@rolldown/binding-android-arm-eabi@1.2.19':
+    resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [android]
@@ -4231,8 +4317,20 @@ packages:
     cpu: [arm64]
     os: [android]
 
+  '@rolldown/binding-android-arm64@1.2.19':
+    resolution: {integrity: sha512-hOombrTJ+szt2ciEzS7oCA78lMPBgF5UMQWCJIyNfnrI7GLl8HYoFqCnpL2gcPOaXMqryGCU5ExdQKyDDcC+yA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [android]
+
   '@rolldown/binding-darwin-arm64@1.2.16':
     resolution: {integrity: sha512-qslZrXnKJU4cUpjoAmtAo/KQM9e2IRMlmpig6Zpwj+8KWxW8v+nkAf9216Bsek9lOC1jvg2yCjygCFo2f83msQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@rolldown/binding-darwin-arm64@1.2.19':
+    resolution: {integrity: sha512-XoMA2pwCKGTQzUjPgtRwkedH4WmXhdIPKT6l6oOxd1PUbNodGI6DcBekgN7EC//+x3pfBYX/qL1gNmZAqivw5g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
@@ -4243,8 +4341,20 @@ packages:
     cpu: [x64]
     os: [darwin]
 
+  '@rolldown/binding-darwin-x64@1.2.19':
+    resolution: {integrity: sha512-zo8EsSSwMZCY/e+fRnGaX02YGgvJD0yvhNi/9hpGPA2MJ9ZF8dPCw75UGfpI6OpQ/myR/dIYmogRvqiZD0TrXg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [darwin]
+
   '@rolldown/binding-freebsd-x64@1.2.16':
     resolution: {integrity: sha512-ddjqFM5e95AgLbUPtKIS7V1KTVlA0RUgCVr5mn+/IEhsdy3pr+Vuj/HZ7nlMN2FyxIwUktOH1LEPIQXO1v9y1Q==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@rolldown/binding-freebsd-x64@1.2.19':
+    resolution: {integrity: sha512-O8ISAOfI1nj7AuBPd30FSF47z7f7lzlk5poQVGgiikvQuGEBFYvW8ki+UEnT+YJPnNGjQzn304klt4O9FUE7mA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
@@ -4255,8 +4365,21 @@ packages:
     cpu: [arm]
     os: [linux]
 
+  '@rolldown/binding-linux-arm-gnueabihf@1.2.19':
+    resolution: {integrity: sha512-/lYCba5NO0yq4S0jGMH8QTBtkvQxoXjoQWzF5BcWp9MjB9jxVRD1GQDNofkVjcOj30DWyhLIN/4Oe60JKzaONw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm]
+    os: [linux]
+
   '@rolldown/binding-linux-arm64-gnu@1.2.16':
     resolution: {integrity: sha512-FJiLGAblPBMlBEdbOqw6kW6QcXDWAf/oJu7gYs9ZJZwmg+K+/zjFLxPTIY9izJUzxzc24FHvmseyA0IvJSl17w==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rolldown/binding-linux-arm64-gnu@1.2.19':
+    resolution: {integrity: sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
@@ -4269,8 +4392,22 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@rolldown/binding-linux-arm64-musl@1.2.19':
+    resolution: {integrity: sha512-K1SmQp3FFichn8oqrNIwvFoZ5wcvjC7goBzpaMNvLf9FZc+QB/QvLmnpJZgAAGHiD980tP8FZZnXk2K94rvlxg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
   '@rolldown/binding-linux-ppc64-gnu@1.2.16':
     resolution: {integrity: sha512-qJd/dC6j6CwLG9/s/RP2nb1RZ0GIgj7Ioj7x/SYa3RzjVrlzrmH0fhIOpfvqQDeIsdP0loi+kHaMhJzY1PBIaA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rolldown/binding-linux-ppc64-gnu@1.2.19':
+    resolution: {integrity: sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
@@ -4283,8 +4420,22 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  '@rolldown/binding-linux-s390x-gnu@1.2.19':
+    resolution: {integrity: sha512-BrtEHT24SNXj9HiXqy+s/kXiSiQGt6EKCPUlRirAoIioVxKGnbXBUEkbZASAei7iZJB0/Ynm+0JP00Ipx7AnSw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
   '@rolldown/binding-linux-x64-gnu@1.2.16':
     resolution: {integrity: sha512-TNKhgE3uJTsTzatUSSYt0Kgo+Oa2uSlSjz4r1aEIea7HX6ULBym4fAlYUhG1i6pjNf2njfCUAfKwr6C3E9Xg1w==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rolldown/binding-linux-x64-gnu@1.2.19':
+    resolution: {integrity: sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
@@ -4297,11 +4448,29 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@rolldown/binding-linux-x64-musl@1.2.19':
+    resolution: {integrity: sha512-irh/4+iYFM4GAzpluDErgjz89bj6NDtqqMAG/6O1LG38Ed3NpyebzCpcVNkFW8uhy+/3/BocUvnXDR33CXWe9A==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
   '@rolldown/binding-openharmony-arm64@1.2.16':
     resolution: {integrity: sha512-Kwjt+7uNTJK5/MDkGWGVO2KQPnj8yAV75dMpfwyHZrJSXWHrniOB0aUEWlVYf3H1hOqFLIStLdM5QXq6bnKmOQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
+
+  '@rolldown/binding-openharmony-arm64@1.2.19':
+    resolution: {integrity: sha512-+KWTWNoPt+CfSq94CiceWu3yPE+QzkaG+phPyz9G60tmZLwfQkcA4AeksafzvJAw4pvg1mcd5a1TkUqVv0s4JA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [openharmony]
+
+  '@rolldown/binding-wasm32-wasi@1.2.19':
+    resolution: {integrity: sha512-7EH+skOsl5qpWnK0vzamgJFhOv1cwxQpsxm8tI883K9fur5c27p8q87fzEO6BbBPabA2/+s/zR63/pLc137iOg==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    cpu: [wasm32]
 
   '@rolldown/binding-win32-arm64-msvc@1.2.16':
     resolution: {integrity: sha512-/LH6WfjDRXXJz/p5xl4TmU+jpcnwcxbKEQBW/GZE0JHfN0lGIyTtsUEGaQ/q/GikkGJ2yLKe6pwm7AnEWO8pdw==}
@@ -4309,8 +4478,20 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  '@rolldown/binding-win32-arm64-msvc@1.2.19':
+    resolution: {integrity: sha512-3Q1Yg1Q7tEvBWoZf5rFvG/GKZQPgwfru+p4wBajDfJFBs0SHCpL++dfTjW9gyAKd1T7ZpIYvdaUax7Pa/IhFVQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [win32]
+
   '@rolldown/binding-win32-x64-msvc@1.2.16':
     resolution: {integrity: sha512-1lv1KvX0Z871zfk7vw+dnXMMnHNyDwMzWG8Kv3HxDXMOhzCX4SHc7HK319fInP0i+0p9D8brkfzL7pJOaGl+tw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [win32]
+
+  '@rolldown/binding-win32-x64-msvc@1.2.19':
+    resolution: {integrity: sha512-y/sqRRc6d7hECzOFc5n3LSeqctmIp9mMjY1Kq4s14uLPd/LZ4z7i1zrW6fMtp2mPeuQIC4e6ULMcwQzMomqQag==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -4861,6 +5042,9 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  '@tweenjs/tween.js@23.1.3':
+    resolution: {integrity: sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==}
+
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
 
@@ -4929,6 +5113,11 @@ packages:
     peerDependencies:
       '@types/react': ^19.2.0
 
+  '@types/react-reconciler@0.28.9':
+    resolution: {integrity: sha512-HHM3nxyUZ3zAylX8ZEyrDNd2XZOnQ0D5XfunJF5FLQnZbHHYq4UWvW1QfelQNXv1ICNkwYhfxjwfnqivYB6bFg==}
+    peerDependencies:
+      '@types/react': '*'
+
   '@types/react@19.2.18':
     resolution: {integrity: sha512-AnzbBERsrLKtk2XSfTbYRLjQPdy116Sty4q+T+Bp3IC4l6jNBvreVPAHmpq9qhXQM7CXZPjLVmGMw9sy+hxQ3w==}
 
@@ -4938,8 +5127,14 @@ packages:
   '@types/set-cookie-parser@2.4.10':
     resolution: {integrity: sha512-GGmQVGpQWUe5qglJozEjZV/5dyxbOOZ0LHe/lqyWssB88Y4svNfst0uqBVscdDeIKl5Jy5+aPSvy7mI9tYRguw==}
 
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
   '@types/statuses@2.0.6':
     resolution: {integrity: sha512-xMAgYwceFhRA2zY+XbEA7mxYbA093wdiW8Vu6gZPGWy9cmOyU9XesH1tNcEWsKFd5Vzrqx5T3D38PWx1FIIXkA==}
+
+  '@types/three@0.187.0':
+    resolution: {integrity: sha512-v+vKNarUtk4n2QRZ4+CN5ygMM0ARUjXjIQl0R/unMUfmStFeVqGbgqarbrpoGTXRZoulSH16ePrVJVxPJEbMUA==}
 
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
@@ -4952,6 +5147,9 @@ packages:
 
   '@types/validate-npm-package-name@4.0.2':
     resolution: {integrity: sha512-lrpDziQipxCEeK5kWxvljWYhUvOiB2A9izZd9B2AFarYAkqZshb4lPbRs7zKEic6eGtH8V/2qJW+dPp9OtF6bw==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@typescript-eslint/eslint-plugin@8.72.1':
     resolution: {integrity: sha512-5CokTWXpmbylfFabsbvHC0CAw3XLaGnoa+nFJX5FR592h/LoZsENUE6p/rg5xvkKrFEXz6pYmgI29AgXc2N3BQ==}
@@ -5699,6 +5897,9 @@ packages:
 
   buffer@5.7.1:
     resolution: {integrity: sha512-EHcyIPBQ4BSGlvjB16k5KgAJ27CIsHY/2JBmCRReo48y9rQ3MaUzWX3KVlBa4U7MyX02HdVj0K7C3WaB3ju7FQ==}
+
+  buffer@6.0.3:
+    resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
 
   builtins@5.1.0:
     resolution: {integrity: sha512-SW9lzGTLvWTP1AY8xeAMZimqDrIaSdLQUcVr9DMef51niJ022Ri87SwRRKYm4A6iHfkPaiVUu/Duw2Wc4J7kKg==}
@@ -6668,6 +6869,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   figures@3.2.0:
     resolution: {integrity: sha512-yaduQFRKLXYOGgEn6AZau90j3ggSOyiqXU0F9JZfeXYhNa+Jk4X+s45A2zg5jns87GAFa34BBm2kXw4XpNcbdg==}
     engines: {node: '>=8'}
@@ -7378,6 +7582,11 @@ packages:
     resolution: {integrity: sha512-H0dkQoCa3b2VEeKQBOxFph+JAbcrQdE7KC0UkqwpLmv2EC4P41QXP+rqo9wYodACiG5/WM5s9oDApTU8utwj9g==}
     engines: {node: '>= 0.4'}
 
+  its-fine@2.1.1:
+    resolution: {integrity: sha512-C5ZoVkeqSt0Aje0tzESO+iT/EQpNFNL39GkP7mCACtoZUFD6GcyerFCr6kp0ZtiII4W9HoYkY48Soy5xE/uHKw==}
+    peerDependencies:
+      react: ^19.0.0
+
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
@@ -7795,6 +8004,9 @@ packages:
   merge2@1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
+
+  meshoptimizer@1.1.1:
+    resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
 
   methods@1.1.2:
     resolution: {integrity: sha512-iclAHeNqNm68zFtnZ0e+1L2yUIdvzNoauKU4WBA3VvH/vPFieF7qfRlwUZU+DA9P9bPXIS90ulxoUoCH23sV2w==}
@@ -8683,6 +8895,15 @@ packages:
       react-native:
         optional: true
 
+  react-use-measure@2.1.7:
+    resolution: {integrity: sha512-KrvcAo13I/60HpwGO5jpW7E9DfusKyLPLvuHlUyP5zqnmAPhNc6qTRjUQrdTADl0lpPpDVU2/Gg51UlOGHXbdg==}
+    peerDependencies:
+      react: '>=16.13'
+      react-dom: '>=16.13'
+    peerDependenciesMeta:
+      react-dom:
+        optional: true
+
   react@19.2.9:
     resolution: {integrity: sha512-RuLdAokXv3sRmZa2/N8QH0KmTBIgDKC+buRUikGqow31+mGSGidLCX2o4XFq8OV+xBFWfhM9DVgTq1PPHADH4w==}
     engines: {node: '>=0.10.0'}
@@ -8820,6 +9041,11 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
+  rolldown@1.2.19:
+    resolution: {integrity: sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    hasBin: true
+
   rollup@4.68.0:
     resolution: {integrity: sha512-BIHWnc1Qjdy+WLfOdcSd67sxO4iW6pTnhdZosg+7ywSaiMWxxzKldkkNpUJqeXYAiJzyB14P2cIjqC6tlb6xzw==}
     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
@@ -8882,6 +9108,9 @@ packages:
 
   scheduler@0.27.0:
     resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
+
+  scheduler@0.28.0:
+    resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
   scroll-into-view-if-needed@3.1.0:
     resolution: {integrity: sha512-49oNpRjWRvnU8NyGVmUaYG4jtTkNonFZI86MmGRDqBphEK2EXT9gdEUoQPZhuBM8yWHxCWbobltqYO5M4XrUvQ==}
@@ -9257,6 +9486,11 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
 
+  suspend-react@0.1.3:
+    resolution: {integrity: sha512-aqldKgX9aZqpoDp3e8/BZ8Dm7x1pJl+qI3ZKxDN0i/IQTWUwBx/ManmlVJ3wowqbno6c2bmiIfs+Um6LbsjJyQ==}
+    peerDependencies:
+      react: '>=17.0'
+
   svgo@4.1.0:
     resolution: {integrity: sha512-bkxnTg1kSU0guhIBmibA6UUhrQmPVA1XsQLN+ylCd+UWzbnLkySOcXpyk1mrl05f+pcaCx2eHb+sp6BgMZWX+Q==}
     engines: {node: '>=16'}
@@ -9301,6 +9535,9 @@ packages:
 
   third-party-web@0.30.0:
     resolution: {integrity: sha512-p+PfyL5U0ediGzvwPzMSdD9MnC8rHW6nWJJVLIQvqN7RsSqfaZ+7n4c9GILqH36EYR0eXB9CzAeCRnKFr/9uJg==}
+
+  three@0.187.0:
+    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
 
   through@2.3.8:
     resolution: {integrity: sha512-w89qg7PI8wAdvX60bMDP+bFoD5Dvhm9oLheFp5O4a2QF0cSBGsBX4qZmadPMvVqlLJBBci+WqGGOAPvcDeNSVg==}
@@ -9782,8 +10019,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  vite@7.3.7:
-    resolution: {integrity: sha512-AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA==}
+  vite@7.3.8:
+    resolution: {integrity: sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -9822,8 +10059,8 @@ packages:
       yaml:
         optional: true
 
-  vite@8.3.6:
-    resolution: {integrity: sha512-UI7dK29NnS54Fk+mmo7o+jI6U8Fp7hDl+X5Q1k45WH+d4dSlbLVUETGQ+hfkNgvLQGyoElPj837nZyv4MBc0VA==}
+  vite@8.3.7:
+    resolution: {integrity: sha512-oxh0dMxrayBr33ScJvvBJ2HBQ2jc1TBrXKR2NyL/MJ9WPuX19mN2DXWUmywKdyw5RFVQBo8hmtb2FMC0LHrnng==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -10300,7 +10537,7 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.9.0
 
-  '@astrojs/vite-plugin-astro@0.1.0(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.0(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.5.2
       '@astrojs/internal-helpers': 0.13.1
@@ -10310,7 +10547,7 @@ snapshots:
       magic-string: 1.4.5
       rolldown: 1.2.16
       smol-toml: 1.9.1
-      vite: 8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       zod: 4.6.7
 
   '@axe-core/playwright@4.14.0(playwright-core@1.64.1)':
@@ -11026,6 +11263,8 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
+  '@dimforge/rapier3d-compat@0.12.0': {}
+
   '@dotenvx/dotenvx@1.75.1':
     dependencies:
       '@dotenvx/primitives': 0.8.0
@@ -11065,6 +11304,12 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@emnapi/core@2.0.0-beta.2':
+    dependencies:
+      '@emnapi/wasi-threads': 2.2.0
+      tslib: 2.9.1
+    optional: true
+
   '@emnapi/runtime@1.11.1':
     dependencies:
       tslib: 2.9.1
@@ -11075,12 +11320,22 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@emnapi/runtime@2.0.0-beta.2':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
+
   '@emnapi/wasi-threads@1.2.2':
     dependencies:
       tslib: 2.9.1
     optional: true
 
   '@emnapi/wasi-threads@1.2.3':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
+
+  '@emnapi/wasi-threads@2.2.0':
     dependencies:
       tslib: 2.9.1
     optional: true
@@ -11868,6 +12123,13 @@ snapshots:
       strict-event-emitter: 0.5.1
     optional: true
 
+  '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.2
+      '@emnapi/runtime': 2.0.0-beta.2
+      '@tybys/wasm-util': 0.10.4
+    optional: true
+
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
     dependencies:
       '@emnapi/core': 1.11.1
@@ -12142,21 +12404,21 @@ snapshots:
       tslib: 2.9.1
       tsyringe: 4.10.0
 
-  '@platejs/basic-nodes@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/basic-nodes@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/code-block@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/code-block@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/core@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))':
+  '@platejs/core@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))':
     dependencies:
       '@platejs/slate': 53.3.18
       '@udecode/react-hotkeys': 52.0.11(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -12179,7 +12441,7 @@ snapshots:
       slate-react: 0.145.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(slate-dom@0.146.0(slate@0.146.0))(slate@0.146.0)
       use-deep-compare: 1.3.0(react@19.2.9)
       zustand: 5.1.0(@types/react@19.2.18)(immer@10.2.0)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))
-      zustand-x: 6.2.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(zustand@5.1.0(@types/react@19.2.18)(immer@10.2.0)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9)))
+      zustand-x: 6.2.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(zustand@5.1.0(@types/react@19.2.18)(immer@10.2.0)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9)))
     transitivePeerDependencies:
       - '@types/lodash'
       - '@types/react'
@@ -12188,50 +12450,50 @@ snapshots:
       - scheduler
       - use-sync-external-store
 
-  '@platejs/floating@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/floating@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
       '@floating-ui/core': 1.8.0
       '@floating-ui/react': 0.26.28(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/indent@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/indent@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/link@53.3.5(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/link@53.3.5(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      '@platejs/floating': 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      '@platejs/floating': 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/list@53.3.13(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/list@53.3.13(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      '@platejs/indent': 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@platejs/indent': 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       clsx: 2.1.1
       lodash: 4.18.1
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/media@53.1.4(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/media@53.1.4(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/resizable@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/resizable@53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
@@ -12245,18 +12507,18 @@ snapshots:
       slate: 0.146.0
       slate-dom: 0.146.0(slate@0.146.0)
 
-  '@platejs/table@53.0.9(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@platejs/table@53.0.9(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      '@platejs/resizable': 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@platejs/resizable': 53.0.0(platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       lodash: 4.18.1
-      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      platejs: 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       react: 19.2.9
       react-compiler-runtime: 1.0.0(react@19.2.9)
       react-dom: 19.2.9(react@19.2.9)
 
-  '@platejs/utils@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))':
+  '@platejs/utils@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))':
     dependencies:
-      '@platejs/core': 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      '@platejs/core': 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       '@platejs/slate': 53.3.18
       '@udecode/react-utils': 52.3.4(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@udecode/utils': 52.3.4
@@ -12916,49 +13178,121 @@ snapshots:
     dependencies:
       react: 19.2.9
 
+  '@react-three/fiber@9.8.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)':
+    dependencies:
+      '@babel/runtime': 7.29.13
+      '@types/webxr': 0.5.24
+      base64-js: 1.5.1
+      buffer: 6.0.3
+      its-fine: 2.1.1(@types/react@19.2.18)(react@19.2.9)
+      react: 19.2.9
+      react-use-measure: 2.1.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      scheduler: 0.28.0
+      suspend-react: 0.1.3(react@19.2.9)
+      three: 0.187.0
+      use-sync-external-store: 1.7.0(react@19.2.9)
+      zustand: 5.1.0(@types/react@19.2.18)(immer@10.2.0)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))
+    optionalDependencies:
+      react-dom: 19.2.9(react@19.2.9)
+    transitivePeerDependencies:
+      - '@types/react'
+      - immer
+
   '@rolldown/binding-android-arm-eabi@1.2.16':
+    optional: true
+
+  '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
 
   '@rolldown/binding-android-arm64@1.2.16':
     optional: true
 
+  '@rolldown/binding-android-arm64@1.2.19':
+    optional: true
+
   '@rolldown/binding-darwin-arm64@1.2.16':
+    optional: true
+
+  '@rolldown/binding-darwin-arm64@1.2.19':
     optional: true
 
   '@rolldown/binding-darwin-x64@1.2.16':
     optional: true
 
+  '@rolldown/binding-darwin-x64@1.2.19':
+    optional: true
+
   '@rolldown/binding-freebsd-x64@1.2.16':
+    optional: true
+
+  '@rolldown/binding-freebsd-x64@1.2.19':
     optional: true
 
   '@rolldown/binding-linux-arm-gnueabihf@1.2.16':
     optional: true
 
+  '@rolldown/binding-linux-arm-gnueabihf@1.2.19':
+    optional: true
+
   '@rolldown/binding-linux-arm64-gnu@1.2.16':
+    optional: true
+
+  '@rolldown/binding-linux-arm64-gnu@1.2.19':
     optional: true
 
   '@rolldown/binding-linux-arm64-musl@1.2.16':
     optional: true
 
+  '@rolldown/binding-linux-arm64-musl@1.2.19':
+    optional: true
+
   '@rolldown/binding-linux-ppc64-gnu@1.2.16':
+    optional: true
+
+  '@rolldown/binding-linux-ppc64-gnu@1.2.19':
     optional: true
 
   '@rolldown/binding-linux-s390x-gnu@1.2.16':
     optional: true
 
+  '@rolldown/binding-linux-s390x-gnu@1.2.19':
+    optional: true
+
   '@rolldown/binding-linux-x64-gnu@1.2.16':
+    optional: true
+
+  '@rolldown/binding-linux-x64-gnu@1.2.19':
     optional: true
 
   '@rolldown/binding-linux-x64-musl@1.2.16':
     optional: true
 
+  '@rolldown/binding-linux-x64-musl@1.2.19':
+    optional: true
+
   '@rolldown/binding-openharmony-arm64@1.2.16':
+    optional: true
+
+  '@rolldown/binding-openharmony-arm64@1.2.19':
+    optional: true
+
+  '@rolldown/binding-wasm32-wasi@1.2.19':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.2
+      '@emnapi/runtime': 2.0.0-beta.2
+      '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
     optional: true
 
   '@rolldown/binding-win32-arm64-msvc@1.2.16':
     optional: true
 
+  '@rolldown/binding-win32-arm64-msvc@1.2.19':
+    optional: true
+
   '@rolldown/binding-win32-x64-msvc@1.2.16':
+    optional: true
+
+  '@rolldown/binding-win32-x64-msvc@1.2.19':
     optional: true
 
   '@rolldown/pluginutils@1.0.1': {}
@@ -13353,7 +13687,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
@@ -13438,6 +13772,8 @@ snapshots:
   '@turbo/windows-arm64@2.11.10':
     optional: true
 
+  '@tweenjs/tween.js@23.1.3': {}
+
   '@tybys/wasm-util@0.10.4':
     dependencies:
       tslib: 2.9.1
@@ -13513,6 +13849,10 @@ snapshots:
     dependencies:
       '@types/react': 19.2.18
 
+  '@types/react-reconciler@0.28.9(@types/react@19.2.18)':
+    dependencies:
+      '@types/react': 19.2.18
+
   '@types/react@19.2.18':
     dependencies:
       csstype: 3.2.3
@@ -13526,8 +13866,19 @@ snapshots:
       '@types/node': 26.6.6
     optional: true
 
+  '@types/stats.js@0.17.4': {}
+
   '@types/statuses@2.0.6':
     optional: true
+
+  '@types/three@0.187.0':
+    dependencies:
+      '@dimforge/rapier3d-compat': 0.12.0
+      '@tweenjs/tween.js': 23.1.3
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.8.4
+      meshoptimizer: 1.1.1
 
   '@types/unist@2.0.11': {}
 
@@ -13536,6 +13887,8 @@ snapshots:
   '@types/use-sync-external-store@0.0.6': {}
 
   '@types/validate-npm-package-name@4.0.2': {}
+
+  '@types/webxr@0.5.24': {}
 
   '@typescript-eslint/eslint-plugin@8.72.1(@typescript-eslint/parser@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3)':
     dependencies:
@@ -13853,7 +14206,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -13864,32 +14217,32 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
       msw: 2.15.0(@types/node@20.19.43)(typescript@6.0.3)
-      vite: 7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
 
-  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
       msw: 2.15.0(@types/node@20.19.43)(typescript@6.0.3)
-      vite: 8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
       msw: 2.15.0(@types/node@26.6.6)(typescript@6.0.3)
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@vitest/pretty-format@3.2.7':
     dependencies:
@@ -14121,7 +14474,7 @@ snapshots:
       '@astrojs/markdown-satteri': 0.4.7
       '@astrojs/runtime': 0.1.0
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.0(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.0(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.8.1
       '@oslojs/encoding': 1.1.0
@@ -14164,8 +14517,8 @@ snapshots:
       unifont: 1.0.3
       unstorage: 1.17.6
       verkit: 0.5.0
-      vite: 8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      vitefu: 1.1.3(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      vite: 8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vitefu: 1.1.3(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       xxhash-wasm: 1.1.0
       zod: 4.6.7
     optionalDependencies:
@@ -14269,7 +14622,7 @@ snapshots:
       next: 16.4.5(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@playwright/test@1.64.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       react: 19.2.9
       react-dom: 19.2.9(react@19.2.9)
-      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -14344,6 +14697,11 @@ snapshots:
       update-browserslist-db: 1.3.4(browserslist@4.29.5)
 
   buffer@5.7.1:
+    dependencies:
+      base64-js: 1.5.1
+      ieee754: 1.2.1
+
+  buffer@6.0.3:
     dependencies:
       base64-js: 1.5.1
       ieee754: 1.2.1
@@ -15475,6 +15833,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.8.4: {}
+
   figures@3.2.0:
     dependencies:
       escape-string-regexp: 1.0.5
@@ -16277,6 +16637,13 @@ snapshots:
       has-symbols: 1.1.0
       set-function-name: 2.0.2
 
+  its-fine@2.1.1(@types/react@19.2.18)(react@19.2.9):
+    dependencies:
+      '@types/react-reconciler': 0.28.9(@types/react@19.2.18)
+      react: 19.2.9
+    transitivePeerDependencies:
+      - '@types/react'
+
   jiti@2.7.0: {}
 
   jose@6.2.15: {}
@@ -16758,6 +17125,8 @@ snapshots:
   merge-stream@2.0.0: {}
 
   merge2@1.4.1: {}
+
+  meshoptimizer@1.1.1: {}
 
   methods@1.1.2: {}
 
@@ -17528,11 +17897,11 @@ snapshots:
     dependencies:
       find-up: 3.0.0
 
-  platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9)):
+  platejs@53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9)):
     dependencies:
-      '@platejs/core': 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      '@platejs/core': 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       '@platejs/slate': 53.3.18
-      '@platejs/utils': 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      '@platejs/utils': 53.5.2(@types/react@19.2.18)(immer@10.2.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.2.9))
       '@udecode/react-hotkeys': 52.0.11(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@udecode/react-utils': 52.3.4(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@udecode/utils': 52.3.4
@@ -17782,12 +18151,18 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.18
 
-  react-tracked@1.7.14(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0):
+  react-tracked@1.7.14(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0):
     dependencies:
       proxy-compare: 2.6.0
       react: 19.2.9
-      scheduler: 0.27.0
-      use-context-selector: 1.4.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)
+      scheduler: 0.28.0
+      use-context-selector: 1.4.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)
+    optionalDependencies:
+      react-dom: 19.2.9(react@19.2.9)
+
+  react-use-measure@2.1.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9):
+    dependencies:
+      react: 19.2.9
     optionalDependencies:
       react-dom: 19.2.9(react@19.2.9)
 
@@ -17986,6 +18361,28 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.2.16
       '@rolldown/binding-win32-x64-msvc': 1.2.16
 
+  rolldown@1.2.19:
+    dependencies:
+      '@oxc-project/types': 0.156.0
+      '@rolldown/pluginutils': 1.0.1
+    optionalDependencies:
+      '@rolldown/binding-android-arm-eabi': 1.2.19
+      '@rolldown/binding-android-arm64': 1.2.19
+      '@rolldown/binding-darwin-arm64': 1.2.19
+      '@rolldown/binding-darwin-x64': 1.2.19
+      '@rolldown/binding-freebsd-x64': 1.2.19
+      '@rolldown/binding-linux-arm-gnueabihf': 1.2.19
+      '@rolldown/binding-linux-arm64-gnu': 1.2.19
+      '@rolldown/binding-linux-arm64-musl': 1.2.19
+      '@rolldown/binding-linux-ppc64-gnu': 1.2.19
+      '@rolldown/binding-linux-s390x-gnu': 1.2.19
+      '@rolldown/binding-linux-x64-gnu': 1.2.19
+      '@rolldown/binding-linux-x64-musl': 1.2.19
+      '@rolldown/binding-openharmony-arm64': 1.2.19
+      '@rolldown/binding-wasm32-wasi': 1.2.19
+      '@rolldown/binding-win32-arm64-msvc': 1.2.19
+      '@rolldown/binding-win32-x64-msvc': 1.2.19
+
   rollup@4.68.0:
     dependencies:
       '@types/estree': 1.0.10
@@ -18102,6 +18499,8 @@ snapshots:
       xmlchars: 2.2.0
 
   scheduler@0.27.0: {}
+
+  scheduler@0.28.0: {}
 
   scroll-into-view-if-needed@3.1.0:
     dependencies:
@@ -18601,6 +19000,10 @@ snapshots:
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
+  suspend-react@0.1.3(react@19.2.9):
+    dependencies:
+      react: 19.2.9
+
   svgo@4.1.0:
     dependencies:
       commander: 11.1.0
@@ -18636,6 +19039,8 @@ snapshots:
       any-promise: 1.3.0
 
   third-party-web@0.30.0: {}
+
+  three@0.187.0: {}
 
   through@2.3.8: {}
 
@@ -18993,10 +19398,10 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.18
 
-  use-context-selector@1.4.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0):
+  use-context-selector@1.4.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0):
     dependencies:
       react: 19.2.9
-      scheduler: 0.27.0
+      scheduler: 0.28.0
     optionalDependencies:
       react-dom: 19.2.9(react@19.2.9)
 
@@ -19068,7 +19473,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite@7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1):
+  vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -19083,12 +19488,12 @@ snapshots:
       lightningcss: 1.33.0
       yaml: 2.9.1
 
-  vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
+  vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
       postcss: 8.5.32
-      rolldown: 1.2.16
+      rolldown: 1.2.19
       tinyglobby: 0.2.17
     optionalDependencies:
       '@types/node': 20.19.43
@@ -19097,12 +19502,12 @@ snapshots:
       jiti: 2.7.0
       yaml: 2.9.1
 
-  vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
+  vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
       postcss: 8.5.32
-      rolldown: 1.2.16
+      rolldown: 1.2.19
       tinyglobby: 0.2.17
     optionalDependencies:
       '@types/node': 26.6.6
@@ -19111,9 +19516,9 @@ snapshots:
       jiti: 2.7.0
       yaml: 2.9.1
 
-  vitefu@1.1.3(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  vitefu@1.1.3(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   vitest-axe@1.0.0-pre.5(vitest@4.1.12):
     dependencies:
@@ -19121,12 +19526,12 @@ snapshots:
       axe-core: 4.14.0
       chalk: 5.6.2
       lodash-es: 4.18.1
-      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  vitest@4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)):
+  vitest@4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -19143,7 +19548,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 7.3.7(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@edge-runtime/vm': 5.0.0
@@ -19154,10 +19559,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  vitest@4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@20.19.43)(typescript@6.0.3))(vite@8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -19174,7 +19579,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 8.3.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.3.7(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@edge-runtime/vm': 5.0.0
@@ -19185,10 +19590,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  vitest@4.1.12(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@26.6.6)(typescript@6.0.3))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -19205,7 +19610,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@edge-runtime/vm': 5.0.0
@@ -19431,12 +19836,12 @@ snapshots:
 
   zod@4.6.7: {}
 
-  zustand-x@6.2.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)(zustand@5.1.0(@types/react@19.2.18)(immer@10.2.0)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))):
+  zustand-x@6.2.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)(zustand@5.1.0(@types/react@19.2.18)(immer@10.2.0)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))):
     dependencies:
       immer: 10.2.0
       lodash.mapvalues: 4.6.0
       mutative: 1.1.0
-      react-tracked: 1.7.14(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.27.0)
+      react-tracked: 1.7.14(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(scheduler@0.28.0)
       use-sync-external-store: 1.4.0(react@19.2.9)
       zustand: 5.1.0(@types/react@19.2.18)(immer@10.2.0)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))
     transitivePeerDependencies:

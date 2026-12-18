@@ -1,16 +1,21 @@
 "use client"
 
+import type { IconNodeMap } from "@vexcms/react"
+
 import { convexQuery } from "@convex-dev/react-query"
 import { api } from "@convex/_generated/api"
 import { keepPreviousData } from "@tanstack/react-query"
 import { IconNodeProvider, RenderBlocks, useIsLivePreviewActive, useLivePreviewQuery } from "@vexcms/react"
 
 import type { CodeHighlightMap } from "~/lib/highlight"
-import type { IconNodeMap } from "@vexcms/react"
 import type { PagesDocument } from "~/vex.types"
 
-import { CodeHighlightProvider } from "~/context/CodeHighlightContext"
+import { HomeRail } from "~/components/console/HomeRail"
+import { ProcIndexRail } from "~/components/console/ProcIndexRail"
+import { ProcNumberProvider } from "~/components/console/ProcNumberProvider"
 import { WelcomePage } from "~/components/WelcomePage"
+import { CodeHighlightProvider } from "~/context/CodeHighlightContext"
+import { PageMetaProvider } from "~/context/PageMetaContext"
 import { blockComponents } from "~/vexcms/blocks"
 
 export interface PageContentProps {
@@ -20,6 +25,16 @@ export interface PageContentProps {
    * this client boundary can await shiki.
    */
   codeHighlights?: CodeHighlightMap
+  /**
+   * True when `page.tsx` server-rendered this page from `pages.getBySlugPreview`
+   * (Draft Mode is active for this request — the live-preview iframe reaches this
+   * route carrying the editor's session). Forces the preview query on this
+   * component's FIRST client render too, matching the server's choice: without
+   * it, the first client render would pick `getBySlug` — a hydration mismatch
+   * against the server's `getBySlugPreview` render, which briefly flashed
+   * `WelcomePage` for a draft-only page before `useIsLivePreviewActive` caught up.
+   */
+  draftMode?: boolean
   /**
    * Server-resolved icon nodes for `initialData`, built by
    * `resolveDocumentIconNodes`.
@@ -35,16 +50,6 @@ export interface PageContentProps {
   initialData?: PagesDocument[]
   /** URL slug to render. Omit (or empty) for the home page. */
   slug?: string
-  /**
-   * True when `page.tsx` server-rendered this page from `pages.getBySlugPreview`
-   * (Draft Mode is active for this request — the live-preview iframe reaches this
-   * route carrying the editor's session). Forces the preview query on this
-   * component's FIRST client render too, matching the server's choice: without
-   * it, the first client render would pick `getBySlug` — a hydration mismatch
-   * against the server's `getBySlugPreview` render, which briefly flashed
-   * `WelcomePage` for a draft-only page before `useIsLivePreviewActive` caught up.
-   */
-  draftMode?: boolean
 }
 
 /**
@@ -85,13 +90,31 @@ export function PageContent({ codeHighlights, iconNodes, slug, initialData, draf
     return <WelcomePage />
   }
 
+  const blocks = page.blocks ?? []
+  const homeHeroBlock = blocks[0]?.blockType === "home_hero" ? blocks[0] : null
+
   return (
     <IconNodeProvider nodes={iconNodes ?? {}}>
       <CodeHighlightProvider highlights={codeHighlights ?? {}}>
-        <RenderBlocks
-          blocks={page.blocks}
-          components={blockComponents}
-        />
+        <PageMetaProvider updatedAt={page.updatedAt}>
+          <ProcNumberProvider blocks={blocks}>
+            {/* The rail lives at page level, not inside any block's own
+                markup, so it stacks identically (sticky under the header,
+                hiding on scroll) on every page — Decision 4's "every page
+                gets the rail". Home gets the live telemetry rail, fed by
+                `home_hero`'s own `facts`; every other page gets the generic
+                procedure index, derived straight from `page.blocks`. */}
+            {homeHeroBlock ? (
+              <HomeRail facts={homeHeroBlock.facts.map((fact) => ({ label: fact.label, value: fact.value }))} />
+            ) : (
+              <ProcIndexRail blocks={blocks} />
+            )}
+            <RenderBlocks
+              blocks={blocks}
+              components={blockComponents}
+            />
+          </ProcNumberProvider>
+        </PageMetaProvider>
       </CodeHighlightProvider>
     </IconNodeProvider>
   )

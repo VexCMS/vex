@@ -63,7 +63,7 @@ Changing `schema.validator` on a field over a table that already has data does n
 existing rows — the new validator must already match what's stored (an existing `v.int64()`
 column adopts `"int64"`; an existing `v.float64()` column uses no override at all). Migrate
 stored values manually before changing the field config if the shapes don't already match;
-VexCMS performs no automatic migration of a field's storage shape.
+Vex performs no automatic migration of a field's storage shape.
 
 ## Usage
 

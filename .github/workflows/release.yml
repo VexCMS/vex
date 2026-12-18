@@ -118,7 +118,23 @@ jobs:
           publish: pnpm release
           title: "chore: version packages"
           commit: "chore: version packages"
+          # One GitHub Release per publish (next step), not one per package:
+          # the fixed group ships every package at the same version, and a
+          # release per package notified watchers eight times.
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
+
+      - name: Create GitHub Release
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          version=$(node scripts/release-notes.mjs --out "$RUNNER_TEMP/release-notes.md")
+          prerelease=""
+          case "$version" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" $prerelease
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}

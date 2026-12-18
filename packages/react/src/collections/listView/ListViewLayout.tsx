@@ -65,6 +65,13 @@ export interface ListViewLayoutProps<TDoc extends TDocument = TDocument> {
   initialViews?: VexStoredView[];
   /** Server-read local-view cookie index — forwarded to `SavedListViewTabs`. */
   initialLocalIndex?: LocalSavedListViewsIndexEntry[];
+  /**
+   * Replaces the inline `<SavedListViewTabs>` call entirely when given — `SavedListViewTabs`
+   * needs a live Convex client (shared/local saved views), so a caller with no backend (a
+   * marketing-site demo rendering sample rows) passes its own inert tabs row here instead.
+   * Omit for the real admin panel's unchanged behaviour.
+   */
+  tabsSlot?: ReactNode;
   /** Row hover-prefetch start, forwarded to `DataTable`'s `getRowProps`. Omit to disable prefetching. */
   onRowHoverStart?: (id: string) => void;
   /** Row hover-prefetch cancel, forwarded to `DataTable`'s `getRowProps`. */
@@ -180,37 +187,39 @@ export function ListViewLayout<TDoc extends TDocument = TDocument>(
         </div>
       </div>
 
-      <SavedListViewTabs
-        collection={collection.slug}
-        // `UseListViewUrlStateReturn`'s `filter`/`setFilter` are typed via core's
-        // `VexWhereNode<TFieldSlug>` (db/queryArgs.ts); `ListViewUrlStateSlice`'s
-        // are typed via `VexWhereNodeOf<unknown>` (access/queryConstraintTypes.ts,
-        // `VexViewState`'s deliberately collection-structure-agnostic `where`)
-        // — two distinct, structurally-near-identical `{ field, op, value }`
-        // tree aliases that don't unify generically. Same runtime shape;
-        // only surfaces in a consuming app's concrete generated-slug-union
-        // typecheck context, same class of gap prior steps hit.
-        urlState={urlState as unknown as ListViewUrlStateSlice}
-        defaultPageSize={collection.admin.view.state.pageSize}
-        columns={columnEntries}
-        onColumnsChange={onColumnsChange}
-        onColumnsStateChange={onColumnsStateChange}
-        peekWidth={peekWidth}
-        peekWidthTouched={peekWidthTouched}
-        onPeekWidthChange={onPeekWidthChange}
-        initialViews={props.initialViews}
-        initialLocalIndex={props.initialLocalIndex}
-        viewPrefetch={viewPrefetch}
-        // `CollectionListView`'s own `pagination.isPending` for the currently
-        // active view's real query (NOT the hover/focus prefetch above) —
-        // the tab spinner used to be driven
-        // by `viewPrefetch.pendingViewId` alone, which a silent hover-only
-        // prefetch also sets, leaving the icon spinning after the pointer
-        // moved away without a click. Driving it off the real query's own
-        // pending state means it only appears once a switch is actually in
-        // flight, and clears the instant that query settles.
-        isQueryPending={props.isPending ?? false}
-      />
+      {props.tabsSlot ?? (
+        <SavedListViewTabs
+          collection={collection.slug}
+          // `UseListViewUrlStateReturn`'s `filter`/`setFilter` are typed via core's
+          // `VexWhereNode<TFieldSlug>` (db/queryArgs.ts); `ListViewUrlStateSlice`'s
+          // are typed via `VexWhereNodeOf<unknown>` (access/queryConstraintTypes.ts,
+          // `VexViewState`'s deliberately collection-structure-agnostic `where`)
+          // — two distinct, structurally-near-identical `{ field, op, value }`
+          // tree aliases that don't unify generically. Same runtime shape;
+          // only surfaces in a consuming app's concrete generated-slug-union
+          // typecheck context, same class of gap prior steps hit.
+          urlState={urlState as unknown as ListViewUrlStateSlice}
+          defaultPageSize={collection.admin.view.state.pageSize}
+          columns={columnEntries}
+          onColumnsChange={onColumnsChange}
+          onColumnsStateChange={onColumnsStateChange}
+          peekWidth={peekWidth}
+          peekWidthTouched={peekWidthTouched}
+          onPeekWidthChange={onPeekWidthChange}
+          initialViews={props.initialViews}
+          initialLocalIndex={props.initialLocalIndex}
+          viewPrefetch={viewPrefetch}
+          // `CollectionListView`'s own `pagination.isPending` for the currently
+          // active view's real query (NOT the hover/focus prefetch above) —
+          // the tab spinner used to be driven
+          // by `viewPrefetch.pendingViewId` alone, which a silent hover-only
+          // prefetch also sets, leaving the icon spinning after the pointer
+          // moved away without a click. Driving it off the real query's own
+          // pending state means it only appears once a switch is actually in
+          // flight, and clears the instant that query settles.
+          isQueryPending={props.isPending ?? false}
+        />
+      )}
 
       <ListViewToolbar
         rows={props.rows ?? []}
@@ -308,7 +317,14 @@ export function useColumnsWithActions<TDoc extends TDocument = TDocument>(
       ...columns,
       {
         id: "actions",
-        header: "",
+        // Visually hidden, not empty: an axe `td-has-header`/`empty-table-header`
+        // finding (every row's `⋯` actions-menu `<td>` has no accessible header,
+        // since this column's own `<th>` had no text at all) — `sr-only` keeps the
+        // header cell's rendered box exactly as empty as before (no layout change,
+        // this column's width/border/sticky treatment is all `DataTableHeader`'s own
+        // class list, not this content), while giving axe's table-header algorithm
+        // real text to associate each actions `<td>` with.
+        header: () => <span className="sr-only">Actions</span>,
         cell: ({ row }) => (
           // `DataTable`'s sticky `right-0`, zero-padding `ACTIONS_CELL_*_CLASS` cell (the
           // sticky selection column, mirrored on the opposite edge) centers its content

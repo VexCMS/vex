@@ -18,14 +18,16 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 
 VexCMS defines your content model in code — fields, relationships, access
 rules, and blocks — and generates a matching Convex schema, a typed admin
-panel, and typed query/mutation helpers from it. No translation layer, no
-drift between your schema and your types.
+panel, and the typed query and mutation functions of the Local API from it.
+Your schema and your types can't drift apart. Content lives in your app's
+own [Convex](https://convex.dev) deployment, so real-time updates, scaling,
+and transactions come from Convex.
 
 ## Explore the docs
 
 <CardGrid stagger>
 	<Card title="Quickstart" icon="download">
-		Scaffold a complete Next.js + Convex + VexCMS project in under five
+		Scaffold a complete Next.js + Convex + Vex project in under five
 		minutes — see the [Next.js quickstart](/guides/quickstart/).
 	</Card>
 	<Card title="Field types" icon="list-format">
@@ -40,7 +42,7 @@ drift between your schema and your types.
 		[Caching, sitemaps & revalidation](/guides/caching-and-seo/).
 	</Card>
 	<Card title="Authentication" icon="approve-check-circle">
-		Wire up [Better Auth](/guides/auth/) as standard VexCMS collections —
+		Wire up [Better Auth](/guides/auth/) as standard Vex collections —
 		users, sessions, accounts, and verification tokens — kept in sync
 		with your auth provider's schema.
 	</Card>
@@ -54,7 +56,7 @@ drift between your schema and your types.
 		stable — the [roadmap](/roadmap/).
 	</Card>
 	<Card title="API Reference" icon="open-book">
-		Generated straight from source JSDoc for every published package —
+		Generated from the source JSDoc for every published package —
 		`@vexcms/core`, `@vexcms/react`, `@vexcms/next`, `@vexcms/better-auth`,
 		and `@vexcms/file-storage-convex`. Find it in the sidebar.
 	</Card>

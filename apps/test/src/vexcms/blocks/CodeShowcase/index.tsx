@@ -21,8 +21,8 @@ export { codeShowcaseBlock } from "./config"
  * same frame. Zero panes render nothing — an empty frame is worse than no
  * section.
  */
-export default function CodeShowcaseBlock({ block }: BlockComponentProps) {
-  const { heading, panes, subheading } = block as CodeShowcaseBlock
+export default function CodeShowcaseBlock({ block }: BlockComponentProps<CodeShowcaseBlock>) {
+  const { heading, panes, subheading } = block
   const items = panes ?? []
 
   if (items.length === 0) {return null}

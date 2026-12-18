@@ -26,6 +26,7 @@ function KeyValueHarness(props: {
           <field.KeyValueField
             label="Scores"
             keyLabel="Key"
+            valueLabel="Value"
             required={false}
             entryLabel="Entry"
             pluralLabel="Entries"
@@ -193,6 +194,12 @@ describe("KeyValueField", () => {
     expect(screen.queryByLabelText("Key")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Scores/ }));
     expect(screen.getByLabelText("Key")).toBeVisible();
+  });
+
+  it("shows a visible label over the value column, matching the key column", async () => {
+    render(<KeyValueHarness defaultOpen initialValue={{ alpha: 1 }} />);
+    await act(async () => {});
+    expect(screen.getByText("Value")).toBeVisible();
   });
 
   it("renders the null toggle inside the trigger row, clickable even while collapsed", async () => {

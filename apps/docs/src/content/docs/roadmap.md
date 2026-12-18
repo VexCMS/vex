@@ -3,8 +3,8 @@ title: Roadmap
 description: What's shipped in VexCMS 0.1.0, what ships next, and what's not planned.
 ---
 
-VexCMS's free roadmap doesn't stop at 0.1.0. What shipped in VexCMS 0.1.0, what ships next,
-and what isn't planned. This page is the source of truth for the roadmap; the
+What shipped in VexCMS 0.1.0, what ships next, and what isn't planned. The free roadmap
+continues past 0.1.0. This page is the source of truth for the roadmap; the
 [vexcms.dev roadmap](https://vexcms.dev/roadmap) summarises it.
 
 ## Shipped in 0.1.0
@@ -48,23 +48,29 @@ and what isn't planned. This page is the source of truth for the roadmap; the
 
 ## After 0.1.0
 
-Everything below is free and lands in the Apache-2.0 core. It ships in this order.
+Everything below is free and lands in the Apache-2.0 core. Phases 1–3 ship in order after 0.1.0. Phase 4 is brownfield adoption. Your votes order everything after that, and anything past phase 4 is an intention, not a promise.
 
-1. **`vex init`** — One command adds VexCMS to an existing Next.js + Convex app. It never changes your existing Convex tables.
+Next, in order:
+
+1. **`vex init`** — One command adds Vex to an existing Next.js + Convex app. It never changes your existing Convex tables.
 2. **Plugin launch** — The extension points 0.1.0 ships become a supported plugin API for collections, fields, hooks, access rules and admin views. It launches with a plugin marketplace and a free agent plugin.
 3. **Form builder, SEO fields and localization** — Forms for site visitors with generated validation and stored submissions; meta title, description, Open Graph image, canonical URL and redirects; per-field locale values with locale-aware drafts.
-4. **Brownfield adoption** — Add VexCMS to an existing Convex app table by table, without migrating the data it already holds. Until then, [adopt a table by hand](/guides/adopt-existing-tables/).
-5. **Voted features** — Ordered by votes in the [roadmap vote](https://github.com/VexCMS/vex/discussions/97) on GitHub Discussions.
-   - **Scheduled publishing** — Publish and unpublish at a set time, on Convex's scheduler.
-   - **TanStack Start adapter** — The admin panel and the caching helpers on a second framework.
-   - **Outbound webhooks** — Notify other services when content changes.
-   - **API keys and team management** — Invite people, assign roles, and issue scoped keys for reading content from outside.
 
-How VexCMS compares today: [Compare](/compare/).
+Later, in no particular order:
+
+- **Brownfield adoption** (phase 4) — Add Vex to an existing Convex app table by table, without migrating the data it already holds. Until then, [adopt a table by hand](/guides/adopt-existing-tables/).
+- **Scheduled publishing** — Publish and unpublish at a set time, on Convex's scheduler.
+- **TanStack Start adapter** — The admin panel and the caching helpers on a second framework.
+- **Outbound webhooks** — Notify other services when content changes.
+- **API keys and team management** — Invite people, assign roles, and issue scoped keys for reading content from outside.
+
+Vote on what ships first, or suggest something new, in [GitHub Discussions](https://github.com/VexCMS/vex/discussions/97).
+
+For how Vex compares today, see [Compare](/compare/).
 
 ## Not planned
 
-Assessed and deliberately excluded, so you do not have to wonder:
+Considered and left out:
 
 - **`imageUrl` field** — use `upload` with the media library, or a `url` field.
 

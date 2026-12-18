@@ -21,7 +21,7 @@ export { heroBlock } from "./config"
  * interior page-header band: left-aligned, no decoration, closed with a rule
  * so the block below starts against a line.
  */
-export default function HeroBlock({ block }: BlockComponentProps) {
+export default function HeroBlock({ block }: BlockComponentProps<HeroBlock>) {
   const {
     badgeLink,
     badgeText,
@@ -33,7 +33,7 @@ export default function HeroBlock({ block }: BlockComponentProps) {
     secondaryCtaLabel,
     subheading,
     variant,
-  } = block as HeroBlock
+  } = block
 
   const hasPrimary = Boolean(primaryCtaLabel && primaryCtaHref)
   const hasSecondary = Boolean(secondaryCtaLabel && secondaryCtaHref)

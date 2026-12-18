@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm, useStore } from "@tanstack/react-form";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,7 +19,7 @@ import {
   type VexResourceSlug,
 } from "@vexcms/core";
 
-import { AppForm } from "../../forms";
+import { AppForm, isFieldShowingError, useFieldContext, useFormContext } from "../../forms";
 import { VexConfigContext } from "../../config/VexConfigContext";
 import { runFieldInputContractSuite } from "../../testing/fieldInputContract";
 import { testCollection } from "../../testing/harness/accessFixtures";
@@ -32,38 +33,122 @@ import {
 import { MODALS } from "../../modals/constants";
 import { RelationshipFieldAdmin } from "./Field";
 
-vi.mock("./RelationshipPicker", () => ({
-  RelationshipPicker: ({
-    fieldDef,
-    defaultTab,
-    onSelect,
-    onCancel,
-  }: {
-    fieldDef: RelationshipField;
-    defaultTab?: "select" | "create";
-    onSelect: (ids: string[]) => void;
-    onCancel: () => void;
-  }) => (
-    <div role="dialog" aria-label="relationship picker stub">
-      <p>tab: {defaultTab ?? "select"}</p>
-      <button type="button" onClick={() => onSelect(["picked-id"])}>
-        confirm pick
-      </button>
-      <button type="button" onClick={onCancel}>
-        dismiss picker
-      </button>
-      <p>hasMany: {String(fieldDef.hasMany)}</p>
-    </div>
-  ),
+/**
+ * Replaces the whole `@vexcms/react/form` leaf with a minimal stub that
+ * still commits through the SAME bound field (`useFieldContext`) a real
+ * `RelationshipField` would, so every admin-layer assertion below —
+ * resolved documents, `renderDocumentPreview`, nuqs-driven `isPickerOpen`
+ * — exercises `RelationshipFieldAdminInner` for real. Only the leaf's OWN
+ * internal empty/filled/picker markup is replaced (covered on its own,
+ * unmocked, in `forms/RelationshipField.test.tsx`).
+ */
+vi.mock("../../forms/RelationshipField", () => ({
+  RelationshipField: (props: {
+    label?: string;
+    description?: string;
+    required?: boolean;
+    index?: number;
+    collectionLabel: { singular: string; plural: string };
+    hasMany?: boolean;
+    documents: { id: string; title: string }[];
+    disableCreate?: boolean;
+    readOnly?: boolean;
+    isPickerOpen?: boolean;
+    onPickerOpenChange?: (isOpen: boolean) => void;
+    onCreate?: () => void;
+    renderDocumentPreview?: (p: { document: { id: string; title: string }; index: number }) => unknown;
+  }) => {
+    const field = useFieldContext<string | string[] | undefined>();
+    const form = useFormContext();
+    const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
+    const showError = isFieldShowingError({ field, submissionAttempts });
+    const rawError = field.state.meta.errors[0];
+    const errorMessage =
+      typeof rawError === "string" ? rawError : (rawError as { message?: string } | undefined)?.message;
+    const labelId = `${field.name}-label`;
+    const labelNode = (
+      <span id={labelId}>
+        {props.index !== undefined ? `[${props.index + 1}] - ` : ""}
+        {props.label}
+        {props.required && <span>*</span>}
+      </span>
+    );
+    if (props.readOnly && props.documents.length === 0) {
+      return (
+        <div role="group" aria-labelledby={labelId} aria-disabled={props.readOnly || undefined}>
+          {labelNode}
+          <p data-slot="form-description" style={props.description ? undefined : { display: "none" }}>
+            {props.description}
+          </p>
+          <span>—</span>
+          {showError && <div role="alert">{errorMessage}</div>}
+        </div>
+      );
+    }
+    return (
+      <div role="group" aria-labelledby={labelId} aria-disabled={props.readOnly || undefined}>
+        {labelNode}
+        <p data-slot="form-description" style={props.description ? undefined : { display: "none" }}>
+          {props.description}
+        </p>
+        {props.documents.map((doc, index) => (
+          <span key={doc.id}>
+            {props.renderDocumentPreview
+              ? (props.renderDocumentPreview({ document: doc, index }) as ReactNode)
+              : doc.title}
+          </span>
+        ))}
+        {props.documents.map((doc) => (
+          <button key={`remove-${doc.id}`} type="button" disabled={props.readOnly}>
+            Remove
+          </button>
+        ))}
+        <button type="button" onClick={() => props.onPickerOpenChange?.(true)} disabled={props.readOnly}>
+          Select {props.collectionLabel.plural}
+        </button>
+        {props.documents.length > 0 && (
+          <button
+            type="button"
+            onClick={() => field.handleChange(props.hasMany ? [] : undefined)}
+            disabled={props.readOnly}
+          >
+            Clear
+          </button>
+        )}
+        {!props.disableCreate && props.documents.length === 0 && (
+          <button type="button" onClick={props.onCreate} disabled={props.readOnly}>
+            Create {props.collectionLabel.singular}
+          </button>
+        )}
+        {props.isPickerOpen && (
+          <div role="dialog" aria-label="relationship picker stub">
+            <button
+              type="button"
+              onClick={() => {
+                field.handleChange(props.hasMany ? ["picked-id"] : "picked-id");
+                props.onPickerOpenChange?.(false);
+              }}
+            >
+              confirm pick
+            </button>
+            <button type="button" onClick={() => props.onPickerOpenChange?.(false)}>
+              dismiss picker
+            </button>
+          </div>
+        )}
+        {showError && <div role="alert">{errorMessage}</div>}
+      </div>
+    );
+  },
 }));
 
 /**
  * Seeds `seedTitles` into a fresh convex-test instance, wires the fake convex
  * client through a real `ConvexQueryClient` + `QueryClient`, and renders
  * `RelationshipFieldAdmin` behind `AppForm` + `VexConfigContext` +
- * `NuqsTestingAdapter` (the picker's open state is URL-driven, `RelationshipPicker`
- * itself is mocked above so this file only exercises `Input.tsx`'s own
- * empty/filled/read-only/draft-gate logic).
+ * `NuqsTestingAdapter` (the picker's open state is URL-driven; the leaf
+ * itself is mocked above so this file only exercises `Field.tsx`'s own
+ * resolution/empty/filled/read-only/draft-gate/preview logic).
  */
 async function renderRelationship(
   overrides: {
@@ -154,62 +239,43 @@ runFieldInputContractSuite({
           config: defineConfig({ collections: [testCollection] }),
         });
 
-        expect(
-          await screen.findByText(/unknown collection/i),
-        ).toBeInTheDocument();
-        expect(
-          screen.getByText("documents", { selector: "code" }),
-        ).toBeInTheDocument();
+        expect(await screen.findByText(/unknown collection/i)).toBeInTheDocument();
+        expect(screen.getByText("documents", { selector: "code" })).toBeInTheDocument();
       });
 
-      test("empty value renders RelationshipEmpty with Select/Create buttons", async () => {
+      test("empty value renders the empty state with Select/Create buttons", async () => {
         await renderRelationship({ initialValue: [] });
 
-        expect(
-          await screen.findByRole("button", { name: /select documents/i }),
-        ).toBeInTheDocument();
-        expect(
-          screen.getByRole("button", { name: /create document/i }),
-        ).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: /select documents/i })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /create document/i })).toBeInTheDocument();
       });
 
-      test("clicking Select opens the picker on the select tab", async () => {
+      test("clicking Select opens the picker dialog", async () => {
         const user = userEvent.setup();
         await renderRelationship({ initialValue: [] });
 
-        await user.click(
-          await screen.findByRole("button", { name: /select documents/i }),
-        );
+        await user.click(await screen.findByRole("button", { name: /select documents/i }));
 
         expect(
-          await screen.findByRole("dialog", {
-            name: "relationship picker stub",
-          }),
+          await screen.findByRole("dialog", { name: "relationship picker stub" }),
         ).toBeInTheDocument();
-        expect(screen.getByText("tab: select")).toBeInTheDocument();
       });
 
-      test("clicking Create opens the picker on the create tab", async () => {
+      test("clicking Create opens its own real create-document dialog", async () => {
         const user = userEvent.setup();
         await renderRelationship({ initialValue: [] });
 
-        await user.click(
-          await screen.findByRole("button", { name: /create document/i }),
-        );
+        await user.click(await screen.findByRole("button", { name: /create document/i }));
 
-        expect(await screen.findByText("tab: create")).toBeInTheDocument();
+        expect(await screen.findByRole("dialog")).toBeInTheDocument();
       });
 
       test("picker confirm writes the selection and closes the dialog", async () => {
         const user = userEvent.setup();
         await renderRelationship({ initialValue: [] });
 
-        await user.click(
-          await screen.findByRole("button", { name: /select documents/i }),
-        );
-        await user.click(
-          await screen.findByRole("button", { name: "confirm pick" }),
-        );
+        await user.click(await screen.findByRole("button", { name: /select documents/i }));
+        await user.click(await screen.findByRole("button", { name: "confirm pick" }));
 
         await waitFor(() =>
           expect(
@@ -218,28 +284,24 @@ runFieldInputContractSuite({
         );
       });
 
-      test("non-empty value renders RelationshipFilledState with the resolved preview and a Select button", async () => {
+      test("non-empty value renders the resolved title and a Select button", async () => {
         await renderRelationship({
           seedTitles: ["Alpha"],
           initialValue: (seededIds) => [seededIds[0]!],
         });
 
         expect(await screen.findByText("Alpha")).toBeInTheDocument();
-        expect(
-          screen.getByRole("button", { name: /select documents/i }),
-        ).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /select documents/i })).toBeInTheDocument();
       });
 
       test("read-only with an empty value renders an em dash and no Select/Create buttons", async () => {
         await renderRelationship({ readOnly: true, initialValue: [] });
 
         expect(await screen.findByText("—")).toBeInTheDocument();
-        expect(
-          screen.queryByRole("button", { name: /select documents/i }),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /select documents/i })).not.toBeInTheDocument();
       });
 
-      test("read-only with a value renders RelationshipFilledState in its disabled form", async () => {
+      test("read-only with a value disables Remove", async () => {
         await renderRelationship({
           readOnly: true,
           seedTitles: ["Alpha"],
@@ -247,16 +309,11 @@ runFieldInputContractSuite({
         });
 
         expect(await screen.findByText("Alpha")).toBeInTheDocument();
-        expect(
-          screen.getByRole("button", { name: /select documents/i }),
-        ).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Remove" })).toBeDisabled();
       });
 
-      test("field-level admin.components.preview overrides the default preview in RelationshipFilledState", async () => {
-        const fieldDefWithPreview: RelationshipField<
-          VexResourceSlug,
-          CollectionFieldMeta
-        > = {
+      test("field-level admin.components.preview overrides the default title text", async () => {
+        const fieldDefWithPreview: RelationshipField<VexResourceSlug, CollectionFieldMeta> = {
           ...relationshipFieldFixture.fieldDef,
           admin: {
             ...relationshipFieldFixture.fieldDef.admin,
@@ -272,9 +329,7 @@ runFieldInputContractSuite({
           initialValue: (seededIds) => [seededIds[0]!],
         });
 
-        expect(
-          await screen.findByText("Field preview: Alpha"),
-        ).toBeInTheDocument();
+        expect(await screen.findByText("Field preview: Alpha")).toBeInTheDocument();
       });
     });
   },
@@ -292,18 +347,16 @@ describe("relationship scalar storage (schema.validator set)", () => {
     schema: { validator: "id" },
   };
 
-  test("empty scalar value renders RelationshipEmpty, same as an empty array would", async () => {
+  test("empty scalar value renders the empty state, same as an empty array would", async () => {
     await renderRelationship({ fieldDef: scalarFieldDef, initialValue: undefined });
-    expect(
-      await screen.findByRole("button", { name: /select document/i }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /select documents/i })).toBeInTheDocument();
   });
 
   test("picker confirm writes a bare string, never an array, to the form field", async () => {
     const user = userEvent.setup();
     await renderRelationship({ fieldDef: scalarFieldDef, initialValue: undefined });
 
-    await user.click(await screen.findByRole("button", { name: /select document/i }));
+    await user.click(await screen.findByRole("button", { name: /select documents/i }));
     await user.click(await screen.findByRole("button", { name: "confirm pick" }));
 
     await waitFor(() =>
@@ -315,8 +368,7 @@ describe("relationship scalar storage (schema.validator set)", () => {
     const user = userEvent.setup();
     await renderRelationship({
       fieldDef: scalarFieldDef,
-      seedTitles: ["Alpha"],
-      initialValue: (seededIds) => seededIds[0]!,
+      initialValue: "picked-id",
     });
 
     await user.click(await screen.findByRole("button", { name: "Clear" }));
@@ -328,8 +380,7 @@ describe("relationship scalar storage (schema.validator set)", () => {
     const user = userEvent.setup();
     await renderRelationship({
       fieldDef: scalarFieldDef,
-      seedTitles: ["Alpha"],
-      initialValue: (seededIds) => seededIds[0]!,
+      initialValue: "picked-id",
     });
 
     await user.click(await screen.findByRole("button", { name: "Clear" }));
@@ -344,27 +395,12 @@ describe("relationship scalar storage (schema.validator set)", () => {
  * Regression coverage for the picker-reopen race: on a real `siteSettings`
  * global, `activeTheme` and `adminTheme` are two SEPARATE `relationship()`
  * fields both pointed at `themes` — and every relationship field's picker
- * shares the exact same `MODALS.relationshipPicker.urlParam` nuqs key
- * (only the VALUE, the open field's own name, distinguishes which one is
- * open). Live-reproduced on a freshly loaded `siteSettings` global in both
- * the conference example (:3220) and `apps/test` (:3020): confirming a
- * pick in one field's picker committed the value, closed the dialog, then
- * IMMEDIATELY reopened it — only on a fresh page load, never again
- * afterward. Root cause: `handleSelect` (`Field.tsx`) called
- * `field.handleChange(ids)` (which flips the form pristine → dirty and
- * re-renders every sibling field sharing the picker's url key) BEFORE
- * `closePicker()`'s url-clearing write had settled — a sibling's own
- * `useQueryState` subscription could resync from the still-stale "open"
- * url during that window. `handleSelect` now `await`s `closePicker()`
- * fully before calling `field.handleChange`, closing that window.
+ * shares ONE nuqs url key (`MODALS.relationshipPicker.urlParam`). Confirming
+ * a pick in one field must close only that field's dialog, never the
+ * sibling's — and the dialog must STAY closed across the real nuqs
+ * throttle/commit window, not just the instant after the click.
  */
 describe("RelationshipFieldAdmin — sibling picker close race", () => {
-  /**
-   * Renders TWO relationship fields under the SAME `<AppForm>`, both
-   * targeting {@link relationshipTargetCollection} but with distinct
-   * `name`/`label`s — the real-world precondition for the race (two
-   * `relationship()` fields on one document, sharing the picker's url key).
-   */
   function renderSiblingRelationshipFields() {
     const t = convexTest(schema, testModules);
     const convexClient = createFakeConvexClient(t) as ConvexReactClient;
@@ -437,22 +473,25 @@ describe("RelationshipFieldAdmin — sibling picker close race", () => {
     });
     await user.click(within(dialog).getByRole("button", { name: "confirm pick" }));
 
-    // The dialog must close…
     await waitFor(() =>
       expect(
         screen.queryByRole("dialog", { name: "relationship picker stub" }),
       ).not.toBeInTheDocument(),
     );
-    // …and STAY closed across a window spanning the real nuqs throttle
-    // delay the live race depended on. ES2022 lib target (no
-    // `Promise.withResolvers`) — executor form, matching
-    // `useSavedListViewPrefetch.test.ts`'s own precedent.
-    await new Promise<void>((resolve) => setTimeout(resolve, 100));
+    // Confirming a pick commits a new id to Field A's value, which requeries
+    // that document (`useQueries`/convex-test) — a real, unrelated async
+    // resolution that can land after `waitFor` above already returns (it
+    // only waits for the dialog to close, not for that query to settle).
+    // `act()` here, not a bare `setTimeout`, so that resolution's state
+    // update is flushed under React's own test instrumentation instead of
+    // escaping it and tripping the global console.error-as-failure guard.
+    await act(async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 100));
+    });
     expect(
       screen.queryByRole("dialog", { name: "relationship picker stub" }),
     ).not.toBeInTheDocument();
 
-    // The selection was actually committed, not dropped by the fix.
     expect(
       within(fieldAGroup).getByRole("button", { name: /select document/i }),
     ).toBeInTheDocument();
@@ -463,11 +502,7 @@ describe("RelationshipFieldAdmin — sibling picker close race", () => {
  * Regression coverage for a scalar-storage variant of the sibling picker
  * race above: two `schema: { validator: "id" }` relationship fields (bare
  * `string | undefined` storage, not `string[]`) sharing the picker's url
- * key. Live-reproduced on `storage_shapes` in `apps/test` (:3020):
- * selecting a value for `ownerId`, then selecting a value for `ownerRef`,
- * reset `ownerId` back to "No user selected" — the array-storage sibling
- * race test above does NOT cover this (its fields are `hasMany: false`
- * array storage, not `schema`-scalar storage).
+ * key.
  */
 describe("RelationshipFieldAdmin — sibling scalar fields retain independent values", () => {
   function renderSiblingScalarRelationshipFields() {
@@ -570,7 +605,6 @@ describe("RelationshipFieldAdmin — sibling scalar fields retain independent va
     await waitFor(() =>
       expect(screen.getByTestId("raw-b")).toHaveTextContent('"picked-id"'),
     );
-    // The regression: field A's value must survive field B's selection.
     expect(screen.getByTestId("raw-a")).toHaveTextContent('"picked-id"');
   });
 });
@@ -676,38 +710,26 @@ describe("RelationshipFieldAdmin — sibling array-storage fields retain indepen
     await waitFor(() =>
       expect(screen.getByTestId("raw-b")).toHaveTextContent('["picked-id"]'),
     );
-    // The regression: field A's value must survive field B's selection.
     expect(screen.getByTestId("raw-a")).toHaveTextContent('["picked-id"]');
   });
 });
 
 /**
  * Deterministic reproduction of the live `storage_shapes` sibling-reset bug
- * (:3020, `ownerId` then `ownerRef`) with the EXACT failure mechanism
- * confirmed via live instrumentation (React DevTools + a `MutationObserver`
- * + `history.pushState`/`replaceState` probe through `tab.run`, browser
- * eval): closing field A's picker and, right after, opening field B's can
- * be followed by a STALE write landing late on the shared
- * `MODALS.relationshipPicker.urlParam` nuqs key — the Next.js app-router
- * adapter's `useOptimistic`/`startTransition`-based URL commit — which
+ * (:3020, `ownerId` then `ownerRef`): closing field A's picker and, right
+ * after, opening field B's can be followed by a STALE write landing late on
+ * the shared `MODALS.relationshipPicker.urlParam` nuqs key, which
  * transiently REASSERTS field A's own name as `activeField` while field
- * B's dialog is open. `NuqsTestingAdapter` doesn't replicate that adapter's
- * `useOptimistic` timing (confirmed: a prior version of this test using
- * `userEvent` click timing alone never failed in jsdom), so this test
- * injects the exact observed symptom directly — an independent
- * `useQueryState` consumer on the SAME key writing field A's name back
- * onto the url WHILE field B's picker is legitimately open — and asserts
- * each field's open/closed state is immune to it. Before the fix (`isOpen`
- * derived from `activeField === props.name` every render), this stale
- * write flipped field A's `isOpen` back to `true` (spurious reopen) and
- * field B's back to `false` (its in-progress picker silently closed). The
- * fix drives `isOpen` from local state instead, touched only by this
- * field's own `openPicker`/`closePicker` calls — `setActiveField` is still
- * called (fire-and-forget) so the url stays shareable, but nothing reads
- * it back to decide what to render.
+ * B's dialog is open. This test injects the exact observed symptom
+ * directly — an independent `useQueryState` consumer on the SAME key
+ * writing field A's name back onto the url WHILE field B's picker is
+ * legitimately open — and asserts each field's open/closed state is
+ * immune to it: `isPickerOpen` is local state inside
+ * `RelationshipFieldAdminInner`, touched only by this field's own
+ * `setPickerOpen` calls, never re-derived from `activeField` on a later
+ * render.
  */
 describe("RelationshipFieldAdmin — sibling field isOpen is immune to a stale shared-key write", () => {
-  /** Imitates a late-landing write from field A's own (already-resolved) close — the live-observed symptom — without depending on nuqs's real throttle timing. */
   function ChaosReassert({ to }: { to: string }) {
     const [, setActiveField] = useQueryState(MODALS.relationshipPicker.urlParam, parseAsString);
     return (
@@ -783,7 +805,6 @@ describe("RelationshipFieldAdmin — sibling field isOpen is immune to a stale s
     const fieldAGroup = await screen.findByRole("group", { name: "Field A" });
     const fieldBGroup = await screen.findByRole("group", { name: "Field B" });
 
-    // Open and confirm A first (closed, value committed — matches the live repro's first step).
     await user.click(
       within(fieldAGroup).getByRole("button", { name: /select document/i }),
     );
@@ -797,7 +818,6 @@ describe("RelationshipFieldAdmin — sibling field isOpen is immune to a stale s
       expect(within(fieldAGroup).queryByRole("dialog")).not.toBeInTheDocument(),
     );
 
-    // Open B.
     await user.click(
       within(fieldBGroup).getByRole("button", { name: /select document/i }),
     );
@@ -805,17 +825,13 @@ describe("RelationshipFieldAdmin — sibling field isOpen is immune to a stale s
       expect(within(fieldBGroup).getByRole("dialog")).toBeInTheDocument(),
     );
 
-    // Inject the live-observed stale write: something reasserts "fieldA"
-    // on the shared url key while B's picker is legitimately open.
     await user.click(screen.getByRole("button", { name: "chaos: reassert fieldA" }));
 
-    // B's dialog must still be open, and A's must not have spuriously reopened.
     await waitFor(() => {
       expect(within(fieldBGroup).queryByRole("dialog")).toBeInTheDocument();
       expect(within(fieldAGroup).queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    // B's in-progress interaction still completes normally.
     await user.click(
       within(within(fieldBGroup).getByRole("dialog")).getByRole("button", { name: "confirm pick" }),
     );

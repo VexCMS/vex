@@ -14,7 +14,7 @@ export const codeShowcaseBlock = defineBlock({
     subheading: text({
       label: "Subheading",
       defaultValue:
-        "The left pane is hand-written; the right one is the Convex schema vex dev emits from it and never edited.",
+        "The left pane is written by hand. The right pane is the Convex schema vex dev generates from it, never edited by hand.",
     }),
     panes: array({
       label: "Panes",

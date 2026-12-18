@@ -1,19 +1,36 @@
 import { array, defineBlock, group, richtext, text, textarea } from "@vexcms/core"
 
+import { channelField, procLabelField } from "~/vexcms/fields/console"
+import { sectionFields } from "~/vexcms/fields/sectionFields"
+
 import { BLOCK_SLUG_FOUNDING_CHECKOUT } from "../constants"
 
 export const foundingCheckoutBlock = defineBlock({
   slug: BLOCK_SLUG_FOUNDING_CHECKOUT,
   label: "Founding Checkout",
   fields: {
-    heading: text({
-      label: "Heading",
-      required: true,
-      defaultValue: "Founding member",
-    }),
+    ...sectionFields(),
+    procLabel: procLabelField({ defaultValue: "Founding member", required: true }),
+    channel: channelField({ defaultValue: "CH 09" }),
     subheading: textarea({
       label: "Subheading",
       description: "What a founding member gets, under the heading and above the button.",
+    }),
+    price: text({
+      label: "Price",
+      required: true,
+      defaultValue: "$795",
+      description: "The offer card's price figure. Not read from the products collection — see priceId in the Paddle env instead.",
+    }),
+    priceNote: text({
+      label: "Price Note",
+      defaultValue: "one time",
+    }),
+    seatsLabel: text({
+      label: "Seats Label",
+      required: true,
+      defaultValue: "{taken} of {total} founding seats taken",
+      description: "`{taken}` and `{total}` are replaced with the live seat count and the cap.",
     }),
     items: array({
       label: "Questions",
@@ -131,6 +148,41 @@ export const foundingCheckoutBlock = defineBlock({
       label: "Over-cap Body",
       required: true,
       defaultValue: "The last founding seat sold just before your payment went through, so we've refunded it in full. Paddle emails you when the refund is processed.",
+    }),
+    signInButtonLabel: text({
+      label: "Sign-in Button Label",
+      required: true,
+      defaultValue: "Back the project",
+    }),
+    signInNote: text({
+      label: "Sign-in Note",
+      required: true,
+      defaultValue: "Founding membership belongs to your vexcms.dev account. Sign in or create one.",
+    }),
+    githubFromAccountHint: text({
+      label: "GitHub From Account Hint",
+      required: true,
+      defaultValue: "From your GitHub sign-in.",
+    }),
+    memberActiveLabel: text({
+      label: "Member Active Label",
+      required: true,
+      defaultValue: "You're a founding member. Thank you.",
+    }),
+    memberDisputedLabel: text({
+      label: "Member Disputed Label",
+      required: true,
+      defaultValue: "Your payment is under review, so your listing is hidden for now.",
+    }),
+    memberSaveLabel: text({
+      label: "Member Save Label",
+      required: true,
+      defaultValue: "Save",
+    }),
+    listingRemoveLabel: text({
+      label: "Listing Remove Label",
+      required: true,
+      defaultValue: "Remove me from the list",
     }),
   },
   admin: {

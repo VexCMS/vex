@@ -1,4 +1,4 @@
-import { AccessResource } from "../access";
+import type { AccessResource, VexAccessConfig } from "../access";
 import { validateAccessConfig } from "../access/validateAccessConfig";
 import { mergeAuthCollections } from "../auth/mergeCollections";
 import { VexAuthConfigError } from "../auth/types";
@@ -19,6 +19,29 @@ import {
 } from "./types";
 
 /**
+ * `access` with each auth collection's resource entry replaced by its merged collection, so a
+ * check that reads a resource's declared fields sees the fields the auth adapter contributes.
+ * Without this, a field map hiding an adapter field (`banned`, `roles`) on the user collection
+ * warned on every read that the field wasn't declared. Every other entry is kept as written:
+ * only auth collections gain fields in the merge, and a config may pair an access matrix with
+ * a different collection that happens to share a slug (the react testing harness does).
+ *
+ * @param props.access - The access config `defineAccess` built from the unmerged resources.
+ * @param props.mergedAuthCollections - The resolved collections whose slug belongs to an auth collection.
+ * @returns The access config with merged auth-collection entries.
+ */
+function resolveAccessResources(props: {
+  access: VexAccessConfig;
+  mergedAuthCollections: AccessResource[];
+}): VexAccessConfig {
+  const mergedBySlug = new Map(props.mergedAuthCollections.map((resource) => [resource.slug, resource]));
+  return Object.freeze({
+    ...props.access,
+    resources: props.access.resources.map((resource) => mergedBySlug.get(resource.slug) ?? resource),
+  });
+}
+
+/**
  * Resolves a raw client config input into a fully-populated `VexClientConfig`.
  *
  * Applies defaults for any omitted properties — an absent `collections`
@@ -35,7 +58,8 @@ import {
  *
  * Also validates `config.access` against the resolved resources (collections, media
  * collections, globals) — auth collections are already merged in by the time this runs, so
- * access rules may target them.
+ * access rules may target them. The returned `access` lists those resolved resources, so its
+ * field checks see auth-adapter fields too.
  *
  * @param config - The raw client configuration supplied by the caller.
  * @returns The resolved `VexClientConfig` with all defaults applied.
@@ -87,6 +111,7 @@ export function defineConfig(config?: VexClientConfigInput): VexClientConfig {
 
   validateAndMergeStorageConfig({ collections, mediaCollections });
 
+  let access: VexAccessConfig | undefined;
   if (config?.access) {
     const allResources: AccessResource[] = (
       collections.concat(mediaCollections) as AccessResource[]
@@ -94,6 +119,11 @@ export function defineConfig(config?: VexClientConfigInput): VexClientConfig {
     validateAccessConfig({
       ...config.access,
       resources: allResources,
+    });
+    const authSlugs = new Set(authCollections.map((collection) => collection.slug));
+    access = resolveAccessResources({
+      access: config.access,
+      mergedAuthCollections: collections.filter((collection) => authSlugs.has(collection.slug)),
     });
   }
 
@@ -122,7 +152,7 @@ export function defineConfig(config?: VexClientConfigInput): VexClientConfig {
   return {
     basePath: "/admin",
     ...config,
-    access: config?.access,
+    access,
     editor: config?.editor,
     collections,
     globals: config?.globals ?? [],

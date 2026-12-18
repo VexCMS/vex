@@ -4,7 +4,8 @@ import type { ReactNode } from "react"
 
 import { createContext, useContext, useEffect, useState } from "react"
 
-import type { CodeHighlightMap, CodeLanguage } from "~/lib/highlight"
+import type { CodeLanguage } from "~/lib/codeLanguage"
+import type { CodeHighlightMap } from "~/lib/highlight"
 
 import { codeHighlightKey } from "~/lib/codeHighlightKey"
 

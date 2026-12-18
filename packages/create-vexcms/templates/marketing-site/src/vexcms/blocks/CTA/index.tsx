@@ -20,8 +20,8 @@ export { ctaBlock } from "./config"
  * `actions` has no variant field, so the renderer assigns by index — first
  * solid, the rest outline.
  */
-export default function CTABlock({ block }: BlockComponentProps) {
-  const { actions, heading, subheading } = block as CtaBlock
+export default function CTABlock({ block }: BlockComponentProps<CtaBlock>) {
+  const { actions, heading, subheading } = block
   const items = actions ?? []
 
   return (

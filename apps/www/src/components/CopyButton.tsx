@@ -1,8 +1,10 @@
 "use client"
 
-import { Button, cn, Tooltip, TooltipContent, TooltipTrigger } from "@vexcms/react"
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@vexcms/react"
 import { Check, Copy } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+
+import { cn } from "~/lib/utils"
 
 /** How long the confirmed state holds before reverting to the copy glyph. */
 const CONFIRM_MS = 1600

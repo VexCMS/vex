@@ -10,79 +10,48 @@ import {
   SheetContent,
   SheetTitle,
   SheetTrigger,
+  ThemeToggle,
 } from "@vexcms/react"
 import { Menu } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import type { HeaderBlock } from "~/vex.types"
 
 import { AdminDemoButton } from "~/components/AdminDemoButton"
-import { BrandMark } from "~/components/BrandMark"
 import { Container } from "~/components/Container"
 import { MediaImage } from "~/components/MediaImage"
 import { SessionButton } from "~/components/SessionButton"
+import { Wordmark } from "~/components/Wordmark"
 
 export { headerBlock } from "./config"
 
-/** Past this many nav items the bar would crowd at `md`, so the Sheet holds
- *  on until `lg`. The bar never wraps to two lines and never shrinks its type. */
-const NAV_CROWD_THRESHOLD = 7
-
-/** Scroll distance at which the bar takes its background and rule. */
-const SCROLL_THRESHOLD = 8
-
 /**
- * Site header — a rule that appears when you scroll.
- *
- * Transparent over the hero at rest; past 8px it takes
- * `bg-background/70 backdrop-blur-md` and a bottom border and loses 8px of
- * height. The scroll listener is passive and rAF-throttled, and is the only
- * scroll listener on the page.
+ * Site header — a constant 60px bar with a hairline border and translucent
+ * background, scrolled or not. `AdminDemoButton`, `SessionButton` and
+ * `ThemeToggle` are components, not seeded copy: they render session/theme
+ * state and a fixed route, never shift, and stay out of `actionButtons`.
  */
-export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
-  const { actionButtons, logoHref, logoImage, logoText, menuItems } = block as HeaderBlock
+export default function HeaderBlockRenderer({ block }: BlockComponentProps<HeaderBlock>) {
+  const { actionButtons, logoHref, logoImage, logoText, menuItems } = block
 
   const pathname = usePathname()
 
-  const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  useEffect(() => {
-    let frame = 0
-    const handleScroll = () => {
-      if (frame) {return}
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        setIsScrolled(window.scrollY > SCROLL_THRESHOLD)
-      })
-    }
-    handleScroll()
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener("scroll", handleScroll)
-      window.cancelAnimationFrame(frame)
-    }
-  }, [])
 
   const items = menuItems ?? []
   const actions = actionButtons ?? []
-  const isCrowded = items.length >= NAV_CROWD_THRESHOLD
-  // The whole bar switches at one breakpoint: `md` normally, `lg` when the nav
-  // is crowded. Tailwind needs both class sets written out literally.
-  const navClass = isCrowded ? "hidden lg:flex" : "hidden md:flex"
-  const triggerClass = isCrowded ? "lg:hidden" : "md:hidden"
+  // The whole bar switches at one breakpoint. Logo + nav links + session
+  // control + action buttons + theme toggle + admin link already overflow a
+  // 768px (`md`) bar with the seeded content (3 links, 2 actions), so the
+  // full row only ever shows at `lg` (1024px) and up; below that it collapses
+  // into the Sheet. The bar never wraps to two lines and never shrinks its type.
+  const navClass = "hidden lg:flex"
+  const triggerClass = "lg:hidden"
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 transition-[background-color,border-color,height] duration-[180ms] ease-[var(--ease-emphasized)]",
-        isScrolled
-          ? "h-14 border-b border-border bg-background/70 backdrop-blur-md"
-          : "h-14 border-b border-transparent md:h-16"
-      )}
-    >
+    <header className="sticky top-0 z-50 h-[60px] border-b border-border bg-background/90 backdrop-blur-md">
       <Container className="flex h-full items-center justify-between gap-6">
         <div className="flex items-center gap-10">
           <Link
@@ -99,12 +68,7 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
                 width={96}
               />
             ) : (
-              <>
-                <BrandMark className="size-4 text-primary" />
-                {logoText ? (
-                  <span className="text-[15px] font-extrabold tracking-[-0.03em]">{logoText}</span>
-                ) : null}
-              </>
+              <Wordmark heightPx={22} />
             )}
           </Link>
 
@@ -161,6 +125,7 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
               route into the panel even when the seeded nav does not list one.
               Visible to everyone — the panel itself is read-only for anyone
               without an admin role. */}
+          <ThemeToggle className={navClass} size="icon-sm" />
           <AdminDemoButton className={navClass} />
 
           {items.length > 0 || actions.length > 0 ? (
@@ -214,7 +179,10 @@ export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
                       {action.label}
                     </Link>
                   ))}
-                  <AdminDemoButton className="w-full" size="default" />
+                  <div className="flex min-w-0 items-center gap-2">
+                    <ThemeToggle size="icon-sm" />
+                    <AdminDemoButton className="min-w-0 flex-1" size="default" />
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>

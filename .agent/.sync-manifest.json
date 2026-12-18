@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at_sha": "cfffb31d30d7f4149e94dc9332a575126b3795ba",
+  "generated_at_sha": "46fd2e21c8085a62b46afac1d14ef8b2a8faee5d",
   "entries": [
     {
       "path": ".agent/context-rules.yaml",
@@ -47,7 +47,7 @@
     {
       "path": ".omp/agents/commit.md",
       "kind": "generated",
-      "target_or_hash": "905a6fc7d5cbc6ad2b409b0029b2aa1acdd8785b1751ead6f517fdbe4d5c7faa",
+      "target_or_hash": "295c043d8a9d8976869344f88dae2ae339bcb1ffc089f34f621e97123d19ab54",
       "platform": "omp"
     },
     {
@@ -59,7 +59,7 @@
     {
       "path": ".omp/agents/dev-spec.md",
       "kind": "generated",
-      "target_or_hash": "c78e9fda246fa83ed5483859eae66795a0b4b929561523b358cf66771f21ae7d",
+      "target_or_hash": "7342526afbbadbf8d1847cab27592e205ff46e6b9fc2a62eed137251093f6598",
       "platform": "omp"
     },
     {
@@ -87,12 +87,6 @@
       "platform": "omp"
     },
     {
-      "path": ".omp/agents/polish.md",
-      "kind": "generated",
-      "target_or_hash": "123abae1bdfc76c9b29f3694e19ac969ce1dc25475ca85c0dd806eaf84f65a58",
-      "platform": "omp"
-    },
-    {
       "path": ".omp/agents/release.md",
       "kind": "generated",
       "target_or_hash": "3779101307f16aff2eb0800a058e49d9aaf6dbf9e27faf1920fef8cb532e226f",
@@ -102,6 +96,12 @@
       "path": ".omp/agents/resume-session.md",
       "kind": "generated",
       "target_or_hash": "6269c5480b6323755696c871cf1fa58c45486c05397c1e6e988ed4e6c8044558",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/agents/review.md",
+      "kind": "generated",
+      "target_or_hash": "952470458981ceec922bd8565360ac3190344b86c00e9aeb53921728613a3fdb",
       "platform": "omp"
     },
     {
@@ -119,7 +119,7 @@
     {
       "path": ".omp/agents/sync-spec.md",
       "kind": "generated",
-      "target_or_hash": "36470c0ca8a88f6f97882e184c4a51d0b8edb6677e0e0f3ec449f4ec5987ffd9",
+      "target_or_hash": "fc0287b0ddb44ad7494f2b0d68ed97611ff4e8f42f6d427dd6c65af174324bbb",
       "platform": "omp"
     },
     {
@@ -1007,7 +1007,7 @@
     {
       "path": ".omp/prompts/commit.md",
       "kind": "generated",
-      "target_or_hash": "3d6e80836c6f43c09d079d52064f2126bdcac261607b7f74126dd0c7afa62025",
+      "target_or_hash": "c1386571e824d2aea991a300ee1813c6e4e0434eb4dfde190048f2c909898898",
       "platform": "omp"
     },
     {
@@ -1025,7 +1025,7 @@
     {
       "path": ".omp/prompts/dev-spec.md",
       "kind": "generated",
-      "target_or_hash": "d446982c9ef3b4598733241e25f362eecae441fde78007d7532d8b8714a0e163",
+      "target_or_hash": "c377537bf2cabb1d37e834ad2a648874832f212b55157ac5d92eba42100cf37b",
       "platform": "omp"
     },
     {
@@ -1071,12 +1071,6 @@
       "platform": "omp"
     },
     {
-      "path": ".omp/prompts/polish.md",
-      "kind": "generated",
-      "target_or_hash": "af86ece79e8703f71f7785c504ecc907903b0b021e257e6bbb719a14657a0c39",
-      "platform": "omp"
-    },
-    {
       "path": ".omp/prompts/release.md",
       "kind": "generated",
       "target_or_hash": "44fb04ce294be8cfb09fb2f248ceca913c24c8caa7f40e5e9a984ad83e7274e2",
@@ -1095,6 +1089,12 @@
       "platform": "omp"
     },
     {
+      "path": ".omp/prompts/review.md",
+      "kind": "generated",
+      "target_or_hash": "300dbb62faabd0f3cd20700d9e3fcccadf45df2c1be66385863f00e8cab267be",
+      "platform": "omp"
+    },
+    {
       "path": ".omp/prompts/security-review.md",
       "kind": "generated",
       "target_or_hash": "90b20aac8444630835cf5eba66940a2b4213d8af25dabc36b07d16a300c13ca4",
@@ -1109,7 +1109,7 @@
     {
       "path": ".omp/prompts/sync-spec.md",
       "kind": "generated",
-      "target_or_hash": "ef9ccc5a2921b3a4a753fc54d563bc1b280b938ae8181526ee046b6c656d2662",
+      "target_or_hash": "6e2eac20652033f3e7b0a32acb8e05f63b40eec1b7e7eae4662d99eae3219704",
       "platform": "omp"
     },
     {

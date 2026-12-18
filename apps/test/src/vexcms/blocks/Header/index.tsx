@@ -41,8 +41,8 @@ const SCROLL_THRESHOLD = 8
  * height. The scroll listener is passive and rAF-throttled, and is the only
  * scroll listener on the page.
  */
-export default function HeaderBlockRenderer({ block }: BlockComponentProps) {
-  const { actionButtons, logoHref, logoImage, logoText, menuItems } = block as HeaderBlock
+export default function HeaderBlockRenderer({ block }: BlockComponentProps<HeaderBlock>) {
+  const { actionButtons, logoHref, logoImage, logoText, menuItems } = block
 
   const pathname = usePathname()
 

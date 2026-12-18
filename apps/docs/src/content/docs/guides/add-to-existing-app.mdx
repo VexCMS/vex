@@ -13,7 +13,7 @@ import ScaffoldStep from '../../../components/ScaffoldStep.astro';
 This guide adds the VexCMS admin panel, its Better Auth sign-in and its Convex functions to a
 Next.js app that already runs on Convex. Every file below is what `create-vexcms` writes for a new
 project, rendered from the installer when these docs were built, so it matches the version you
-install. Nothing here changes your existing Convex tables. When you want VexCMS to manage a table
+install. Nothing here changes your existing Convex tables. When you want Vex to manage a table
 you already have, follow [Adopt an existing Convex table](/guides/adopt-existing-tables/) once the
 admin panel runs.
 
@@ -44,7 +44,7 @@ Choosing a tab switches every file on the page.
 - **Convex 1.44** or later, below 2.
 - **Better Auth 1.7.16** or later, below 1.8. The install step adds it.
 - **Tailwind CSS 4**. The admin's styles use Tailwind 4's `@import` and `@source`.
-- **Cache Components off.** VexCMS's routes use route segment config (`export const dynamic`),
+- **Cache Components off.** Vex's routes use route segment config (`export const dynamic`),
   which Next.js rejects when `cacheComponents: true` is set. If your `next.config.ts` turns it
   on, remove it or set it to `false`.
 - **Convex functions in the same package as the Next.js app.** `vex dev` runs from the folder
@@ -53,20 +53,20 @@ Choosing a tab switches every file on the page.
 
 ## Apps that already have auth
 
-VexCMS signs people in with Better Auth, and keeps Better Auth's tables (`user`, `session`,
+Vex signs people in with Better Auth, and keeps Better Auth's tables (`user`, `session`,
 `account`, `verification`, `jwks`, `apikey`) in your app's own Convex schema.
 
 | Your app uses | What to do |
 | --- | --- |
 | No auth | Follow this guide. |
-| A `users` table of its own | Follow this guide. VexCMS's user table is `user`, so the two don't collide. |
+| A `users` table of its own | Follow this guide. Vex's user table is `user`, so the two don't collide. |
 | A table named `user` | Follow this guide, then [adopt the table](/guides/adopt-existing-tables/) so the `user` collection describes it. |
 | Better Auth through the `@convex-dev/better-auth` component | [Migrate to app-schema tables](/guides/migrate-convex-better-auth/) first, then follow this guide. |
 | Clerk, Convex Auth or another provider | Not supported out of the box. [Write an auth adapter](/guides/custom-auth-adapter/) for it. |
 
 ## Install dependencies
 
-Install the packages a new VexCMS project gets. `create-next-app` already installed Next.js,
+Install the packages a new Vex project gets. `create-next-app` already installed Next.js,
 React, TypeScript, ESLint and Tailwind.
 
 <ScaffoldDependencies />
@@ -132,11 +132,11 @@ one. If it has one, add the `createAuth` import and the two `http.route` calls t
 
 ## Convex schema
 
-`vex dev` writes the tables VexCMS generates to `convex/vex.schema.ts` and adds them to
+`vex dev` writes the tables Vex generates to `convex/vex.schema.ts` and adds them to
 `convex/schema.ts` for you. It adds imports and new entries only, and never changes a table you
 wrote yourself.
 
-You add the tables VexCMS doesn't generate in every configuration: `vex_globals`, `organization`,
+You add the tables Vex doesn't generate in every configuration: `vex_globals`, `organization`,
 `team`, `teamMember`, `member`, `invitation`, and the `account` table. Copy those `defineTable`
 entries from a new project's `convex/schema.ts` into the `defineSchema({ ... })` of yours, next
 to your own tables. Also copy the `defineTable`, `v` and `TABLE_SLUG_ACCOUNTS` imports. The rest
@@ -180,7 +180,7 @@ proxy or middleware. Signed-in users without access go to `/unauthorized`.
 ## Providers and styles
 
 These providers wrap every page. `ClientProviders` holds the Convex client, Better Auth and the
-VexCMS config. `ServerProviders` holds the theme and URL-state adapter.
+Vex config. `ServerProviders` holds the theme and URL-state adapter.
 
 <ScaffoldStep id="root-providers" />
 
@@ -212,7 +212,7 @@ below:
 <ScaffoldFile path="src/app/layout.tsx" />
 
 The admin's components read shadcn-style theme variables (`--primary`, `--card`, ...). Your global
-CSS file needs the four imports at the top and the variables themselves. The VexCMS stylesheets
+CSS file needs the four imports at the top and the variables themselves. The Vex stylesheets
 tell Tailwind where their own classes are, wherever the packages are installed, so no `@source`
 line is needed. If your app already defines shadcn variables, keep yours: the admin uses them.
 Otherwise copy the `@custom-variant`, `@theme inline`, `:root`, `.dark` and `@layer base` blocks
@@ -331,13 +331,13 @@ first paint. Render both in the root layout's `<head>`.
 
 ### Global error page
 
-Shows the VexCMS config error banner when the config throws at runtime.
+Shows the Vex config error banner when the config throws at runtime.
 
 <ScaffoldStep id="global-error" />
 
 ### Access helpers
 
-Server and client helpers for checking VexCMS permissions in your own pages. See
+Server and client helpers for checking Vex permissions in your own pages. See
 [Access control](/guides/access-control/).
 
 <ScaffoldStep id="access-helpers" />

@@ -1,4 +1,4 @@
-import { TABLE_SLUG_FOUNDING_LISTINGS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_LISTINGS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
 
 import { find } from "~/vexcms/api"
 
@@ -34,6 +34,23 @@ export async function findMember(props: { ctx: QueryCtx; transactionId: string }
   return await find({
     access: { bypass: true },
     collection: TABLE_SLUG_FOUNDING_MEMBERS,
+    ctx: props.ctx,
+    unique: true,
+    withIndex: { name: "by_transactionId", range: (q) => q.eq("transactionId", props.transactionId) },
+  })
+}
+
+/**
+ * The payment-link claim recorded for one Paddle transaction, or `null`.
+ *
+ * @param props.ctx - Query or mutation context.
+ * @param props.transactionId - The Paddle transaction ID (`txn_…`).
+ * @returns The claim row, or `null` when none was recorded.
+ */
+export async function findClaim(props: { ctx: QueryCtx; transactionId: string }) {
+  return await find({
+    access: { bypass: true },
+    collection: TABLE_SLUG_FOUNDING_CLAIMS,
     ctx: props.ctx,
     unique: true,
     withIndex: { name: "by_transactionId", range: (q) => q.eq("transactionId", props.transactionId) },

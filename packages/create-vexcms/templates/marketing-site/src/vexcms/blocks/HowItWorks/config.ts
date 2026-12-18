@@ -9,12 +9,12 @@ export const howItWorksBlock = defineBlock({
     heading: text({
       label: "Heading",
       required: true,
-      defaultValue: "Get started in minutes",
+      defaultValue: "Four steps to a live site",
     }),
     subheading: text({
       label: "Subheading",
       defaultValue:
-        "From zero to a fully functional CMS in four steps. No boilerplate, no config files to wrestle with.",
+        "The scaffolder wires Convex, auth, and the admin panel together. Your part is the field definitions.",
     }),
     steps: array({
       label: "Steps",
@@ -41,19 +41,19 @@ export const howItWorksBlock = defineBlock({
           icon: "Code",
           title: "Define your schema",
           description:
-            "Use defineCollection() and field helpers to declare your content model in TypeScript. VexCMS generates your Convex schema, types, and Zod validators automatically.",
+            "Use defineCollection() and the field helpers to declare your content model in TypeScript. Vex generates the Convex schema, types, and Zod validators from it.",
         },
         {
           icon: "LayoutGrid",
           title: "Build with blocks",
           description:
-            "Compose pages from reusable content blocks. Each block is a React component with a typed config — drag, drop, and edit inline from the admin panel.",
+            "Compose pages from reusable content blocks. Each block pairs a typed config with a React component, and editors manage them from the admin panel.",
         },
         {
           icon: "Rocket",
           title: "Deploy and go live",
           description:
-            "Push to Convex and deploy your Next.js app. Real-time content updates flow to every connected client instantly — no cache invalidation needed.",
+            "Push to Convex and deploy your Next.js app. Every read is a subscription, so content changes reach connected clients on their own.",
         },
       ],
     }),

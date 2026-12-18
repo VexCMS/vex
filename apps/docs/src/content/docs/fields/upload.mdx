@@ -198,7 +198,7 @@ cover: upload({ to: "images", schema: { validator: "id" } })
 
 Changing `schema.validator` on a field over a table that already has data does not migrate
 existing rows — migrate the column's stored shape manually first if it doesn't already match
-the new validator; VexCMS performs no automatic migration of a field's storage shape.
+the new validator; Vex performs no automatic migration of a field's storage shape.
 
 This reaches an `upload()` field nested inside a `blocks()` block (keyed by the block's
 `blockType`), an `array()` item, or a `group()` — the same paths a nested `relationship()`
