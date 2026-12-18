@@ -1,5 +1,18 @@
 # create-vexcms
 
+## 0.1.0-alpha.47
+
+### Patch Changes
+
+- b8deb8e: Scaffolding no longer copies template `*.test.ts(x)` files into generated projects.
+  Those tests run only in create-vexcms's own suite; a scaffolded app has no test
+  runner or vitest/@testing-library types, so a shipped test file broke the generated
+  app's `tsc --noEmit`.
+- 8566294: The base template's `Dialog` no longer leaves the page unclickable while a dialog is closed.
+  `DialogContent` marked `#main` inert as soon as it rendered, even with the dialog closed, so a
+  dialog kept in the tree (for example a confirmation that opens on a button press) made the whole
+  page inert. `#main` is now inert only while a dialog is actually open.
+
 ## 0.1.0-alpha.46
 
 ### Patch Changes
