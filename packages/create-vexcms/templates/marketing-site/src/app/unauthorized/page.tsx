@@ -8,17 +8,9 @@ export const metadata = {
 }
 
 /**
- * Landing page for callers who are signed in but fail the `adminPanel.access`
- * check in the access matrix.
- *
- * Deliberately lives OUTSIDE the `(vexcms)/admin` segment: that segment's layout
- * mounts the admin shell and redirects unauthorized callers here, so rendering
- * this inside it would loop.
- *
- * That also puts it outside `(frontend)`, so it emits `<ThemeStyle />` itself.
- * Without it the server painted `globals.css`'s palette and `<ThemeLive />`
- * repainted the real theme after hydration — a visible colour flash. The root
- * layout cannot carry the emit: it stays free of Convex reads.
+ * Landing page for callers who are signed in but fail the
+ * `adminPanel.access` check. Lives outside `(vexcms)/admin`, which redirects
+ * here, and outside `(frontend)`, so it emits `<ThemeStyle />` itself.
  */
 export default function UnauthorizedPage() {
   return (

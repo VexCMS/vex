@@ -32,6 +32,7 @@ export type PageHeroBlock = {
   blockName?: string
   id: string
   procLabel: string
+  procLabelRight?: string
   heading: string
   lead?: RichTextDocument
   statusChip?: string
@@ -46,6 +47,7 @@ export type HomeHeroBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   pillText?: string
   pillHref?: string
   heading: string
@@ -70,6 +72,7 @@ export type ConfigLedgerBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   lead: RichTextDocument
   caption: string
@@ -125,6 +128,7 @@ export type ConvexBandBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   lead: RichTextDocument
   stateLabel: string
@@ -140,6 +144,7 @@ export type RoadmapBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   subheading?: string
   filterNote?: string
@@ -179,6 +184,7 @@ export type RoadmapStatsBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   items: {
     id?: string
     /**
@@ -203,6 +209,7 @@ export type FaqBlock = {
   joinPrevious?: boolean
   anchorId?: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   supportLink?: string
   supportLabel?: string
@@ -214,6 +221,7 @@ export type CtaBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   channel?: string
   heading: string
   subheading?: RichTextDocument
@@ -230,6 +238,7 @@ export type FoundingCheckoutBlock = {
   joinPrevious?: boolean
   anchorId?: string
   procLabel: string
+  procLabelRight?: string
   channel?: string
   subheading?: string
   price: string
@@ -270,6 +279,7 @@ export type FieldExplorerBlock = {
   blockName?: string
   id: string
   procLabel: string
+  procLabelRight?: string
   heading: string
   lead: RichTextDocument
   footnote?: RichTextDocument
@@ -304,6 +314,7 @@ export type LiveDemoBlock = {
   blockName?: string
   id: string
   procLabel: string
+  procLabelRight?: string
   heading: string
   lead: RichTextDocument
   channel?: string
@@ -353,6 +364,7 @@ export type IncludedLedgerBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   lead: RichTextDocument
   stateLabel: string
@@ -377,6 +389,7 @@ export type CodegenShowcaseBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   lead: RichTextDocument
   caption: string
@@ -393,6 +406,7 @@ export type AccessSplitBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   lead: RichTextDocument
   channel?: string
@@ -438,6 +452,7 @@ export type ComparisonBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   subheading?: string
   fromLabel: string
@@ -450,6 +465,7 @@ export type ServicesPackageBlock = {
   blockName?: string
   id: string
   procLabel?: string
+  procLabelRight?: string
   heading: string
   channel?: string
   packageEyebrow: string

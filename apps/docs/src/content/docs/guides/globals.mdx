@@ -27,8 +27,7 @@ admin edit page but no list view and no relationship-picker target.
 
 ## Setup
 
-```ts
-// vex.config.ts
+```ts title="vex.config.ts"
 import {
   defineConfig,
   defineGlobal,
@@ -86,8 +85,9 @@ Populate a relationship field the same way `find`/`get` do:
 const { data } = useQuery(
   getGlobal({ slug: "siteSettings", populate: { activeTheme: true } }),
 );
-data?.activeTheme; // resolved theme document | undefined
 ```
+
+`data?.activeTheme` resolves to the theme document, or `undefined`.
 
 List every saved global at once — the result is un-narrowed, since each row's `_slug`
 picks a different shape:
@@ -96,15 +96,15 @@ picks a different shape:
 import { findGlobals } from "@vexcms/react/client";
 
 const { data } = useQuery(findGlobals());
-data?.map((g) => g._slug); // e.g. ["siteSettings", "nav"]
 ```
+
+`data?.map((g) => g._slug)` resolves to e.g. `["siteSettings", "nav"]`.
 
 On the server — a Convex query/mutation handler, or an RSC loader via `fetchQuery` — import
 from `@vexcms/core/server` instead, which takes `ctx` and the resolved `config` rather than
 returning tanstack-query options:
 
-```ts
-// convex/layoutData.ts
+```ts title="convex/layoutData.ts"
 import { query } from "./_generated/server";
 import { getGlobal } from "@vexcms/core/server";
 import config from "../vex.config.server";

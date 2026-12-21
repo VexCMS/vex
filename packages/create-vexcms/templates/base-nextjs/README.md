@@ -80,7 +80,7 @@ publishes content) or `viewer` (read-only). Roles and their permissions live in
 
 ### 6. Read the example collection
 
-`src/vexcms/collections/posts.ts` is an example: drafts, a lifecycle hook,
+`src/vex/collections/posts.ts` is an example: drafts, a lifecycle hook,
 relationships, uploads, groups, arrays, a conditional field and rich text, each
 with a short comment. Its header lists the lines to delete when you no longer
 need it.
@@ -98,7 +98,7 @@ need it.
 │   │   └── layout.tsx          # Root layout
 │   ├── auth/                   # Auth client + server helpers, access control
 │   ├── components/             # React components
-│   ├── vexcms/collections/     # Collection definitions
+│   ├── vex/collections/     # Collection definitions
 │   ├── vex.config.ts           # VexCMS client config (collections, globals, access)
 │   ├── vex.config.server.ts    # VexCMS server config (auth adapter, storage adapters)
 │   └── env.mjs                 # Typed environment variables

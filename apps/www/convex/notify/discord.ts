@@ -123,13 +123,9 @@ export async function sendDiscordMessage(props: { ctx: ActionCtx; message: Disco
   })
 }
 
-/**
- * Reads how long Discord asked us to wait after a 429: the body's
- * `retry_after` (seconds), else the `Retry-After` header.
- *
- * @param response - The 429 response.
- * @returns Milliseconds to wait, at least 1 s; `undefined` when neither is readable.
- */
+// Reads how long Discord asked us to wait after a 429: the body's
+// `retry_after` (seconds), else the `Retry-After` header. At least 1s;
+// `undefined` when neither is readable.
 async function readRetryAfterMs(response: Response): Promise<number | undefined> {
   const body: unknown = await response.json().catch(() => null)
   const fromBody = typeof body === "object" && body !== null && "retry_after" in body ? Number(body.retry_after) : Number.NaN

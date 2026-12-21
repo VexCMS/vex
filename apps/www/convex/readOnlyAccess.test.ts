@@ -13,7 +13,7 @@ import {
   USER_ROLES,
 } from "~/db/constants"
 import { createConvexTest, insertTestUser } from "~/testing/createConvexTest"
-import { create, find, globals } from "~/vexcms/api"
+import { create, find, globals } from "~/vex/api"
 
 import type { Id } from "./_generated/dataModel"
 import type schema from "./schema"

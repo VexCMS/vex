@@ -27,19 +27,15 @@ setting that has exactly two states.
 
 ## Schema output
 
-```ts
-// Optional (required: false — default)
-featured: v.optional(v.boolean())
-
-// Required, checked by default
-published: v.boolean()
-
-// With a database index
-archived: v.boolean(),
-.index("by_archived", ["archived"])
-```
+- Optional, default (`required: false`): `featured: v.optional(v.boolean())`
+- Required, checked by default: `published: v.boolean()`
+- With a database index: `archived: v.boolean(), .index("by_archived", ["archived"])`
 
 ## Usage
+
+Three examples: `published` has a minimal config, label inferred from the key
+("Published"); `featured` is checked by default and shown in the sidebar; `archived` is
+indexed for fast admin queries.
 
 ```ts
 import { defineCollection, checkbox, text } from "@vexcms/core";
@@ -47,13 +43,10 @@ import { defineCollection, checkbox, text } from "@vexcms/core";
 const posts = defineCollection({
   slug: "posts",
   fields: {
-    // Minimal — label inferred from key ("Published")
     published: checkbox(),
 
-    // Checked by default, shown in the sidebar
     featured: checkbox({ defaultValue: true, admin: { position: "sidebar", width: "50%" } }),
 
-    // Indexed flag for fast admin queries
     archived: checkbox({ index: "by_archived" }),
   },
 });

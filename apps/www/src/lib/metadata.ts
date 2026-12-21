@@ -11,17 +11,9 @@ import type { PagesDocument, Policy, Post, SiteSettingsGlobal } from "~/vex.type
 // colours and tagline from the same doc (§4 Colour, §1 hero line).
 const TITLE_SUFFIX = " | VexCMS"
 
-/**
- * Returns the first candidate that is a non-blank string.
- *
- * Optional text fields in a vexcms collection seed as `""` rather than being
- * absent, so `??` chains cannot be used to express "fall back to the site
- * default" — an empty override would win.
- *
- * @param candidates - Values to test, in precedence order.
- * @returns The first non-blank string, or `undefined` when every candidate is
- *   blank, absent, or not a string.
- */
+// Returns the first candidate that is a non-blank string — optional text
+// fields seed as `""` rather than absent, so `??` chains can't express
+// "fall back to the site default."
 function firstNonBlank(...candidates: unknown[]): string | undefined {
   for (const candidate of candidates) {
     if (typeof candidate === "string" && candidate.trim().length > 0) {
@@ -31,22 +23,10 @@ function firstNonBlank(...candidates: unknown[]): string | undefined {
   return undefined
 }
 
-/**
- * Builds the `Metadata` shared shape for one document (page or post): title
- * (with site fallback and `TITLE_SUFFIX`), description, canonical path, OG
- * tags, and the conditional `twitter` card.
- *
- * Extracted from `generatePageMetadata`/`generatePostMetadata`, which differ
- * only in which collection they query and how they derive `canonicalPath` —
- * everything below is byte-identical between the two.
- *
- * @param props - Resolved inputs; `title`/`description`/`ogImageId` are the
- *   document-level overrides (already picked from whichever fields that
- *   collection exposes), falling back to `settings` the same way in both callers.
- * @returns Metadata with `title`, `description`, `metadataBase`,
- *   `alternates.canonical`, `openGraph`, and `twitter` (when an image or
- *   handle resolved).
- */
+// Builds the shared `Metadata` shape for one document (page or post): title,
+// description, canonical path, OG tags, and the conditional `twitter` card.
+// Extracted from `generatePageMetadata`/`generatePostMetadata`, which differ
+// only in which collection they query and how they derive `canonicalPath`.
 async function buildDocumentMetadata(props: {
   canonicalPath: string
   description?: unknown
@@ -213,11 +193,8 @@ export async function generatePolicyMetadata(props: { slug: string }): Promise<M
   }
 }
 
-/**
- * Resolves an `upload()` field's stored media id to a public URL via the
- * Convex file storage adapter. Returns `undefined` when the media document
- * no longer exists or the deployment is unreachable.
- */
+// Resolves an `upload()` field's stored media id to a public URL; returns
+// `undefined` when the media document no longer exists or is unreachable.
 async function resolveMediaUrl(mediaId: string): Promise<string | undefined> {
   try {
     const result = (await vex.query(api.vex.media.getUrl, {

@@ -36,8 +36,9 @@ The object form of `index` declares a compound index led by the field it's set o
 
 ```ts
 author: relationship({ collection: users, index: { name: "by_author_status", additionalFields: ["status"] } })
-// .index("by_author_status", ["author", "status"])
 ```
+
+That generates `.index("by_author_status", ["author", "status"])`.
 
 A field-level `index` wins over a collection-level `indexes` entry of the same name — every field
 setting wins over its collection's. Pass the collection slug and the field's own key as generics
@@ -84,23 +85,16 @@ and [Draft, publish, unpublish](/guides/versioning-and-drafts/#draft-publish-unp
 
 ## Schema output
 
-```ts
-// Optional (required: false — default)
-title: v.optional(v.string())
-
-// Required with length constraints
-slug: v.string()
-
-// With a database index
-slug: v.string(),
-.index("by_slug", ["slug"])
-
-// With a search index
-title: v.string(),
-.searchIndex("search_title", { searchField: "title", filterFields: ["status"] })
-```
+- Optional, default (`required: false`): `title: v.optional(v.string())`
+- Required with length constraints: `slug: v.string()`
+- With a database index: `slug: v.string(), .index("by_slug", ["slug"])`
+- With a search index: `title: v.string(), .searchIndex("search_title", { searchField: "title", filterFields: ["status"] })`
 
 ## Usage
+
+Four examples: `title` has a minimal config, label inferred from the key ("Title"); `slug`
+is required with length validation and a database index; `authorName` has a placeholder
+hint; `canonicalUrl` has a pre-filled default.
 
 ```ts
 import { defineCollection, text } from "@vexcms/core";
@@ -108,19 +102,15 @@ import { defineCollection, text } from "@vexcms/core";
 const posts = defineCollection({
   slug: "posts",
   fields: {
-    // Minimal — label inferred from key ("Title")
     title: text(),
 
-    // Required slug with length validation and a database index
     slug: text({ required: true, min: [3, "Slug too short"], max: 100, index: "by_slug" }),
 
-    // Author name with a placeholder hint
     authorName: text({
       required: true,
       admin: { width: "50%", placeholder: "e.g. Jane Smith" },
     }),
 
-    // Pre-filled default for a canonical URL
     canonicalUrl: text({ defaultValue: "https://example.com" }),
   },
 });

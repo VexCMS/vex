@@ -4,6 +4,7 @@ export * from "./VersionHistoryDropdown";
 export * from "./VersionHistoryMenuItem";
 export * from "./DocumentTimestamps";
 export * from "./useAutosave";
+export * from "./AutosaveIndicator";
 export * from "./useResetWhenSaved";
 export * from "./VersionPublishAction";
 export * from "./VersionUnpublishAction";

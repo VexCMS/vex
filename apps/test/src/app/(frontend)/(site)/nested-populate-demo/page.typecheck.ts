@@ -16,7 +16,7 @@ import { vex } from "~/lib/vex";
  * change, only the TYPE the boundary erased.
  *
  * `pnpm typecheck` IS the assertion, same convention as
- * `~/vexcms/collections/fields.typecheck.ts`.
+ * `~/vex/collections/fields.typecheck.ts`.
  */
 async function pin() {
   const docs = await vexFindQuery(vex, {
@@ -32,10 +32,8 @@ async function pin() {
   });
   const doc = docs[0];
 
-  // Pin: `content`'s `container` block's `relatedArticle` resolved to the
-  // real `Article` document (its `title` compiles once narrowed off the
-  // `HiddenDocument` RBAC-denial placeholder arm) — a raw `Id<"articles">`
-  // array has no `.title` at all, hidden or not.
+  // Pin: nested `relatedArticle`/`stats.icon` populate resolves to the real doc
+  // (`.title`/`.filename` compile once narrowed off `HiddenDocument`).
   if (doc?.content) {
     for (const block of doc.content) {
       if (block.blockType === "container") {
@@ -55,9 +53,8 @@ async function pin() {
     }
   }
 
-  // Pin: `info.coverImage` resolved to the real `Image` document (its
-  // `filename` compiles once narrowed) — a raw `Id<"images">` array has no
-  // `.filename` at all, hidden or not.
+  // Pin: `info.coverImage` resolves to the real `Image` doc (`.filename` compiles
+  // once narrowed).
   const coverImageFilenames: string[] | undefined = doc?.info?.coverImage
     ?.filter((image) => "filename" in image)
     .map((image) => image.filename);

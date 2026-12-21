@@ -118,12 +118,6 @@ export default async function PublicPage({
 Every route that reads Convex should also set a revalidate window:
 
 ```ts
-// Next requires this to be an inline literal — it is read by static analysis
-// before any module executes, so neither a `vexConfig` member expression nor
-// an imported constant is accepted ("Invalid segment configuration export").
-// 3600s = 1 hour: the backstop for writes that never reached the purge route
-// (Convex dashboard edits, `npx convex import`), since every admin-panel write
-// purges this path immediately.
 export const revalidate = 3600;
 ```
 
@@ -138,8 +132,7 @@ also why there's no `revalidateSeconds` config option.
 
 `createVexSitemap` builds `app/sitemap.ts` from the same slug query your pages use:
 
-```ts
-// src/app/sitemap.ts
+```ts title="src/app/sitemap.ts"
 export default createVexSitemap({
   client: vex,
   query: api.pages.publishedSlugs,
@@ -160,8 +153,7 @@ export default createVexSitemap({
 
 `createVexRobots` builds `app/robots.ts`. It doesn't read Convex:
 
-```ts
-// src/app/robots.ts
+```ts title="src/app/robots.ts"
 export default createVexRobots({
   siteUrl: env.NEXT_PUBLIC_SITE_URL,
   disallow: ["/admin", "/api"],
@@ -173,8 +165,7 @@ export default createVexRobots({
 `createVexRevalidateRoute` creates `POST /api/vex/revalidate`, the endpoint the admin panel calls
 to purge pages:
 
-```ts
-// src/app/api/vex/revalidate/route.ts
+```ts title="src/app/api/vex/revalidate/route.ts"
 import { api } from "@convex/_generated/api";
 import { createVexRevalidateRoute } from "@vexcms/next/cache";
 
@@ -214,13 +205,13 @@ permission on the affected collection before purging anything.
   recoverable, lost work isn't.
 - **Manually, with `RevalidateButton`.** Use it after changes that run none of your app's code:
   Convex dashboard edits, `convex import`, streaming imports, or a tab closed mid-save. Unlike
-  the automatic purge, it shows progress and reports errors.
+  the automatic purge, it shows progress and reports errors. Pass it a `doc` to purge the
+  document currently open in an edit view, or omit `doc` to purge every path in the
+  collection, from a list view:
 
 ```tsx
-// Purge the document currently open in an edit view
 <RevalidateButton collection={collection.slug} doc={currentDocument} />
 
-// Purge every path in the collection, from a list view
 <RevalidateButton collection={collection.slug} />
 ```
 
@@ -324,8 +315,7 @@ Install the package and mount `<Analytics />` once, in the root layout:
 	deno="deno add npm:@vercel/analytics"
 />
 
-```tsx
-// src/app/layout.tsx
+```tsx title="src/app/layout.tsx"
 import { Analytics } from "@vercel/analytics/next";
 
 export default function RootLayout({

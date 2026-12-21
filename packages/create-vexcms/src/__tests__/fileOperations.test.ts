@@ -115,14 +115,14 @@ describe('overlayTemplate', () => {
     fs.writeFileSync(path.join(baseDir, 'root.ts'), 'root');
 
     const overlayDir = path.join(tmpDir, 'overlay');
-    fs.mkdirpSync(path.join(overlayDir, 'src/vexcms/collections'));
-    fs.writeFileSync(path.join(overlayDir, 'src/vexcms/collections/pages.ts'), 'pages collection');
+    fs.mkdirpSync(path.join(overlayDir, 'src/vex/collections'));
+    fs.writeFileSync(path.join(overlayDir, 'src/vex/collections/pages.ts'), 'pages collection');
 
     const targetDir = path.join(tmpDir, 'target');
     fs.copySync(baseDir, targetDir);
     await overlayTemplate({ overlayDir, targetDir });
 
     expect(fs.existsSync(path.join(targetDir, 'root.ts'))).toBe(true);
-    expect(fs.readFileSync(path.join(targetDir, 'src/vexcms/collections/pages.ts'), 'utf-8')).toBe('pages collection');
+    expect(fs.readFileSync(path.join(targetDir, 'src/vex/collections/pages.ts'), 'utf-8')).toBe('pages collection');
   });
 });

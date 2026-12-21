@@ -60,12 +60,12 @@ export const ADOPTION_STEPS: readonly AdoptionStep[] = [
     files: [
       "src/vex.config.ts",
       "src/vex.config.server.ts",
-      "src/vexcms/api.ts",
-      "src/vexcms/collections/index.ts",
-      "src/vexcms/collections/users.ts",
-      "src/vexcms/collections/images.ts",
+      "src/vex/api.ts",
+      "src/vex/collections/index.ts",
+      "src/vex/collections/users.ts",
+      "src/vex/collections/images.ts",
     ],
-    exampleFiles: ["src/vexcms/collections/posts.ts"],
+    exampleFiles: ["src/vex/collections/posts.ts"],
   },
   {
     id: "convex-functions",

@@ -72,12 +72,8 @@ export function Reel(props: { caption: string; className?: string; idleLabel: st
 
 function ReelCodeLine({ line, wrap }: { line: ReelRenderedLine; wrap?: boolean }) {
   // The caret rides the clip-reveal edge: `--console-n` paces the reveal
-  // over the line's full character count (so leading indentation — part of
-  // `code`, invisible but still "typed" — takes its share of the time),
-  // while the caret itself starts at the first visible glyph (`--console-d`
-  // indent chars) and moves only across the remaining `--console-cn`
-  // visible chars, landing exactly at the text's own end — never the
-  // pane-width container `console-caret-move` used to span.
+  // over the full character count, while the caret starts at the first
+  // visible glyph and moves only across the remaining visible chars.
   const indentChars = typeof line.code === "string" ? (/^\s*/.exec(line.code)?.[0].length ?? 0) : 0
   const caretChars = Math.max(1, line.charCount - indentChars)
   return (
@@ -153,20 +149,10 @@ function ReelPane({ pane, lines, rewinding }: { lines: ReelRenderedLine[]; pane:
   )
 }
 
-/**
- * Renders a pane's lines, wrapping each run of consecutive lines sharing
- * the same `closeupShift` (a trailing closer group's fixed, total reserved-
- * unit count) in one `.demo-closeup` span — ported from HomeHero's
- * `PipelineFrame.renderDemoLines` (Local API reel, developer review
- * 2026-12-21). The wrapper's key is the group's starting index, stable
- * across re-renders (this reel's panes are fixed-size — every reveal is a
- * `replaceAt`, never an `insertAt` that would move the group), so updating
- * `--demo-shift` on an already-mounted wrapper is what lets `.demo-closeup`'s
- * `transition: transform` animate the step-down instead of snapping; the
- * grouped lines inside it may still remount (a `quiet` re-`replaceAt` just
- * to update `closeupRevealed`), which is invisible since those carry no
- * fade/flash.
- */
+// Wraps each run of lines sharing a `closeupShift` in one `.demo-closeup`
+// span (ported from HomeHero's `PipelineFrame.renderDemoLines`), keyed on
+// the group's starting index so `--demo-shift` animates on an
+// already-mounted wrapper instead of snapping.
 function renderReelLines(lines: ReelRenderedLine[], wrap: boolean | undefined): ReactNode[] {
   const nodes: ReactNode[] = []
   let index = 0

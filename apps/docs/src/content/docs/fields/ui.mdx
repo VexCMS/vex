@@ -25,19 +25,23 @@ group-shaped `array()`'s items, or a `blocks()` block's own.
 
 ### Component props
 
-```ts
-// admin.components.Field
+```ts title="admin.components.Field"
 interface UIFieldComponentProps<TCollectionSlug> {
-  name: string;                              // this field's own key
-  data: DocumentByResourceSlug<TCollectionSlug>; // the whole document being edited
-  siblingData: Record<string, unknown>;      // value at this field's parent path
+  /** This field's own key. */
+  name: string;
+  /** The whole document being edited. */
+  data: DocumentByResourceSlug<TCollectionSlug>;
+  /** Value at this field's parent path. */
+  siblingData: Record<string, unknown>;
   readOnly: boolean;
 }
+```
 
-// admin.components.Cell
+```ts title="admin.components.Cell"
 interface UIFieldCellProps<TCollectionSlug> {
   name: string;
-  data: DocumentByResourceSlug<TCollectionSlug>; // the document the list-view row renders
+  /** The document the list-view row renders. */
+  data: DocumentByResourceSlug<TCollectionSlug>;
 }
 ```
 

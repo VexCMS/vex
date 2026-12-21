@@ -8,13 +8,6 @@ import tseslint from "typescript-eslint"
 const convexConfig = convexPlugin.configs.recommended[0]
 const convexRules = convexConfig.rules
 
-/**
- * Promotes one `jsx-a11y/flatConfigs.recommended` rule entry's severity to
- * `"error"`, keeping its options. Rules the preset ships `"off"` stay off.
- *
- * @param config - `"off"` | `"warn"` | `"error"` | `[severity, ...options]`.
- * @returns The same shape at `"error"`, or `"off"` unchanged.
- */
 function promoteToError(config) {
   if (config === "off" || (Array.isArray(config) && config[0] === "off")) {
     return "off"
@@ -25,11 +18,6 @@ function promoteToError(config) {
   return "error"
 }
 
-/**
- * Every `jsx-a11y` recommended rule with its own options, blocking instead of
- * warning. `label-has-for` stays off: it is deprecated and double-reports what
- * `label-has-associated-control` already checks.
- */
 const jsxA11yConfig = {
   files: ["**/*.tsx"],
   rules: {
@@ -114,7 +102,6 @@ export default tseslint.config(
       "import-x/no-duplicates": "warn",
       "import-x/prefer-default-export": "off",
       "no-console": "off",
-      // Allow default exports for Next.js
       "no-restricted-exports": "off",
       "no-underscore-dangle": "off",
       "no-useless-escape": "warn",
@@ -124,7 +111,6 @@ export default tseslint.config(
       "perfectionist/sort-imports": "warn",
       "perfectionist/sort-interfaces": "warn",
       "perfectionist/sort-intersection-types": "warn",
-      // Perfectionist sorting configuration (from PayloadCMS)
       "perfectionist/sort-jsx-props": "warn",
       "perfectionist/sort-modules": "warn",
       "perfectionist/sort-named-imports": "warn",
@@ -150,7 +136,6 @@ export default tseslint.config(
     },
   },
   {
-    // Disable rules for test files and config files
     files: ["src/test/**/*.js", "src/test/**/*.ts", "tests/**/*.ts", "*.config.js", "*.config.mjs"],
     rules: {
       "import/no-anonymous-default-export": "off",
@@ -158,31 +143,28 @@ export default tseslint.config(
   },
   jsxA11yConfig,
   {
-    // P-031: app Convex code goes through the bound vex server API
-    // (`~/vexcms/api`), never raw `ctx.db`. A case that seems to need it is
-    // raised with the developer first, then exempted here by file with a reason.
     files: ["convex/**/*.ts", "src/**/*.ts", "src/**/*.tsx"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
-          message: "Use the vex server API (~/vexcms/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
+          message: "Use the vex server API (~/vex/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
           selector: "MemberExpression[property.name='db'][object.name='ctx']",
         },
         {
-          message: "Use the vex server API (~/vexcms/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
+          message: "Use the vex server API (~/vex/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
           selector: "MemberExpression[property.name='db'][object.type='MemberExpression'][object.property.name='ctx']",
         },
         {
-          message: "Use the vex server API (~/vexcms/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
+          message: "Use the vex server API (~/vex/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
           selector: "VariableDeclarator[init.name='ctx'] > ObjectPattern > Property[key.name='db']",
         },
         {
-          message: "Use the vex server API (~/vexcms/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
+          message: "Use the vex server API (~/vex/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
           selector: "VariableDeclarator[init.object.name='props'][init.property.name='ctx'] > ObjectPattern > Property[key.name='db']",
         },
         {
-          message: "Use the vex server API (~/vexcms/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
+          message: "Use the vex server API (~/vex/api: find/get/create/update/remove/normalizeId) instead of ctx.db (P-031).",
           selector: "MemberExpression[computed=true][property.value='db']",
         },
       ],
@@ -201,7 +183,6 @@ export default tseslint.config(
       reportUnusedDisableDirectives: "error",
     },
     settings: {
-      // Workaround for ESLint flat config circular reference in diagnostics
       _internalSilentUse: true,
     },
   }

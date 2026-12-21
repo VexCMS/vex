@@ -30,18 +30,15 @@ enforced before the value reaches the server.
 
 ## Schema output
 
-```ts
-// Optional (required: false — default)
-checksum: v.optional(v.bytes())
-
-// Required
-payload: v.bytes()
-
-// Nullable, required
-signature: v.nullable(v.bytes())
-```
+- Optional, default (`required: false`): `checksum: v.optional(v.bytes())`
+- Required: `payload: v.bytes()`
+- Nullable, required: `signature: v.nullable(v.bytes())`
 
 ## Usage
+
+Three examples: `payload` is capped at the default 512 KiB; `thumbnail` has a smaller cap,
+restricted to image bytes; `checksum` is optional and nullable, so a cleared value can be
+distinguished from one that was never set.
 
 ```ts
 import { defineCollection, bytes, text } from "@vexcms/core";
@@ -51,14 +48,10 @@ const attachments = defineCollection({
   fields: {
     name: text({ required: true }),
 
-    // Capped at the default 512 KiB
     payload: bytes({ required: true }),
 
-    // Smaller cap, restricted to image bytes
     thumbnail: bytes({ maxSize: 65_536, accept: "image/*" }),
 
-    // Optional checksum, nullable so a cleared value can be distinguished
-    // from one that was never set
     checksum: bytes({ nullable: true }),
   },
 });

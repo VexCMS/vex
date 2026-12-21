@@ -8,29 +8,13 @@ export const CODE_LANGUAGES = ["bash", "json", "ts", "tsx"] as const
 
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number]
 
-/**
- * Shiki themes for every code pane, server and browser alike: `tokyo-night`
- * in dark mode, enkia's official Tokyo Night Light (vendored in
- * `src/code-themes/`) in light mode.
- *
- * Highlighting runs with `defaultColor: false`, so every token carries both
- * colours as `--shiki-light`/`--shiki-dark` and `globals.css` (`[data-code-
- * themes]`) picks one by the site's `.dark` class. `highlightCode` discards
- * shiki's `<pre>` wrapper, where a theme's own background lives, so the pane
- * takes each theme's background and default text colour from
- * `--color-codepane-bg`/`-fg` (`globals.css`), set per mode.
- */
+/** Shiki themes for every code pane: `tokyo-night` in dark mode, Tokyo Night Light in light mode. */
 export const CODE_THEMES = {
   dark: "tokyo-night",
   light: "tokyo-night-light",
 } as const
 
-/**
- * Each theme's comment colour is below WCAG AA's 4.5:1 against its own
- * background — Tokyo Night's `#51597d` is 2.50:1 on `#1a1b26`, Tokyo Night
- * Light's `#888b94` 2.76:1 on `#e6e7ed`. Swapped for a shade of the same hue
- * that clears 4.5:1, per theme, at highlight time.
- */
+/** Comment-colour overrides so each theme clears WCAG AA's 4.5:1 contrast. */
 export const CODE_COLOR_REPLACEMENTS: Record<string, Record<string, string>> = {
   "tokyo-night": { "#51597d": "#7b84aa" },
   "tokyo-night-light": { "#888b94": "#64666d" },
@@ -39,28 +23,10 @@ export const CODE_COLOR_REPLACEMENTS: Record<string, Record<string, string>> = {
 /** Theme inputs both highlighters load. */
 export const CODE_THEME_INPUTS = ["tokyo-night", tokyoNightLight as unknown as ThemeRegistration] as const
 
-/**
- * Per-line tokenize budget, in milliseconds, for both highlighters.
- *
- * Shiki's default is 500 ms. The first `codeToHtml` call compiles grammar
- * regexes lazily, and under load (a busy build worker, a slow phone) that can
- * take longer than 500 ms. Tokenizing then stops partway through a line and the
- * unfinished state carries into the following lines, so everything after a
- * `//` comment renders as comment. The limit still stops a runaway regex on
- * authored code.
- */
+/** Per-line tokenize budget, in milliseconds — Shiki's default (500ms) can be too tight under load. */
 export const CODE_TOKENIZE_TIME_LIMIT_MS = 5_000
 
-/**
- * Narrows an authored `language` value to one shiki is loaded for.
- *
- * The field is a `select`, so the value is an array and can also be a stale
- * string left by a hand-edit. Anything unrecognised falls back to `ts`, which
- * is what every pane in the seed uses.
- *
- * @param value - Raw field value.
- * @returns A language shiki has a grammar loaded for.
- */
+/** Narrows an authored `language` value to one shiki is loaded for, falling back to `ts`. */
 export function toCodeLanguage(value: string | string[] | undefined): CodeLanguage {
   const raw = Array.isArray(value) ? value[0] : value
   return (CODE_LANGUAGES as readonly string[]).includes(raw ?? "")
@@ -70,17 +36,7 @@ export function toCodeLanguage(value: string | string[] | undefined): CodeLangua
 
 let highlighterPromise: null | Promise<Highlighter> = null
 
-/**
- * Renders source to highlighted HTML in a server component.
- *
- * Shiki's own `<pre>` wrapper is discarded — the pane supplies its own
- * scrolling frame — so this returns only the inner markup.
- *
- * @param props - Input props.
- * @param props.code - Source text, exactly as authored in the CMS.
- * @param props.language - Grammar to highlight with.
- * @returns Highlighted inner HTML, safe to inject.
- */
+/** Renders source to highlighted HTML in a server component. */
 export async function highlightCode(props: {
   code: string
   language: CodeLanguage
@@ -88,13 +44,7 @@ export async function highlightCode(props: {
   return codeToInnerHtml(await getHighlighter(), props)
 }
 
-/**
- * Shared by the server and browser highlighters so their output can't drift.
- *
- * @param highlighter - A highlighter loaded with {@link CODE_THEME_INPUTS}.
- * @param props - Source and grammar.
- * @returns Highlighted inner HTML — `<pre>`/`<code>` wrapper stripped.
- */
+/** Shared by the server and browser highlighters so their output can't drift. */
 export function codeToInnerHtml(highlighter: Highlighter, props: { code: string; language: CodeLanguage }): string {
   const html = highlighter.codeToHtml(props.code, {
     colorReplacements: CODE_COLOR_REPLACEMENTS,
@@ -103,17 +53,10 @@ export function codeToInnerHtml(highlighter: Highlighter, props: { code: string;
     themes: CODE_THEMES,
     tokenizeTimeLimit: CODE_TOKENIZE_TIME_LIMIT_MS,
   })
-  // `codeToHtml` returns `<pre …><code>…</code></pre>`; keep the inner code
-  // element's contents and let the pane own the scroll container.
   const match = /<code[^>]*>([\s\S]*)<\/code>/.exec(html)
   return match?.[1] ?? html
 }
 
-/**
- * One process-wide highlighter, created lazily.
- *
- * @returns The shared shiki highlighter.
- */
 function getHighlighter(): Promise<Highlighter> {
   highlighterPromise ??= createHighlighter({
     langs: [...CODE_LANGUAGES],
@@ -122,26 +65,12 @@ function getHighlighter(): Promise<Highlighter> {
   return highlighterPromise
 }
 
-/**
- * Map of {@link codeHighlightKey} to highlighted inner HTML, built on the
- * server and handed to the client tree.
- */
+/** Map of {@link codeHighlightKey} to highlighted inner HTML, built on the server and handed to the client tree. */
 export type CodeHighlightMap = Record<string, string>
 
 /**
- * Pre-highlights every code pane a page's blocks contain.
- *
- * Exists because `PageContent` is a client component (live preview overlays
- * its query result), so nothing below it can `await` shiki. The server walks
- * the fetched document, highlights each pane, and passes plain strings across
- * the boundary; `CodePane` then renders synchronously.
- *
- * The walk is structural rather than block-type-aware: any object carrying a
- * string `code` is a pane, wherever a future block puts it, and its language
- * comes from a sibling `language`/`codeLanguage` field.
- *
- * @param blocks - The document's `blocks` array, as fetched.
- * @returns Highlighted HTML keyed by {@link codeHighlightKey}.
+ * Pre-highlights every code pane a page's blocks contain, since `PageContent`
+ * is a client component and cannot `await` shiki itself.
  */
 export async function highlightPageBlocks(blocks: unknown): Promise<CodeHighlightMap> {
   const panes: { code: string; language: CodeLanguage }[] = []

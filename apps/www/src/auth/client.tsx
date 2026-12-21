@@ -24,10 +24,8 @@ import { env } from "~/env.mjs"
  */
 export const authClient = createAuthClient({
   basePath: "/api/auth",
-  // Same-origin in the browser: a Vercel deployment's own URL (`vex-….vercel.app`)
-  // differs from `NEXT_PUBLIC_SITE_URL`, and a cross-origin call is blocked by
-  // the CSP's `connect-src 'self'`. The env value only serves server renders,
-  // where there is no window.
+  // Same-origin in the browser (CSP's `connect-src 'self'` blocks
+  // cross-origin); the env value only serves server renders.
   baseURL: typeof window === "undefined" ? env.NEXT_PUBLIC_SITE_URL : window.location.origin,
   plugins: [adminClient(), anonymousClient(), apiKeyClient(), convexClient()],
 })
@@ -38,63 +36,38 @@ export const { signIn, signOut, useSession } = authClient
 authClient.$store.listen("$sessionSignal", () => {})
 
 /**
- * Mounts `VexAdminAuthAdapterProvider` (`@vexcms/next/auth`) so the admin
- * panel's top-bar sign-in/out control (`AdminTopNav`) has a `signInHref`/`signOut`
- * to call. `signOut` signs out, then full-reloads the current page
- * (`window.location.reload()`, NOT `router.refresh()`/`router.push()`/a
- * navigation to a different destination) — the admin shell must never
- * re-render in a signed-out state, and a client-side refresh instead keeps
- * it mounted while queries re-run anonymously and the route guard redirects
- * underneath it (the multi-second "sidebar lingers, then a sign-in flash"
- * sequence this full reload avoids). The reload re-requests the current
- * URL, so the app's own server-side access guards decide what it shows
- * signed out.
+ * Mounts `VexAdminAuthAdapterProvider` so the admin panel's top-bar
+ * sign-in/out control has a `signInHref`/`signOut` to call. `signOut`
+ * signs out then full-reloads the page (never `router.refresh()`) so the
+ * admin shell never re-renders in a signed-out state while queries re-run
+ * anonymously underneath it.
  */
 export default function BetterAuthClientProvider({ children }: { children: ReactNode }) {
-  // Needs an `AuthTransitionProvider` ancestor — `ConvexClientProvider`
-  // (`~/components/providers/convex.tsx`) mounts it one level up from this
-  // component, same as `~/components/providers/client.tsx`'s nesting order.
+  // Needs an `AuthTransitionProvider` ancestor (mounted by
+  // `ConvexClientProvider` one level up).
   const { beginTransition } = useAuthTransition()
   return (
     <VexAdminAuthAdapterProvider
       value={{
-        // `modal=1` is the signal `app/@auth/(.)auth/[pathname]/view.tsx`
-        // uses to tell this deliberate "Sign in" click apart from a server
-        // GUARD redirect (middleware, or `/admin`'s own `redirect(...)`)
-        // that also carries `redirectTo` — both would otherwise collapse
-        // onto the same `isGuardRedirect` branch and render the full-screen
-        // card instead of the dialog `AdminTopNav`'s control expects.
+        // `modal=1` tells this deliberate "Sign in" click apart from a
+        // server guard redirect that also carries `redirectTo`.
         signInHref: (redirectTo) =>
           `/auth/sign-in?redirectTo=${encodeURIComponent(redirectTo)}&modal=1`,
         signOut: () => {
-          // Set BEFORE the network call starts, not after it resolves — the
-          // one case the identity is known with zero ambiguity ahead of
-          // time (always `null`), so list hooks start ignoring stale pages
-          // as early as possible (`@vexcms/react`'s `useAuthTransition`).
-          // `skipRefresh: true` — this `signOut` already full-reloads below,
-          // so `useNextAuthTransitionRefresh`'s OWN `router.refresh()` for
-          // this same transition would only race that reload (see that
-          // hook's own doc comment, `@vexcms/next`).
-          // `useBeginAuthTransitionOnSessionChange` (`~/components/providers/convex.tsx`)
-          // also reactively catches this once `authClient.useSession()`
-          // updates, so this call is a latency optimization, not the only path.
+          // Set before the network call resolves so list hooks start
+          // ignoring stale pages early; `skipRefresh` avoids racing the
+          // full reload below.
           beginTransition(null, { skipRefresh: true })
-          // Clears any stale live-preview cookies left over from this tab or
-          // the pop-out preview tab — see `disableLivePreview`'s own doc
-          // comment. Fire-and-forget: it never throws, so it cannot block
-          // sign-out either way.
+          // Clears stale live-preview cookies from this or the pop-out tab.
           void disableLivePreview()
-          // Clears every persisted edit-view scroll offset, so a different
-          // identity signing in on this same tab never inherits this one's
-          // remembered scroll positions.
+          // Clears persisted edit-view scroll offsets so a different
+          // identity signing in on this tab doesn't inherit them.
           clearEditScrollStorage()
           const reloadPage = () => {
             window.location.reload()
           }
-          // Reload either way (success or failure) — a stale client cache
-          // after a failed sign-out is worse than a redundant reload, and a
-          // full document load re-resolves auth state fresh regardless,
-          // through the app's own server-side access guards for this page.
+          // Reload either way — a stale cache after a failed sign-out is
+          // worse than a redundant reload.
           return signOut().then(reloadPage).catch(reloadPage)
         },
       }}

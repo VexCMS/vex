@@ -39,19 +39,16 @@ hour, minute, and second selectors.
 
 ## Schema output
 
-```ts
-// Optional date with time picker (default)
-remindAt: v.optional(v.number())
-
-// Required event date
-startsAt: v.number()
-
-// With a database index
-startsAt: v.number(),
-.index("by_starts_at", ["startsAt"])
-```
+- Optional, with time picker (default): `remindAt: v.optional(v.number())`
+- Required event date: `startsAt: v.number()`
+- With a database index: `startsAt: v.number(), .index("by_starts_at", ["startsAt"])`
 
 ## Usage
+
+Four examples: `remindAt` has a minimal config, label inferred from the key ("Remind At");
+`eventDate` is required with a database index; `expiresOn` is a date-only picker, hiding
+the time UI entirely; `appointmentAt` uses 24-hour time and is positioned in the sidebar
+at half width.
 
 ```ts
 import { defineCollection, date, text } from "@vexcms/core";
@@ -59,13 +56,10 @@ import { defineCollection, date, text } from "@vexcms/core";
 const events = defineCollection({
   slug: "events",
   fields: {
-    // Minimal — label inferred from key ("Remind At")
     remindAt: date(),
 
-    // Required event date with a database index
     eventDate: date({ required: true, index: "by_event_date" }),
 
-    // Date-only picker (hide the time UI entirely)
     expiresOn: date({ time: { hidden: true } }),
 
     appointmentAt: date({

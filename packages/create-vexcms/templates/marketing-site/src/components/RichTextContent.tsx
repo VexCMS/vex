@@ -32,17 +32,8 @@ function resolveSameOriginAnchor(target: EventTarget | null): HTMLAnchorElement 
 }
 
 /**
- * Renders a {@link RichTextDocument} through `RichText`
- * (`@vexcms/richtext-plate/render`) and soft-navigates same-origin link
- * clicks instead of letting the browser hard-navigate `RichText`'s plain
- * `<a href>` output.
- *
- * A click is delegated to `router.push` only when it's an unmodified
- * left click (no Ctrl/Meta/Shift/Alt, `button === 0`) on an `<a>` with no
- * `target` (or `target="_self"`), a non-hash `href`, and the same origin as
- * the current page. Every other click — a modified click, a `target="_blank"`
- * link, an external link, or a hash-only link — passes through to the
- * browser unchanged.
+ * Renders a {@link RichTextDocument} and soft-navigates same-origin,
+ * unmodified left-clicks on links instead of hard-navigating.
  *
  * @param props.content - The document to render.
  * @param props.className - Extra classes for the wrapper div.
@@ -66,7 +57,6 @@ export function RichTextContent(props: RichTextContentProps) {
   }
 
   return (
-    // Delegates clicks from the rendered links, which already handle Enter natively.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div className={cn(props.className)} onClick={handleClick}>
       <RichText content={props.content ?? []} />

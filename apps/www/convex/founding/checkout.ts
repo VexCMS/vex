@@ -1,7 +1,7 @@
 import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_CLAIMS } from "@vexcms/paddle/collections"
 import { ConvexError, v } from "convex/values"
 
-import { create, find } from "~/vexcms/api"
+import { create, find } from "~/vex/api"
 
 import { query } from "../_generated/server"
 import { vexMutation } from "../vex"

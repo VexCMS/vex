@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "../vex"
 
 import { createConvexTest } from "~/testing/createConvexTest"
-import { create } from "~/vexcms/api"
+import { create } from "~/vex/api"
 
 import { api } from "../_generated/api"
 

@@ -43,18 +43,15 @@ of storing raw string data.
 
 ## Schema output
 
-```ts
-// Single reference (hasMany: false, required: false — default)
-featuredImage: v.optional(v.array(v.id("images")))
-
-// Required — still an array regardless of hasMany
-heroImage: v.array(v.id("images"))
-
-// Multi-file gallery (hasMany: true, required: false)
-gallery: v.optional(v.array(v.id("images")))
-```
+- Single reference, default (`hasMany: false, required: false`): `featuredImage: v.optional(v.array(v.id("images")))`
+- Required — still an array regardless of `hasMany`: `heroImage: v.array(v.id("images"))`
+- Multi-file gallery (`hasMany: true`, `required: false`): `gallery: v.optional(v.array(v.id("images")))`
 
 ## Usage
+
+Three examples: `featuredImage` is a single required image restricted to image MIME
+types; `gallery` is a multi-file field capped at 8 images in the admin UI; `resume` is a
+PDF attachment from a separate media collection.
 
 ```ts
 import { defineCollection, upload, text } from "@vexcms/core";
@@ -63,15 +60,12 @@ const posts = defineCollection({
   slug: "posts",
   fields: {
     title: text({ required: true }),
-
-    // Single required featured image, restricted to image MIME types
     featuredImage: upload({
       to: "images",
       required: true,
       accept: "image/*",
     }),
 
-    // Multi-file gallery, capped at 8 images in the admin UI
     gallery: upload({
       to: "images",
       label: "Gallery",
@@ -80,7 +74,6 @@ const posts = defineCollection({
       accept: "image/*",
     }),
 
-    // PDF attachment from a separate media collection
     resume: upload({
       to: "documents",
       accept: "application/pdf",
@@ -100,15 +93,15 @@ config, via `defineServerConfig({ server: { storage: { adapters: [...] } } })`.
 `StorageAdapterBaseInterface` (see the
 [Custom Storage Adapter guide](/guides/custom-storage-adapter/)) works the same way.
 
-```ts
-// vex.config.ts (client)
+`defineMediaCollection()` auto-injects the required base fields (`filename`, `alt`,
+`mimeType`, `size`, `storageId`, `deleted`) plus the Convex adapter's own fields (`src`,
+`width`, `height`); the `fields` object only needs collection-specific additions, or an
+override of `alt`'s label/description:
+
+```ts title="vex.config.ts (client)"
 import { defineConfig, defineCollection, upload, text } from "@vexcms/core";
 import { defineMediaCollection } from "@vexcms/file-storage-convex/client";
 
-// `defineMediaCollection()` auto-injects the required base fields
-// (filename, alt, mimeType, size, storageId, deleted) plus the Convex
-// adapter's own fields (src, width, height). `fields` only needs
-// collection-specific additions — or an override of `alt`'s label/description.
 const images = defineMediaCollection({
   slug: "images",
   fields: {
@@ -129,8 +122,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vex.config.server.ts (server)
+```ts title="vex.config.server.ts (server)"
 import { defineServerConfig } from "@vexcms/core";
 import { convexFileStorage } from "@vexcms/file-storage-convex";
 
@@ -172,9 +164,11 @@ since file references aren't meaningfully sortable.
 `populate`/`depth` resolve an `upload()` field's stored `Id`s into the real media
 document(s) — same mechanism `relationship()` uses:
 
+`get({ ..., populate: { featuredImage: true } })` resolves `featuredImage` to `Image[]` —
+the real media document(s), not raw ids:
+
 ```ts
 get({ ctx, id, collection: "posts", populate: { featuredImage: true } });
-// featuredImage: Image[] — the real media document(s), not raw ids
 ```
 
 ## Storage override
@@ -188,14 +182,8 @@ only applies to a single file reference.
 library-owned media reference kept as a plain string. Populate and `depth` accept the scalar id
 directly.
 
-```ts
-// Default storage — always an array, even with hasMany: false
-featuredImage: v.optional(v.array(v.id("images")))
-
-// schema: { validator: "id" }, hasMany: false — scalar Id
-cover: upload({ to: "images", schema: { validator: "id" } })
-// cover: v.optional(v.id("images"))
-```
+- Default storage, always an array even with `hasMany: false`: `featuredImage: v.optional(v.array(v.id("images")))`
+- `schema: { validator: "id" }`, `hasMany: false` resolves to a scalar `Id`: `cover: upload({ to: "images", schema: { validator: "id" } })` produces `cover: v.optional(v.id("images"))`
 
 Changing `schema.validator` on a field over a table that already has data does not migrate
 existing rows — migrate the column's stored shape manually first if it doesn't already match
@@ -205,12 +193,11 @@ This reaches an `upload()` field nested inside a `blocks()` block (keyed by the 
 `blockType`), an `array()` item, or a `group()` — the same paths a nested `relationship()`
 field reaches. See the [blocks field guide](/fields/blocks/#populating-a-relationshipupload-field-nested-inside-a-block)
 for the nested-inside-a-block shape; a `group()`/`array()` nests the same way, without a
-block-slug level:
+block-slug level. `gallery` below is an `array(group())` field with an `asset` upload() on
+each item; `seo` is a plain `group()` field with an `ogImage` upload() inside it:
 
 ```ts
-// `gallery` is an array(group()) field; `asset` is an upload() on each item.
 get({ ctx, id, collection: "pages", populate: { gallery: { asset: true } } });
 
-// `seo` is a plain group() field; `ogImage` is an upload() inside it.
 get({ ctx, id, collection: "pages", populate: { seo: { ogImage: true } } });
 ```

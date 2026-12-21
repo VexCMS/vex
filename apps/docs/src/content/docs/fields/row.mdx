@@ -36,17 +36,21 @@ parent `fields` record, each ending up as its own top-level (or
 group-level) schema field exactly as if declared there directly — the row
 itself contributes nothing to the schema.
 
-```ts
-// name: row({ fields: {
-//   firstName: text({ admin: { width: "50%" } }),
-//   lastName: text({ admin: { width: "50%" } }),
-// } })
+For example, `row({ fields: { firstName: text({ admin: { width: "50%" } }), lastName:
+text({ admin: { width: "50%" } }) } })` produces:
 
+```ts
 firstName: v.optional(v.string()),
 lastName: v.optional(v.string()),
 ```
 
 ## Usage
+
+Four rows: `name`'s widths sum to 100, so each field keeps its own share; `fallbackRow`'s
+widths don't sum to 100 (30 + 30), so both fall back to an equal 50/50 share;
+`conditionalRow` is gated by the sibling `showAdvanced` checkbox; `hiddenSection`'s
+`admin.hidden` propagates to `legacyFlag`, which never renders and is excluded from the
+list view.
 
 ```ts
 import { defineCollection, row, text, checkbox } from "@vexcms/core";
@@ -54,7 +58,6 @@ import { defineCollection, row, text, checkbox } from "@vexcms/core";
 const people = defineCollection({
   slug: "people",
   fields: {
-    // Widths sum to 100 — each keeps its own width
     name: row({
       fields: {
         firstName: text({ admin: { width: "50%" } }),
@@ -62,7 +65,6 @@ const people = defineCollection({
       },
     }),
 
-    // Widths don't sum to 100 (30 + 30) — both fall back to an equal 50/50 share
     fallbackRow: row({
       fields: {
         fallbackA: text({ admin: { width: "30%" } }),
@@ -72,7 +74,6 @@ const people = defineCollection({
 
     showAdvanced: checkbox(),
 
-    // Gated by a sibling's value
     conditionalRow: row({
       fields: { conditionalNote: text() },
       admin: {
@@ -80,8 +81,6 @@ const people = defineCollection({
       },
     }),
 
-    // admin.hidden propagates to its own field — legacyFlag never renders
-    // and is excluded from the list view
     hiddenSection: row({
       fields: { legacyFlag: checkbox() },
       admin: { hidden: true },

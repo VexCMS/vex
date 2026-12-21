@@ -95,8 +95,6 @@ export default defineConfig({
   admin: {
     components: {
       fields: {
-        // Every text() field in the project renders through this chain
-        // first, unless that field's own admin.components.Input adds more.
         text: {
           Input: [{ id: "acme.text-input", component: AcmeTextInput }],
         },
@@ -139,7 +137,6 @@ const blocksField = blocks({
   admin: {
     components: {
       itemActions: [
-        // Hides the built-in "duplicate" action for this one blocks() field.
         { id: BUILTIN_CONTRIBUTION_IDS.block.duplicate, hidden: true },
         {
           id: "acme.block.customAction",
@@ -171,22 +168,30 @@ An additive entry (`ComponentContributionInput`) is either a component
 contribution or a hide directive:
 
 ```ts
-{
-  id: string                  // stable, vex.-prefixed for built-ins
-  component: Component        // the contribution's component
-  // sort key; ties broken by array position (default 0)
+interface ComponentContributionInput {
+  /** Stable, `vex.`-prefixed for built-ins. */
+  id: string
+  /** The contribution's component. */
+  component: Component
+  /** Sort key; ties broken by array position (default 0). */
   order?: number
-  before?: string | string[]  // id(s) this must render before
-  after?: string | string[]   // id(s) this must render after
-  // omit from the resolved list without deleting the entry
+  /** Id(s) this must render before. */
+  before?: string | string[]
+  /** Id(s) this must render after. */
+  after?: string | string[]
+  /** Omit from the resolved list without deleting the entry. */
   hidden?: boolean
   access?: (ctx: {
     hasPermission: (resource: string, action: string) => boolean
   }) => boolean
-  // same signature as admin.condition
+  /** Same signature as `admin.condition`. */
   condition?: (props: { data, siblingData }) => boolean
 }
-// or, to hide an existing entry:
+```
+
+Or, to hide an existing entry:
+
+```ts
 { id: string; hidden: true }
 ```
 
@@ -503,9 +508,6 @@ function ArchiveMenuItem() {
     <EditActionsMenuItem
       onSelect={() =>
         archiveDocument().catch((error) => {
-          // The menu has already closed by the time this runs —
-          // `dialog.open` still renders, because the host lives
-          // outside DropdownMenuContent.
           dialog.open(
             <ArchiveConflictDialog
               error={error}
@@ -573,11 +575,13 @@ function PublishedSince() {
 type VexDocumentState = {
   kind: "collection" | "global"
   slug: string
-  id?: string          // absent on a new, unsaved document
-  // last saved values, not live form state
+  /** Absent on a new, unsaved document. */
+  id?: string
+  /** Last saved values, not live form state. */
   saved: Record<string, unknown> | undefined
   isDirty: boolean
-  status?: "draft" | "published" // versioned resources only
+  /** Versioned resources only. */
+  status?: "draft" | "published"
   canEdit: boolean
 }
 ```

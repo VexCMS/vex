@@ -38,24 +38,18 @@ rendered as sub-fields using the `items` field type's input component.
 
 ## Schema output
 
-```ts
-// Optional array of strings (default — items defaults to text())
-tags: v.optional(v.array(v.string()))
-
-// Required array of numbers
-scores: v.array(v.number())
-
-// Required with min/max item count
-links: v.array(v.string()).min(1).max(10)
-
-// Nested array — array of arrays of numbers
-matrix: v.array(v.array(v.number()))
-
-// Array of objects (via nested array)
-authors: v.array(v.any())
-```
+- Optional array of strings, default (`items` defaults to `text()`): `tags: v.optional(v.array(v.string()))`
+- Required array of numbers: `scores: v.array(v.number())`
+- Required with min/max item count: `links: v.array(v.string()).min(1).max(10)`
+- Nested array — array of arrays of numbers: `matrix: v.array(v.array(v.number()))`
+- Array of objects, via a nested `group()` item: `authors: v.array(v.any())`
 
 ## Usage
+
+Five examples: `tags` is a string array with its label inferred from the key ("Tags");
+`scores` is a required number array; `highlights` has a minimum of 1 and a maximum of 10
+items; `matrix` is a nested 2D array of arrays of numbers; `skills` has a custom plural
+label, with the `items` field's own label as the singular.
 
 ```ts
 import { defineCollection, array, text, number } from "@vexcms/core";
@@ -63,30 +57,25 @@ import { defineCollection, array, text, number } from "@vexcms/core";
 const posts = defineCollection({
   slug: "posts",
   fields: {
-    // String tags — label inferred from key ("Tags")
     tags: array({
       items: text({ label: "Tag" }),
     }),
 
-    // Number array with required constraint
     scores: array({
       required: true,
       items: number(),
     }),
 
-    // Minimum 1, maximum 10 items
     highlights: array({
       items: text(),
       min: 1,
       max: 10,
     }),
 
-    // Nested array — array of arrays of numbers (2D matrix)
     matrix: array({
       items: array({ items: number() }),
     }),
 
-    // Custom plural label; the items field's own label is the singular
     skills: array({
       label: "Skills",
       items: text({ label: "Skill" }),

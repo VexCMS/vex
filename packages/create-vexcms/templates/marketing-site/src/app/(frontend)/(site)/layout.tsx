@@ -29,16 +29,12 @@ export default async function SiteLayout({
       vex.query(api.headers.getFirst),
       vex.query(api.footers.getFirst),
     ])
-  } catch {
-    // Convex not available — fall back to client-only fetch
-  }
+  } catch {}
 
   const iconNodes = await resolveDocumentIconNodes({ documents: [headerData, footerData] })
 
   return (
     <>
-      {/* Sits above the sticky header so it is the first tab stop on every
-          page. Visually hidden until focused. */}
       <a
         className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-100 focus-visible:rounded-sm focus-visible:border focus-visible:border-border focus-visible:bg-card focus-visible:px-3 focus-visible:py-2 focus-visible:text-sm focus-visible:font-medium focus-visible:text-foreground"
         href="#main"

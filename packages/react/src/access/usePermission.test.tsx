@@ -18,6 +18,7 @@ import { usePermission } from "./usePermission";
 import { defineConfig } from "@vexcms/core";
 import { VexConfigProvider } from "../config/VexConfigContext";
 import { VexAuthProvider } from "../auth/VexAuthContext";
+import { VexSessionAdapterProvider, type VexSessionState } from "../auth/VexSessionAdapterContext";
 
 // React tests run with an unaugmented GeneratedVexTypes registry, same as core's
 // own access tests (see `buildChecks.test.ts`) — `as never` on the indexed
@@ -467,5 +468,39 @@ describe("usePermission — re-render stability", () => {
     authBox.current = { user: asUser("predicateBuilder", "u2") };
     rerender();
     expect(result.current).toBe(false);
+  });
+
+  /**
+   * Production regression: an admin edit view opened signed out (the server
+   * layout seeded `VexAuthProvider` with `{ user: null }`) stayed readonly
+   * after a DIFFERENT browser tab signed in, until a hard refresh —
+   * `VexAuthProvider`'s own seeded value never changes once mounted. Fixed
+   * by `useVexAuth()` overlaying the host app's reactive session adapter
+   * (Better Auth's `authClient.useSession()`, cross-tab via its own
+   * `storage`-event broadcast — no polling) on top of that static seed.
+   * This drives `usePermission` through the exact same two states a signed
+   * in-elsewhere tab produces, on one mounted instance, with no remount.
+   */
+  it("flips once a live session adapter resolves a user the static seed never saw (cross-tab sign-in)", () => {
+    const sessionBox: { current: VexSessionState } = { current: { user: null, isPending: false } };
+    const Wrapper = ({ children }: { children: ReactNode }) => (
+      <VexConfigProvider config={defineConfig({ access })}>
+        <VexAuthProvider value={{ user: null }}>
+          <VexSessionAdapterProvider value={{ useSession: () => sessionBox.current }}>
+            {children}
+          </VexSessionAdapterProvider>
+        </VexAuthProvider>
+      </VexConfigProvider>
+    );
+
+    const { result, rerender } = renderHook(
+      () => usePermission({ resource: "posts", action: "delete", data: { author: ["u1"] } } as never),
+      { wrapper: Wrapper },
+    );
+    expect(result.current).toBe(false);
+
+    sessionBox.current = { user: asUser("predicateBuilder", "u1"), isPending: false };
+    rerender();
+    expect(result.current).toBe(true);
   });
 });

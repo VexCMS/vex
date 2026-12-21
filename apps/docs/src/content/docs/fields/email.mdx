@@ -34,23 +34,17 @@ enforces email-format validation on the server, renders a native
 
 ## Schema output
 
-```ts
-// Optional (required: false — default)
-contactEmail: v.optional(v.string())
-
-// Required with length constraints
-workEmail: v.string()
-
-// With a database index
-workEmail: v.string(),
-.index("by_work_email", ["workEmail"])
-
-// With a search index
-email: v.string(),
-.searchIndex("search_fields_contactEmail", { searchField: "email", filterFields: [] })
-```
+- Optional, default (`required: false`): `contactEmail: v.optional(v.string())`
+- Required with length constraints: `workEmail: v.string()`
+- With a database index: `workEmail: v.string(), .index("by_work_email", ["workEmail"])`
+- With a search index: `email: v.string(), .searchIndex("search_fields_contactEmail", { searchField: "email", filterFields: [] })`
 
 ## Usage
+
+Four examples: `contactEmail` has a minimal config, label inferred from the key ("Contact
+Email"); `workEmail` is required with a length cap and a database index; `supportEmail`
+has a custom length-error message via the `[value, error]` tuple; `searchableEmail` is
+full-text searchable (partial matches, e.g. in a relationship picker).
 
 ```ts
 import { defineCollection, email } from "@vexcms/core";
@@ -58,16 +52,12 @@ import { defineCollection, email } from "@vexcms/core";
 const contacts = defineCollection({
   slug: "contacts",
   fields: {
-    // Minimal — label inferred from key ("Contact Email")
     contactEmail: email(),
 
-    // Required with a length cap and a database index
     workEmail: email({ required: true, max: 254, index: "by_work_email" }),
 
-    // Custom length-error message via the [value, error] tuple
     supportEmail: email({ min: [5, "That's too short to be an email."] }),
 
-    // Full-text searchable (partial matches, e.g. in a relationship picker)
     searchableEmail: email({
       searchIndex: { name: "search_fields_contactEmail", filterFields: [] },
     }),

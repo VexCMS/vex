@@ -43,8 +43,7 @@ even if your own tests never call `convexTest` directly.
 
 Point Vitest's `setupFiles` at the subpath and run under `jsdom`:
 
-```ts
-// vitest.config.ts
+```ts title="vitest.config.ts"
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -60,8 +59,7 @@ export default defineConfig({
 Call `runVexReactSuite()` once at the top level of a `*.test.ts(x)` file — like every other
 factory in the kit, it calls `describe`/`it` itself:
 
-```ts
-// src/vexcms/admin.test.ts
+```ts title="src/vex/admin.test.ts"
 import { runVexReactSuite } from "@vexcms/react/testing";
 
 runVexReactSuite();
@@ -82,11 +80,15 @@ Narrow what runs with two options:
 - `includeCore` — a flag that suppresses the three `fieldFixtures`-driven loops. It combines
   with `sections` by AND, never OR.
 
-```ts
-// Only the field-contract loops — skip shell/views/modals/etc.
-runVexReactSuite({ sections: ["fields", "cells", "columnDefs"] });
+Only the field-contract loops, skipping `shell`/`views`/`modals`/etc.:
 
-// Everything except the field-contract loops.
+```ts
+runVexReactSuite({ sections: ["fields", "cells", "columnDefs"] });
+```
+
+Everything except the field-contract loops:
+
+```ts
 runVexReactSuite({ includeCore: false });
 ```
 
@@ -113,8 +115,7 @@ A project-authored field type has no entry in the package's own `fieldFixtures` 
 Pair it with its own admin component via `custom`. Entries here always run, regardless of
 `includeCore` or `sections`:
 
-```ts
-// src/vexcms/admin.test.ts
+```ts title="src/vex/admin.test.ts"
 import { checkbox, type CheckboxField } from "@vexcms/react";
 import { CheckboxFieldAdmin } from "@vexcms/react/admin";
 import { runVexReactSuite, type FieldFixture } from "@vexcms/react/testing";
@@ -154,7 +155,7 @@ its control, and honors `readOnly` — the same contract a built-in field satisf
 
 ## A worked example
 
-The conference example project's `src/vexcms/admin.test.ts` runs the fast `shell` section
+The conference example project's `src/vex/admin.test.ts` runs the fast `shell` section
 against its own real `access`, plus one `custom` fixture for its project-authored
 `sessions.isKeynote` checkbox field — shown in full above.
 

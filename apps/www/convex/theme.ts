@@ -1,5 +1,5 @@
 import { GLOBAL_SLUG_SITE_SETTINGS, TABLE_SLUG_THEMES } from "~/db/constants"
-import { get, globals, normalizeId } from "~/vexcms/api"
+import { get, globals, normalizeId } from "~/vex/api"
 import type { Theme } from "~/vex.types"
 
 import type { QueryCtx } from "./_generated/server"

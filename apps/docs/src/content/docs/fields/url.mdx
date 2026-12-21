@@ -35,16 +35,14 @@ static assets served by the same site.
 
 ## Schema output
 
-```ts
-// Optional (required: false — default)
-website: v.optional(v.string())
-
-// Required with a length cap and database index
-website: v.string(),
-.index("by_website", ["website"])
-```
+- Optional, default (`required: false`): `website: v.optional(v.string())`
+- Required with a length cap and database index: `website: v.string(), .index("by_website", ["website"])`
 
 ## Usage
+
+Four examples: `canonicalUrl` has a minimal config, label inferred from the key ("Canonical
+Url"); `website` is required with a length cap and a database index; `twitterUrl` has a
+placeholder hint; `homepageUrl` has a pre-filled default.
 
 ```ts
 import { defineCollection, url, text } from "@vexcms/core";
@@ -52,19 +50,15 @@ import { defineCollection, url, text } from "@vexcms/core";
 const pages = defineCollection({
   slug: "pages",
   fields: {
-    // Minimal — label inferred from key ("Canonical Url")
     canonicalUrl: url(),
 
-    // Required website URL with a length cap and database index
     website: url({ required: true, max: 2048, index: "by_website" }),
 
-    // Social profile URL with a placeholder hint
     twitterUrl: url({
       required: false,
       admin: { width: "50%", placeholder: "https://twitter.com/username" },
     }),
 
-    // Pre-filled default
     homepageUrl: url({ defaultValue: "https://example.com" }),
   },
 });

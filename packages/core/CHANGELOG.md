@@ -124,7 +124,7 @@ true`, mirroring Convex's own `.unique()`: after `withIndex`/`where`/the draft-s
   `afterDelete`) now receives `vex: VexCallbackApi` alongside `ctx` — the same read-only API
   a field's `validate()` and a live-preview resolver already receive. A hook that needs to
   read another collection or global no longer has to reach into `ctx.db` directly (P-031) or
-  import the app's bound `~/vexcms/api`, which is a circular import from inside a collection
+  import the app's bound `~/vex/api`, which is a circular import from inside a collection
   file.
 
   `VexCallbackApi` itself grew to read parity with the bound server API's read side: `find`/

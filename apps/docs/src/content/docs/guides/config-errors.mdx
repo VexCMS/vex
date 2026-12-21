@@ -24,8 +24,9 @@ const clientConfig = await loadVexConfigModule({
 if (clientConfig.status === "invalid") {
   return <VexConfigErrorBanner error={clientConfig.error} />
 }
-// clientConfig.config is the resolved config
 ```
+
+Past that check, `clientConfig.config` is the resolved config.
 
 Four places in the scaffolded app call it, each for a different reason:
 

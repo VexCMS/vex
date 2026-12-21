@@ -18,8 +18,6 @@ export async function getSessionToken() {
 
   if (!sessionTokenCookie) {return null}
 
-  // better-auth stores tokens as "<raw_token>.<hmac_signature>" (2 parts, not a JWT)
-  // The raw token (first part) is what's indexed in the DB by_token
   if (sessionTokenCookie.includes(".")) {
     return sessionTokenCookie.split(".")[0]
   }
@@ -28,8 +26,8 @@ export async function getSessionToken() {
 }
 
 /**
- * Get current user session in Next.js server components/actions
- * Validates the Better Auth session token from cookies and fetches user data
+ * Get current user session in Next.js server components/actions.
+ * Validates the Better Auth session token from cookies and fetches user data.
  */
 export const getCurrentUser = async () => {
   try {
@@ -48,7 +46,7 @@ export const getCurrentUser = async () => {
 }
 
 /**
- * Get full session (user + session data) in Next.js server components/actions
+ * Get full session (user + session data) in Next.js server components/actions.
  */
 export async function getSession() {
   try {

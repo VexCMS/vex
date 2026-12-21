@@ -32,18 +32,14 @@ Set `hasMany: true` for a multi-select tag/badge picker.
 
 ## Schema output
 
-```ts
-// Optional single-select (hasMany: false — default)
-tier: v.optional(v.array(v.string()))
-
-// Required single-select
-tier: v.array(v.string())
-
-// Multi-select
-tags: v.optional(v.array(v.string()))
-```
+- Optional single-select, default (`hasMany: false`): `tier: v.optional(v.array(v.string()))`
+- Required single-select: `tier: v.array(v.string())`
+- Multi-select: `tags: v.optional(v.array(v.string()))`
 
 ## Usage
+
+Three examples: `tier` is a single-select field; `tags` is a multi-select tag field with
+badge colours; `category` has a default selection.
 
 ```ts
 import { defineCollection, select, text } from "@vexcms/core";
@@ -51,7 +47,6 @@ import { defineCollection, select, text } from "@vexcms/core";
 const posts = defineCollection({
   slug: "posts",
   fields: {
-    // Single-select field
     tier: select({
       required: true,
       options: [
@@ -61,7 +56,6 @@ const posts = defineCollection({
       ],
     }),
 
-    // Multi-select tag field with badge colours
     tags: select({
       hasMany: true,
       options: [
@@ -71,7 +65,6 @@ const posts = defineCollection({
       ],
     }),
 
-    // Category with a default selection
     category: select({
       defaultValue: ["general"],
       options: [
@@ -118,21 +111,9 @@ only applies to single-value selects.
 may hold a value off the configured `options` list; `options` still drives the admin
 dropdown and the Zod enforcement, just not the Convex validator.
 
-```ts
-// Default storage — always an array, even with hasMany: false
-tier: v.optional(v.array(v.string()))
-
-// schema: { validator: "literal" }, hasMany: false — scalar literal union
-literalStatus: select({
-  schema: { validator: "literal" },
-  options: [{ label: "Draft", value: "draft" }, { label: "Live", value: "live" }],
-})
-// literalStatus: v.optional(v.union(v.literal("draft"), v.literal("live")))
-
-// schema: { validator: "string" }, hasMany: false — scalar string, open-ended storage
-stringStatus: select({ schema: { validator: "string" }, options: [...] })
-// stringStatus: v.optional(v.string())
-```
+- Default storage, always an array even with `hasMany: false`: `tier: v.optional(v.array(v.string()))`
+- `schema: { validator: "literal" }`, `hasMany: false` resolves to a scalar literal union: `literalStatus: select({ schema: { validator: "literal" }, options: [{ label: "Draft", value: "draft" }, { label: "Live", value: "live" }] })` produces `literalStatus: v.optional(v.union(v.literal("draft"), v.literal("live")))`
+- `schema: { validator: "string" }`, `hasMany: false` resolves to a scalar string, open-ended storage: `stringStatus: select({ schema: { validator: "string" }, options: [...] })` produces `stringStatus: v.optional(v.string())`
 
 Changing `schema.validator` on a field over a table that already has data does not migrate
 existing rows — migrate the column's stored shape manually first if it doesn't already match

@@ -30,8 +30,7 @@ the admin panel calls, bound once around your project's config and auth resolver
 
 ## Setup
 
-```ts
-// convex/vexApi.ts — written once
+```ts title="convex/vexApi.ts"
 import { vexServerApi } from "@vexcms/core/server";
 import { createGetAuth } from "@vexcms/better-auth";
 import config from "../vex.config.server";
@@ -64,19 +63,19 @@ whenever `config.access` is set. Everything below imports from this one file, no
 
 ## Reading many documents: `find`
 
-```ts
-// convex/posts.ts
+Three common shapes: a plain list with no `limit` (or `limit: 0`) returns every document in
+insertion order; a call narrowed through a declared index is cheaper than a full-table
+filter; and a cursor-paginated call returns a total count on its first page.
+
+```ts title="convex/posts.ts"
 import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { find } from "./vexApi";
 
-// Plain list — no `limit` (or `limit: 0`) returns every
-// document, insertion order.
 export const listPosts = query({
   handler: (ctx) => find({ ctx, collection: "posts" }),
 });
 
-// Narrowed through a declared index — cheaper than a full-table filter.
 export const bySlug = query({
   args: { slug: v.string() },
   handler: (ctx, args) =>
@@ -88,7 +87,6 @@ export const bySlug = query({
     }),
 });
 
-// Cursor-paginated, with a total count on the first page.
 export const paginatedPosts = query({
   args: { cursor: v.union(v.string(), v.null()) },
   handler: (ctx, args) =>
@@ -196,9 +194,9 @@ budget. Pagination still resumes correctly from the last raw round actually read
 
 ## Streaming many documents: `findIterator`
 
-```ts
-// convex/export.ts — process every post without
-// loading them all into memory at once
+Stream every post without loading them all into memory at once:
+
+```ts title="convex/export.ts"
 import { internalAction } from "./_generated/server";
 import { findIterator } from "./vexApi";
 
@@ -248,10 +246,7 @@ get({
   id: args.id,
   collection: "pages",
   populate: {
-    // `content` is a blocks() field; `hero` is one block's blockType;
-    // `image` is an upload() field declared on that block.
     content: { hero: { image: true } },
-    // `seo` is a group() field; `ogImage` is an upload() nested inside it.
     seo: { ogImage: true },
   },
 });
@@ -338,9 +333,6 @@ search({
 ### Filtering inside the index: declared `filterFields`
 
 ```ts
-// title: text({ searchIndex: {
-//   name: "search_title", filterFields: ["featured"],
-// } })
 search({
   ctx,
   collection: "posts",
@@ -381,7 +373,6 @@ export const deletePost = mutation({
   handler: (ctx, args) => remove({ ctx, collection: "posts", ids: [args.id] }),
 });
 
-// Soft delete: sets the named field instead of removing the row.
 export const archivePost = mutation({
   args: { id: v.id("posts") },
   handler: (ctx, args) =>
@@ -398,7 +389,8 @@ export const archivePost = mutation({
 validate the shape against your Convex schema at build time, not at the network layer.
 
 `update`'s `data` is a partial patch: only the keys you pass are written, everything else on
-the document is left alone. `remove` accepts one or many ids in the same call — pass a
+the document is left alone. `softDelete` sets the named field instead of removing the row,
+for a soft delete. `remove` accepts one or many ids in the same call — pass a
 single-element array for one document, or a longer array for a bulk delete.
 
 `create` resolves to the new document's id, typed as `Id<TCollectionSlug>` — no cast needed
@@ -571,8 +563,6 @@ import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { find } from "./vexApi";
 
-// A genuinely public read, opted out of RBAC explicitly —
-// costs no session lookup.
 export const bySlugPublic = query({
   args: { slug: v.string() },
   handler: (ctx, args) =>
@@ -584,7 +574,6 @@ export const bySlugPublic = query({
     }),
 });
 
-// Checks a custom action instead of the function's natural verb ("read").
 export const featuredPosts = query({
   handler: (ctx) =>
     find({ ctx, collection: "posts", access: { action: "listFeatured" } }),

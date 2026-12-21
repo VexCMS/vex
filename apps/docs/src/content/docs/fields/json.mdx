@@ -31,18 +31,20 @@ diagnostics.
 ## Schema output
 
 ```ts
-// Optional (required: false — default)
 settings: v.optional(v.any())
-
-// Required
 theme: v.any()
 ```
+
+`settings` is optional (`required: false`, the default); `theme` is required.
 
 Stored as `v.any()` — `json()` performs no shape validation against the
 database schema. Use the field's own `validate()` to enforce a shape at
 write time.
 
 ## Usage
+
+Three examples: `metadata` has no extra config; `theme` is required, with a seeded default
+shown in the admin form; `config` has a server-side shape check via `validate`.
 
 ```ts
 import { defineCollection, json } from "@vexcms/core";
@@ -52,10 +54,8 @@ const siteSettings = defineCollection({
   fields: {
     metadata: json({ label: "Raw Metadata" }),
 
-    // Required, with a seeded default shown in the admin form
     theme: json({ required: true, defaultValue: { mode: "dark" } }),
 
-    // Server-side shape check
     config: json({
       validate: async ({ value }) => {
         if (typeof value !== "object" || value === null) {

@@ -7,9 +7,6 @@ import { AUTH_COOKIE_PREFIX, USER_ROLES } from "~/db/constants"
 import { createPlugins } from "./plugins"
 import { authSchema } from "./schema"
 
-// `plugins` on the shared schema is a descriptor map for
-// `betterAuthCollections`, not Better Auth plugin instances — dropped by name
-// so the intent survives a reordering of the object literal below.
 const { plugins: _pluginDescriptors, ...schemaOptions } = authSchema
 
 /**
@@ -24,15 +21,9 @@ const { plugins: _pluginDescriptors, ...schemaOptions } = authSchema
  */
 export const authOptions: BetterAuthOptions = {
   ...schemaOptions,
-  // Unique per app so another Better Auth app on localhost cannot share or
-  // shadow this session cookie — see AUTH_COOKIE_PREFIX.
   advanced: { cookiePrefix: AUTH_COOKIE_PREFIX },
   baseURL: process.env.SITE_URL,
   databaseHooks: {
-    // Ties Better Auth's anonymous-plugin users to `access.anonRole` (see
-    // `~/auth/access.ts`) by stamping the same role explicitly, rather than
-    // relying solely on `roles`' `defaultValue` below — which every new user
-    // gets regardless of `isAnonymous`, anon-plugin or not.
     user: anonRoleDatabaseHook(USER_ROLES.user),
   },
   // {{EMAIL_PASSWORD_AUTH}}

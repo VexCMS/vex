@@ -18,17 +18,17 @@ import {
   testimonials,
   themes,
   users,
-} from "~/vexcms/collections";
-import { CopyDocumentIdMenuItem } from "~/vexcms/components/CopyDocumentIdMenuItem";
+} from "~/vex/collections";
+import { CopyDocumentIdMenuItem } from "~/vex/components/CopyDocumentIdMenuItem";
 
 import { access } from "./auth/access";
 import { authSchema } from "./auth/schema";
 import { TABLE_SLUG_PAGES } from "./db/constants";
 import { resolvePagePath } from "./lib/resolvePagePath";
-import { TrimOnBlurTextInput } from "./vexcms/admin/TrimOnBlurTextInput";
-import { announcement } from "./vexcms/globals/announcement";
-import { nav } from "./vexcms/globals/nav";
-import { siteSettings } from "./vexcms/globals/siteSettings";
+import { TrimOnBlurTextInput } from "./vex/admin/TrimOnBlurTextInput";
+import { announcement } from "./vex/globals/announcement";
+import { nav } from "./vex/globals/nav";
+import { siteSettings } from "./vex/globals/siteSettings";
 
 /**
  * VexCMS client-safe configuration for the demo/development site.

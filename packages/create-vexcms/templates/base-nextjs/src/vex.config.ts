@@ -9,7 +9,7 @@ import {
   images,
   posts, // Example: posts
   users,
-} from "~/vexcms/collections"
+} from "~/vex/collections"
 
 /**
  * VexCMS client-safe configuration for this project.
@@ -27,7 +27,6 @@ import {
 const vexConfig = defineConfig({
   access,
   authCollections: betterAuthCollections(authSchema),
-  // Editor for every `richtext()` field. Without one, a richtext field shows a config error in the admin.
   editor: plateEditor(),
   admin: {
     sidebar: {

@@ -7,7 +7,7 @@ import * as z from "zod"
 import "../vex"
 
 import { createConvexTest } from "~/testing/createConvexTest"
-import { create } from "~/vexcms/api"
+import { create } from "~/vex/api"
 
 import { internal } from "../_generated/api"
 

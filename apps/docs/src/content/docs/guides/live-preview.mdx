@@ -58,18 +58,19 @@ export const pages = defineCollection({
   admin: {
     useAsTitle: "title",
     livePreview: {
-      // A resolver when the URL depends on the document; `doc` is
-      // Partial<PagesDocument>, so doc.slug is typed, not unknown.
       url: (doc) => resolvePagePath(doc.slug),
-      // Optional:
-      debounceMs: 150,   // sync cadence for this collection
-      defaultOpen: false, // panel state before the editor ever chooses
-      // breakpoints: [...] // overrides the root list, rarely needed
+      debounceMs: 150,
+      defaultOpen: false,
     },
   },
   fields: { title: text({ required: true }), slug: text({ required: true }) },
 })
 ```
+
+`doc` is `Partial<PagesDocument>` in the resolver above, so `doc.slug` is typed rather than
+unknown. `debounceMs` sets this collection's sync cadence (optional, defaults to the root
+value); `defaultOpen` sets the panel's state before the editor ever chooses (optional); a
+`breakpoints` array overrides the root list but is rarely needed.
 
 `url` also takes a literal path for a collection or global that always previews in one
 place — a site header or footer rendered on every page is `url: "/"`, not
@@ -89,18 +90,17 @@ export default defineConfig({
   collections: [pages],
   admin: {
     livePreview: {
-      // Origins allowed to post preview frames to a listener. Empty by default,
-      // which means the postMessage transport accepts nothing.
       allowedOrigins: ["http://localhost:3000", "https://admin.example.com"],
-      // Optional — defaults to 375 / 390 / sm / md / lg / xl / 2xl.
-      // breakpoints: [{ label: "sm", width: 640, icon: "Smartphone" }],
-      // Optional — defaults to "allow". See "Signing out while
-      // preview is open" below.
-      // expiredSessions: "deny",
     },
   },
 })
 ```
+
+`allowedOrigins` lists origins allowed to post a preview frame to a listener; empty by
+default, so the `postMessage` transport accepts nothing. `breakpoints` overrides the
+simulated-width presets (defaults to 375 / 390 / sm / md / lg / xl / 2xl). `expiredSessions`
+controls what happens when a session expires mid-preview (defaults to `"allow"` — see
+"Signing out while preview is open" below).
 
 ## Wire the public site
 
@@ -111,8 +111,7 @@ Mount `VexConfigProvider` once at the app root, from a **client** component that
 config directly. The config carries functions (`admin.livePreview.url`, field validators), so
 it can't cross the server/client boundary as a prop.
 
-```tsx
-// components/providers/client.tsx
+```tsx title="components/providers/client.tsx"
 "use client"
 
 import { VexConfigProvider } from "@vexcms/react"
@@ -256,11 +255,9 @@ inherits the root entry's `url`.
 
 `url` takes three forms:
 
-```ts
-url: "/"                                  // literal path
-url: (doc) => `/${doc.slug}`              // resolved in the browser
-url: { server: async ({ doc, vex }) => … }  // resolved on Convex
-```
+- `url: "/"` — a literal path
+- `url` as a function of `doc` returning a template string — resolved in the browser
+- `url: { server: async ({ doc, vex }) => … }` — resolved on Convex
 
 The `{ server }` form runs on Convex, so it can look the database up — for example, to find
 the page that references the document being edited. It receives **`vex`**, the read-only Vex
@@ -365,10 +362,13 @@ It hands the request off to a Route Handler rather than setting the cookie itsel
 enabling Next.js [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) can only be done
 from a Route Handler or Server Action, never from middleware. Draft Mode is what lets a
 previewed document that has never been published skip its page's own `notFound()` and still
-render for the client-side preview layer:
+render for the client-side preview layer. Two short-circuits avoid an infinite redirect:
+skip re-verifying once both cookies are already set — check both, not just the marker,
+since Next's `DRAFT_MODE_BYPASS_COOKIE` is a browser-session cookie that can disappear well
+before `LIVE_PREVIEW_COOKIE`'s hour-long lifetime — and skip the hand-off entirely for an
+unauthenticated caller, since the route's signed-out branch would just redirect back here:
 
-```ts
-// middleware.ts / proxy.ts
+```ts title="middleware.ts"
 import { LIVE_PREVIEW_COOKIE, LIVE_PREVIEW_QUERY_PARAM } from "@vexcms/core"
 import { DRAFT_MODE_BYPASS_COOKIE } from "@vexcms/next/livePreview"
 
@@ -376,23 +376,12 @@ async function grantPreviewIfRequested(request: NextRequest) {
   if (request.nextUrl.searchParams.get(LIVE_PREVIEW_QUERY_PARAM) !== "1") {
     return NextResponse.next()
   }
-  // Already handed off once this request — the route below set BOTH cookies
-  // and redirected back here. Skip re-verifying, or this loops forever.
-  //
-  // Check BOTH cookies, not just the marker: `LIVE_PREVIEW_COOKIE` lives for
-  // `LIVE_PREVIEW_COOKIE_MAX_AGE_SECONDS` (1h), but `DRAFT_MODE_BYPASS_COOKIE`
-  // (Next's own `__prerender_bypass`) is a browser-session cookie that can
-  // disappear well before that — a closed browser, or Draft Mode disabled
-  // some other way. Short-circuiting on the marker alone would then skip the
-  // hand-off, and never re-enable Draft Mode, for up to the rest of that hour.
   const alreadyHandedOff =
     request.cookies.get(LIVE_PREVIEW_COOKIE)?.value === "1" &&
     request.cookies.has(DRAFT_MODE_BYPASS_COOKIE)
   if (alreadyHandedOff) {
     return NextResponse.next()
   }
-  // Unverified callers continue without the hand-off: the route's signed-out
-  // branch redirects back to this same URL, so handing them off would loop.
   if ((await resolveSessionStatus()) !== "authenticated") {
     return NextResponse.next()
   }
@@ -406,8 +395,7 @@ async function grantPreviewIfRequested(request: NextRequest) {
 }
 ```
 
-```ts
-// app/api/vex/live-preview/route.ts
+```ts title="app/api/vex/live-preview/route.ts"
 import { createVexDraftModeRoute } from "@vexcms/next/livePreview"
 import { getToken, getUserOrgForVexApi } from "~/auth/server"
 import config from "~/vex.config.server"
@@ -462,16 +450,14 @@ to know about them. Two things close that gap, and work together:
    mid-preview still sees the live site, not a blank or "not found" page.
 2. **Every sign-out calls `disableLivePreview()`.** Import it from
    `@vexcms/next/livePreview` and call it beside your identity-transition hook,
-   before the full reload that follows sign-out:
+   before the full reload that follows sign-out. Pass `skipRefresh: true` to the transition
+   so the reload below doesn't race a soft `router.refresh()`, and fire `disableLivePreview()`
+   without awaiting it — it never throws, so it never blocks sign-out:
 
    ```ts
    import { disableLivePreview } from "@vexcms/next/livePreview/client"
 
-   // inside your signOut wrapper, before the full reload
-   // (skipRefresh: the reload below replaces the page, so
-   // no soft router.refresh() should race it):
    beginTransition(null, { skipRefresh: true })
-   // fire-and-forget — never throws, never blocks sign-out
    void disableLivePreview()
    return signOut().then(reloadPage).catch(reloadPage)
    ```

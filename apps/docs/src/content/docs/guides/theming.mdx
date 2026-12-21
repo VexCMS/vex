@@ -27,8 +27,7 @@ One `color()` field per token, per color scheme, pinned to `format: "oklch"` —
 the stylesheet uses, so stored values interpolate with no conversion — and defaulted from
 the starter palette:
 
-```ts
-// src/vexcms/collections/themeColors.ts
+```ts title="src/vex/collections/themeColors.ts"
 import {
   color,
   EMBER_DARK,
@@ -40,7 +39,6 @@ import {
 
 const DEFAULTS = { light: EMBER_LIGHT, dark: EMBER_DARK };
 
-/** Derives a label from a token key: "cardForeground" → "Card Foreground". */
 function tokenLabel(key: string): string {
   const spaced = key.replace(/([A-Z])/g, " $1").replace(/(\d+)/g, " $1");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
@@ -72,8 +70,7 @@ should follow the palette.
 Light and dark schemes are `group()` fields built from the factory's output. Shared tokens
 sit at the document root:
 
-```ts
-// src/vexcms/collections/themes.ts
+```ts title="src/vex/collections/themes.ts"
 import { defineCollection, group, text } from "@vexcms/core";
 
 import { themeColors } from "./themeColors";
@@ -110,13 +107,13 @@ export const themes = defineCollection({
 
 ## 3. Selecting the active theme
 
-A `relationship` field on the `siteSettings` global picks the theme. A Convex query resolves
-it through the [Local API](/guides/local-api/), bypassing RBAC deliberately: a site's palette
-is public by definition, and an anonymous visitor needs the same colors as a signed-in
-editor:
+A `relationship` field on the `siteSettings` global picks the theme — stored as an array of
+ids even with `hasMany` off, since only the admin picker's cardinality differs. A Convex
+query resolves it through the [Local API](/guides/local-api/), bypassing RBAC deliberately:
+a site's palette is public by definition, and an anonymous visitor needs the same colors as
+a signed-in editor:
 
-```ts
-// convex/theme.ts
+```ts title="convex/theme.ts"
 import type { Doc } from "./_generated/dataModel";
 import { query } from "./_generated/server";
 import { get, globals, normalizeId } from "./vexApi";
@@ -130,8 +127,6 @@ export const getActive = query({
     });
     if (!settings) return null;
 
-    // relationship always stores an array of ids — hasMany only controls
-    // how many the admin picker lets you choose.
     const themeId = normalizeId({
       ctx,
       collection: "themes",
@@ -160,9 +155,7 @@ from [Caching, sitemaps & revalidation](/guides/caching-and-seo/)) — never `fe
 a `fetchQuery` call here forces the *entire* site dynamic, not just this component. See
 [If a public route builds as dynamic](/guides/caching-and-seo/#if-a-public-route-builds-as-dynamic)
 for why:
-
-```tsx
-// src/components/ThemeStyle.tsx
+```tsx title="src/components/ThemeStyle.tsx"
 import { api } from "@convex/_generated/api";
 
 import { buildThemeCss, type ThemeScope } from "@vexcms/core";
@@ -176,23 +169,12 @@ export async function ThemeStyle(props: { scope?: ThemeScope }) {
   try {
     theme = await vex.query(api.theme.getActive);
   } catch {
-    // No deployment reachable at build time — fall back to
-    // the static stylesheet.
     return null;
   }
   if (!theme) return null;
 
   const css = buildThemeCss({ theme, scope });
   if (!css) return null;
-
-  // Only the site block opts into React 19 style hoisting. A hoisted `<style>`
-  // (`href` + `precedence`) is a stylesheet *resource*: React keeps it in
-  // <head> for the life of the document and only decrements a refcount when
-  // the component that rendered it unmounts. That is right for a document-wide
-  // site theme and wrong for the admin theme — a hoisted `:root:root` block
-  // survives a client-side navigation out of `/admin` and re-skins the public
-  // site until a full reload. Rendering the admin block in place ties it to the
-  // admin layout's lifetime; it still beats the site block on specificity.
   if (scope === "admin") {
     return <style dangerouslySetInnerHTML={{ __html: css }} />;
   }
@@ -253,8 +235,7 @@ unsaved `activeTheme` — switching themes in preview changes nothing until save
 Instead, read the global through `useLivePreviewDocumentQuery` so the overlay reaches it,
 then resolve whichever theme it names through a second query that takes an id:
 
-```ts
-// convex/theme.ts — alongside getActive
+```ts title="convex/theme.ts (alongside getActive)"
 export const byId = query({
   args: { id: v.string() },
   handler: async (ctx, args): Promise<Doc<"themes"> | null> => {
@@ -302,8 +283,7 @@ order regardless of which block rendered first.
 to one region of the page — its own wrapper element — so a page-level override and the
 site-wide live theme can coexist without either outranking the other.
 
-```tsx
-// src/app/(frontend)/(site)/locations/[slug]/LocationThemeStyle.tsx
+```tsx title="src/app/(frontend)/(site)/locations/[slug]/LocationThemeStyle.tsx"
 import { buildThemeCss } from "@vexcms/core";
 
 import type { ThemesDocument } from "~/vex.types";

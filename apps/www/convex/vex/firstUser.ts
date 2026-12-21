@@ -2,7 +2,7 @@ import { ConvexError } from "convex/values";
 
 import { TABLE_SLUG_USERS } from "~/db/constants";
 import { USER_ROLES } from "~/db/constants/auth";
-import { find, update } from "~/vexcms/api";
+import { find, update } from "~/vex/api";
 
 import { query } from "../_generated/server";
 import { vexMutation as mutation } from "../vex";

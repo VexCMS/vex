@@ -16,7 +16,7 @@ import { ProcNumberProvider } from "~/components/console/ProcNumberProvider"
 import { WelcomePage } from "~/components/WelcomePage"
 import { CodeHighlightProvider } from "~/context/CodeHighlightContext"
 import { PageMetaProvider } from "~/context/PageMetaContext"
-import { blockComponents } from "~/vexcms/blocks"
+import { blockComponents } from "~/vex/blocks"
 
 export interface PageContentProps {
   /**

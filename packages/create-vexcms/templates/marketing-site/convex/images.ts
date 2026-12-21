@@ -1,7 +1,7 @@
 import { v } from "convex/values"
 
 import { TABLE_SLUG_IMAGES } from "~/db/constants"
-import { get, normalizeId } from "~/vexcms/api"
+import { get, normalizeId } from "~/vex/api"
 
 import { query } from "./_generated/server"
 

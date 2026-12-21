@@ -34,6 +34,7 @@ import { useFieldPermissions, usePermission } from "../access";
 import {
   useAutosave,
   useResetWhenSaved,
+  AutosaveIndicator,
   StatusBadge,
   VersionHistoryMenuItem,
   type ViewedVersion,
@@ -337,7 +338,11 @@ function GlobalEditForm(
   const { mutateAsync: saveDraftMutation } = useMutation({
     mutationFn: useConvexMutation(vexConvexApi.versions.saveDraft),
   });
-  const { hasUnsavedChanges: autosaveHasUnsavedChanges } = useAutosave({
+  const {
+    status: autosaveStatus,
+    lastSavedAt: autosaveLastSavedAt,
+    hasUnsavedChanges: autosaveHasUnsavedChanges,
+  } = useAutosave({
     values: resolveNullableSaveValues({
       values: globalDoc ? changedValues(form) : (form.state.values as Record<string, unknown>),
       fields: global.fields,
@@ -569,7 +574,14 @@ function GlobalEditForm(
                 </span>
               </h1>
             </div>
-            <div ref={actionsRef} className="flex shrink-0 items-center gap-2">
+            <div ref={actionsRef} className="relative flex shrink-0 items-center gap-2">
+              {autosaveEnabled && (
+                <AutosaveIndicator
+                  status={autosaveStatus}
+                  lastSavedAt={autosaveLastSavedAt}
+                  isMobile={isMobile}
+                />
+              )}
               <DocumentEditActionsMenu
                 root={{
                   contributions: rootEdit.actionsMenu?.items,

@@ -46,8 +46,7 @@ export const announcement = defineGlobal({
 Register the operations in their own file, the same way `convex/vex/globals.ts` registers
 globals. The file's placement is what makes them available as `api.vex.versions.*`:
 
-```ts
-// convex/vex/versions.ts
+```ts title="convex/vex/versions.ts"
 import { versionsApi } from "@vexcms/core/server"
 
 export const {
@@ -155,7 +154,10 @@ draft row when one exists; deleting it still removes the published row too.
 ## Autosave
 
 With `versions.autosave.enabled`, the collection edit view saves a draft automatically
-once the form settles. Outside the built-in views, use the same hook:
+once the form settles. The edit header shows the result to the left of the ⋯ menu:
+"Saving…", then a checkmarked "Saved", fading to "Autosaved 2 minutes ago". On narrow
+screens a "Changes autosaved" toast replaces the inline label. Outside the built-in views,
+use the same hook:
 
 ```tsx
 import { useAutosave } from "@vexcms/react"
@@ -187,7 +189,11 @@ import { VersionHistoryDropdown } from "@vexcms/react/admin"
   onViewVersion={setViewedVersion}
   hasUnsavedChanges={!isDefaultValue}
 />
-// or, for a global:
+```
+
+Or, for a global:
+
+```tsx
 <VersionHistoryDropdown target={{ global: "announcement" }} {...sameProps} />
 ```
 
@@ -254,7 +260,6 @@ try {
     base: { title: fingerprintValue(loaded?.title) },
   })
 } catch (error) {
-  // { fields: ["title"], documentId } when someone else changed it first
   const conflict = readStaleWrite(error)
   if (conflict === undefined) throw error
 }
@@ -281,8 +286,7 @@ The public page's normal query should stay published-only. To make the
 [live preview](/guides/live-preview/) show the draft, add a **second** query beside it that
 asks for drafts and checks permission for real:
 
-```ts
-// convex/pages.ts
+```ts title="convex/pages.ts"
 export const getBySlugPreview = query({
   args: { slug: v.string() },
   handler: async (ctx, { slug }) => {
@@ -320,8 +324,7 @@ exist.
 2. Stamp every pre-existing row as published with `backfillStatus`, wrapped in your own
    `internalMutation` (it has no permission check, so it must never be public):
 
-   ```ts
-   // convex/backfillPagesStatus.ts — delete once the backfill reports isDone
+   ```ts title="convex/backfillPagesStatus.ts"
    import { paginationOptsValidator } from "convex/server"
    import { backfillStatus } from "@vexcms/core/server"
    import { internalMutation } from "./_generated/server"

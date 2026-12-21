@@ -21,20 +21,13 @@ import {
   BLOCK_SLUG_HOW_IT_WORKS,
   BLOCK_SLUG_ROADMAP,
   BLOCK_SLUG_STATS,
-} from "~/vexcms/blocks/constants";
-import { footers, headers, pages } from "~/vexcms/collections";
-import { create, find, globals } from "~/vexcms/api";
+} from "~/vex/blocks/constants";
+import { footers, headers, pages } from "~/vex/collections";
+import { create, find, globals } from "~/vex/api";
 
 import type { Doc } from "./_generated/dataModel";
 import { vexInternalMutation } from "./vex";
 
-/**
- * `THEME_PRESETS`: "Control × Ember" (brand v2 default; its ember stays the
- * same as "Stark × Ember", only the neutrals moved to a faint cool tint at
- * hue 255) plus the 6 tweakcn theme presets, lifted verbatim from
- * `apps/test/convex/seed.ts`'s `THEME_PRESETS` (32-token light/dark
- * palettes matching `themeColors.ts`'s `ThemeColorTokenKey` set).
- */
 const CONTROL_EMBER = {
   name: "Control × Ember",
   fontFamily: "var(--font-geist-sans), Inter, system-ui, sans-serif",
@@ -552,19 +545,7 @@ const THEME_PRESETS = [
   },
 ];
 
-/**
- * Initialize a fresh scaffold with a complete marketing site: the 7 theme
- * presets ("Control × Ember" active by default), site settings, a header, a
- * footer, and a fully assembled home page built from every block's shipped
- * defaults.
- *
- * Safe to run repeatedly — every insert is guarded by an existence check
- * keyed on a natural identifier (theme/header/footer name, page slug, or the
- * `siteSettings` singleton), so re-running after hand-edits in the admin
- * panel never duplicates or clobbers them.
- *
- * Run from terminal: `npx convex run seed:init`
- */
+/** Seeds a fresh scaffold: theme presets, site settings, header, footer, and the home page — safe to re-run. `npx convex run seed:init` */
 export const init = vexInternalMutation({
   args: {},
   handler: async (ctx) => {
@@ -638,12 +619,6 @@ export const init = vexInternalMutation({
                 { label: "Features", href: "/features" },
                 { label: "Roadmap", href: "/roadmap" },
                 { label: "Docs", href: "https://docs.vexcms.dev" },
-                // A scaffolded project has no always-visible admin affordance in
-                // the header (`Header/index.tsx` still gates on
-                // `useCanAccessAdminPanel()`), so this nav item is the owner's
-                // route to the panel. `/admin` is gated server-side, so linking
-                // it publicly exposes nothing. `apps/www` drops this entry
-                // because its header renders a button unconditionally.
                 { label: "Admin", href: "/admin" },
               ],
               actionButtons: [
@@ -853,7 +828,7 @@ export const init = vexInternalMutation({
                 panes: [
                   {
                     label: "You write",
-                    filename: "src/vexcms/collections/articles.ts",
+                    filename: "src/vex/collections/articles.ts",
                     language: ["ts"],
                     authored: ["authored"],
                     code: `export const articles = defineCollection({

@@ -19,21 +19,14 @@ import { ScrollRestoreScript } from "~/components/ScrollRestoreScript";
 import { SPEED_INSIGHTS_SAMPLE_RATE } from "~/lib/analytics";
 
 /*
- * Geist carries the whole type system — display through body — so weight is
- * the only axis the design varies. The variable files cover 100–900, so the
- * 800 hero display weight is real, not synthesised (the -0.04em tracking
- * depends on it).
- *
- * `globals.css` sets `--font-sans` to `--font-geist-sans` on `:root`. The active
- * theme record's `fontFamily` (THEME_SHARED_TOKENS) writes `--font-sans` on
- * `:root` too, later in the document, so an editor can change the family
- * without a redeploy.
+ * Geist carries the whole type system — weight is the only axis the design
+ * varies. `fontFamily` theme tokens can override `--font-sans` later in the
+ * document, so an editor can change the family without a redeploy.
  *
  * Fonts come from the `geist` package's own exports rather than
- * `next/font/google` (Google Fonts intermittently serves extensionless URLs
- * that break Turbopack builds, vercel/next.js#99114) and rather than a
- * hand-written `../../node_modules/geist/...` path, which breaks when an npm,
- * yarn or bun workspace hoists `geist` to the workspace root.
+ * `next/font/google` (Google Fonts intermittently breaks Turbopack builds,
+ * vercel/next.js#99114) or a hand-written node_modules path (breaks under
+ * workspace hoisting).
  */
 
 /**
@@ -89,23 +82,13 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* `~/components/ThemeScript`, NOT `@vexcms/react/server`'s
-            `<ThemeScript />` directly — see that component's doc comment
-            ("Next.js App Router: a dev-only console warning") for why this
-            app needs its own thin client wrapper around it. Applies the
-            persisted light/dark class before first paint (no flash).
-            ThemeStyle is NOT here: it reads Convex, and the root must stay
-            free of Convex reads. It is emitted by `(frontend)/layout.tsx`
-            (covers `(site)` and the auth routes) and by
-            `unauthorized/page.tsx`, which sits outside that group. Admin
-            keeps its own `<ThemeStyle scope="admin" />` — the admin layout
-            re-emits its own scope at higher specificity, so
-            `siteSettings.adminTheme` opts out. */}
+        {/* `~/components/ThemeScript`, not `@vexcms/react/server`'s directly
+            — see that component's doc comment. Applies the persisted
+            light/dark class before first paint. ThemeStyle is NOT here (it
+            reads Convex); it's emitted per-layout group instead. */}
         <ThemeScript />
-        {/* `~/components/ScrollRestoreScript` — same App Router wrapper
-            pattern as `ThemeScript` above. Restores the edit view's form
-            scroll position before first paint on a hard reload, keyed via
-            `data-vex-scroll-key` on the scroll container it watches for. */}
+        {/* Same App Router wrapper pattern as `ThemeScript` above. Restores
+            the edit view's scroll position before first paint on reload. */}
         <ScrollRestoreScript />
       </head>
       <body>
@@ -114,28 +97,19 @@ export default async function RootLayout({
         ) : (
           <ServerProviders>
             <ClientProviders>
-              {/* Wraps the whole app, not just `(site)`: `<ThemeLive />` lives
-                  here (it skins every route, auth pages included) and the overlay
-                  only reaches consumers inside the provider. Rendered directly —
-                  it takes nothing but `children`, reading collections, globals,
-                  and allowed origins from `VexConfigContext` — and gates itself
-                  on the session-verified cookie plus
-                  `?vexLivePreview=1` (or the preview window name it writes on
-                  first activation), so every public route stays prerenderable. */}
+              {/* Wraps the whole app, not just `(site)`: `<ThemeLive />`
+                  lives here and the overlay only reaches consumers inside
+                  the provider. Gates itself on the session-verified cookie
+                  plus the live-preview marker, so every public route stays
+                  prerenderable. */}
               <LivePreviewProvider>
                 <ThemeLive />
                 {children}
-                {/* `@auth` parallel slot (`app/@auth/`), sibling of this layout —
-                    covers both `(frontend)` and `(vexcms)` since both groups share
-                    this root. Rendered after `children` so the intercepted
-                    `/auth/[pathname]` dialog/full-screen card portals/paints over
-                    whichever page (site or admin) triggered it. */}
+                {/* `@auth` parallel slot, sibling of this layout. Rendered
+                    after `children` so the auth dialog paints over the page
+                    that triggered it. */}
                 {auth}
-                {/* `@policy` parallel slot (`app/@policy/`) — same root-sibling shape as
-                    `@auth` directly above, covering `/terms`, `/refunds` and `/privacy`'s
-                    intercepting routes. Rendered after `{auth}` so a policy link clicked from
-                    inside the auth dialog (unlikely, but both slots are independent trees)
-                    still paints on top. */}
+                {/* `@policy` parallel slot, same shape as `@auth`. */}
                 {policy}
                 <Toaster />
               </LivePreviewProvider>

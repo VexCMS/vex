@@ -14,9 +14,6 @@ import { vex } from "~/lib/vex"
 
 import { PageContent } from "../PageContent"
 
-// Next requires this to be an inline literal — it is read by static analysis
-// before any module executes, so neither `vexConfig.revalidate.revalidateSeconds`
-// nor an imported constant is accepted ("Invalid segment configuration export").
 export const revalidate = 3600
 
 export async function generateStaticParams() {
@@ -36,20 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /**
- * Draft Mode (the live-preview iframe) fetches through `pages.getBySlugPreview`
- * with the editor's own token instead of `getBySlug` — the published-only query
- * always resolved to `[]` for a never-published page, and `PageContent` used to
- * start on the published query (its SSR snapshot of `useIsLivePreviewActive` is
- * always `false`), flashing `WelcomePage` before the client-side preview query
- * swapped in. Passing `draftMode` down makes `PageContent`'s FIRST client render
- * agree with this server render too. The `<meta name="vex-session">` hint lets
- * `components/providers/convex.tsx`'s `hasSessionHint()` see, synchronously at
- * hydration, that the iframe's Convex socket should start paused for auth.
- *
- * `draftMode().isEnabled` is read here because Draft Mode is enabled exclusively
- * by the session-verified `/api/vex/live-preview` route handler, so this stays
- * safe to read unconditionally without widening the route's own static/dynamic
- * contract: outside Draft Mode the published branch below never reads cookies.
+ * Draft Mode fetches through `pages.getBySlugPreview` with the editor's
+ * token so an unpublished page still resolves, matching `PageContent`'s
+ * client-side live-preview query from its first render.
  */
 export default async function PublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -88,14 +74,6 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
     )
   }
 
-  // The two failure modes are deliberately NOT the same:
-  //
-  // - The query THROWS: the deployment is unreachable. A scaffold builds with
-  //   placeholder env, so throwing here would fail `next build` outright.
-  //   Render with no seed and let the client's live subscription hydrate.
-  // - The query SUCCEEDS and returns `[]`: the deployment answered, and this
-  //   page genuinely does not exist. That must be a real 404, not an empty
-  //   200 — an empty 200 gets the URL indexed as a live, blank page.
   let initialData: PagesDocument[] | undefined
   let reachable = true
   try {

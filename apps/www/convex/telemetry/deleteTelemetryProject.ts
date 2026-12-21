@@ -1,6 +1,6 @@
 import { v } from "convex/values"
 
-import { find, remove } from "~/vexcms/api"
+import { find, remove } from "~/vex/api"
 
 import { TABLE_SLUG_TELEMETRY_CLI_EVENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENT_DAYS, TABLE_SLUG_TELEMETRY_PROJECTS } from "~/db/constants"
 

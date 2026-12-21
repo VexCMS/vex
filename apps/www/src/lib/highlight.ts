@@ -1,7 +1,7 @@
 import { createHighlighter, type Highlighter, type ThemeRegistration } from "shiki"
 
-import { BLOCK_SLUG_FIELD_EXPLORER } from "~/vexcms/blocks/constants"
-import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "~/vexcms/blocks/FieldExplorer/fieldTypeCatalog"
+import { BLOCK_SLUG_FIELD_EXPLORER } from "~/vex/blocks/constants"
+import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "~/vex/blocks/FieldExplorer/fieldTypeCatalog"
 
 import { codeHighlightKey } from "./codeHighlightKey"
 import { CODE_LANGUAGES, type CodeLanguage, toCodeLanguage } from "./codeLanguage"
@@ -95,11 +95,7 @@ export function codeToInnerHtml(highlighter: Highlighter, props: { code: string;
   return match?.[1] ?? html
 }
 
-/**
- * One process-wide highlighter, created lazily.
- *
- * @returns The shared shiki highlighter.
- */
+// One process-wide highlighter, created lazily.
 function getHighlighter(): Promise<Highlighter> {
   highlighterPromise ??= createHighlighter({
     langs: [...CODE_LANGUAGES],

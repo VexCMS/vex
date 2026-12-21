@@ -12,13 +12,11 @@ type Manager = (typeof MANAGERS)[number]
 const CREATE_RE = /^(npm|pnpm|yarn|bun) create (\S+)((?: \S+)*)$/
 
 /**
- * The same `create` command for every package manager, from one seeded command such as
- * `pnpm create vexcms@alpha`. npm needs `--` before flags; Deno runs the `create-` package
- * directly (`deno run -A npm:create-vexcms@alpha`).
+ * The same `create` command for every package manager, from one seeded command.
  *
  * @param command - A `<npm|pnpm|yarn|bun> create <package>[@tag] [args]` command.
- * @returns One command per manager plus the manager the command was written for, or `null`
- *   when `command` isn't a create command (it then renders as is, without tabs).
+ * @returns One command per manager plus the manager it was written for, or
+ *   `null` when `command` isn't a create command.
  */
 export function createCommands(
   command: string
@@ -46,22 +44,9 @@ export function createCommands(
 }
 
 /**
- * The hero's install row — one bordered strip on the code-pane surface: a
- * package-manager select, the mono command, and a copy control. The select
- * only appears for a `create` command. The only client component in the hero.
+ * The hero's install row: a package-manager select, the mono command, and a
+ * copy control. The select only appears for a `create` command.
  *
- * The select has a fixed width that fits every manager's name, and every
- * manager's command sits in the same grid cell (only the selected one
- * visible), so the strip is as wide as the longest command from the first
- * paint and changing the manager never resizes anything. The first paint
- * shows the manager the seeded command was written for, so the server render
- * and hydration agree; the choice isn't persisted, since reading it on the
- * server would make the prerendered home page dynamic.
- *
- * The `$` prompt is decoration: it is `aria-hidden` and never part of the
- * copied string, so pasting the result runs.
- *
- * @param props - Component props.
  * @param props.command - The command to display and copy.
  */
 export function InstallCommand({ command }: { command: string }) {

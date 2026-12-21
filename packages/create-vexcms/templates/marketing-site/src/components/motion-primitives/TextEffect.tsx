@@ -42,10 +42,6 @@ export function TextEffect({
     per === "line" ? children.split("\n") : children.split(/(\s+)/).filter(Boolean)
   const step = stagger ?? defaultStagger[per]
 
-  // Whitespace segments are re-emitted verbatim so words still wrap, but they
-  // must not consume a stagger slot. Both passes are pure: the React Compiler
-  // rejects a counter reassigned inside a render-scope closure, because a
-  // partially re-run render would resume from a stale count.
   const gaps = rawSegments.map((text) => per === "word" && /^\s+$/.test(text))
   const segments = rawSegments.map((text, index) => {
     if (gaps[index]) {return { delay: null, text }}

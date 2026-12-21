@@ -60,9 +60,9 @@ const BARE_REQUIRED = [
   'convex/auth/options.ts',
   'convex/auth/plugins/index.ts',
   'src/auth/client.tsx',
-  'src/vexcms/collections/users.ts',
-  'src/vexcms/api.ts',
-  'src/vexcms/collections/index.ts',
+  'src/vex/collections/users.ts',
+  'src/vex/api.ts',
+  'src/vex/collections/index.ts',
   'convex/vex/firstUser.ts',
   'convex/vex/globals.ts',
   'convex/vex/media.ts',
@@ -76,16 +76,16 @@ const BARE_REQUIRED = [
 ];
 
 const MARKETING_ONLY = [
-  'src/vexcms/collections/pages.ts',
-  'src/vexcms/collections/headers.ts',
-  'src/vexcms/collections/footers.ts',
-  'src/vexcms/collections/themes.ts',
-  'src/vexcms/globals/index.ts',
-  'src/vexcms/globals/siteSettings.ts',
+  'src/vex/collections/pages.ts',
+  'src/vex/collections/headers.ts',
+  'src/vex/collections/footers.ts',
+  'src/vex/collections/themes.ts',
+  'src/vex/globals/index.ts',
+  'src/vex/globals/siteSettings.ts',
   'convex/seed.ts',
   ...BLOCK_NAMES.flatMap((name) => [
-    `src/vexcms/blocks/${name}/config.ts`,
-    `src/vexcms/blocks/${name}/index.tsx`,
+    `src/vex/blocks/${name}/config.ts`,
+    `src/vex/blocks/${name}/index.tsx`,
   ]),
 ];
 
@@ -97,7 +97,7 @@ const ALWAYS_FORBIDDEN = [...DEAD_GENERATION_DIRS, ...CUT_ADMIN_COMPONENTS, 'src
 export const EXPECTED_TREE = {
   bare: {
     required: BARE_REQUIRED,
-    forbidden: [...MARKETING_ONLY, 'src/vexcms/blocks', 'src/vexcms/globals', ...ALWAYS_FORBIDDEN],
+    forbidden: [...MARKETING_ONLY, 'src/vex/blocks', 'src/vex/globals', ...ALWAYS_FORBIDDEN],
   },
   full: {
     required: [...BARE_REQUIRED, ...MARKETING_ONLY],

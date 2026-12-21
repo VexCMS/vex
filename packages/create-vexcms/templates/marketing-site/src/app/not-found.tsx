@@ -8,14 +8,8 @@ export const metadata: Metadata = {
 }
 
 /**
- * Root fallback for a request that matches no route segment at all (e.g. a
- * multi-segment path like `/foo/bar`, which the `(site)/[slug]` catch-all
- * can't match). Without this file Next falls back to its own built-in 404,
- * which bypasses the app's root layout entirely — no `lang` on `<html>`, no
- * landmark structure.
- *
- * Outside every route group, so it emits `<ThemeStyle />` itself — mirrors
- * `app/unauthorized/page.tsx`.
+ * Root fallback for a request matching no route segment at all. Outside
+ * every route group, so it emits `<ThemeStyle />` itself.
  */
 export default function NotFound() {
   return (

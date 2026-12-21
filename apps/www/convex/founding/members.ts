@@ -4,7 +4,7 @@ import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_
 import { ConvexError, v } from "convex/values"
 
 import { TABLE_SLUG_USERS } from "~/db/constants"
-import { find, get, normalizeId, remove, update } from "~/vexcms/api"
+import { find, get, normalizeId, remove, update } from "~/vex/api"
 import type { FoundingMember } from "~/vex.types"
 
 import type { QueryCtx } from "../_generated/server"

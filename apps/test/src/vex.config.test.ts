@@ -7,7 +7,7 @@ import vexConfig from "./vex.config";
 /**
  * Regression coverage for `mergeAuthCollections` dropping adapter-set admin
  * options when a project declares its own `users.ts`: this app's `users`
- * collection (`~/vexcms/collections/users.ts`) carries no `disableCreate` of
+ * collection (`~/vex/collections/users.ts`) carries no `disableCreate` of
  * its own, so the merged collection only has it if the merge actually
  * combines the adapter's resolved `admin` with the project's, instead of one
  * replacing the other. Also checks the adapter's `email` field survives into

@@ -6,16 +6,13 @@ import { RenderBlocks, useLivePreviewDocumentQuery } from "@vexcms/react"
 
 import type { HeadersDocument } from "~/vex.types"
 
-import { blockComponents } from "~/vexcms/blocks"
+import { blockComponents } from "~/vex/blocks"
 
 export function SiteHeader({
   initialData,
 }: {
   initialData?: HeadersDocument | null
 }) {
-  // `useLivePreviewDocumentQuery`, not a bare `useQuery`: the live-preview
-  // overlay only reaches documents a consumer hands it, so a plain query here
-  // means editing the header while previewing a page changes nothing.
   const { data: header } = useLivePreviewDocumentQuery(
     {
       ...convexQuery(api.headers.getFirst, {}),

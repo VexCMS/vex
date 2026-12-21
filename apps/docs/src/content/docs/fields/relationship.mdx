@@ -33,34 +33,28 @@ compile-time error.
 
 ## Schema output
 
-```ts
-// Single reference (hasMany: false, required: true)
-author: v.array(v.id("authors"))
+- Single reference, required (`hasMany: false, required: true`): `author: v.array(v.id("authors"))`
+- Single reference, default (`hasMany: false, required: false`): `author: v.optional(v.array(v.id("authors")))`
+- Multi-reference (`hasMany: true, required: false`): `tags: v.optional(v.array(v.id("tags")))`
 
-// Single reference (hasMany: false, required: false — default)
-author: v.optional(v.array(v.id("authors")))
-
-// Multi-reference (hasMany: true, required: false)
-tags: v.optional(v.array(v.id("tags")))
-```
-
-Auto-generated indexes:
+Auto-generated indexes: a `.index("by_<fieldKey>", [...])` is added automatically for
+every relationship field, no config needed; a `.searchIndex("search_<useAsTitle>", ...)`
+is added on the target collection when another collection links to it and `useAsTitle`
+isn't a system field:
 
 ```ts
-// For every relationship field — added automatically, no config needed
 .index("by_author", ["author"])
-
-// On the *target* collection — added when another collection links to it
-// and useAsTitle is not a system field
 .searchIndex("search_title", { searchField: "title", filterFields: [] })
 ```
 
 ## Usage
 
+Two examples: `author` is a single reference storing the author's Id; `tags` is a
+multi-reference storing an array of tag Ids.
+
 ```ts
 import { defineCollection, relationship, text } from "@vexcms/core";
 
-// Single reference — stores the author's Id
 const posts = defineCollection({
   slug: "posts",
   fields: {
@@ -69,7 +63,6 @@ const posts = defineCollection({
   },
 });
 
-// Multi-reference — stores an array of tag Ids
 const articles = defineCollection({
   slug: "articles",
   fields: {
@@ -93,7 +86,6 @@ no `components.preview` slot at all — only the `relationship()` field's own `a
 one.
 
 ```ts
-// Field-level override — only applies to the `author` field on `posts`
 const posts = defineCollection({
   slug: "posts",
   fields: {
@@ -132,12 +124,15 @@ rule and field-permission map to every resolved target — the same decision a d
 `get({ collection: <target> })` would make, independent of whatever rule let the caller
 read the document the relationship field lives on:
 
+`post?.author` resolves to `Author[]` — the full target documents, when the caller may
+read `authors`:
+
 ```ts
 const post = await get({
   ctx, config, id: postId, collection: "posts",
   populate: { author: true },
 });
-post?.author; // Author[] — full target docs, when the caller may read "authors"
+post?.author;
 ```
 
 A caller who may not read the target collection at all gets a `HiddenDocument` placeholder
@@ -172,18 +167,9 @@ Populate, `depth`, `where`, auto-generated indexes, access rules, and draft-rela
 guards all accept the scalar id directly — none of them need the one-element-array
 unwrapping a `hasMany: false` array-stored relationship needs.
 
-```ts
-// Default storage — always an array, even with hasMany: false
-author: v.optional(v.array(v.id("authors")))
-
-// schema: { validator: "id" }, hasMany: false — scalar Id
-owner: relationship({ collection: { slug: "users" }, schema: { validator: "id" } })
-// owner: v.optional(v.id("users"))
-
-// schema: { validator: "string" }, hasMany: false — scalar string, library-owned reference
-userId: relationship({ collection: { slug: "users" }, schema: { validator: "string" } })
-// userId: v.optional(v.string())
-```
+- Default storage, always an array even with `hasMany: false`: `author: v.optional(v.array(v.id("authors")))`
+- `schema: { validator: "id" }`, `hasMany: false` resolves to a scalar `Id`: `owner: relationship({ collection: { slug: "users" }, schema: { validator: "id" } })` produces `owner: v.optional(v.id("users"))`
+- `schema: { validator: "string" }`, `hasMany: false` resolves to a scalar string (a library-owned reference): `userId: relationship({ collection: { slug: "users" }, schema: { validator: "string" } })` produces `userId: v.optional(v.string())`
 
 Changing `schema.validator` on a field over a table that already has data does not migrate
 existing rows — migrate the column's stored shape manually first if it doesn't already match
@@ -208,16 +194,17 @@ normalization, so wrap the value yourself there, as above.
 **`hasMany` membership — "does this array contain this id" — can't use an index.** An index
 range matches a field's whole stored value, not "one of the elements in it," so checking
 whether a `hasMany` relationship *contains* a given id needs a `filter`/`where` predicate
-instead of `withIndex`:
+instead of `withIndex`. The `where` call below only matches the single-select-equivalent
+array; "contains" membership on a `hasMany` field isn't index-pushable at all, and needs a
+plain JS filter after the fact:
 
 ```ts
 find({
   ctx,
   collection: "posts",
-  where: (q) => q.eq("tags", tagId), // single-select equivalent only — see above
+  where: (q) => q.eq("tags", tagId),
 });
 
-// "contains" membership on a hasMany field — not index-pushable
 find({
   ctx,
   collection: "posts",

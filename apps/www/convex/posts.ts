@@ -1,7 +1,7 @@
 import { v } from "convex/values"
 
 import { TABLE_SLUG_POSTS } from "~/db/constants"
-import { find, publishedSlugs as readPublishedSlugs } from "~/vexcms/api"
+import { find, publishedSlugs as readPublishedSlugs } from "~/vex/api"
 
 import { query } from "./_generated/server"
 

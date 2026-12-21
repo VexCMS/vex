@@ -9,7 +9,7 @@ import { api } from "@convex/_generated/api";
 
 import { TABLE_SLUG_PAGES, TABLE_SLUG_POLICIES, TABLE_SLUG_POSTS, USER_ROLES } from "~/db/constants";
 import { createConvexTest, insertTestUser } from "~/testing/createConvexTest";
-import { create } from "~/vexcms/api";
+import { create } from "~/vex/api";
 
 /**
  * Regression coverage for the live-preview sign-out bug: `getBySlugPreview`
@@ -24,7 +24,7 @@ import { create } from "~/vexcms/api";
  *
  * Every fixture plants a published row and a draft row sharing one slug as
  * two independent documents — `skipValidation: true` bypasses the slug
- * field's `validate()` (`~/vexcms/collections/pages.ts` etc.), which would
+ * field's `validate()` (`~/vex/collections/pages.ts` etc.), which would
  * otherwise reject the second document as a duplicate slug.
  */
 describe("pages.getBySlugPreview", () => {

@@ -10,21 +10,9 @@ import { CODE_LANGUAGES, CODE_THEME_INPUTS, codeToInnerHtml } from "./highlight"
 let browserHighlighterPromise: null | Promise<Highlighter> = null
 
 /**
- * Highlights code in the browser, for panes the server never saw.
- *
- * The only caller is `useCodeHighlight`'s miss branch — live preview, where
- * the editor's unsaved source exists nowhere but this tab. Loaded through a
- * dynamic import so shiki stays out of the page's main client chunk.
- *
- * Uses shiki's JavaScript regex engine, not its default Oniguruma engine:
- * the default compiles Oniguruma to WebAssembly and runs it in the browser,
- * which needs `'wasm-unsafe-eval'` in the page's `script-src` — this engine
- * needs neither that nor a larger CSP surface, and covers `CODE_LANGUAGES`
- * (`bash`, `json`, `ts`, `tsx`) without it.
- *
- * @param props.code - Source text.
- * @param props.language - Grammar to highlight with.
- * @returns Highlighted inner HTML, matching `highlightCode`'s server output.
+ * Highlights code in the browser, for panes the server never saw (live
+ * preview). Uses shiki's JavaScript regex engine instead of WebAssembly, to
+ * avoid widening the CSP.
  */
 export async function highlightCodeInBrowser(props: {
   code: string

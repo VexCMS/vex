@@ -3,7 +3,7 @@ import { internalMutation } from "@convex/_generated/server"
 import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
 
 import { ANONYMOUS_USER_MAX_AGE_MS, ANONYMOUS_USER_PURGE_BATCH_SIZE, TABLE_SLUG_ACCOUNTS, TABLE_SLUG_API_KEYS, TABLE_SLUG_SESSIONS, TABLE_SLUG_USERS } from "~/db/constants"
-import { find, remove } from "~/vexcms/api"
+import { find, remove } from "~/vex/api"
 
 /**
  * Deletes anonymous Better Auth users (`isAnonymous: true`) older than

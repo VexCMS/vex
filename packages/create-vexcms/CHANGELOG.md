@@ -38,7 +38,7 @@
   `afterDelete`) now receives `vex: VexCallbackApi` alongside `ctx` — the same read-only API
   a field's `validate()` and a live-preview resolver already receive. A hook that needs to
   read another collection or global no longer has to reach into `ctx.db` directly (P-031) or
-  import the app's bound `~/vexcms/api`, which is a circular import from inside a collection
+  import the app's bound `~/vex/api`, which is a circular import from inside a collection
   file.
 
   `VexCallbackApi` itself grew to read parity with the bound server API's read side: `find`/
@@ -1229,7 +1229,7 @@ deploy` push failed with "Invalid environment variables" the moment a project re
   unconditionally. `configureOrganizations(false)` now also strips organization wiring down to the
   org-free shape (`convex/vex.ts`, `convex/vex/globals.ts`, `convex/vex/media.ts`,
   `convex/auth/api.ts`, `src/auth/access.ts`, `src/context/AuthContext.tsx`,
-  `src/auth/hasPermission.ts`, `src/db/constants/index.ts`, and `src/vexcms/api.ts` for full
+  `src/auth/hasPermission.ts`, `src/db/constants/index.ts`, and `src/vex/api.ts` for full
   scaffolds) instead of leaving them referencing a table that no longer exists once the first
   `vex dev` regen drops the organization tables from the generated registry. Every transform throws
   loudly when its expected pattern is missing, instead of silently no-opping on template drift.

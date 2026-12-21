@@ -5,15 +5,8 @@ import Link from "next/link"
 import { Container } from "~/components/Container"
 
 /**
- * Body of `(site)/not-found.tsx`, split into its own client component because
- * `Container` calls `cn()` from `@vexcms/react`'s client bundle — a Server
- * Component (which `not-found.tsx` must stay, to keep its `metadata`
- * export) cannot call a client-only function.
- *
- * `min-h-[60vh] flex flex-col items-center justify-center`: vertically centers
- * within the viewport area between header and footer, mirroring root
- * `not-found.tsx`'s own `flex min-h-screen flex-col items-center justify-center`
- * — previously just `py-24 text-center`, which sat flush against the top.
+ * Body of `(site)/not-found.tsx`, split into its own client component since
+ * `Container` needs `@vexcms/react`'s client bundle.
  */
 export function NotFoundContent() {
   return (

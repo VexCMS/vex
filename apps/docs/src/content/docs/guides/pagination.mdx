@@ -112,7 +112,7 @@ import { usePaginatedQuery } from "@vexcms/react";
 import { DataTable } from "@vexcms/react/admin";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Post } from "~/vex.types";
-import { posts } from "~/vexcms/collections/posts";
+import { posts } from "~/vex/collections/posts";
 
 const columns: ColumnDef<Post>[] = [
   { accessorKey: "title", header: "Title" },
@@ -206,8 +206,7 @@ Pass a server-fetched first page as `initialData` so the client hook renders imm
 with no loading state on mount. This mirrors what the Next.js admin route does before
 handing off to the client component:
 
-```ts
-// app/posts/page.tsx (server component)
+```ts title="app/posts/page.tsx (server component)"
 import { fetchQuery } from "convex/nextjs";
 import { vexConvexApi } from "@vexcms/core";
 

@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 
 import { TABLE_SLUG_POSTS } from "~/db/constants";
-import { find } from "~/vexcms/api";
+import { find } from "~/vex/api";
 
 import { query } from "./_generated/server";
 
