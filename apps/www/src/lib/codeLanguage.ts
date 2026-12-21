@@ -1,12 +1,11 @@
 /**
  * `CodeLanguage`/`toCodeLanguage` on their own, split out of `./highlight` —
- * that module's top level calls `createCssVariablesTheme` from `shiki` the
- * moment anything imports it (a module-level side effect, not something
- * tree-shaking can strip), so `CodePane` (a client component rendered on `/`
- * and `/[slug]`) importing `toCodeLanguage` from `./highlight` pulled the
- * entire shiki runtime into those pages' first-load JS even though it only
- * narrows a string — the actual highlighter never runs in that component.
- * This module imports nothing, so it carries zero bundle cost.
+ * that module statically imports `createHighlighter` from `shiki`, so
+ * `CodePane` (a client component rendered on `/` and `/[slug]`) importing
+ * `toCodeLanguage` from `./highlight` pulled the entire shiki runtime into
+ * those pages' first-load JS even though it only narrows a string — the
+ * actual highlighter never runs in that component. This module imports
+ * nothing, so it carries zero bundle cost.
  */
 
 /** Languages the `language` select on CodeShowcase and Split can produce. */

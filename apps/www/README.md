@@ -10,34 +10,32 @@ A VexCMS project built with Next.js, Better Auth, and Convex.
 pnpm install
 ```
 
-### 2. Start Convex
+### 2. Start Vex
+
+In one terminal, start the Vex CLI and leave it running:
 
 ```bash
-npx convex dev
+npx vex dev
 ```
 
-On first run this creates (or links) a Convex project and prints your
-deployment's URL and site URL.
+`vex dev` replaces `convex dev`. On first run it asks you to log in to Convex
+(or create an account), creates or links a dev deployment, and writes the
+real `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL` into
+`.env.local`.
 
-### 3. Fill in your environment variables
+### 3. Set the deployment's environment variables
 
 `.env.local` already has a generated `BETTER_AUTH_SECRET` and a
 `http://localhost:3010` `SITE_URL`/`NEXT_PUBLIC_SITE_URL` pair, so the app
-builds and typechecks immediately. Replace the placeholder Convex URLs with the
-real ones `npx convex dev` printed:
-
-```env
-NEXT_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud
-NEXT_PUBLIC_CONVEX_SITE_URL=https://your-deployment.convex.site
-```
+builds and typechecks immediately.
 
 `next.config.ts` reads `NEXT_PUBLIC_CONVEX_URL` at build/start time and adds that
 deployment's hostname to `images.remotePatterns` automatically, so `next/image` can serve
 uploaded media without a manual edit.
 
 Better Auth runs inside your Convex deployment, not in the Next.js server —
-it does **not** read `.env.local`. Set the same two values on the
-deployment itself:
+it does **not** read `.env.local`. In a second terminal, set the same two
+values on the deployment itself:
 
 ```bash
 npx convex env set SITE_URL http://localhost:3010
@@ -47,13 +45,11 @@ npx convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.lo
 Skipping this step is the most common cause of a `403` on your first sign-in
 attempt.
 
-### 4. Run the dev servers
+### 4. Run Next.js
+
+In the second terminal:
 
 ```bash
-# Terminal 1
-pnpm vex:dev
-
-# Terminal 2
 pnpm dev
 ```
 
@@ -62,6 +58,7 @@ pnpm dev
 Visit `http://localhost:3010`, click "Create Admin Account", and sign up. The
 first user to sign up on a fresh project is automatically promoted to admin —
 see `convex/vex/firstUser.ts`. From there, "Go to Admin Panel" opens `/admin`.
+
 
 
 ## Project Structure
@@ -87,10 +84,13 @@ see `convex/vex/firstUser.ts`. From there, "Go to Admin Panel" opens `/admin`.
 
 ## Scripts
 
+Run `vex` through your package manager, e.g. `npx vex dev`. The `vex:*`
+scripts below are optional aliases for the same commands.
+
 ```bash
 pnpm dev              # Start the Next.js dev server
-pnpm vex:dev           # Start VexCMS's schema watcher + convex dev
-pnpm vex:generate      # Regenerate the Convex schema and types once
+pnpm vex:dev           # Alias for `npx vex dev` (schema watcher + convex dev)
+pnpm vex:generate      # Alias for `npx vex dev --once`
 pnpm deploy:convex     # Deploy the Convex functions to production
 pnpm seed              # Seed missing documents only (fresh deployment)
 pnpm seed:reinit       # Reconcile every seeded document against seed.ts

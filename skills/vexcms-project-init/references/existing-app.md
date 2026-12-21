@@ -51,8 +51,7 @@ check that the matching check ids now pass before moving on.
 
 ## 3. Run it and create the admin
 
-Start `vex dev` (the `vex:dev` script) and the app's own dev server, each in the background.
-Then:
+Start `npx vex dev` and the app's own dev server, each in the background. Then:
 
 - **User**: ask them to open `<site URL>/auth/sign-up` and create their account, and to tell you
   the email they used.

@@ -64,13 +64,15 @@ Every domain with a server API (`collections`, `globals`, `versions`,
 (`prepareEdit`, `populate`, `queryArgs`, `triggers`); it never imports a
 domain folder.
 
-**Documented exceptions to the domain → shared, never shared → domain,
-direction**: `access/` reads `collections`/`globals` for the resource shape
-it gates (`AccessResource`, `resolveCollectionIndexes`) — access control
-inherently needs to know about every resource it can act on. `db/triggers.ts`
-reads `globals/utils.ts`'s `flattenGlobalRow` for the same reason — the
-shared trigger pipeline needs one domain-specific flattening step. Both are
-sanctioned, not violations to fix.
+**Documented exceptions to the domain → shared, never shared → domain, direction:**
+
+- `access/` reads `collections`/`globals` for the resource shape it gates
+  (`AccessResource`, `resolveCollectionIndexes`) — access control inherently needs to know
+  about every resource it can act on.
+- `db/triggers.ts` reads `globals/utils.ts`'s `flattenGlobalRow` for the same reason — the
+  shared trigger pipeline needs one domain-specific flattening step.
+
+Both are sanctioned, not violations to fix.
 
 ## React layout
 

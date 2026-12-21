@@ -85,6 +85,7 @@ export const session = defineTable({
   userAgent: v.optional(v.string()),
   userId: v.string(),
   impersonatedBy: v.optional(v.string()),
+  activeOrganizationId: v.optional(v.string()),
 })
   .index("by_expiresAt", ["expiresAt"])
   .index("by_userId_expiresAt", ["userId", "expiresAt"])
@@ -161,6 +162,36 @@ export const jwks = defineTable({
   crv: v.optional(v.string()),
 });
 
+export const organization = defineTable({
+  name: v.string(),
+  slug: v.string(),
+  logo: v.optional(v.string()),
+  createdAt: v.number(),
+  metadata: v.optional(v.string()),
+}).index("by_slug", ["slug"]);
+
+export const member = defineTable({
+  organizationId: v.string(),
+  userId: v.string(),
+  role: v.string(),
+  createdAt: v.number(),
+})
+  .index("by_organizationId", ["organizationId"])
+  .index("by_userId", ["userId"]);
+
+export const invitation = defineTable({
+  organizationId: v.string(),
+  email: v.string(),
+  role: v.optional(v.string()),
+  status: v.string(),
+  expiresAt: v.number(),
+  createdAt: v.number(),
+  inviterId: v.string(),
+})
+  .index("by_organizationId", ["organizationId"])
+  .index("by_email", ["email"])
+  .index("by_inviterId", ["inviterId"]);
+
 export const images = defineTable({
   filename: v.string(),
   alt: v.string(),
@@ -212,3 +243,12 @@ export const vex_views = defineTable({
   .index("by_collection", ["collection"])
   .index("by_collection_org", ["collection", "organizationId"])
   .index("by_view_id", ["viewId"]);
+
+/**
+ * VEX GLOBALS — singleton documents, one row per registered global slug
+ **/
+
+export const vex_globals = defineTable({
+  slug: v.string(),
+  data: v.any(),
+}).index("by_slug", ["slug"]);

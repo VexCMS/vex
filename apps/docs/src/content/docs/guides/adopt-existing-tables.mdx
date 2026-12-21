@@ -143,8 +143,14 @@ export const posts = defineCollection({
     embed: variant({
       discriminator: "kind",
       variants: {
-        video: { label: "Video", fields: { url: url({ required: true }) } },
-        quote: { label: "Quote", fields: { text: textarea({ required: true }) } },
+        video: {
+          label: "Video",
+          fields: { url: url({ required: true }) },
+        },
+        quote: {
+          label: "Quote",
+          fields: { text: textarea({ required: true }) },
+        },
       },
     }),
     rating: number({ nullable: true }),
@@ -197,11 +203,16 @@ Run `vex dev` with the hand-written table still in `convex/schema.ts`. If the ge
 differs, the CLI prints a warning like this one:
 
 ```txt
-[vex] convex/schema.ts defines table "posts" by hand, and convex/vex.schema.ts generates a different "posts" table. Convex uses the hand-written one; the generated table is not wired in.
+[vex] convex/schema.ts defines table "posts" by hand, and
+convex/vex.schema.ts generates a different "posts" table.
+Convex uses the hand-written one; the generated table is
+not wired in.
   fields only in convex/schema.ts: legacyFlag
   fields with different validators: author
   indexes only in convex/schema.ts: by_author
-Describe these differences in the "posts" collection, then replace the hand-written entry with the generated import. See https://docs.vexcms.dev/guides/adopt-existing-tables/
+Describe these differences in the "posts" collection, then
+replace the hand-written entry with the generated import.
+See https://docs.vexcms.dev/guides/adopt-existing-tables/
 ```
 
 - **Fields only in `convex/schema.ts`:** add a field for each one. If you don't, every document
@@ -250,14 +261,16 @@ export const jobQueue = defineCollection({
 })
 ```
 
-A hidden collection never appears in the sidebar, the dashboard or `/admin/collections` card
-grids, or any saved view — and `/admin/collections/jobQueue` renders not-found, the same as a
-slug that doesn't exist. It otherwise behaves exactly like any other collection: its schema,
-generated types, hooks, and `@vexcms/core/server` API all work normally, and its access rules
-(if any) are untouched — `hidden` only affects the admin UI, never who can read or write through
-`find`/`get`/`create`/`update`/`delete`. A `relationship()` field that explicitly targets a
-hidden collection still resolves and renders its picker normally; only the hidden collection's
-own top-level admin surfaces disappear.
+A hidden collection behaves like any other collection everywhere except the admin UI:
+
+- It never appears in the sidebar, the dashboard, `/admin/collections` card grids, or any saved
+  view. `/admin/collections/jobQueue` renders not-found, the same as a slug that doesn't exist.
+- Its schema, generated types, hooks, and `@vexcms/core/server` API all work normally.
+- Its access rules, if any, are untouched. `hidden` only affects the admin UI, never who can
+  read or write through `find`/`get`/`create`/`update`/`delete`.
+- A `relationship()` field that explicitly targets a hidden collection still resolves and
+  renders its picker normally. Only the hidden collection's own top-level admin surfaces
+  disappear.
 
 ## Not covered yet
 

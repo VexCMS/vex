@@ -31,7 +31,14 @@ and available (advisory) on the client for UI gating.
 
 ```ts
 // vex.config.ts
-import { defineAccess, defineConfig, defineCollection, relationship, select, text } from "@vexcms/core";
+import {
+  defineAccess,
+  defineConfig,
+  defineCollection,
+  relationship,
+  select,
+  text,
+} from "@vexcms/core";
 
 export const posts = defineCollection({
   slug: "posts",
@@ -74,15 +81,20 @@ Three forms, in the order you should reach for them.
 
 Whenever a rule can be expressed as field comparisons, write it as `withIndex` and/or
 `where`. The comparison rides directly into the Convex query the [Local API](/guides/local-api/)
-issues instead of pulling every row into JS and discarding what fails a check: on `read`/
-`readDrafts`, `withIndex` narrows through a declared index (Convex-specific, query actions
-only) — the same `{ name, range }` object `find` takes, or a function of the caller
-returning one — and `where` is the portable predicate, the same one `find` and `search`
-take; on `create`/`update`/`delete` — which authorize one document, not a range — only
-`where` applies, compiled to a per-document predicate. Either way the narrowing happens
-inside the database query the Local API runs, not as a second pass over already-fetched
-documents. `filter` remains the per-document escape hatch for checks neither can express.
-Any combination works; `withIndex` alone (with a compound index if the rule spans two
+issues, instead of pulling every row into JS and discarding what fails a check.
+
+- On `read`/`readDrafts`, `withIndex` narrows through a declared index (Convex-specific,
+  query actions only) — the same `{ name, range }` object `find` takes, or a function of the
+  caller returning one. `where` is the portable predicate, the same one `find` and `search`
+  take.
+- On `create`/`update`/`delete`, which authorize one document rather than a range, only
+  `where` applies, compiled to a per-document predicate.
+
+Either way, the narrowing happens inside the database query the Local API runs, not as a
+second pass over already-fetched documents. `filter` is the per-document escape hatch for
+checks neither can express — it never substitutes for `withIndex`/`where`, only adds to them.
+
+Any combination works. `withIndex` alone (with a compound index if the rule spans two
 fields) and `withIndex` + `filter` are the usual shapes. Each property may return `true`
 (no restriction from this half) or `false` (deny); the static forms always narrow.
 
@@ -92,7 +104,10 @@ compile time:
 ```ts
 posts: {
   read: {
-    withIndex: ({ user }) => ({ name: "by_authorId", range: (ix) => ix.eq("authorId", [user._id]) }),
+    withIndex: ({ user }) => ({
+      name: "by_authorId",
+      range: (ix) => ix.eq("authorId", [user._id]),
+    }),
   },
 }
 ```
@@ -103,7 +118,10 @@ form:
 ```ts
 posts: {
   read: {
-    withIndex: { name: "by_status", range: (ix) => ix.eq("status", "published") },
+    withIndex: {
+      name: "by_status",
+      range: (ix) => ix.eq("status", "published"),
+    },
   },
 }
 ```
@@ -115,7 +133,11 @@ scan-and-discard:
 ```ts
 posts: {
   read: {
-    where: ({ user, q }) => q.or(q.eq("visibility", "public"), q.eq("authorId", user._id)),
+    where: ({ user, q }) =>
+      q.or(
+        q.eq("visibility", "public"),
+        q.eq("authorId", user._id),
+      ),
   },
 }
 ```
@@ -126,7 +148,10 @@ range can't (a `neq` is never an index range):
 ```ts
 posts: {
   read: {
-    withIndex: ({ user }) => ({ name: "by_authorId", range: (ix) => ix.eq("authorId", [user._id]) }),
+    withIndex: ({ user }) => ({
+      name: "by_authorId",
+      range: (ix) => ix.eq("authorId", [user._id]),
+    }),
     where: ({ q }) => q.neq("status", "archived"),
   },
 }
@@ -163,15 +188,18 @@ posts: {
 ```
 
 The outer object's `filter` property is a **separate, optional** per-document JS callback
-that augments `withIndex`/`where` for whatever field comparisons can't express — quoting the
-type's own doc comment: "array membership, string operations, cross-table reads, all
-outside `FilterBuilder`'s surface, so they stay callbacks permanently." `filter` never
-substitutes for `withIndex`/`where`; it only adds to it:
+that augments `withIndex`/`where` for whatever field comparisons can't express — array
+membership, string operations, cross-table reads, and anything else outside
+`FilterBuilder`'s surface. `filter` never substitutes for `withIndex`/`where`; it only adds
+to it:
 
 ```ts
 posts: {
   read: {
-    withIndex: { name: "by_status", range: (ix) => ix.eq("status", "published") },
+    withIndex: {
+      name: "by_status",
+      range: (ix) => ix.eq("status", "published"),
+    },
     filter: ({ data }) => data.tags.includes("featured"),
   },
 }
@@ -194,14 +222,17 @@ posts: {
 }
 ```
 
-**Relationship values are lists.** A `relationship` field is stored as `Id[]` regardless of
-`hasMany` — a single relationship is a one-element array, not a bare id — so a plain-JS
-comparison needs `data?.authorId?.includes(user._id)`, never `data?.authorId === user._id`.
-`withIndex`'s raw `range` callback has the same requirement: wrap the comparison value yourself
-(`ix.eq("authorId", [user._id])`), because unlike `where`, it bypasses the normalization that
-makes a bare `q.eq("authorId", user._id)` work inside `where`. When in doubt, reach for
-`indexedOwnerCheck`/`ownerPredicateCheck` (`@vexcms/core`'s access helpers) instead of writing
-either form by hand — they get the field's shape right for you.
+**Relationship values are lists.** A `relationship` field is always stored as `Id[]`,
+regardless of `hasMany` — a single relationship is a one-element array, not a bare id.
+Compare it with `data?.authorId?.includes(user._id)`, never `data?.authorId === user._id`.
+
+`withIndex`'s raw `range` callback has the same requirement, but doesn't normalize it for
+you: wrap the comparison value yourself, as `ix.eq("authorId", [user._id])`. A plain
+`where` callback does normalize a bare `q.eq("authorId", user._id)`, so it needs no
+wrapping there.
+
+When in doubt, reach for `@vexcms/core`'s `indexedOwnerCheck`/`ownerPredicateCheck` helpers
+instead of writing either form by hand — they get the field's shape right for you.
 
 ### 3. Boolean shorthand — the static case
 
@@ -215,13 +246,49 @@ permissions: {
 }
 ```
 
+## Custom actions and resources
+
+Actions beyond CRUD, and subjects that aren't a collection or global:
+
+```ts
+export const access = defineAccess({
+  roles: ["admin", "editor"],
+  resources: [posts],
+  customActions: {
+    posts: {
+      query: ["listFeatured"],
+      mutation: ["archive"],
+    },
+  },
+  customResources: {
+    apiKeys: { actions: ["create", "revoke"] },
+  },
+  userCollectionSlug: "users",
+  userRolesField: "roles",
+  permissions: {
+    admin: { "*": true },
+    editor: {
+      "*": false,
+      posts: {
+        read: true,
+        listFeatured: true,
+        archive: true,
+      },
+      apiKeys: false,
+    },
+  },
+});
+```
+
 ## Field-level permissions
 
-Every check shape above resolves a whole document — a role can read or write `posts`, full
-stop. A filter callback (form 2 above, or the `filter` beside `withIndex`/`where` in form 1) can
-answer with a **field map** instead of a boolean, restricting the check to specific fields
-without any new config surface. `apps/www` uses exactly this to let an anonymous demo caller
-see most of a global's fields but change only one of them:
+Every check shape above resolves a whole document: a role can read or write `posts`, full
+stop. A filter callback — form 2 above, or the `filter` beside `withIndex`/`where` in form
+1 — can answer with a **field map** instead of a boolean, restricting the check to specific
+fields without any new config surface.
+
+`apps/www` uses exactly this, to let an anonymous demo caller see most of a global's fields
+but change only one of them:
 
 ```ts
 // apps/www/src/auth/access.ts — the `user` role
@@ -232,15 +299,19 @@ siteSettings: {
 },
 ```
 
-Neither map carries a `"*"` — see "The wildcard is optional" below — so every field the map
-doesn't name is denied for that action. `read`'s map permits `adminTheme`, `name`, and
-`description`; every other field on the global (`activeTheme`, `favicon`, the SEO fields) is
-unreadable by this role and, per Field-level gating in the edit form below, hidden from the edit form
-entirely. `update`'s map permits only `adminTheme`, so `name` and `description` stay
-visible (they're readable) but not editable. Nothing else changed — no `fields` sibling on
-the resource entry, no second wiring point, no new `defineAccess` option.
+Neither map carries a `"*"` (see "The wildcard is optional" below), so every field the map
+doesn't name is denied for that action.
 
-### System and UI fields are gateable too
+`read`'s map permits `adminTheme`, `name`, and `description`. Every other field on the
+global — `activeTheme`, `favicon`, the SEO fields — is unreadable by this role, and (per
+Field-level gating in the edit form below) hidden from the edit form entirely. `update`'s
+map permits only `adminTheme`, so `name` and `description` stay visible, since they're
+readable, but not editable.
+
+Nothing else changed: no `fields` sibling on the resource entry, no second wiring point, no
+new `defineAccess` option.
+
+### Gating system and UI fields
 
 A field map's keys aren't limited to the fields you declared in `fields: {}`. Three real
 system field names are valid map keys on any collection, typed per collection: `_creationTime`
@@ -261,7 +332,12 @@ everything, system and UI fields included.
 ```ts
 posts: {
   "*": false,
-  read: () => ({ title: true, slug: true, updatedAt: true }), // vex_status stays hidden
+  // vex_status stays hidden
+  read: () => ({
+    title: true,
+    slug: true,
+    updatedAt: true,
+  }),
 },
 ```
 
@@ -269,17 +345,17 @@ posts: {
 hides its own value — a list view's default sort has to work regardless of whether the
 timestamp itself is ever shown in a column.
 
-### Why a map is only ever a callback's return value
+### Field maps only come from callbacks
 
-A field map is never written directly on an action — only returned from a callback, whether
+A field map is never written directly on an action, only returned from a callback — whether
 that callback is the bare form 2 spelling or `filter` beside `withIndex`/`where` in form 1.
-That is what keeps it unambiguous: a document is free to declare fields named `withIndex`,
-`where`, or `filter`, because a value assigned directly to an action is always a check
-descriptor and a value a callback *returns* is always a field map. It is also why a map's
-values are plain booleans rather than nested checks — the callback already has
-`{ user, data, organization }`
-in scope, so per-field logic is an ordinary boolean expression evaluated once, not a second
-permission system:
+That keeps it unambiguous: a document is free to declare fields named `withIndex`, `where`,
+or `filter`, because a value assigned directly to an action is always a check descriptor,
+and a value a callback *returns* is always a field map.
+
+It's also why a map's values are plain booleans rather than nested checks: the callback
+already has `{ user, data, organization }` in scope, so per-field logic is an ordinary
+boolean expression evaluated once, not a second permission system:
 
 ```ts
 update: ({ user, data }) => ({
@@ -303,18 +379,24 @@ whether or not the map carries a wildcard. The wildcard itself, `"*"`, is not re
 ```ts
 // Accepted — wildcard present, every other field falls back to it.
 () => ({ "*": false, adminTheme: true })
-// Accepted — no wildcard. Only `adminTheme` is named; every other field,
-// including ones added to the resource later, is denied by omission.
+
+// Accepted — no wildcard. Only `adminTheme` is named; every
+// other field, including ones added later, is denied.
 () => ({ adminTheme: true })
-// Rejected — "admnTheme" is not a field on this resource, wildcard or not.
+
+// Rejected — "admnTheme" isn't a field on this resource,
+// wildcard or not.
 () => ({ "*": false, admnTheme: true })
 ```
 
 Both polarities of the wildcard form read naturally:
 
 ```ts
-() => ({ "*": false, adminTheme: true })   // allow-list: only this field
-() => ({ "*": true, adminTheme: false })   // deny-list: everything but this field
+// allow-list: only this field
+() => ({ "*": false, adminTheme: true })
+
+// deny-list: everything but this field
+() => ({ "*": true, adminTheme: false })
 ```
 
 Prefer a partial map with no wildcard, or an allow-list wildcard map, over a deny-list one.
@@ -322,7 +404,7 @@ The reason is a design one, not a safety one: a field added to the resource late
 denied under either of the first two and has to be granted deliberately, but arrives
 writable under `"*": true`.
 
-### How `hasPermission` answers with a map in play
+### `hasPermission` with a field map in play
 
 One function, three cases, and no new call for the common path:
 
@@ -333,18 +415,51 @@ One function, three cases, and no new call for the common path:
 | Neither | A quantified check (nav/list gating) | Falls back to `scope`: the default `"all"` denies, since a map means not every field is permitted; `"any"` allows |
 
 ```ts
-// WRITE — changes names the keys being written. Any changed key the map denies → false.
-hasPermission({ access, user, resource: "siteSettings", action: "update",
-  data: storedDoc, changes: { name: "Defaced" } });   // → false (field: "name")
-hasPermission({ access, user, resource: "siteSettings", action: "update",
-  data: storedDoc, changes: { adminTheme: ["t2"] } }); // → true
+// WRITE — changes names the keys being written.
+// Any changed key the map denies → false.
+hasPermission({
+  access,
+  user,
+  resource: "siteSettings",
+  action: "update",
+  data: storedDoc,
+  changes: { name: "Defaced" },
+}); // → false (field: "name")
 
-// READ — no changes, so the map projects instead of denying. Caller strips.
-hasPermission({ access, user, resource: "siteSettings", action: "read", data: storedDoc }); // → true
+hasPermission({
+  access,
+  user,
+  resource: "siteSettings",
+  action: "update",
+  data: storedDoc,
+  changes: { adminTheme: ["t2"] },
+}); // → true
+
+// READ — no changes, so the map projects instead of denying.
+// Caller strips.
+hasPermission({
+  access,
+  user,
+  resource: "siteSettings",
+  action: "read",
+  data: storedDoc,
+}); // → true
 
 // QUANTIFIED — neither, so scope decides.
-hasPermission({ access, user, resource: "siteSettings", action: "update" });               // → false
-hasPermission({ access, user, resource: "siteSettings", action: "update", scope: "any" });  // → true
+hasPermission({
+  access,
+  user,
+  resource: "siteSettings",
+  action: "update",
+}); // → false
+
+hasPermission({
+  access,
+  user,
+  resource: "siteSettings",
+  action: "update",
+  scope: "any",
+}); // → true
 ```
 
 A role with no field map anywhere takes the same code paths as before field maps — every existing call
@@ -353,7 +468,12 @@ carrying the usual `{ code: "ACCESS_DENIED", resource, action }` plus an optiona
 present only when the denial is field-scoped:
 
 ```json
-{ "code": "ACCESS_DENIED", "resource": "siteSettings", "action": "update", "field": "name" }
+{
+  "code": "ACCESS_DENIED",
+  "resource": "siteSettings",
+  "action": "update",
+  "field": "name"
+}
 ```
 
 A save that changes only `adminTheme` succeeds even though the form resubmits the whole
@@ -366,18 +486,18 @@ fresh array was constructed for the payload.
 so the "only if changed" leniency above doesn't apply: any denied key present in the
 payload — changed or not, since there is nothing to compare it to — is a violation.
 
-**Calling a write action without `changes` is a developer error, but only when you also ask
-to be told.** `usePermission({ resource: "siteSettings", action: "update", data })` — the
-call each admin input's `readOnly` prop is built from — passes no `changes` and no
-`throwOnDenied`, so it lands on the "read" row above and *projects*, exactly like a real
-read. That's what keeps **Save** enabled while the map is only resolving individual inputs'
-`readOnly`. Pass `throwOnDenied: true` on that same shape instead — `data` supplied,
-`changes` omitted, on `create`/`update`/a custom mutation action — and `hasPermission`
-throws a `VexAccessError` explaining that `changes` was never supplied, rather than quietly
-answering `true`. Without that guard, a hand-rolled mutation that authorizes with
-`data: doc` and forgets `changes` would land on the projecting case and be allowed to write
-a denied field — the one fail-open in the design, and only reachable by a caller that never
-asked for `throwOnDenied`.
+**Calling a write action without `changes` projects by default — pass `throwOnDenied` to
+catch the mistake.** `usePermission({ resource: "siteSettings", action: "update", data })`,
+the call each admin input's `readOnly` prop is built from, passes no `changes` and no
+`throwOnDenied`. It lands on the "read" row above and *projects*, exactly like a real read —
+that's what keeps **Save** enabled while the map is only resolving individual inputs'
+`readOnly`.
+
+A hand-rolled mutation that authorizes with `data: doc` and forgets `changes` lands on that
+same projecting case, and would be allowed to write a denied field. Pass
+`throwOnDenied: true` whenever `data` is supplied and `changes` is omitted on
+`create`/`update`/a custom mutation action, and `hasPermission` throws a `VexAccessError`
+instead of quietly answering `true`.
 
 ### Admin panel gating
 
@@ -396,11 +516,18 @@ to `/unauthorized`. It works in both trees:
 
   ```tsx
   // ~/components/providers/client.tsx ("use client")
-  import { VexConfigProvider, VexSessionAdapterProvider } from "@vexcms/react";
+  import {
+    VexConfigProvider,
+    VexSessionAdapterProvider,
+  } from "@vexcms/react";
   import { useSession } from "~/auth/client";
   import config from "~/vex.config";
 
-  export default function ClientProviders({ children }: { children: React.ReactNode }) {
+  export default function ClientProviders({
+    children,
+  }: {
+    children: React.ReactNode;
+  }) {
     return (
       <VexSessionAdapterProvider
         value={{
@@ -410,34 +537,54 @@ to `/unauthorized`. It works in both trees:
           },
         }}
       >
-        <VexConfigProvider config={config}>{children}</VexConfigProvider>
+        <VexConfigProvider config={config}>
+          {children}
+        </VexConfigProvider>
       </VexSessionAdapterProvider>
     );
   }
   ```
 
-It returns `{ canAccess, isPending }`, not a plain boolean: a public page's caller resolves
-asynchronously (the client session hook settles a tick after mount), so a header has to
-decide what to show *before* that tick. `isPending` is `true` only in that window (never
-inside `/admin`, where the caller is already resolved server-side) — `canAccess` is always
-`false` while it is. Render the link's own fixed-size slot invisibly (`aria-hidden`, same
-classes, no text change) while `isPending`, instead of omitting it, so a signed-in caller's
-link never pops in after the rest of the header has already painted — zero layout shift,
-the same "always occupy the slot" contract `SessionButton`-style sign-in/out controls use:
+It returns `{ canAccess, isPending }`, not a plain boolean. A public page's caller resolves
+asynchronously — the client session hook settles a tick after mount — so a header has to
+decide what to show before that tick. `isPending` is `true` only during that window; it's
+always `false` inside `/admin`, where the caller is already resolved server-side.
+`canAccess` is always `false` while `isPending` is `true`.
+
+Render the link's own fixed-size slot invisibly (`aria-hidden`, same classes, no text
+change) while `isPending`, instead of omitting it, so a signed-in caller's link never pops
+in after the header has already painted. This is the same "always occupy the slot" contract
+`SessionButton`-style sign-in/out controls use:
 
 ```tsx
 const { canAccess, isPending } = useCanAccessAdminPanel();
 
-if (isPending) return <span aria-hidden className={linkClassName}>Admin</span>; // invisible same-size placeholder
+// Invisible same-size placeholder.
+if (isPending) {
+  return (
+    <span aria-hidden className={linkClassName}>
+      Admin
+    </span>
+  );
+}
 if (!canAccess) return null;
-return <Link className={linkClassName} href="/admin">Admin</Link>;
+return (
+  <Link className={linkClassName} href="/admin">
+    Admin
+  </Link>
+);
 ```
 
-Both branches fail closed: no access config, no `VexSessionAdapterProvider` mounted, a
-session resolved signed-out, or a resolved role lacking `adminPanel.access` all answer
-`{ canAccess: false, isPending: false }` — never `true` from the mere absence of
-information, the same posture `canAccessAdminPanel` itself takes server-side for a missing
-caller (not for a missing config, which legitimately means "RBAC is off").
+Both branches fail closed. Each of these answers `{ canAccess: false, isPending: false }`,
+never `true` from the mere absence of information:
+
+- No access config.
+- No `VexSessionAdapterProvider` mounted.
+- A session resolved signed-out.
+- A resolved role lacking `adminPanel.access`.
+
+This is the same posture `canAccessAdminPanel` takes server-side for a missing caller. A
+missing config is different — it legitimately means RBAC is off.
 
 ### Field-level gating in the edit form
 
@@ -481,19 +628,40 @@ shown or hidden for the whole table, so the question is "denied for every docume
 "for this one" — and drop a column whose field is denied outright, rather than rendering an
 empty column for everyone.
 
+How a row-conditional rule answers that quantified question depends on which form it is
+written in, and this is the reason the two forms exist at this level:
+
+- **`{ where, filter }` — the proper spelling for a row-scoped field map.** Put the
+  caller-based row limitation in `where` (e.g. `({ q, user }) => q.eq("_id", user._id)`)
+  and the per-document field decision in `filter`. With no document in hand, rows outside
+  the `where` are denied by the rule and rows inside get at most `filter`'s map — so when
+  `filter` is data-independent (`() => ({ "*": true, banned: false })`), that map IS the
+  rule's table-wide answer: a field it denies is readable on no row, and its column hides.
+- **A bare callback reading `data`** (`({ data, user }) => data._id === user._id ? map :
+  false`) expresses the same row semantics but is opaque to the quantified check — nothing
+  can enumerate an arbitrary function's branches without a document, so it fails open to
+  `true` and every column stays visible. The per-row enforcement is identical either way
+  (denied rows and stripped fields, server-side); only the table-wide column answer is lost.
+
+A `filter` that itself reads `data` is per-document again and fails open the same way — keep
+the field map data-independent when you want it reflected in the columns.
+
 ### Only changed fields are submitted
 
 `CollectionEditView`, `GlobalEditView`, and `MediaCollectionEditView` submit a diff, not the
-whole form: only the top-level fields the user actually edited (tracked via TanStack Form's
-sticky `isDirty` meta, never the live-tracking `isDefaultValue`) go into the mutation's
-`data`. This isn't a security boundary — the server still re-derives the effective change
-set against the stored document — it's what makes the "only if changed" write semantics
-above hold in practice, and what stops two editors on the same document from clobbering
-each other's untouched fields. The companion `useLiveFieldMerge` hook adopts server-side
-changes into any field the current editor hasn't touched, so an untouched field never goes
-stale while someone else's edits land. A create still submits every field: there's no prior
-document for `isDirty` to compare against, and a declared field default would otherwise
-never be written.
+whole form. Only the top-level fields the user actually edited go into the mutation's
+`data`, tracked via TanStack Form's sticky `isDirty` meta rather than the live-tracking
+`isDefaultValue`.
+
+This isn't a security boundary — the server still re-derives the effective change set
+against the stored document. What it does is make the "only if changed" write semantics
+above hold in practice, and stop two editors on the same document from clobbering each
+other's untouched fields. The companion `useLiveFieldMerge` hook adopts server-side changes
+into any field the current editor hasn't touched, so an untouched field never goes stale
+while someone else's edits land.
+
+A create still submits every field: there's no prior document for `isDirty` to compare
+against, and a declared field default would otherwise never be written.
 
 ### Runtime-only boundary
 
@@ -502,7 +670,7 @@ and the admin-panel bundle — the same boundary `hasPermission()` already has. 
 Convex function that calls `ctx.db` directly bypasses this the same way it already bypasses
 `hasPermission()`.
 
-### Declared view filters are exempt from the field-read check
+### View filters and the field-read check
 
 A list view's own `where` — declared on `admin.view`/`admin.views` in config, or saved on an
 active, unmodified shared view — still applies server-side even when it names a field the
@@ -536,7 +704,7 @@ Everything above is built from a small set of exports:
 a caller may receive or be allowed fewer keys than the type promises for their role. Narrowing
 those generic type parameters per role is tracked as a backlog item, not attempted here.
 
-## Populated relationships honor the target's own read rule
+## Permissions on populated relationships
 
 `populate` (and `depth`, which auto-populates relationship/upload fields to N levels)
 resolves a relationship/upload field's stored id(s) into the target document — but that
@@ -560,12 +728,21 @@ document's own data:
 
 ```ts
 const post = await get({
-  ctx, config, id: postId, collection: "posts",
+  ctx,
+  config,
+  id: postId,
+  collection: "posts",
   populate: { author: true },
 });
 
 // A caller without "read" on "authors":
-post?.author; // [{ _id: "...", code: "ACCESS_DENIED", resource: "authors", action: "read" }]
+post?.author;
+// [{
+//   _id: "...",
+//   code: "ACCESS_DENIED",
+//   resource: "authors",
+//   action: "read",
+// }]
 ```
 
 Narrow a populated field's resolved value with `isHiddenDocument` (exported from
@@ -587,7 +764,6 @@ if (isHiddenDocument(post?.author[0])) {
 preview — `AccessDeniedItemRow` in the relationship list cell, `AccessDeniedChip` (a
 compact badge-shaped variant) in the peek panel's Fields tab — instead of the blank state
 an unreadable id would otherwise leave behind.
-
 
 ## Read-only public admin via `anonRole`
 
@@ -612,12 +788,13 @@ export const access = defineAccess({
 });
 ```
 
-`anonRole` only applies when the caller's resolved roles are genuinely empty — an
-authenticated user with a declared role always keeps their own role. The `create-vexcms`
-templates gate `/admin` only in the route itself — their `proxy.ts` matcher excludes `/admin`
-— so the route check below is the whole story there. An app that ALSO puts a session gate in
-front of the route (Next.js middleware) has two gates that must agree to let an anonymous
-visitor through.
+`anonRole` only applies when the caller's resolved roles are genuinely empty. An
+authenticated user with a declared role always keeps their own role.
+
+The `create-vexcms` templates gate `/admin` only in the route itself — their `proxy.ts`
+matcher excludes `/admin` — so the route check below is the whole story there. An app that
+also puts a session gate in front of the route (Next.js middleware) has two gates that must
+agree to let an anonymous visitor through.
 
 **The route** checks `canAccessAdminPanel` BEFORE redirecting on a missing session —
 never unconditionally:
@@ -626,15 +803,31 @@ never unconditionally:
 import { canAccessAdminPanel } from "@vexcms/core";
 import { redirect } from "next/navigation";
 
-// `getToken()`/`getUserOrg()` resolved first, as usual. `auth.user` may be `null` here —
-// an anonymous visitor is a valid caller; `anonRole` supplies the fallback role instead
-// of this redirecting them out purely for having no session.
-if (!canAccessAdminPanel({ access: config.access, user: auth.user, organization: auth.organization })) {
-  // Only redirect to sign-in when there was genuinely no token — a signed-in caller
-  // whose own role still fails the check goes to /unauthorized instead.
-  // `redirectTo` should carry the full requested path + query, so sign-in returns to the
-  // exact deep link (the templates rebuild it from `params`/`searchParams`).
-  redirect(token ? "/unauthorized" : `/auth/sign-in?redirectTo=${encodeURIComponent(requestedPath)}`);
+// `getToken()`/`getUserOrg()` resolved first, as usual.
+// `auth.user` may be `null` here — an anonymous visitor
+// is a valid caller; `anonRole` supplies the fallback role
+// instead of redirecting them out purely for having no
+// session.
+const canAccess = canAccessAdminPanel({
+  access: config.access,
+  user: auth.user,
+  organization: auth.organization,
+});
+
+if (!canAccess) {
+  // Only redirect to sign-in when there was genuinely no
+  // token — a signed-in caller whose own role still fails
+  // the check goes to /unauthorized instead. `redirectTo`
+  // should carry the full requested path + query, so
+  // sign-in returns to the exact deep link (the templates
+  // rebuild it from `params`/`searchParams`).
+  redirect(
+    token
+      ? "/unauthorized"
+      : `/auth/sign-in?redirectTo=${encodeURIComponent(
+          requestedPath,
+        )}`,
+  );
 }
 ```
 
@@ -647,12 +840,18 @@ import { canAccessAdminPanel } from "@vexcms/core";
 import vexConfig from "~/vex.config";
 
 async function guardAdminRequest(request: NextRequest) {
-  // Pure, synchronous, no I/O — never throws. Skips the session-verification round trip
-  // entirely when `anonRole` already grants `adminPanel.access`.
-  if (canAccessAdminPanel({ access: vexConfig.access, user: null })) {
+  // Pure, synchronous, no I/O — never throws. Skips the
+  // session-verification round trip entirely when
+  // `anonRole` already grants `adminPanel.access`.
+  const canAccess = canAccessAdminPanel({
+    access: vexConfig.access,
+    user: null,
+  });
+  if (canAccess) {
     return NextResponse.next();
   }
-  // ...your existing session check, unchanged for every app that hasn't opted in.
+  // ...your existing session check, unchanged for every
+  // app that hasn't opted in.
 }
 ```
 
@@ -694,22 +893,31 @@ import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { find } from "./vexApi";
 
-// A genuinely public read, opted out of RBAC explicitly — costs no session lookup.
+// A genuinely public read, opted out of RBAC explicitly —
+// costs no session lookup.
 export const bySlug = query({
   args: { slug: v.string() },
   handler: (ctx, args) =>
     find({
       ctx,
       collection: "posts",
-      withIndex: { name: "by_slug", range: (q) => q.eq("slug", args.slug) },
+      withIndex: {
+        name: "by_slug",
+        range: (q) => q.eq("slug", args.slug),
+      },
       access: { bypass: true },
     }),
 });
 
-// Checks a custom action instead of the function's natural verb ("read").
+// Checks a custom action instead of the function's natural
+// verb ("read").
 export const featured = query({
   handler: (ctx) =>
-    find({ ctx, collection: "posts", access: { action: "listFeatured" } }),
+    find({
+      ctx,
+      collection: "posts",
+      access: { action: "listFeatured" },
+    }),
 });
 ```
 
@@ -726,8 +934,16 @@ serialization):
 import { VexConfigProvider } from "@vexcms/react";
 import config from "../../vex.config";
 
-export function ClientProviders({ children }: { children: React.ReactNode }) {
-  return <VexConfigProvider config={config}>{children}</VexConfigProvider>;
+export function ClientProviders({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <VexConfigProvider config={config}>
+      {children}
+    </VexConfigProvider>
+  );
 }
 ```
 
@@ -736,7 +952,10 @@ import { usePermission } from "@vexcms/react";
 import { CRUD_ACTIONS } from "@vexcms/core";
 
 function NewPostButton() {
-  const canCreate = usePermission({ resource: "posts", action: CRUD_ACTIONS.create });
+  const canCreate = usePermission({
+    resource: "posts",
+    action: CRUD_ACTIONS.create,
+  });
   return <button disabled={!canCreate}>New Post</button>;
 }
 ```
@@ -751,7 +970,10 @@ Vex site itself uses:
 // src/auth/hasPermission.ts — written once
 "use client";
 
-import { hasPermission as hasPermissionCore, type HasPermissionProps } from "@vexcms/core";
+import {
+  hasPermission as hasPermissionCore,
+  type HasPermissionProps,
+} from "@vexcms/core";
 
 import { useAuth } from "~/context/AuthContext";
 
@@ -759,9 +981,18 @@ import { access } from "./access";
 
 type Subjects = NonNullable<typeof access.__subjects>;
 
-/** Client-side permission check for UI affordances (advisory — server guards enforce). */
-export function hasPermission<TSubject extends keyof Subjects, TData extends object = object>(
-  props: Omit<HasPermissionProps<Subjects, TSubject, TData>, "access" | "organization" | "user">,
+/**
+ * Client-side permission check for UI affordances
+ * (advisory — server guards enforce).
+ */
+export function hasPermission<
+  TSubject extends keyof Subjects,
+  TData extends object = object,
+>(
+  props: Omit<
+    HasPermissionProps<Subjects, TSubject, TData>,
+    "access" | "organization" | "user"
+  >,
 ): boolean {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const { user, organization } = useAuth();
@@ -810,33 +1041,9 @@ A field map or a `{ where, filter, withIndex }` constrained-query object returne
 action is a type error at the config level. If one reaches runtime anyway (an untyped config,
 an `as` cast), it's denied with a dev-only console warning — never read as an implicit allow.
 
-Per-view access (a callback that receives the specific stored view a `createView`/`updateView`
-call targets, for rules narrower than "can this role touch shared views at all") is tracked as
-a backlog item, not built here — the single props-object callback shape is deliberately left
-room to add a `view` property later without another breaking change.
-
-## Custom actions and resources
-
-Actions beyond CRUD, and subjects that aren't a collection or global:
-
-```ts
-export const access = defineAccess({
-  roles: ["admin", "editor"],
-  resources: [posts],
-  customActions: {
-    posts: { query: ["listFeatured"], mutation: ["publish"] },
-  },
-  customResources: {
-    apiKeys: { actions: ["create", "revoke"] },
-  },
-  userCollectionSlug: "users",
-  userRolesField: "roles",
-  permissions: {
-    admin: { "*": true },
-    editor: { "*": false, posts: { read: true, listFeatured: true }, apiKeys: false },
-  },
-});
-```
+Per-view access — a callback that receives the specific stored view a
+`createView`/`updateView` call targets, for rules narrower than "can this role touch shared
+views at all" — isn't built yet. It's tracked as a backlog item.
 
 ## Gotchas
 
@@ -844,7 +1051,10 @@ export const access = defineAccess({
   comparison that a bare callback expresses as `({ data }) => data.visibility === "public"`
   reads every matching row into JS just to throw most of them away; the same rule as
   `withIndex`/`where` compiles into the query itself. Reach for a callback only once
-  `withIndex`/`where`/`filter` can't express the check.
+  `withIndex`/`where`/`filter` can't express the check. The same ordering decides list-view
+  columns: a `{ where, filter }` rule's data-independent field map applies table-wide under
+  `scope: "any"`, while a bare data-reading callback can't be introspected without a
+  document and fails open to showing every column.
 - **Deny-by-default has no override knob.** There is no `defaultPermissionMode` input field
   — express an allow-everything posture as a role-level `"*": true`, which is greppable
   per-role instead of an invisible global default.

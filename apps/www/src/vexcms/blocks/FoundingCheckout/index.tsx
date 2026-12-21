@@ -61,8 +61,10 @@ const LOADING_SEAT_PLACEHOLDER_COUNT = 30
  * The `.fc` section of `/founding`: a bordered offer card (price, live
  * seat meter, what a member gets, the optional details and the buy
  * button) on the left, the founding FAQ on the right. Buying founding
- * membership requires a vexcms.dev account: a signed-out or guest visitor
- * sees the form disabled with a sign-in button; a signed-in user's
+ * membership requires a vexcms.dev account. The details fields always
+ * render — disabled while auth settles and for signed-out or guest visitors,
+ * who get a sign-in button — so the card keeps its height through
+ * hydration; a signed-in user's
  * GitHub username, when their account carries one, is read-only; a user
  * who already holds a seat sees `FoundingMemberPanel` in the form's
  * place. The details (GitHub username, README listing) travel with the
@@ -141,7 +143,6 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
   const overlay = hasSeat || noSeatClosed
   const fieldsDisabled = !mine || isVisitor || overlay
   const buyerGithubUsername = mine?.account === "user" ? mine.githubUsername : null
-  const isSignedInUser = mine?.account === "user"
   const { details } = form
 
   function startCheckout(event: FormEvent<HTMLFormElement>) {
@@ -214,16 +215,14 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
                     noValidate
                     onSubmit={startCheckout}
                   >
-                    {isSignedInUser ? (
-                      <FoundingDetailsFields
-                        details={{ ...details, githubUsername: buyerGithubUsername ?? details.githubUsername }}
-                        fields={fields}
-                        fieldsDisabled={fieldsDisabled}
-                        githubReadOnly={Boolean(buyerGithubUsername)}
-                        onChange={form.update}
-                        showGithubError={form.showGithubError}
-                      />
-                    ) : null}
+                    <FoundingDetailsFields
+                      details={{ ...details, githubUsername: buyerGithubUsername ?? details.githubUsername }}
+                      fields={fields}
+                      fieldsDisabled={fieldsDisabled}
+                      githubReadOnly={Boolean(buyerGithubUsername)}
+                      onChange={form.update}
+                      showGithubError={form.showGithubError}
+                    />
                     <div className="flex flex-col items-start gap-2">
                       <button
                         aria-busy={phase.kind === "opening" || !mine || (!isVisitor && availability === undefined)}

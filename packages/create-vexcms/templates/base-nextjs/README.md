@@ -10,15 +10,24 @@ A VexCMS project built with Next.js, Better Auth, and Convex.
 pnpm install
 ```
 
-### 2. Start Convex
+### 2. Start Vex
+
+In one terminal, start the Vex CLI and leave it running:
 
 ```bash
-npx convex dev --once
+npx vex dev
 ```
 
-On first run this creates (or links) a Convex project and writes its
-`NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` and `CONVEX_DEPLOYMENT`
-into `.env.local`, replacing the placeholder Convex URLs.
+`vex dev` replaces `convex dev`. It generates your Convex schema and types from
+`vex.config.ts`, runs Convex's dev server, and regenerates both whenever the
+config changes.
+
+The first run sets up Convex:
+
+- Asks you to log in to Convex, or create an account.
+- Creates (or links) your dev deployment.
+- Writes the real `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` and
+  `CONVEX_DEPLOYMENT` into `.env.local`, replacing the placeholders.
 
 ### 3. Set the deployment's environment variables
 
@@ -31,8 +40,8 @@ deployment's hostname to `images.remotePatterns` automatically, so `next/image` 
 uploaded media without a manual edit.
 
 Better Auth runs inside your Convex deployment, not in the Next.js server —
-it does **not** read `.env.local`. Set the same two values on the
-deployment itself:
+it does **not** read `.env.local`. In a second terminal, set the same two
+values on the deployment itself:
 
 ```bash
 npx convex env set SITE_URL http://localhost:3010
@@ -42,18 +51,16 @@ npx convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.lo
 Skipping this step is the most common cause of a `403` on your first sign-in
 attempt.
 
-### 4. Run the dev servers
+### 4. Run Next.js
+
+In the same second terminal:
 
 ```bash
-# Terminal 1
-pnpm vex:dev
-
-# Terminal 2
 pnpm dev
 ```
 
 If you scaffolded the marketing-site starter (no `--bare`), seed its starter
-content once while `pnpm vex:dev` is running:
+content once, while `vex dev` is running:
 
 ```bash
 pnpm seed
@@ -104,11 +111,14 @@ need it.
 
 ## Scripts
 
+Run `vex` through your package manager, e.g. `npx vex dev`. The `vex:*` scripts
+below are optional aliases for the same commands.
+
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Start the Next.js dev server |
-| `pnpm vex:dev` | Start VexCMS's schema watcher + `convex dev` |
-| `pnpm vex:generate` | Regenerate the Convex schema and types once |
+| `pnpm vex:dev` | Alias for `npx vex dev` — schema watcher + `convex dev` |
+| `pnpm vex:generate` | Alias for `npx vex dev --once` — regenerate the Convex schema and types once |
 | `pnpm build` | Build for production |
 | `pnpm start` | Serve the production build |
 | `pnpm typecheck` | Type check without emitting |
@@ -116,7 +126,7 @@ need it.
 | `pnpm format` | Format with Prettier |
 | `pnpm secret:create` | Generate a Better Auth secret |
 | `pnpm vex:update` | Update every `@vexcms/*` package |
-| `pnpm vex:deploy` | Generate the schema and deploy to Convex production |
+| `pnpm vex:deploy` | Alias for `npx vex deploy` — generate the schema and deploy to Convex production |
 
 ## Documentation
 
@@ -131,9 +141,9 @@ See the [deployment guide](https://docs.vexcms.dev/guides/deployment/) for the f
 (production Convex env, Vercel env vars, build command). Short version:
 
 ```bash
-pnpm vex:deploy
+npx vex deploy
 ```
 
 pushes your schema and deploys to Convex production. Then deploy this app to Vercel with the
-build command `pnpm vex:deploy --cmd 'pnpm build'`, and `CONVEX_DEPLOY_KEY` set to a
+build command `npx vex deploy --cmd 'pnpm build'`, and `CONVEX_DEPLOY_KEY` set to a
 **Production**-scoped deploy key.

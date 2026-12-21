@@ -1,21 +1,46 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { ExpressiveCodeTheme } from '@astrojs/starlight/expressive-code';
+import { readFileSync } from 'node:fs';
 import starlightTypedoc, { typeDocSidebarGroup } from 'starlight-typedoc';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
-// Starlight's default theme ships with this config (title, favicon, fonts). It
-// does not yet carry Control x Ember tokens or the Archivo/Martian Mono faces —
-// `.agent/docs/product/brand.md` (§4 Colour, §5 Type) is the source of truth
-// when the docs theme is themed.
+// Starlight's default theme ships with this config (title, favicon). Colors
+// come from `./src/styles/vexcms-theme.css`, matching apps/www's Control x
+// Ember palette (`apps/www/src/app/globals.css`, `.agent/docs/product/brand.md`
+// §4). Fonts are left at Starlight's defaults — the brand's Archivo/Martian
+// Mono/Geist faces are vendored for Next's `next/font/local`, not this site.
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://docs.vexcms.dev',
 	integrations: [
 		starlight({
 			title: 'VexCMS',
-			logo: { src: './public/vexcms-trace.svg', replacesTitle: false },
+			logo: {
+				light: './public/vexcms-logo-light.svg',
+				dark: './public/vexcms-logo-dark.svg',
+				replacesTitle: true,
+			},
 			components: { Head: './src/components/Head.astro' },
+			customCss: ['./src/styles/vexcms-theme.css'],
+			expressiveCode: {
+				// Tokyo Night in dark mode, Tokyo Night Light (enkia's official light
+				// variant, vendored in `src/code-themes/`) in light mode. Starlight
+				// switches between them by each theme's `type`. apps/www's code panes
+				// use the same pair (`apps/www/src/lib/highlight.ts`).
+				themes: [
+					'tokyo-night',
+					ExpressiveCodeTheme.fromJSONString(
+						readFileSync(new URL('./src/code-themes/tokyo-night-light.json', import.meta.url), 'utf8'),
+					),
+				],
+				// Keeps the code-block window (title bar, tabs, border) on the
+				// theme's own colours instead of Starlight re-skinning it with
+				// `--sl-color-*` — otherwise the Control x Ember palette above
+				// would repaint it too.
+				useStarlightUiThemeColors: false,
+			},
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/VexCMS/vex' },
 				{ icon: 'heart', label: 'Sponsors', href: 'https://github.com/sponsors/ianyimi' },

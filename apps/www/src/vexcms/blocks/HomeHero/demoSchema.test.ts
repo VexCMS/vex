@@ -10,7 +10,12 @@ function extractTable(source: string, tableName: string): string {
   const rest = source.slice(start)
   const nextExport = rest.indexOf("\nexport const", 1)
   const slice = nextExport === -1 ? rest : rest.slice(0, nextExport)
-  return slice.replace(/\s+/g, " ").trim()
+  // Whitespace-insensitive, not just whitespace-collapsing: `buildSchemaLines`
+  // reformats its own long field/index lines across more lines (CH 02 locks to
+  // 27.5% of the demo row at laptop+, too narrow for a single-line type
+  // expression — developer review 2026-12-20), which never changes a token,
+  // only where the line breaks fall.
+  return slice.replace(/\s+/g, "")
 }
 
 describe("CodeShowcase demo schema", () => {

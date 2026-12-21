@@ -1,12 +1,16 @@
+"use client"
+
 import type { CSSProperties, ReactElement, ReactNode, PointerEvent as ReactPointerEvent } from "react"
 
 import { Button } from "@vexcms/react"
 import { Check } from "lucide-react"
+import { useRef } from "react"
 
 import { Led } from "~/components/console/Led"
 import { Readout } from "~/components/console/Readout"
 import { highlightCodeLine } from "~/components/console/syntax"
 import { TerminalLog } from "~/components/console/TerminalLog"
+import { useAutoScrollToBottom } from "~/components/console/useAutoScroll"
 import { WindowChrome } from "~/components/console/WindowChrome"
 import { cn } from "~/lib/utils"
 
@@ -126,6 +130,72 @@ export function PipelineFrame(props: PipelineFrameProps) {
   const nudge = (index: 0 | 1, deltaPx: number, containerWidthPx: number) => props.paneSplit?.nudge(index, deltaPx, containerWidthPx)
   const reset = () => props.paneSplit?.reset()
 
+  const configScrollRef = useRef<HTMLDivElement>(null)
+  const schemaScrollRef = useRef<HTMLDivElement>(null)
+  const adminScrollRef = useRef<HTMLDivElement>(null)
+
+  // CH 01/CH 02 reserve every field's full height from first paint (CLS
+  // fix) — their scrollable height never grows, so there's no "bottom" to
+  // follow; `toward` finds whichever row the lap is currently on (the
+  // typing caret, or a just-saved field's brief flash) and keeps *that*
+  // in view instead, plus one line of lookahead below it (so the row/
+  // closer right after the active one is never flush against the pane's
+  // own edge — developer request 2026-12-20) — `scrollTargetWithLookahead`
+  // reuses the same `1lh` row metric the caret/closeup math already does.
+  // A real user scroll away from it (wheel/touch/scrollbar) stops the
+  // follow for the rest of this lap; `rewinding` as `resetKey` clears it
+  // the moment the lap restarts (developer request 2026-12-20).
+  // Below `lg`, only one of CH 01/02/03 is actually visible at a time
+  // (the other two sit `hidden` — `display: none`, not just off-screen) —
+  // a scroll attempt made while a pane is hidden doesn't take (there's no
+  // layout box to scroll), so `activeTab` rides along in the dependency
+  // purely to retrigger a catch-up scroll the moment switching tabs makes
+  // a pane visible again, even though nothing about its own content
+  // changed (developer request 2026-12-20). No effect at `lg`+, where
+  // every pane is always visible regardless of `activeTab`.
+  const configActiveLine = props.configLines.find((line) => line.tone === "typing" || line.tone === "fresh")
+  useAutoScrollToBottom(configScrollRef, {
+    dependency: `${
+      configActiveLine
+        ? `${configActiveLine.tone}:${configActiveLine.slotIndex ?? 0}:${configActiveLine.typingRowsRevealed ?? 0}`
+        : "none"
+    }:${props.activeTab}`,
+    resetKey: props.rewinding,
+    toward: () => {
+      const container = configScrollRef.current
+      const target = container?.querySelector(".demo-caret, [data-row-active]")
+      return container && target ? scrollTargetWithLookahead(container, target) : null
+    },
+  })
+  const schemaActiveLine = props.schemaLines.find((line) => line.tone === "typing" || line.tone === "fresh")
+  useAutoScrollToBottom(schemaScrollRef, {
+    dependency: `${
+      schemaActiveLine
+        ? `${schemaActiveLine.tone}:${schemaActiveLine.slotIndex ?? 0}:${schemaActiveLine.typingRowsRevealed ?? 0}`
+        : "none"
+    }:${props.activeTab}`,
+    resetKey: props.rewinding,
+    toward: () => {
+      const container = schemaScrollRef.current
+      const target = container?.querySelector(".demo-caret, [data-row-active]")
+      return container && target ? scrollTargetWithLookahead(container, target) : null
+    },
+  })
+
+  // CH 03's admin form genuinely grows (a real field leaf mounts the
+  // moment its own line saves — AdminFieldsPreview's own doc comment),
+  // unlike CH 01/CH 02's reserved-height panes — the default `toward`
+  // (the pane's own `scrollHeight`) is the right target, not a lookahead
+  // row. `configLines` already tracks exactly which fields are saved
+  // (`state.fields`, the same array `adminSlot` mounts from), so its own
+  // saved/fresh count doubles as the dependency without a new prop
+  // (developer request 2026-12-20).
+  const adminFieldCount = props.configLines.filter((line) => line.tone === "saved" || line.tone === "fresh").length
+  useAutoScrollToBottom(adminScrollRef, {
+    dependency: `${adminFieldCount}:${props.activeTab}`,
+    resetKey: props.rewinding,
+  })
+
   return (
     <figure aria-labelledby={captionId} className="not-prose">
       <figcaption className="sr-only" id={captionId}>
@@ -197,12 +267,13 @@ export function PipelineFrame(props: PipelineFrameProps) {
           />
           <div
             aria-label="You write: src/vexcms/collections/posts.ts"
-            className="min-w-0 flex-1 overflow-auto overscroll-x-contain bg-(--color-code) p-4 xl:px-4 xl:py-[18px]"
+            className="min-w-0 flex-1 overflow-auto overscroll-x-contain bg-(--color-codepane-bg) p-4 xl:px-4 xl:py-[18px]"
+            ref={configScrollRef}
             role="region"
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
           >
-            <pre className="font-mono text-xs leading-[1.7] whitespace-pre xl:text-[12.5px]">
+            <pre className="font-mono text-xs leading-[1.7] whitespace-pre text-(--color-codepane-fg) xl:text-[12.5px]">
               <code>{renderDemoLines(props.configLines, props.rewinding)}</code>
             </pre>
           </div>
@@ -222,12 +293,13 @@ export function PipelineFrame(props: PipelineFrameProps) {
           <WindowChrome channel="CH 02" file="convex/vex.schema.ts" label="Vex generates" />
           <div
             aria-label="Vex generates: convex/vex.schema.ts"
-            className="min-w-0 flex-1 overflow-auto overscroll-x-contain bg-(--color-code) p-4 xl:px-4 xl:py-[18px]"
+            className="min-w-0 flex-1 overflow-auto overscroll-x-contain bg-(--color-codepane-bg) p-4 xl:px-4 xl:py-[18px]"
+            ref={schemaScrollRef}
             role="region"
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
           >
-            <pre className="font-mono text-xs leading-[1.7] whitespace-pre xl:text-[12.5px]">
+            <pre className="font-mono text-xs leading-[1.7] whitespace-pre text-(--color-codepane-fg) xl:text-[12.5px]">
               <code>{renderDemoLines(props.schemaLines, props.rewinding)}</code>
             </pre>
           </div>
@@ -271,6 +343,7 @@ export function PipelineFrame(props: PipelineFrameProps) {
           <div
             aria-label={`Admin: Posts › ${props.title || "Untitled"}`}
             className="min-w-0 flex-1 overflow-auto p-4"
+            ref={adminScrollRef}
             role="region"
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
@@ -279,6 +352,11 @@ export function PipelineFrame(props: PipelineFrameProps) {
       </div>
     </figure>
   )
+}
+
+/** A field line's reserved row count for `.demo-rewindable`'s `max-height` (1 unless its text itself spans more than one line — a field's config/schema object reformatted across lines to fit CH 01/CH 02's narrower width at laptop+). */
+function demoLineRows(text: string): number {
+  return (text.match(/\n/g)?.length ?? 0) + 1
 }
 
 function DemoTitleText(props: { rewinding?: boolean; text: string }) {
@@ -342,7 +420,7 @@ function PaneSeparator(props: {
 }
 
 function renderDemoLine(line: DemoCodeLine, key: number) {
-  if (line.tone === "typing") {return renderTypewriterLine(line.text, key, line.slotIndex)}
+  if (line.tone === "typing") {return renderTypewriterLine(line.text, key, line.slotIndex, line.typingRowsRevealed)}
   return (
     <span
       className={cn(
@@ -351,8 +429,14 @@ function renderDemoLine(line: DemoCodeLine, key: number) {
         line.tone === "pending" && "opacity-0",
         line.tone === "fresh" && "bg-(--color-live)/10"
       )}
+      // A field's own brief "just saved" flash (or, on CH 02, a field's
+      // one moment of being new) — the auto-scroll pane's own `toward`
+      // target while nothing is actively typing, so the view settles on
+      // whatever just landed instead of staying wherever the previous
+      // field left it.
+      data-row-active={line.tone === "fresh" ? "" : undefined}
       key={key}
-      style={line.isField ? ({ "--demo-slot": line.slotIndex ?? 0 } as CSSProperties) : undefined}
+      style={line.isField ? ({ "--demo-slot": line.slotIndex ?? 0, "--demo-rows": demoLineRows(line.text) } as CSSProperties) : undefined}
     >
       {highlightCodeLine(line.text)}
       {"\n"}
@@ -391,7 +475,11 @@ function renderDemoLines(lines: readonly DemoCodeLine[], rewinding: boolean | un
     }
     const liveShift = rewinding ? groupShift : Math.max(0, groupShift - (group[0].closeupRevealed ?? 0))
     nodes.push(
-      <span className="demo-closeup block" key={`closeup-${groupStart}`} style={{ "--demo-shift": liveShift } as CSSProperties}>
+      <span
+        className="demo-closeup demo-closeup-fast block"
+        key={`closeup-${groupStart}`}
+        style={{ "--demo-shift": liveShift } as CSSProperties}
+      >
         {group.map((line, groupIndex) => renderDemoLine(line, groupStart + groupIndex))}
       </span>
     )
@@ -401,17 +489,29 @@ function renderDemoLines(lines: readonly DemoCodeLine[], rewinding: boolean | un
 
 /**
  * The one line currently being "typed": each character fades in on its own
- * 24ms step (`.demo-char`'s `--i`, see `globals.css`) while a 2px caret
- * travels across the text's own width in lockstep (`.demo-caret`'s
- * `demo-caret-move`, `steps(n, end)`) — clipped to the text's inline box,
- * never the pane's, and starting where the text's own first visible
- * character sits (after any leading indentation). Plain CSS, no
- * per-frame JS, so it plays identically whether this is the server-sent
- * placeholder (no JS has run yet) or the live island mid-loop.
+ * 24ms step (`.demo-char`'s `--i`, see `globals.css`), spanning every row
+ * of a multi-row field object as one continuous reveal (CH 01's field
+ * objects are always multi-row — one option per line, developer review
+ * 2026-12-20). The 2px caret tracks whichever single row is actually
+ * being typed right now (`typingRowsRevealed`, 1-indexed — the same value
+ * `demoPlayback.ts` steps row by row, see its own doc comment): keyed on
+ * that row's own index, so React mounts a fresh `.demo-caret` element the
+ * instant the active row changes — its `demo-caret-move`/`-blink`
+ * animation (`--d`/`--n` computed from *that row's own* indent/visible
+ * chars, not the whole field) restarts from the new row's own first
+ * character, in lockstep with `.demo-char`'s matching reveal, while
+ * `--demo-caret-row` positions it vertically. Rendering one caret for the
+ * whole multi-row block (keyed only on the field, not the row) looked
+ * right for the single-row case this was first built for, but a real
+ * multi-row field has no single row to sit on — rather than guess, it
+ * was gated off entirely (`rows === 1`), silently dropping the caret for
+ * every CH 01 field once they all became multi-row (developer report
+ * 2026-12-20: "the typing cursor has disappeared in CH 01"). Plain CSS
+ * per row, no per-frame JS — plays identically whether this is the
+ * server-sent placeholder (no JS has run yet) or the live island mid-loop.
  */
-function renderTypewriterLine(text: string, key: number, slotIndex?: number) {
+function renderTypewriterLine(text: string, key: number, slotIndex?: number, typingRowsRevealed?: number) {
   let index = 0
-  const indentChars = /^\s*/.exec(text)?.[0].length ?? 0
   const tokens = highlightCodeLine(text).map((node, tokenIndex) => {
     const element = node as ReactElement<{ children?: ReactNode; className?: string }> | string
     const nodeText = typeof element === "string" ? element : typeof element.props.children === "string" ? element.props.children : ""
@@ -426,16 +526,49 @@ function renderTypewriterLine(text: string, key: number, slotIndex?: number) {
       </span>
     )
   })
-  const visibleChars = Math.max(1, index - indentChars)
+  const rowTexts = text.split("\n")
+  const rows = rowTexts.length
+  const activeRow = Math.min(rows - 1, Math.max(0, (typingRowsRevealed ?? 1) - 1))
+  const activeRowText = rowTexts[activeRow] ?? ""
+  const activeRowIndent = /^\s*/.exec(activeRowText)?.[0].length ?? 0
+  const activeRowVisibleChars = Math.max(1, activeRowText.length - activeRowIndent)
   return (
-    <span className="relative block demo-rewindable" key={key} style={{ "--demo-slot": slotIndex ?? 0 } as CSSProperties}>
+    <span
+      className="relative block demo-rewindable"
+      key={key}
+      style={{ "--demo-slot": slotIndex ?? 0, "--demo-rows": rows } as CSSProperties}
+    >
       {tokens}
       <span
         aria-hidden="true"
         className="demo-caret"
-        style={{ "--d": indentChars, "--n": visibleChars, left: `${indentChars}ch` } as CSSProperties}
+        key={activeRow}
+        style={
+          {
+            "--d": activeRowIndent,
+            "--demo-caret-row": activeRow,
+            "--n": activeRowVisibleChars,
+            left: `${activeRowIndent}ch`,
+          } as CSSProperties
+        }
       />
       {"\n"}
     </span>
   )
+}
+
+/**
+ * The `scrollTop` that brings `target` (the active row's caret, or its
+ * brief post-save flash) one full line *past* flush with `container`'s own
+ * bottom edge — the same bottom-flush offset `useAutoScrollToBottom`'s own
+ * `Element` resolution computes, plus `target`'s own computed line height
+ * (`1lh`, the same row metric `.demo-rewindable`/`.demo-caret` size
+ * against), so the next row/closer below the active one is never left
+ * sitting flush against the pane's edge (developer request 2026-12-20).
+ */
+function scrollTargetWithLookahead(container: HTMLElement, target: Element): number {
+  const containerRect = container.getBoundingClientRect()
+  const targetRect = target.getBoundingClientRect()
+  const lineHeightPx = Number.parseFloat(getComputedStyle(target).lineHeight) || 0
+  return container.scrollTop + (targetRect.bottom - containerRect.bottom) + lineHeightPx
 }

@@ -272,12 +272,14 @@
 
   /* ── Derived surface & syntax tokens — color-mix() from the DB tokens
      above, never stored in the themes collection record, so a theme edit in
-     the admin re-skins code panes, rails and syntax colour alike.
-     `--color-syn-string` is the one token whose FORMULA (not just its
-     operands) differs per mode — see the `--syn-string` declarations in
-     `:root`/`.dark` below. Every other one below computes identically in
-     both modes because `--foreground`, `--background`, `--card` and
-     `--muted-foreground` already do. ──────────────────────────────────── */
+     the admin re-skins the console surfaces (Reel, TerminalLog, Checklist,
+     InstallCommand, AccessCodeWindow, PipelineFrame) and syntax colour alike.
+     `<CodePane>` (shiki output) is the one exception — see the fixed CODE
+     PANE block below. `--color-syn-string` is the one token whose FORMULA
+     (not just its operands) differs per mode — see the `--syn-string`
+     declarations in `:root`/`.dark` below. Every other one below computes
+     identically in both modes because `--foreground`, `--background`,
+     `--card` and `--muted-foreground` already do. ───────────────────────── */
   --color-hairline-strong: color-mix(in oklab, var(--foreground) 20%, var(--background));
   --color-code:            color-mix(in oklab, var(--card) 55%, var(--background));
   --color-live:            var(--primary);
@@ -429,23 +431,60 @@
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   SHIKI CSS-VARIABLES THEME
-   `lib/highlight.ts` highlights with shiki's `createCssVariablesTheme()`, so
-   the generated HTML carries `style="color:var(--shiki-token-keyword)"` (etc)
-   instead of a baked-in hex — these are the values it reads, mapped onto the
-   `--color-syn-*` scale above so a theme edit recolours code panes too.
+   CODE WINDOWS — Tokyo Night
+   Every window that shows a code FILE — `<CodePane>` (shiki, `lib/
+   highlight.ts`), the reels' code panes, the hero pipeline's config/schema
+   panes and `AccessCodeWindow` (the line tokenizer, `components/console/
+   syntax.tsx`) — renders in Tokyo Night in dark mode and enkia's Tokyo Night
+   Light in light mode, the same pair the docs site uses (`apps/docs/
+   astro.config.mjs`). Terminals, the install row and checklist snippets keep
+   the site-themed `--color-code`/`--color-syn-*` above.
+
+   `--tn-*` are the tokenizer's colours, sampled from each theme's own
+   TypeScript output. Comments use the same contrast-fixed shades as
+   `CODE_COLOR_REPLACEMENTS`. Shiki output carries both themes per token
+   (`defaultColor: false`); `[data-code-themes]` picks one by mode.
    ──────────────────────────────────────────────────────────────────────────── */
 :root {
-  --shiki-foreground: var(--color-syn-fg);
-  --shiki-token-comment: var(--color-syn-dim);
-  --shiki-token-keyword: var(--color-syn-keyword);
-  --shiki-token-constant: var(--color-syn-keyword);
-  --shiki-token-parameter: var(--color-syn-ident);
-  --shiki-token-function: var(--color-syn-ident);
-  --shiki-token-string: var(--color-syn-string);
-  --shiki-token-string-expression: var(--color-syn-string);
-  --shiki-token-punctuation: var(--color-syn-punct);
-  --shiki-token-link: var(--color-syn-string);
+  --color-codepane-bg: #e6e7ed;
+  --color-codepane-fg: #343b58;
+  --tn-comment: #64666d;
+  --tn-module: #0f4b6e;
+  --tn-keyword: #7b43ba;
+  --tn-constant: #965027;
+  --tn-string: #385f0d;
+  --tn-function: #2959aa;
+  --tn-property: #33635c;
+  --tn-brace: #484c61;
+  --tn-punct: #006c86;
+  --tn-variable: #343b58;
+}
+
+.dark {
+  --color-codepane-bg: #1a1b26;
+  --color-codepane-fg: #a9b1d6;
+  --tn-comment: #7b84aa;
+  --tn-module: #7dcfff;
+  --tn-keyword: #bb9af7;
+  --tn-constant: #ff9e64;
+  --tn-string: #9ece6a;
+  --tn-function: #7aa2f7;
+  --tn-property: #73daca;
+  --tn-brace: #9abdf5;
+  --tn-punct: #89ddff;
+  --tn-variable: #c0caf5;
+}
+
+[data-code-themes] span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+.dark [data-code-themes] span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
 }
 
 @layer base {
@@ -596,8 +635,15 @@
 }
 .demo-caret {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  /* `--demo-caret-row` (default 0, unset) positions it on whichever
+     visual row is actually typing right now — a multi-row field types
+     one row at a time (`typingRowsRevealed`, `PipelineFrame.tsx`'s
+     `renderTypewriterLine`), and every row shares the block's left edge,
+     so only `top` needs to move; `1lh` height keeps the old single-row
+     sizing (`top: 0` + the block's own full height) for a one-row field,
+     where the default already lands right. */
+  top: calc(var(--demo-caret-row, 0) * 1lh);
+  height: 1lh;
   width: 2px;
   background: var(--color-primary);
   opacity: 0;
@@ -626,7 +672,15 @@
    developer review 2026-12-16 rounds 4-5; superseded the round 2/3
    max-height collapse, which did still score). */
 .demo-rewindable {
-  max-height: 1.8em;
+  /* `1lh` (the element's own computed line-height), not a hardcoded
+     `1.8em` guess — HomeHero's panes render at `leading-[1.7]`/`[1.8]`,
+     Reel's at `leading-[1.6]`, and a hardcoded em figure that matches
+     neither exactly left a reserved row shorter than its real rendered
+     height; the gap compounded over many rows and landed a stepped-down
+     closer short, overlapping the last revealed line instead of sitting
+     under it (developer review 2026-12-21). `1lh` always matches
+     whatever line-height the consumer actually renders at. */
+  max-height: calc(var(--demo-rows, 1) * 1lh);
   overflow: hidden;
   transition: opacity 420ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--demo-slot, 0) * 70ms);
 }
@@ -634,8 +688,31 @@
   opacity: 0;
 }
 .demo-closeup {
-  transform: translateY(calc(var(--demo-shift, 0) * -1.8em));
+  transform: translateY(calc(var(--demo-shift, 0) * -1lh));
   transition: transform 420ms var(--ease-io);
+}
+/* CH 01's own closer (`},`/`})`) steps down row by row as a multi-row
+   field types, not just once per save (developer review 2026-12-20) —
+   its own rows are as little as 408ms apart. Any nonzero glide duration
+   still sits the closer somewhere inside the row still typing for a
+   stretch of that row — a shorter 120ms glide only shrinks the window,
+   it doesn't close it (measured live, developer report 2026-12-20): the
+   closer must *land* the instant the row's first character does, "one
+   state update, same frame" (the Reel's own closer-group scheme), not
+   ease into place over any duration. `.demo-closeup-fast` (both of the
+   hero's code panes, CH 01 and CH 02, share `renderDemoLines`) turns the
+   glide off entirely for ordinary play — `.demo-closeup`'s 420ms glide
+   (tuned for the Reel's own single-line typing steps, far enough apart
+   that a glide never catches a still-typing line) is still what every
+   other consumer uses — except during the rewind close-up, where the
+   slower, smoother 420ms shared glide is restored here too, to match
+   `.demo-rewindable`'s own fade timing collapsing potentially many lines
+   at once, where an instant jump would be jarring. */
+.demo-closeup-fast {
+  transition-duration: 0s;
+}
+[data-rewinding] .demo-closeup-fast {
+  transition-duration: 420ms;
 }
 
 /* R6 (admin backlog, opt-in): per-cell change pulse. One cell, one short
@@ -807,6 +884,33 @@ body ::-webkit-scrollbar-thumb:hover {
 .console-reel-line[data-flash] {
   animation: console-flash 900ms var(--ease-out);
 }
+/* Staged semantic-chunk reveal (Local API reel): no caret, no clip-reveal —
+   just the line's own opacity settling in. On the inner `-in` span (like
+   `[data-typing]`) so it never fights `.demo-rewindable`'s opacity
+   transition on the outer line when a chunk later collapses on rewind.
+   Duration + easing are the exact mirror of `.demo-rewindable`'s own
+   rewind fade-out below (420ms, the same `cubic-bezier(0.4, 0, 0.2, 1)`
+   curve) just run the opposite direction, 0→1 — the developer's own read
+   was that the reveal looked too fast/absent next to a rewind that
+   already read right, so the two now share one timing, not two tuned
+   separately (developer review 2026-12-21). */
+@keyframes console-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+.console-reel-line[data-fade] > .console-reel-line-in {
+  opacity: 0;
+  animation: console-fade-in 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+/* A pre-reserved line not yet revealed (`ReelStep.rewindFade`'s pane: the
+   whole file sits in the DOM from frame 0, invisible, so a later reveal is
+   always a `replaceAt` fade-in, never an `insertAt` that would shift the
+   lines below it). Static, no animation — `[data-fade]` takes over once
+   it's revealed. */
+.console-reel-line[data-pending] > .console-reel-line-in {
+  opacity: 0;
+}
 /* The shared `TerminalLog`'s flash-in reveal (home hero CH 04, Codegen
    reel terminal pane) — the same `console-flash` keyframe as the reel's
    typed/code panes, but running automatically on mount instead of via a
@@ -856,6 +960,13 @@ body ::-webkit-scrollbar-thumb:hover {
   }
   .console-reel-line[data-flash] {
     animation: none;
+  }
+  .console-reel-line[data-fade] > .console-reel-line-in {
+    opacity: 1;
+    animation: none;
+  }
+  .console-reel-line[data-pending] > .console-reel-line-in {
+    opacity: 1;
   }
   .console-rail-tick {
     animation: none;

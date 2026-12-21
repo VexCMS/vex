@@ -73,13 +73,30 @@ React, TypeScript, ESLint and Tailwind.
 
 <ScaffoldDependencies dev />
 
-With pnpm, also merge the scaffold's install settings into `pnpm-workspace.yaml`, beside anything
-already there (`create-next-app` writes one too). They pin Better Auth's passkey plugin and allow
-two peer ranges the auth UI declares narrowly:
+Two packages need a version pinned to what the admin panel is tested against. Add this to
+`package.json`, beside anything already there:
+
+```json title="package.json"
+{
+  "overrides": {
+    "@better-auth/passkey": "1.7.18",
+    "@better-auth/utils": "0.5.1"
+  }
+}
+```
+
+Yarn reads the same pins from `resolutions` instead of `overrides`.
+
+**With pnpm**, this doesn't go in `package.json` at all. Since pnpm 11, the version pins and
+pnpm's own peer-dependency and build-script settings move into `pnpm-workspace.yaml` instead —
+even for a single-package project with no workspace of its own. Merge this into yours, beside
+anything already there (a `create-next-app` project scaffolded with pnpm already has one, for
+its own build allowlist). The extra `@typescript-eslint/*` pins below only matter if you also
+adopt the scaffold's own lint config:
 
 <ScaffoldFile path="pnpm-workspace.yaml" />
 
-Add the scripts the rest of this guide uses to `package.json`:
+Add these optional aliases for the Vex CLI commands to `package.json`:
 
 ```json title="package.json"
 {
@@ -132,15 +149,13 @@ one. If it has one, add the `createAuth` import and the two `http.route` calls t
 
 ## Convex schema
 
-`vex dev` writes the tables Vex generates to `convex/vex.schema.ts` and adds them to
-`convex/schema.ts` for you. It adds imports and new entries only, and never changes a table you
-wrote yourself.
+`vex dev` writes every table Vex needs to `convex/vex.schema.ts`, and adds them to
+`convex/schema.ts` for you. That includes Better Auth's tables (`account`, `session` and the
+rest), the organization tables when the `organization()` plugin is on, and `vex_globals`. It
+adds imports and new entries only, and never changes a table you wrote yourself.
 
-You add the tables Vex doesn't generate in every configuration: `vex_globals`, `organization`,
-`team`, `teamMember`, `member`, `invitation`, and the `account` table. Copy those `defineTable`
-entries from a new project's `convex/schema.ts` into the `defineSchema({ ... })` of yours, next
-to your own tables. Also copy the `defineTable`, `v` and `TABLE_SLUG_ACCOUNTS` imports. The rest
-of this file, the entries imported from `./vex.schema`, is what `vex dev` adds:
+So you don't write any Vex or auth tables by hand. Keep your own tables in
+`defineSchema({ ... })`; everything imported from `./vex.schema` is what `vex dev` adds:
 
 <ScaffoldFile path="convex/schema.ts" />
 
@@ -148,8 +163,11 @@ of this file, the entries imported from `./vex.schema`, is what `vex dev` adds:
 
 `vex.config.ts` is the client-safe config that both the admin and your site import.
 `vex.config.server.ts` adds the Better Auth adapter and Convex file storage. `src/vexcms/` holds
-the collections: `users` describes Better Auth's user table, `images` is the media collection,
-and `posts` is an example you can delete (remove it from `collections` in `vex.config.ts` too).
+the collections:
+
+- `users` — describes Better Auth's user table
+- `images` — the media collection
+- `posts` — an example you can delete (remove it from `collections` in `vex.config.ts` too)
 
 <ScaffoldStep id="vex-config" />
 
@@ -254,7 +272,7 @@ A missing or different value on the deployment makes the first sign-in fail with
 `vex dev` replaces `convex dev`. It generates the schema and types from your config, then runs
 `convex dev` and watches for changes. Run it beside `next dev`:
 
-<PmCommand type="run" args="vex:dev" />
+<PmCommand type="exec" pkg="vex" args="dev" />
 
 Open `/auth/sign-up` and create an account, then make it the admin. In a new project the welcome
 page does this; here, run `promoteFirstAdmin` once as that account, using the email you signed up
@@ -306,12 +324,18 @@ away. Add the files, then take `auth` as a prop in the root layout and render `{
 
 <ScaffoldStep id="live-preview" />
 
-A request with `?vexLivePreview=1` has to pass through that route once. A new project does this
-in `src/proxy.ts`. Don't copy that file as it is: besides the hand-off, it signs people out of
-every route except `/`, the auth pages and `/admin`. Instead, merge the parts that mention
-`LIVE_PREVIEW_QUERY_PARAM`, `hasPreviewHandOffCookies` and `redirectToDraftModeRoute` into your own
-`proxy.ts` (`middleware.ts` on Next.js 15), and wrap your layout's children in
-`LivePreviewProvider` from `@vexcms/react`:
+A request with `?vexLivePreview=1` has to pass through that route once. A new project handles
+this in `src/proxy.ts`.
+
+Don't copy that file as-is: besides the hand-off, it signs people out of every route except `/`,
+the auth pages and `/admin`. Instead, merge only the parts that matter into your own `proxy.ts`
+(`middleware.ts` on Next.js 15):
+
+- the `LIVE_PREVIEW_QUERY_PARAM` check
+- `hasPreviewHandOffCookies`
+- `redirectToDraftModeRoute`
+
+Then wrap your layout's children in `LivePreviewProvider` from `@vexcms/react`:
 
 <ScaffoldFile path="src/proxy.ts" />
 

@@ -48,13 +48,16 @@ and be reachable:
 
 Finally, `fields/index.ts` gets `export * from "./<type>"`.
 
-Two options need no type-specific wiring at all: `nullable` (every data field gets it for free
-from `applyBaseValidators`/`applyBaseInputSchemaMeta` — a container type additionally wires
-`FormFieldLayout`'s null toggle in its own `Field.tsx` and sets `hasNullToggle: true` on its
-`ADMIN_FIELDS` entry) and, for a type mapping to more than one Convex validator shape, an
-opt-in `schema?: { validator }` drawn from `FIELD_SCHEMA_VALIDATORS` (`fields/constants.ts`) —
-see
-[`adding-a-field-type.md`](https://github.com/VexCMS/vex/blob/main/.agent/docs/standards/core/adding-a-field-type.md)
+Two options need no type-specific wiring at all:
+
+- **`nullable`** — every data field gets it for free from
+  `applyBaseValidators`/`applyBaseInputSchemaMeta`. A container type additionally wires
+  `FormFieldLayout`'s null toggle in its own `Field.tsx` and sets `hasNullToggle: true` on
+  its `ADMIN_FIELDS` entry.
+- **`schema?: { validator }`** — opt-in, for a type mapping to more than one Convex
+  validator shape, drawn from `FIELD_SCHEMA_VALIDATORS` (`fields/constants.ts`).
+
+See [`adding-a-field-type.md`](https://github.com/VexCMS/vex/blob/main/.agent/docs/standards/core/adding-a-field-type.md)
 for the condensed checklist version of both.
 
 ## The react half — `packages/react/src/fields/<type>/`

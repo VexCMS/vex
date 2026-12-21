@@ -95,24 +95,28 @@ comma-separated labels or coloured badges depending on the admin cell renderer.
 
 `select()` stores `v.array(v.string())` whether `hasMany` is `true` or `false` — a
 single-select field holds a one-element array, not a bare string. Read it accordingly
-anywhere you compare the stored value: a single-select's current choice is
-`siblingData.tier?.[0]`, not `siblingData.tier`, and checking whether a multi-select
-contains a given value uses `siblingData.tags?.includes("news")`. See the
-[Conditional fields & masks guide](/guides/conditional-fields-and-masks/#conditional-fields)
+anywhere you compare the stored value:
+
+- A single-select's current choice is `siblingData.tier?.[0]`, not `siblingData.tier`.
+- Checking whether a multi-select contains a given value uses
+  `siblingData.tags?.includes("news")`.
+
+See the [Conditional fields & masks guide](/guides/conditional-fields-and-masks/#conditional-fields)
 for the same rule applied inside `admin.condition`.
 
 ## Storage override
 
-`select()` always stores an array (see above) unless `schema.validator` is set AND `hasMany`
-is `false` — when `hasMany` is `true`, `schema` is typed `never`: the override only applies to
-single-value selects.
+`select()` always stores an array (see above) unless `schema.validator` is set AND
+`hasMany` is `false` — when `hasMany` is `true`, `schema` is typed `never`: the override
+only applies to single-value selects.
 
 `schema: { validator: "literal" }` stores a scalar `v.union(v.literal(a), v.literal(b), …)`
 (a single option collapses to a bare `v.literal(a)`), typed as the field's own
-`{FieldKey}Option` literal union — not wrapped in an array. `schema: { validator: "string" }`
-stores a scalar `v.string()`, typed `string` — stored data may hold a value off the configured
-`options` list; `options` still drives the admin dropdown and the Zod enforcement, just not the
-Convex validator.
+`{FieldKey}Option` literal union — not wrapped in an array.
+
+`schema: { validator: "string" }` stores a scalar `v.string()`, typed `string` — stored data
+may hold a value off the configured `options` list; `options` still drives the admin
+dropdown and the Zod enforcement, just not the Convex validator.
 
 ```ts
 // Default storage — always an array, even with hasMany: false

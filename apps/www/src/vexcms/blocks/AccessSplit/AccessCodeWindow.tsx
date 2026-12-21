@@ -24,12 +24,12 @@ export function AccessCodeWindow(props: { channel?: string; code: string; file: 
       <WindowChrome channel={props.channel} file={props.file} label="You write" labelTone="authored" />
       <div
         aria-label={`${props.file} code`}
-        className="h-[380px] overflow-auto bg-code p-4 lg:h-auto lg:min-h-0 lg:flex-1"
+        className="h-[380px] overflow-auto bg-(--color-codepane-bg) p-4 lg:h-auto lg:min-h-0 lg:flex-1"
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
       >
-        <pre className="font-mono text-[12.5px] leading-[1.75] whitespace-pre text-syn-fg">
+        <pre className="font-mono text-[12.5px] leading-[1.75] whitespace-pre text-(--color-codepane-fg)">
           <code>
             {lines.map((line, index) => (
               <span className="block" key={index}>

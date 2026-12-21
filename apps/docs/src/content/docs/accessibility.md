@@ -12,10 +12,11 @@ primitive, and to the read-only demo of it at [vexcms.dev/admin](https://vexcms.
 ## How this is tested
 
 Automated: axe-core 4.14 (via Playwright, tagged for WCAG 2.2 A/AA), a colocated `vitest-axe`
-check on every interactive primitive, and eslint-plugin-jsx-a11y. We also ran a full
-keyboard-only sweep of every admin flow (sign in, create/edit/publish, media upload, list
-filters and saved views, live preview). A VoiceOver and 200%-zoom/reflow pass hasn't run yet;
-this statement will be updated once it has, with no date promised.
+check on every interactive primitive, and eslint-plugin-jsx-a11y.
+
+Manual: I ran a full keyboard-only sweep of every admin flow (sign in, create/edit/publish,
+media upload, list filters and saved views, live preview). A VoiceOver and 200%-zoom/reflow
+pass hasn't run yet; I'll update this statement once it has.
 
 ## Last tested
 

@@ -3,14 +3,15 @@ title: Compare VexCMS
 description: How VexCMS's free tier compares to Payload, Sanity, and Strapi on content modeling, types, database, hosting, licence, and the admin panel.
 ---
 
+import ScrollTable from '../../components/ScrollTable.astro';
+
 This page compares what each product gives you without paying for a plan. Each competitor column
-carries the date it was checked; if a date looks stale, check the vendor's docs — feature sets
-move fast.
+carries the date it was checked. If a date looks stale, check the vendor's docs, since feature
+sets move fast.
 
-Paid add-ons may come later, as separate packages. The core stays Apache-2.0, and nothing free
-becomes paid.
+## Comparison table
 
-## Free-tier capability table
+<ScrollTable label="Comparison table: VexCMS, Payload, Sanity and Strapi">
 
 | Capability | VexCMS | Payload <sup>[checked 2026-11-06]</sup> | Sanity <sup>[checked 2026-11-06]</sup> | Strapi <sup>[checked 2026-11-06]</sup> |
 |---|---|---|---|---|
@@ -34,6 +35,8 @@ becomes paid.
 | Frameworks | Next.js (via `@vexcms/next`); a second framework (TanStack Start) is after 0.1.0 (roadmap)[^19] | Runs inside a Next.js app — admin panel is itself a generated Next.js app[^p19] | Frontend-agnostic: Studio deploys separately, content fetched via API/SDKs into any frontend[^s19] | Frontend-agnostic headless API, promoted alongside Next.js/Vercel deployment[^st19] |
 | APIs | Local API only: typed `get`/`find`/`search`/`create`/`update`/`remove`/`globals` functions called directly inside your own Convex functions — no separate REST/GraphQL hop[^18] | REST, GraphQL, and a Local API (in-process, no network hop), all generated from the same config[^p20] | GROQ (primary, with Vision playground and typegen) plus GraphQL (CLI-deployed) plus a Live Content API[^s20] | REST API (auto-generated CRUD per content-type) plus GraphQL API, both free[^st20] |
 | List views (search/filters/saved views) | Per-collection search, an AND/OR filter builder, column visibility/order/pinning/resizing, page size, and local + shared saved views (`admin.view`/`admin.views`), server-prerendered[^20] | Core "Query Presets" — save/share filters, columns, and sort orders for the List View, no plan-gating language found[^p21] | Structure Builder's Document List is live-updated and GROQ-filter-based, but filtering/grouping is developer-defined in code, not a saveable per-user UI filter[^s21] | Search plus combinable Filters, configurable per content-type by an admin; no per-user saved-views feature found[^st21] |
+
+</ScrollTable>
 
 ## When to pick something else
 

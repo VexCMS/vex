@@ -11,45 +11,39 @@ import type { FieldExplorerItem } from "./FieldExplorerStage"
 import type { FieldExplorerType } from "./fieldTypeCatalog"
 
 /**
- * Fixed CH01 "You write" code-pane height — the tallest config line count
- * among the twenty chips (`array`, 10 lines) at this pane's TIGHTENED
- * line-height/padding/font-size, so switching chips never resizes CH01.
- * Shared with the live stage's own `CodePane`. `shrink-0 grow-0 basis-auto`
- * override `CodePane`'s own scroll body `flex-1` (`flex-basis: 0%`), which
- * otherwise ignores an explicit height entirely and instead fills whatever
- * space its flex column ambiently has. `!p-1`, `[&_pre]:![line-height:1.3]`
- * and `[&_pre]:![font-size:12px]` tighten `CodePane`'s own `p-4
- * xl:py-[18px]` body padding, its `<pre>`'s own `leading-[1.75]`, and its
- * `text-[12.5px]` — all `!important`-escaped since they override a
- * same-element utility (the padding) or a plain single-class selector (the
- * leading/size), neither of which this override could otherwise
- * out-specificity reliably. The two `[&_pre]` overrides use Tailwind's
- * arbitrary-PROPERTY syntax (`[line-height:1.3]`), not the named-utility
- * shorthand (`leading-[1.3]`) — `~/lib/utils`' `cn()` (`tailwind-merge`)
- * collapses two DIFFERENT named utilities sharing one arbitrary variant
- * prefix (`[&_pre]:!leading-[1.3] [&_pre]:!text-[12px]`) into a single
- * conflict group and silently drops the earlier one (verified against this
- * repo's own `tailwind-merge` config); raw arbitrary properties don't hit
- * that bucket, so both survive the merge. Never touches the CODE TEXT
- * itself (every line stays fully visible, nothing
- * truncated) — only the line spacing/padding/size around it, per the
- * explicit instruction to trim CH01 that way rather than clipping a
- * snippet. The font-size step (beyond line-height/padding alone) is what
- * lets `variant`'s longest single LINE (578px of text, the actual pixel
- * constraint — not`array`'s 10 lines, which drive height, not width) fit
- * CH01 at a near-EVEN width split with CH02 (needed so CH02 is wide enough
- * for `richtext`'s toolbar to stay on one row — the two widths can't both
- * clear their real minimums (586px/575px, over budget by 25px) at this
- * pane's standalone `p-4`+`text-[12.5px]`; they clear it with ~6px to
- * spare at `p-1`+`text-[12px]` (measured: 562px/565px). `array`'s 10
- * lines: 255px at the old 1.75/p-4/12.5px metrics, 172px at these — this
- * value adds a few px of safety margin.
+ * CH01 "You write" code-pane body sizing, shared by the live stage and this
+ * skeleton so switching chips (or hydrating) never resizes CH01.
+ *
+ * Stacked (below `lg`): a fixed 228px — `variant`, the tallest snippet at
+ * 14 lines, at tightened metrics (`!p-1`, 12px, 1.3 leading). `shrink-0
+ * grow-0 basis-auto` override `CodePane`'s own `flex-1` body, which would
+ * otherwise ignore the explicit height.
+ *
+ * Side by side (`lg`): the body grows to fill the column, which stretches
+ * to CH02's fixed height, and uses roomier metrics (`p-3`, 13px, 1.55
+ * leading). Every snippet's longest line fits the half-width pane at those
+ * metrics (measured), which is why `variant`'s two variants are written one
+ * key per line in `fieldTypeCatalog.ts`.
+ *
+ * The `[&_pre]` overrides use Tailwind's arbitrary-PROPERTY syntax
+ * (`[line-height:1.3]`), not `leading-[1.3]`/`text-[12px]`: `cn()`'s
+ * `tailwind-merge` treats two named utilities under one arbitrary variant as
+ * one conflict group and drops the first. `!important` beats `CodePane`'s
+ * own padding and `<pre>` classes.
  */
 export const FIELD_EXPLORER_CODE_HEIGHT =
-  "h-[176px] shrink-0 grow-0 basis-auto overflow-y-auto !p-1 [&_pre]:![line-height:1.3] [&_pre]:![font-size:12px]"
+  "h-[228px] shrink-0 grow-0 basis-auto overflow-y-auto !p-1 [&_pre]:![line-height:1.3] [&_pre]:![font-size:12px] lg:h-auto lg:grow lg:basis-0 lg:!p-3 lg:[&_pre]:![line-height:1.55] lg:[&_pre]:![font-size:13px]"
 
 /**
- * CH02 "Admin" stage's own fixed height, one value at every width —
+ * `CodePane` root class: from `lg` it fills its column so the code surface
+ * reaches the bottom of the stage (see `FIELD_EXPLORER_CODE_HEIGHT`).
+ */
+export const FIELD_EXPLORER_CODE_PANE = "lg:flex-1"
+
+/**
+ * CH02 "Admin" stage's own fixed height. From `lg` it's 306px, so CH01's
+ * column (which stretches to match) fits `variant`'s 14 lines at 13px.
+ * Below `lg`, 272px —
  * `keyValue`'s natural rendered height at this div's own TIGHTENED `p-1`
  * padding (268px, down from 292px at the old `p-4`; identical at 390px and
  * 1280px — none of the twenty types' labels/descriptions wrap differently
@@ -77,7 +71,7 @@ export const FIELD_EXPLORER_CODE_HEIGHT =
  * live stage and the static skeleton apply it alongside this class the
  * same way `FIELD_EXPLORER_CODE_HEIGHT` bundles its own.
  */
-export const FIELD_EXPLORER_STAGE_HEIGHT = "h-[272px]"
+export const FIELD_EXPLORER_STAGE_HEIGHT = "h-[272px] lg:h-[306px]"
 
 export interface StaticFieldExplorerStageProps {
   defaultType: FieldExplorerType
@@ -138,8 +132,9 @@ export const StaticFieldExplorerStage = forwardRef<HTMLDivElement, StaticFieldEx
         </div>
 
         <div className="min-w-0 overflow-hidden rounded-md border border-border bg-background lg:flex lg:items-stretch">
-          <div className="bg-code lg:min-w-0 lg:flex-1">
+          <div className="bg-(--color-codepane-bg) lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
             <CodePane
+              className={FIELD_EXPLORER_CODE_PANE}
               bodyClassName={FIELD_EXPLORER_CODE_HEIGHT}
               channel="CH 01"
               code={activeItem.config}

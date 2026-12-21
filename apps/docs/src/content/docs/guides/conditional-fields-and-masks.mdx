@@ -116,23 +116,23 @@ silently disabling a `required` field's validation.
 
 ### Containers AND/OR into their children
 
-`tabs()`, `collapsible()`, and `row()` are containers; each child field's
-*effective* condition is the field's own `condition` **AND-ed** with every
-enclosing container's `condition` — the server needs no knowledge of layout,
-since every field already carries its own, fully-resolved condition. A named
-tab's fields are gated by both the tab's own `condition` and the parent
+`tabs()`, `collapsible()`, and `row()` are containers. Each child field's *effective*
+condition is its own `condition` **AND-ed** with every enclosing container's `condition`. The
+server needs no knowledge of layout, since every field already carries its own, fully-resolved
+condition. A named tab's fields are gated by both the tab's own `condition` and the parent
 `tabs()` field's `condition`, if either is set.
 
-`admin.hidden` and `admin.readOnly` work the other way: a container's own
-`hidden`/`readOnly` **ORs** into every descendant — a field inside a
-`readOnly` container renders disabled even without its own `admin.readOnly`.
+`admin.hidden` and `admin.readOnly` work the other way: a container's own `hidden`/`readOnly`
+**ORs** into every descendant. A field inside a `readOnly` container renders disabled even
+without its own `admin.readOnly`.
 
 ```ts
 import { checkbox, row, text } from "@vexcms/core"
 
 const showAdvanced = checkbox({ label: "Show Advanced Options" })
 
-// conditionalRow and every field inside it are hidden unless showAdvanced is true.
+// conditionalRow and every field inside it are hidden unless
+// showAdvanced is true.
 const conditionalRow = row({
   fields: { conditionalNote: text({ label: "Conditional Note" }) },
   admin: {
@@ -147,11 +147,9 @@ const conditionalRow = row({
 
 ### Authoring a condition separately
 
-`admin.condition` is declared with method shorthand on the field's own type
-for bivariant checking, so a field authored for one collection stays
-assignable to the wider admin-panel unions. To write a condition as its own
-named value instead of inline, type it with the standalone `FieldCondition`
-type:
+`admin.condition` is typed so an inline function infers against the field's own collection or
+global. To write a condition as its own named value instead of inline, type it with the
+standalone `FieldCondition` type:
 
 ```ts
 import type { FieldCondition } from "@vexcms/core"
@@ -186,12 +184,16 @@ const phone = text({
 
 ```ts
 admin: { mask: "(999) 999-9999" }
-admin: { mask: ["999-999", "999-999-999"] } // whichever pattern fits what's typed
+admin: {
+  mask: ["999-999", "999-999-999"], // whichever pattern fits
+}
 admin: {
   mask: {
     mask: "decimal",
-    storeMasked: true,           // keep the mask's literal characters in storage
-    options: { radixPoint: "." }, // extra use-mask-input/Inputmask options
+    // keep the mask's literal characters in storage
+    storeMasked: true,
+    // extra use-mask-input/Inputmask options
+    options: { radixPoint: "." },
   },
 }
 ```

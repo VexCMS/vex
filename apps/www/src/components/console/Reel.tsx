@@ -1,9 +1,9 @@
 "use client"
 
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { Pause, Play, RotateCcw } from "lucide-react"
-import { useEffect, useId, useRef } from "react"
+import { useId, useRef } from "react"
 
 import { Button } from "~/components/ui/button"
 import { cn } from "~/lib/utils"
@@ -13,6 +13,7 @@ import type { ReelRenderedLine, ReelScript } from "./reelEngine"
 import { Led } from "./Led"
 import { highlightCodeLine } from "./syntax"
 import { TerminalLog } from "./TerminalLog"
+import { useAutoScrollToBottom } from "./useAutoScroll"
 import { useReel } from "./useReel"
 import { WindowChrome } from "./WindowChrome"
 
@@ -81,6 +82,7 @@ function ReelCodeLine({ line, wrap }: { line: ReelRenderedLine; wrap?: boolean }
   const caretChars = Math.max(1, line.charCount - indentChars)
   return (
     <span
+      aria-hidden={line.pending ? true : undefined}
       className={cn(
         "console-reel-line relative block",
         wrap && "pl-8 -indent-4 break-words whitespace-pre-wrap",
@@ -88,7 +90,9 @@ function ReelCodeLine({ line, wrap }: { line: ReelRenderedLine; wrap?: boolean }
         line.isNew && "demo-rewindable",
         line.cls === "add" && "bg-foreground/5 shadow-[inset_2px_0_0_var(--color-primary)]"
       )}
+      data-fade={line.fading ? "" : undefined}
       data-flash={line.flash ? "" : undefined}
+      data-pending={line.pending ? "" : undefined}
       data-typing={line.typing ? "" : undefined}
       style={
         line.typing
@@ -111,12 +115,9 @@ function ReelPane({ pane, lines, rewinding }: { lines: ReelRenderedLine[]; pane:
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // Keeps the newest typed/inserted line in view as a pane fills past its
-  // fixed height — scrollTop only, inside the pane's own `overflow-auto`
-  // box, so nothing outside it shifts.
-  useEffect(() => {
-    const el = scrollRef.current
-    if (el) {el.scrollTop = el.scrollHeight}
-  }, [lines])
+  // fixed height, until the user scrolls it themselves — stops for the
+  // rest of the run, resuming once the loop rewinds and starts over.
+  useAutoScrollToBottom(scrollRef, { dependency: lines, resetKey: rewinding })
 
   return (
     <div className={cn("flex min-w-0 flex-col border border-hairline-strong", pane.wide && "lg:col-span-2")}>
@@ -136,22 +137,60 @@ function ReelPane({ pane, lines, rewinding }: { lines: ReelRenderedLine[]; pane:
       ) : (
         <div
           aria-label={`${pane.label}: ${pane.file}`}
-          className="overflow-auto bg-code p-3"
+          className="overflow-auto bg-(--color-codepane-bg) p-3"
           ref={scrollRef}
           role="region"
           style={{ height: pane.heightPx }}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
         >
-          <pre className="font-mono text-[12px] leading-[1.6] text-syn-fg">
-            <code>
-              {lines.map((line) => (
-                <ReelCodeLine key={line.key} line={line} wrap={pane.wrap} />
-              ))}
-            </code>
+          <pre className="font-mono text-[12px] leading-[1.6] text-(--color-codepane-fg)">
+            <code>{renderReelLines(lines, pane.wrap)}</code>
           </pre>
         </div>
       )}
     </div>
   )
+}
+
+/**
+ * Renders a pane's lines, wrapping each run of consecutive lines sharing
+ * the same `closeupShift` (a trailing closer group's fixed, total reserved-
+ * unit count) in one `.demo-closeup` span — ported from HomeHero's
+ * `PipelineFrame.renderDemoLines` (Local API reel, developer review
+ * 2026-12-21). The wrapper's key is the group's starting index, stable
+ * across re-renders (this reel's panes are fixed-size — every reveal is a
+ * `replaceAt`, never an `insertAt` that would move the group), so updating
+ * `--demo-shift` on an already-mounted wrapper is what lets `.demo-closeup`'s
+ * `transition: transform` animate the step-down instead of snapping; the
+ * grouped lines inside it may still remount (a `quiet` re-`replaceAt` just
+ * to update `closeupRevealed`), which is invisible since those carry no
+ * fade/flash.
+ */
+function renderReelLines(lines: ReelRenderedLine[], wrap: boolean | undefined): ReactNode[] {
+  const nodes: ReactNode[] = []
+  let index = 0
+  while (index < lines.length) {
+    const groupShift = lines[index].closeupShift
+    if (groupShift == null) {
+      nodes.push(<ReelCodeLine key={lines[index].key} line={lines[index]} wrap={wrap} />)
+      index += 1
+      continue
+    }
+    const groupStart = index
+    const group: ReelRenderedLine[] = []
+    while (index < lines.length && lines[index].closeupShift === groupShift) {
+      group.push(lines[index])
+      index += 1
+    }
+    const shift = Math.max(0, groupShift - (group[0].closeupRevealed ?? 0))
+    nodes.push(
+      <span className="demo-closeup block" key={`closeup-${groupStart}`} style={{ "--demo-shift": shift } as CSSProperties}>
+        {group.map((line) => (
+          <ReelCodeLine key={line.key} line={line} wrap={wrap} />
+        ))}
+      </span>
+    )
+  }
+  return nodes
 }

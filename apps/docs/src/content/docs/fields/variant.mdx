@@ -55,7 +55,7 @@ channel: v.optional(v.union(
 amount: v.optional(v.union(v.string(), v.number()))
 ```
 
-**Usage**
+## Usage
 
 ```ts
 import { defineCollection, number, text, variant } from "@vexcms/core";
@@ -88,7 +88,7 @@ config time:
 variant({ variants: { a: text(), b: text() } });
 ```
 
-**Nesting**
+## Nesting
 
 `variant()` nests anywhere a data field nests — inside a `group()`, an `array()`'s `items`, a
 `blocks()` block's own fields, or a `keyValue()`'s `value` — and a discriminated member's own
@@ -96,22 +96,25 @@ variant({ variants: { a: text(), b: text() } });
 container. Every field walker recurses into a `variant()`'s members the same way it recurses
 into a `group()`'s `fields`.
 
-**Admin UI**
+## Admin UI
 
-The field renders a variant/type picker (a dropdown of each member's `label`, or its key when
-undiscriminated) above the active member's own input. An optional (`required: false`) variant
-with no `defaultValue` starts **empty** — the picker shows a **None** option, selected by
-default, and no member input is rendered until the admin picks a real member; saving while
-**None** is selected omits the key (or writes `null` when `nullable` is also set). A `required:
-true` variant has no **None** option and always has a member selected, starting from the first
-configured member when no `defaultValue` is given. Switching the picker away from **None**, or
-between members, replaces the current value with the newly selected member's empty shape. In
-discriminated mode, the picker's current selection is read from the stored `discriminator`
-property; in undiscriminated mode, it's inferred from the stored value's runtime kind. In the
-list-view table, the cell shows the active member's label (discriminated) or a short type tag
-(undiscriminated) — not the member's own value.
+The field renders a variant/type picker (a dropdown of each member's `label`, or its key
+when undiscriminated) above the active member's own input.
 
-**TypeScript output**
+An optional (`required: false`) variant with no `defaultValue` starts **empty** — the
+picker shows a **None** option, selected by default, and no member input renders until the
+admin picks a real member. Saving while **None** is selected omits the key (or writes
+`null` when `nullable` is also set). A `required: true` variant has no **None** option and
+always has a member selected, starting from the first configured member when no
+`defaultValue` is given. Switching the picker away from **None**, or between members,
+replaces the current value with the newly selected member's empty shape.
+
+In discriminated mode, the picker's current selection is read from the stored
+`discriminator` property; in undiscriminated mode, it's inferred from the stored value's
+runtime kind. In the list-view table, the cell shows the active member's label
+(discriminated) or a short type tag (undiscriminated) — not the member's own value.
+
+## TypeScript output
 
 ```ts
 export type NotificationsChannel =

@@ -1,6 +1,6 @@
 ---
 title: Deployment
-description: Deploy a VexCMS project's Convex backend to production and the Next.js app to Vercel production, using `vex:deploy`.
+description: Deploy a Vex project's Convex backend to production and the Next.js app to Vercel production, using `vex deploy`.
 sidebar:
   hidden: true
 ---
@@ -8,44 +8,39 @@ sidebar:
 import PmCommand from '../../../components/PmCommand.astro';
 import PmTabs from '../../../components/PmTabs.astro';
 
-This guide covers the two deploys a Vex project needs for production: pushing your schema
-and functions to a Convex production deployment, and deploying the Next.js app to Vercel with
-the right build command and environment variables.
+A Vex project needs two deploys to go live:
+
+1. Your schema and functions, pushed to a Convex production deployment.
+2. The Next.js app, deployed to Vercel with the right build command and environment variables.
 
 ## Prerequisites
 
-- A scaffolded project already running locally — see the [quickstart guide](/guides/quickstart/).
-- A Convex account, logged in locally (`convex login`, below, if you haven't already).
+- A scaffolded project already running locally. See the [quickstart](/guides/quickstart/).
 - A Vercel project connected to this repository (or the Vercel CLI).
-- The `vex:deploy` script in `package.json` (`"vex:deploy": "vex deploy"`). Every project
-  scaffolded by `create-vexcms@alpha` ships it by default; if yours predates that, add the
-  script yourself.
 
-Commands on this page are shown for each package manager; pick yours in any tab and the rest
-follow. To log in to Convex:
-
-<PmCommand type="exec" pkg="convex" args="login" />
+Commands on this page are shown for each package manager. Pick yours in any tab and the rest
+follow.
 
 ## Deploy Convex to production
 
-<PmCommand type="run" pkg="vex:deploy" />
+<PmCommand type="exec" pkg="vex" args="deploy" />
 
-`vex deploy` resolves `vex.config.server.ts`, regenerates the Convex schema
-(`convex/vex.schema.ts`) and types (`src/vex.types.ts`) if they've drifted from your config,
-pushes the regenerated schema via `convex deploy` when it changed, then always runs one final
-`convex deploy` to push everything — schema, functions, and any pending data migration — to
-your linked production deployment.
+`vex deploy` does three things, in order:
 
-`vex deploy [--cwd <dir>] [convex deploy flags…]` forwards every flag it doesn't own straight
-through to that final `convex deploy` call — `--cmd`, `--preview-create`, and the rest. See
-[Passing flags to convex deploy](#passing-flags-to-convex-deploy) below — the Vercel build
-command uses exactly this to run your `build` script as part of the same deploy.
+1. Regenerates the Convex schema (`convex/vex.schema.ts`) and types (`src/vex.types.ts`) if
+   they've drifted from your config.
+2. Pushes the new schema to Convex when it changed.
+3. Runs a final `convex deploy` that pushes everything (schema, functions and any pending data
+   migration) to your linked production deployment.
+
+Any flag `vex deploy` doesn't own goes straight to that final `convex deploy`. The Vercel build
+command below relies on this. See [Passing flags to convex deploy](#passing-flags-to-convex-deploy).
 
 ## Set the production Convex environment
 
 Better Auth runs inside your Convex deployment, not inside the Next.js server, so it never
 reads anything from Vercel. Set these on the deployment itself, before or right after your
-first `vex:deploy`:
+first `vex deploy`:
 
 <PmTabs
 	npm={`npx convex env set SITE_URL https://your-prod-domain.example --prod
@@ -76,24 +71,24 @@ bunx convex env set GITHUB_CLIENT_SECRET <value> --prod`}
 deno x convex env set GITHUB_CLIENT_SECRET <value> --prod`}
 />
 
-(Swap `GITHUB_*` for whichever provider(s) you selected while scaffolding — the variable names
-match your project's own `src/env.mjs` exactly.)
+Swap `GITHUB_*` for the providers you chose while scaffolding. The names match your project's
+`src/env.mjs`.
 
-Skipping `SITE_URL`/`BETTER_AUTH_SECRET` here is the same `403` on first sign-in the quickstart
-guide warns about, just against the production deployment instead of your local one.
+Skip `SITE_URL` or `BETTER_AUTH_SECRET` and the first production sign-in fails with a `403`,
+the same as locally.
 
 ### OAuth per environment
 
-Each environment — your local dev deployment, any Convex preview deployment, and production —
-needs its own OAuth app (or at least its own callback URL) registered with the provider, and
-that app's own Client ID/Secret pair set on the matching Convex deployment via `convex env
-set ... --prod`/`--preview-name <name>` (bare, with no flag, for dev). An OAuth app's
-registered callback URL is exact-matched against the request; one app registered against your
-dev domain rejects the callback from your production domain (and vice versa) with a provider
-error before Vex ever sees the response. Reusing one app's credentials across environments
-by pointing its single registered callback URL at whichever domain you deployed last works
-only until two environments need to accept a sign-in at the same time.
+Each environment (local dev, any Convex preview deployment, and production) needs its own OAuth
+app, or at least its own registered callback URL. Set that app's Client ID and Secret on the
+matching Convex deployment:
 
+- Production: `convex env set ... --prod`
+- A preview deployment: `convex env set ... --preview-name <name>`
+- Local dev: `convex env set ...` with no flag
+
+Providers match the callback URL exactly. An app registered for your dev domain rejects a
+sign-in from your production domain before Vex ever sees it.
 
 ## Seed production (marketing-site starter)
 
@@ -104,7 +99,7 @@ that only inserts documents missing from the target deployment. Run it against p
 
 A `--bare` project has no `convex/seed.ts` — skip this step.
 
-## Deploy the Next.js app to Vercel (production)
+## Deploy your Next.js app to production (Vercel)
 
 ### Environment variables
 
@@ -120,34 +115,33 @@ Set every variable `src/env.mjs`'s schema requires, for the **Production** envir
 | any OAuth `*_CLIENT_ID` / `*_CLIENT_SECRET` your project added | server | the same values set on Convex above |
 | `CONVEX_DEPLOY_KEY` | server, **Production** scope only | a **Production**-scoped deploy key for this project, from the Convex dashboard → Settings → Deploy Keys |
 
-`CONVEX_DEPLOY_KEY` is what the `convex deploy` call inside `vex:deploy` authenticates with
-when it runs as part of the Vercel build — without it, the build command below fails before it
-ever reaches the build. Scope it to **Production** only: a Preview build should never be
-able to push schema to your real deployment.
+`CONVEX_DEPLOY_KEY` is what `vex deploy` authenticates with when it runs inside the Vercel
+build. Without it, the build command below fails before the build starts. Scope it to
+**Production** only, so a Preview build can never push schema to your real deployment.
 
-### Build command
+### Build command (Vercel)
 
 Override Vercel's build command (Project → Settings → Build and Deployment) to:
 
 <PmTabs
 	frame="code"
-	npm="npm run vex:deploy -- --cmd 'npm run build'"
-	pnpm="pnpm run vex:deploy --cmd 'pnpm run build'"
-	yarn="yarn run vex:deploy --cmd 'yarn run build'"
-	bun="bun run vex:deploy --cmd 'bun run build'"
-	deno="deno task vex:deploy --cmd 'deno task build'"
+	npm="npx vex deploy --cmd 'npm run build'"
+	pnpm="pnpm vex deploy --cmd 'pnpm run build'"
+	yarn="yarn vex deploy --cmd 'yarn run build'"
+	bun="bunx vex deploy --cmd 'bun run build'"
+	deno="deno x vex deploy --cmd 'deno task build'"
 />
 
-This is `vex deploy`'s version of
-[Convex's own "Using Convex with Vercel" recipe](https://docs.convex.dev/production/hosting/vercel):
-`--cmd` runs the deploy, then runs your `build` script with the resulting Convex URL injected
-into its environment — the same as Convex's own `convex deploy --cmd '<build command>'`, just
-running through `vex deploy` first so your schema generation and auto-migration happen before
-the build.
-`--cmd` infers and injects `NEXT_PUBLIC_CONVEX_URL` for a Next.js build automatically; rename
-the injected variable with `--cmd-url-env-var-name <name>` if your build can't infer it.
-`NEXT_PUBLIC_CONVEX_SITE_URL` isn't something `--cmd` knows how to inject — set it as an
-ordinary Vercel Production environment variable (above).
+This is Convex's own [Vercel recipe](https://docs.convex.dev/production/hosting/vercel)
+(`convex deploy --cmd '<build command>'`), run through `vex deploy` so schema generation and
+auto-migration happen before the build.
+
+- `--cmd` deploys Convex, then runs your `build` script with the new Convex URL injected as
+  `NEXT_PUBLIC_CONVEX_URL`.
+- If your build can't infer that variable name, rename it with
+  `--cmd-url-env-var-name <name>`.
+- `--cmd` can't inject `NEXT_PUBLIC_CONVEX_SITE_URL`. Set it as a normal Vercel Production
+  variable (see the table above).
 
 ### Install command
 
@@ -158,10 +152,9 @@ Vercel is untested.
 
 ## Create your first admin
 
-Same as local: visit the production URL and sign up. The first account created on *that*
-Convex deployment is auto-promoted to admin (`convex/vex/firstUser.ts`) — this is tracked
-per deployment, so your first production sign-up is a separate "first" from your dev
-deployment's.
+Visit the production URL and sign up, the same as locally. The first account on each Convex
+deployment becomes its admin, so your first production sign-up is the production admin even
+though you already have one in dev.
 
 ## Closing sign-up (optional)
 
@@ -197,30 +190,24 @@ entirely.
 
 ## Revalidation on production
 
-Nothing to configure. `POST /api/vex/revalidate` (`createVexRevalidateRoute`) is
-session-authorized, not secret-authorized: the caller must already hold a signed-in session,
-and the route re-checks `hasPermission` against the affected collection server-side before
-purging anything. There's no shared-secret environment variable to set for production — see
-[Caching, sitemaps and revalidation](/guides/caching-and-seo/) for how the route itself works.
+Nothing to configure. The revalidate route only accepts callers with a signed-in session and
+checks their permission on the affected collection before purging, so there's no shared secret
+to set. See [Caching, sitemaps and revalidation](/guides/caching-and-seo/).
 
 ## Passing flags to convex deploy
 
-`vex deploy [--cwd <dir>] [convex deploy flags…]` forwards every flag it doesn't own straight
-through to the final `convex deploy` call — `--cmd`, `--cmd-url-env-var-name`,
-`--preview-create`, `--preview-run`, anything
-[`convex deploy`](https://docs.convex.dev/cli/reference/deploy) accepts. `--cwd <dir>` is the
-one flag `vex` itself owns: it runs as if started from `<dir>` instead of `process.cwd()`, and
-it is never forwarded to `convex deploy` (which has no `--cwd` of its own).
+`vex deploy` takes one flag of its own, `--cwd <dir>`, which runs it as if started from
+`<dir>`. Every other flag goes straight to the final `convex deploy` call: `--cmd`,
+`--cmd-url-env-var-name`, `--preview-create`, `--preview-run`, or anything else
+[`convex deploy`](https://docs.convex.dev/cli/reference/deploy) accepts.
 
-The auto-migration interim pushes (the ones that run only when your schema changed and the
-migration needs more than one deploy to converge) strip `--cmd` and `--cmd-url-env-var-name`
-before forwarding the rest — so your build command runs exactly once, on the final deploy,
-never on an interim schema-only push.
+Two details worth knowing:
 
-`convex deploy` runs with no timeout when `vex deploy` calls it (every other `convex` command
-`vex` runs — `dev`, the standalone schema push — keeps a 120-second timeout): a deploy that
-also runs your build command (`--cmd`) can take much longer than 120 seconds, and `vex deploy`
-would otherwise report it as failed before it finished.
+- **Your build runs once.** When a schema change needs extra interim pushes to migrate, those
+  pushes drop `--cmd` and `--cmd-url-env-var-name`. Your build only runs on the final deploy.
+- **No timeout on the deploy.** A deploy that also runs your build can take well over two
+  minutes, so `vex deploy` never times out `convex deploy`. Other `convex` calls Vex makes keep
+  a 120-second timeout.
 
 ## What vex deploy does not do
 

@@ -17,7 +17,7 @@ Already have a Next.js + Convex app? [Add Vex to it](/guides/add-to-existing-app
 
 - Node.js 22 or newer.
 - One of npm 10+, pnpm 10+, yarn 4+ or bun 1.2+. Deno 2.6+ and yarn 1.22 work on a best-effort
-  basis: they're tested, but a regression there doesn't block a release.
+  basis.
 - On Node.js 25 and newer, Corepack is no longer bundled; install pnpm or yarn directly if your
   setup relied on `corepack enable`.
 
@@ -34,9 +34,8 @@ Pick your package manager in any tab below; every command block on the page foll
 />
 
 The project is set up for the package manager that ran the command: its scripts, `README.md`
-and the printed next steps all use that manager. Pass `--use-npm`, `--use-pnpm`, `--use-yarn`,
-`--use-bun` or `--use-deno` to set it up for a different one. Yarn 1 can't run a tagged
-`create` package, so on yarn 1 scaffold with `npx create-vexcms@alpha my-site --use-yarn`.
+and the printed next steps all use it. Yarn 1 can't run a tagged `create` package, so on
+yarn 1 scaffold with `npx create-vexcms@alpha my-site --use-yarn`.
 
 By default this includes the full marketing-site starter: pages, headers, footers, themes, and a
 seeded home page built from the shipped content blocks. Pass `--bare` for an empty project with
@@ -51,23 +50,27 @@ auth, organizations, OAuth providers, `git init`, install). Installing dependenc
 
 <PmCommand type="install" />
 
-## Stand up your deployment
+## Start Convex and Next.js
 
-From the new folder (`cd my-site`):
+From the new folder (`cd my-site`), start the Vex CLI in its own terminal and leave it running:
 
-<PmCommand type="exec" pkg="convex" args="dev --once" />
+<PmCommand type="exec" pkg="vex" args="dev" />
 
-The first run links or creates your Convex deployment and writes your real
-`NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` and `CONVEX_DEPLOYMENT` into
-`.env.local`, replacing the scaffolded `https://placeholder.convex.cloud` / `.convex.site`
-placeholders.
+`vex dev` generates your Convex schema and types from `vex.config.ts`, runs Convex's dev server
+for you, and regenerates both whenever the config changes. You never need to run `convex dev`
+yourself.
 
-`next.config.ts` derives `images.remotePatterns` from `NEXT_PUBLIC_CONVEX_URL` automatically,
-so `next/image` picks up the real deployment's hostname without any further edits.
+The first run sets up Convex:
 
-Better Auth runs inside the Convex deployment, not the Next.js server, so it never reads
-`.env.local`. Push the same `SITE_URL` and `BETTER_AUTH_SECRET` values to the deployment itself
-(use the port you chose; `3010` is the default):
+1. It asks you to log in to Convex, or create an account.
+2. It creates (or links) your dev deployment.
+3. It writes the real `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` and
+   `CONVEX_DEPLOYMENT` into `.env.local`, replacing the scaffold's placeholders.
+
+Next, in a second terminal, give the deployment the two auth values. Better Auth runs inside
+Convex, not in Next.js, so it can't read `.env.local`. Copy `BETTER_AUTH_SECRET` from
+`.env.local` (the scaffold already generated it) and use the port you chose (`3010` is the
+default):
 
 <PmTabs
 	npm={`npx convex env set SITE_URL http://localhost:3010
@@ -82,20 +85,13 @@ bunx convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.l
 deno x convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>`}
 />
 
-Skipping this step is the most common cause of a `403` on your first sign-in attempt.
+Skip this and your first sign-in fails with a `403`.
 
-## Run the dev servers
-
-Two terminals. The first regenerates the schema and types from `vex.config.ts` and runs
-`convex dev`:
-
-<PmCommand type="run" pkg="vex:dev" />
-
-The second runs Next.js:
+Then start Next.js in the same second terminal:
 
 <PmCommand type="run" pkg="dev" />
 
-On the marketing-site starter, seed the starter content once, with `vex:dev` running:
+On the marketing-site starter, seed the starter content once while `vex dev` is running:
 
 <PmCommand type="run" pkg="seed" />
 

@@ -3,22 +3,29 @@ title: Testing
 description: Run VexCMS's own admin-panel test kit against your project's real field types, access config, and build — `runVexReactSuite` from `@vexcms/react/testing`.
 ---
 
-`@vexcms/react` ships the same test suite it tests itself with, as a `./testing` subpath your
-project can run directly: every core field type's input/cell/column-def contract, the admin
-shell, all eight admin views, the data table, the three modals, the media library, and the
-shared hooks — plus, through the `custom` option, your own project-authored field types. It
-exists to catch the failure class a consumer build can hit that the package's own CI never
-sees: resolution against *your* `@vexcms/react` build, your bundler, your module graph — not
-just the package's own source tree.
+`@vexcms/react` ships the same test suite it uses on itself, as a `./testing` subpath your
+project can run directly. It covers:
+
+- Every core field type's input, cell, and column-definition contract
+- The admin shell and all eight admin views
+- The data table, the three modals, and the media library
+- The shared hooks
+- Through the `custom` option, your own project-authored field types
+
+Running it against your project catches a class of failure the package's own CI can't see: a
+resolution problem against *your* build, your bundler, or your module graph — not just the
+package's own source tree.
 
 ## Setup
 
-Install the kit's peer dependencies (`vitest`, `jsdom`, `@testing-library/react`,
-`@testing-library/jest-dom`, `@testing-library/user-event`, `vitest-axe`) alongside
-`convex-test`, a **required** devDependency for this entry point specifically — the kit's
+Install the kit's peer dependencies — `vitest`, `jsdom`, `@testing-library/react`,
+`@testing-library/jest-dom`, `@testing-library/user-event`, and `vitest-axe` — alongside
+`convex-test`.
+
+`convex-test` is a **required** devDependency for this entry point specifically. The kit's
 Convex-backed suites (views, modals, media, hooks) run real queries and mutations through a
-`convex-test` bridge, not mocks, so importing `@vexcms/react/testing` fails without it even
-if your own tests never call `convexTest` directly.
+`convex-test` bridge instead of mocks, so importing `@vexcms/react/testing` fails without it,
+even if your own tests never call `convexTest` directly.
 
 ```json
 {
@@ -60,17 +67,20 @@ import { runVexReactSuite } from "@vexcms/react/testing";
 runVexReactSuite();
 ```
 
-With no options, this runs every section: the `fieldFixtures`-driven loops (`fields`, `cells`,
-`columnDefs` — once per registered core field type, plus once more for any field type that
-registers additional fixtures for a materially distinct mode, like `variant()`'s discriminated
-vs. primitive shapes), and the five single-call suites (`shell`, `views`, `dataTable`,
-`modals`, `media`, `hooks`).
+With no options, `runVexReactSuite()` runs every section:
+
+- The `fieldFixtures`-driven loops — `fields`, `cells`, `columnDefs` — once per registered
+  core field type, plus once more for any field type registering fixtures for a materially
+  distinct mode (`variant()`'s discriminated vs. primitive shapes, for example).
+- Five single-call suites: `shell`, `views`, `dataTable`, `modals`, `media`, `hooks`.
 
 ## Sections
 
-Narrow what runs with `sections` (a `VexSuiteSection[]`) and `includeCore` (a flag that
-suppresses the three `fieldFixtures`-driven loops independent of `sections`, combining with it
-by AND, never OR):
+Narrow what runs with two options:
+
+- `sections` — a `VexSuiteSection[]` listing which sections to run.
+- `includeCore` — a flag that suppresses the three `fieldFixtures`-driven loops. It combines
+  with `sections` by AND, never OR.
 
 ```ts
 // Only the field-contract loops — skip shell/views/modals/etc.
@@ -86,9 +96,9 @@ runVexReactSuite({ includeCore: false });
 ## Your own access config
 
 Pass your project's real `defineAccess()` result as `access`, and it threads into every
-section that reads RBAC — a falsifiable check that your own matrix resolves inside the real
-`VexConfigProvider`, not a hand-typed stub, plus the same config driving the real
-RBAC-gated render paths in `shell`, `views`, `modals`, and `media`:
+section that reads RBAC. This checks that your own permission matrix resolves inside the
+real `VexConfigProvider` — not a hand-typed stub — and drives the real RBAC-gated render
+paths in `shell`, `views`, `modals`, and `media`:
 
 ```ts
 import { runVexReactSuite } from "@vexcms/react/testing";
@@ -99,9 +109,9 @@ runVexReactSuite({ access });
 
 ## Custom field fixtures
 
-A project-authored field type has no entry in the package's own `fieldFixtures` registry, so
-pair it with its own admin component via `custom` — these always run, regardless of
-`includeCore`/`sections`:
+A project-authored field type has no entry in the package's own `fieldFixtures` registry.
+Pair it with its own admin component via `custom`. Entries here always run, regardless of
+`includeCore` or `sections`:
 
 ```ts
 // src/vexcms/admin.test.ts
@@ -125,24 +135,28 @@ runVexReactSuite({
 });
 ```
 
-Each `FieldFixture` entry needs `fieldType` (matching `fieldDef.type`), `fieldDef` (a real
-field definition from your field's builder), `valid` (a value that should pass validation),
-`invalid` (a value that should fail it — `undefined` only exercises the rejection case for a
-`required` field; an optional field, or one whose schema ends in an unconditional `.default()`,
-silently accepts a missing value instead), and `empty` (the value a brand-new field starts
-with). `invalid`'s fixture above needs `required: true` on the `checkbox()` definition itself —
-without it, `undefined` is a valid value and the rejection case never exercises.
+Each `FieldFixture` entry needs:
+
+| Field | What it's for |
+|---|---|
+| `fieldType` | Matches `fieldDef.type`. |
+| `fieldDef` | A real field definition from your field's builder. |
+| `valid` | A value that should pass validation. |
+| `invalid` | A value that should fail validation. `undefined` only exercises the rejection case on a `required` field — an optional field, or one ending in an unconditional `.default()`, accepts a missing value instead. |
+| `empty` | The value a brand-new field starts with. |
+
+The fixture above needs `required: true` on the `checkbox()` definition itself. Without it,
+`undefined` counts as valid and the rejection case never runs.
 
 Each `custom` entry runs through the same `runFieldInputContractSuite` every core field type
-runs through, proving your field's admin component satisfies the same input contract (reading
-`fieldDef`, firing change events through its control, honoring `readOnly`) as a built-in one.
+does. It proves your field's admin component reads `fieldDef`, fires change events through
+its control, and honors `readOnly` — the same contract a built-in field satisfies.
 
 ## A worked example
 
 The conference example project's `src/vexcms/admin.test.ts` runs the fast `shell` section
-against its own real `access`, plus one `custom` fixture proving its project-authored
-`sessions.isKeynote` checkbox field runs through the same contract every core field type does
-— shown above in full.
+against its own real `access`, plus one `custom` fixture for its project-authored
+`sessions.isKeynote` checkbox field — shown in full above.
 
 ## Gotchas
 

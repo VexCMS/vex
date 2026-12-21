@@ -43,7 +43,8 @@ The CLI asks which of your coding agents to install it for. Other ways to get it
 # See every VexCMS skill without installing
 npx skills add VexCMS/vex --list
 
-# Install into the current project instead (writes .agents/skills/ and skills-lock.json)
+# Install into the current project instead
+# (writes .agents/skills/ and skills-lock.json)
 npx skills add VexCMS/vex --skill vexcms-project-init
 
 # Hand one skill to the current agent without installing it
@@ -74,9 +75,9 @@ The agent runs the [quickstart](/guides/quickstart/) for you:
 3. Scaffolds with `pnpm create vexcms@alpha … --yes` and installs dependencies. If you want
    other options, it gives you the interactive command to run in your own terminal.
 4. Offers to install Convex's own AI files (`npx convex ai-files install`).
-5. Creates a Convex project with a cloud dev deployment (`npx convex dev --once --configure new …`)
+5. Creates a Convex project with a cloud dev deployment (`npx vex dev --once --configure new …`)
    and pushes `SITE_URL` and `BETTER_AUTH_SECRET` to it.
-6. Starts `pnpm vex:dev` and `pnpm dev`, and seeds the marketing starter.
+6. Starts `npx vex dev` and `pnpm dev`, and seeds the marketing starter.
 7. Asks you to sign up. The first account becomes the admin.
 8. Asks whether to continue into the content model. On yes, it asks what content your site
    needs, proposes collections and globals, and writes them once you confirm.

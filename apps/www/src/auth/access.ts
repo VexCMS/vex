@@ -170,17 +170,17 @@ export const access = defineAccess({
       // relationship cells pointing at a user render the access-denied placeholder.
       user: {
         "*": false,
-        read: ({ data, user }) =>
-          data._id === user?._id
-            ? {
-                "*": true,
-                banned: false,
-                banExpires: false,
-                banReason: false,
-                role: false,
-                roles: false,
-              }
-            : false,
+        read: {
+          where: ({ q, user }) => q.eq("_id", user._id),
+          filter: () => ({
+            "*": true,
+            banned: false,
+            banExpires: false,
+            banReason: false,
+            role: false,
+            roles: false,
+          }),
+        },
       },
       // `_creationTime` added (Part 6 — "hidden unless listed" now applies to system
       // fields too): this role's field map previously implicitly kept it visible;

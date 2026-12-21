@@ -4,11 +4,13 @@ description: Direct, typed server-side data access inside your own Convex functi
 ---
 
 The **Local API** is the set of typed server functions your project binds once with
-`vexServerApi()` (see [Setup](#setup)): `get`/`find`/`search`/`create`/`update`/`remove`/`globals`
-and the rest, called directly inside your own Convex query and mutation handlers. There's no
-HTTP hop and no REST or GraphQL layer in between: they're the same functions the admin panel
-calls, bound once around your project's config and auth resolver, and when `config.access` is
-set they check your access rules on every call.
+`vexServerApi()` (see [Setup](#setup)) — `get`, `find`, `search`, `create`, `update`,
+`remove`, `globals`, and the rest — called directly inside your own Convex query and
+mutation handlers.
+
+There's no HTTP hop and no REST or GraphQL layer in between: these are the same functions
+the admin panel calls, bound once around your project's config and auth resolver. When
+`config.access` is set, they check your access rules on every call.
 
 ## How it works
 
@@ -41,8 +43,19 @@ const getAuth = createGetAuth({
   sessionCollectionSlug: "session",
 });
 
-export const { get, find, findIterator, search, create, update, replace, remove, normalizeId, globals, system } =
-  vexServerApi<DataModel>({ config, getAuth });
+export const {
+  get,
+  find,
+  findIterator,
+  search,
+  create,
+  update,
+  replace,
+  remove,
+  normalizeId,
+  globals,
+  system,
+} = vexServerApi<DataModel>({ config, getAuth });
 ```
 
 `getAuth` resolves `{ user, organization? }` from `ctx` on every call — it's required
@@ -57,7 +70,8 @@ import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { find } from "./vexApi";
 
-// Plain list — no `limit` (or `limit: 0`) returns every document, insertion order.
+// Plain list — no `limit` (or `limit: 0`) returns every
+// document, insertion order.
 export const listPosts = query({
   handler: (ctx) => find({ ctx, collection: "posts" }),
 });
@@ -91,7 +105,11 @@ Prefer `withIndex` over `where` for anything performance-sensitive — `where` s
 document the index range (or full table, absent one) returns.
 
 ```ts
-find({ ctx, collection: "posts", where: (q) => q.and(q.eq("featured", true), q.neq("slug", "draft")) })
+find({
+  ctx,
+  collection: "posts",
+  where: (q) => q.and(q.eq("featured", true), q.neq("slug", "draft")),
+})
 ```
 
 `where` also accepts a plain object with the same shape the callback builds — for a
@@ -100,7 +118,11 @@ Convert a builder call to this shape with `whereToNode`; validate an untrusted o
 `validateWhereNode`.
 
 ```ts
-find({ ctx, collection: "posts", where: { field: "featured", op: "eq", value: true } })
+find({
+  ctx,
+  collection: "posts",
+  where: { field: "featured", op: "eq", value: true },
+})
 ```
 
 On the client, a callback is converted to the plain form before it is sent. `withIndex` is
@@ -127,12 +149,14 @@ export const bySlug = query({
 });
 ```
 
-`unique: true` is Convex's own `.unique()` semantics: `find` resolves to the single
-matching document, or `null`, instead of an array. It throws naming the collection when a
-second row matches the compiled query — the same `withIndex`/`where` narrowing a plain
-`find` applies, before readable filtering — so a slug (or any other field you expect to be
-distinct) that somehow collides fails loudly instead of silently returning whichever row
-happened to come first. Mutually exclusive with `limit` and `paginationOpts`.
+`unique: true` is Convex's own `.unique()` semantics: `find` resolves to the single matching
+document, or `null`, instead of an array. It throws, naming the collection, when a second
+row matches the compiled query — the same `withIndex`/`where` narrowing a plain `find`
+applies, before readable filtering.
+
+So a slug, or any other field you expect to be distinct, that somehow collides fails loudly
+instead of silently returning whichever row happened to come first. `unique` is mutually
+exclusive with `limit` and `paginationOpts`.
 
 ### Raw predicates: `filter`
 
@@ -144,10 +168,10 @@ find({
 })
 ```
 
-`filter` is a server-only escape hatch for a predicate `where` cannot express — comparing
-two fields against each other, arithmetic — typed exactly as Convex's own `FilterBuilder`
-over the collection's document. It AND-s with `where` and every access constraint, never
-replaces them, and is never exposed on the network (`api.vex.find`/`api.vex.search`).
+`filter` is a server-only escape hatch for a predicate `where` can't express — comparing two
+fields against each other, arithmetic — typed exactly as Convex's own `FilterBuilder` over
+the collection's document. It ANDs with `where` and every access constraint rather than
+replacing them, and it's never exposed on the network (`api.vex.find`/`api.vex.search`).
 
 ### Pagination: every Convex option, and no short pages from access alone
 
@@ -156,22 +180,25 @@ replaces them, and is never exposed on the network (`api.vex.find`/`api.vex.sear
 returned page carries Convex's own `splitCursor`/`pageStatus` whenever Convex itself
 returns them, on top of `totalDocs`/`totalDocsCapped`/`viewerId`.
 
-Both `limit` and `paginationOpts` keep reading further raw rows, internally, whenever an
-access rule denies rows inside the window they already fetched — a `limit: 20` call
-still returns 20 readable documents even if a role's rule happens to deny the first few
-matching rows, and a paginated page keeps pulling the next raw round until it's full or
-the query is exhausted, so no readable document is ever skipped or returned twice across
-pages. Neither ever `.collect()`s the whole table to do this — only enough extra rounds
-to fill the request, up to an internal cap of 10,000 raw rows per call (well under
-Convex's own 32,000-documents-scanned transaction limit). A deny-all (or
-mostly-denying) access rule on a table larger than that returns a short or empty page
-once the cap is hit, instead of throwing or exhausting the transaction's scan budget —
-pagination still resumes correctly from the last raw round actually read.
+Both `limit` and `paginationOpts` keep reading further raw rows internally whenever an
+access rule denies rows inside the window they already fetched. A `limit: 20` call still
+returns 20 readable documents even if a role's rule denies the first few matching rows, and
+a paginated page keeps pulling the next raw round until it's full or the query is
+exhausted — no readable document is ever skipped or returned twice across pages.
+
+Neither ever `.collect()`s the whole table to do this. They pull only enough extra rounds to
+fill the request, up to an internal cap of 10,000 raw rows per call — well under Convex's
+own 32,000-documents-scanned transaction limit.
+
+A deny-all (or mostly-denying) access rule on a table larger than that returns a short or
+empty page once the cap is hit, instead of throwing or exhausting the transaction's scan
+budget. Pagination still resumes correctly from the last raw round actually read.
 
 ## Streaming many documents: `findIterator`
 
 ```ts
-// convex/export.ts — process every post without loading them all into memory at once
+// convex/export.ts — process every post without
+// loading them all into memory at once
 import { internalAction } from "./_generated/server";
 import { findIterator } from "./vexApi";
 
@@ -185,12 +212,14 @@ export const exportAllPosts = internalAction({
 ```
 
 `findIterator` is `find`'s async-iterable form — same args, minus `limit`, `paginationOpts`,
-`unique`, and `sort` (all four are meaningless for an unbounded, one-row-at-a-time read; pass
-`withIndex` for an ordered stream). It wraps `for await` directly over the compiled Convex
-query and yields one document at a time — after the same readable filtering, draft-merge,
-and populate/depth `find` applies in bulk — without ever collecting the full matching set
-into memory. Breaking out of the loop early (or returning/throwing from inside it) stops
-reading immediately; nothing past the break is fetched.
+`unique`, and `sort`. All four are meaningless for an unbounded, one-row-at-a-time read; pass
+`withIndex` for an ordered stream.
+
+It wraps `for await` directly over the compiled Convex query and yields one document at a
+time — after the same readable filtering, draft-merge, and populate/depth `find` applies in
+bulk — without ever collecting the full matching set into memory. Breaking out of the loop
+early (or returning/throwing from inside it) stops reading immediately; nothing past the
+break is fetched.
 
 ## Reading one document: `get`
 
@@ -207,10 +236,11 @@ export const post = query({
 ```
 
 `populate` resolves `relationship()`/`upload()` fields into their target documents — pass
-the field keys you need; omit it and those fields stay raw `Id`s. A field nested inside a
-`blocks()` block, an `array()` item, or a `group()` is reachable too: a `group()`/`array()`
-key nests directly (no wrapper), and a `blocks()` key nests one level further, keyed by the
-block's own `blockType` slug.
+the field keys you need; omit it and those fields stay raw `Id`s.
+
+A field nested inside a `blocks()` block, an `array()` item, or a `group()` is reachable too:
+a `group()`/`array()` key nests directly, with no wrapper, and a `blocks()` key nests one
+level further, keyed by the block's own `blockType` slug.
 
 ```ts
 get({
@@ -229,9 +259,11 @@ get({
 
 `depth` auto-populates every relationship/upload field it can reach — including ones nested
 inside `blocks()`/`array()`/`group()` — to that many levels, without listing field keys by
-hand. Crossing from one collection into a populated target's OWN relationships costs one
-level; descending through a `blocks()`/`array()`/`group()` boundary within the SAME
-collection costs nothing.
+hand.
+
+Crossing from one collection into a populated target's own relationships costs one level;
+descending through a `blocks()`/`array()`/`group()` boundary within the same collection
+costs nothing.
 
 On a versioned collection, `get({ …, drafts: true })` on a published document's id returns
 its draft (with the draft's own `_id`) whenever a draft exists and the caller may read
@@ -255,11 +287,11 @@ export const postById = query({
 });
 ```
 
-Use `normalizeId` to turn an untrusted string argument (one that isn't already typed as
-`v.id("posts")` at the Convex args boundary) into a branded `Id<"posts">` before passing it
+Use `normalizeId` to turn an untrusted string argument — one that isn't already typed as
+`v.id("posts")` at the Convex args boundary — into a branded `Id<"posts">` before passing it
 to `get`/`update`/`remove`. It returns `null` when the string isn't a valid id for that
-collection's table — including a well-formed id from a different table — without a
-document fetch.
+collection's table, including a well-formed id from a different table, without a document
+fetch.
 
 ## Full-text search: `search`
 
@@ -283,13 +315,19 @@ export const searchPosts = query({
 ```
 
 `searchIndexName` must match a `.searchIndex()` declared in the generated Convex schema.
-Pass `query: ""` to fall back to a plain `.take()` listing. `searchField` is optional — it
-defaults to the field declaring `searchIndexName` as its own `searchIndex` (or the
-collection's auto-generated `useAsTitle` index) — so the common case only needs
-`searchIndexName`.
+Pass `query: ""` to fall back to a plain `.take()` listing.
+
+`searchField` is optional — it defaults to the field declaring `searchIndexName` as its own
+`searchIndex` (or the collection's auto-generated `useAsTitle` index) — so the common case
+only needs `searchIndexName`.
 
 ```ts
-search({ ctx, collection: "posts", query: args.query, searchIndexName: "search_title" })
+search({
+  ctx,
+  collection: "posts",
+  query: args.query,
+  searchIndexName: "search_title",
+})
 ```
 
 `search` also accepts `unique: true`, `filter`, and the same pagination guarantees as
@@ -300,7 +338,9 @@ search({ ctx, collection: "posts", query: args.query, searchIndexName: "search_t
 ### Filtering inside the index: declared `filterFields`
 
 ```ts
-// title: text({ searchIndex: { name: "search_title", filterFields: ["featured"] } })
+// title: text({ searchIndex: {
+//   name: "search_title", filterFields: ["featured"],
+// } })
 search({
   ctx,
   collection: "posts",
@@ -312,10 +352,11 @@ search({
 
 When `where` is a top-level, AND-combined equality on a field the search index declares in
 its own `filterFields` (`text()`'s `searchIndex: { name, filterFields }` option — see the
-[Fields guide](/fields/text/)), `search` compiles it INTO the search filter
-(`q.search(field, text).eq(filterField, value)`) instead of a post-`.filter()` — everything
-else in `where` (an `or`, a `not`, a nested `and`, a non-`eq` comparison, or an equality on
-a field the index doesn't declare) stays a post-filter as before.
+[Fields guide](/fields/text/)), `search` compiles it into the search filter
+(`q.search(field, text).eq(filterField, value)`) instead of a post-`.filter()`.
+
+Everything else in `where` — an `or`, a `not`, a nested `and`, a non-`eq` comparison, or an
+equality on a field the index doesn't declare — stays a post-filter.
 
 ## Writing: `create`, `update`, `remove`
 
@@ -331,7 +372,8 @@ export const createPost = mutation({
 
 export const updatePost = mutation({
   args: { id: v.id("posts"), data: v.any() },
-  handler: (ctx, args) => update({ ctx, collection: "posts", id: args.id, data: args.data }),
+  handler: (ctx, args) =>
+    update({ ctx, collection: "posts", id: args.id, data: args.data }),
 });
 
 export const deletePost = mutation({
@@ -343,13 +385,19 @@ export const deletePost = mutation({
 export const archivePost = mutation({
   args: { id: v.id("posts") },
   handler: (ctx, args) =>
-    remove({ ctx, collection: "posts", ids: [args.id], softDelete: "archived" }),
+    remove({
+      ctx,
+      collection: "posts",
+      ids: [args.id],
+      softDelete: "archived",
+    }),
 });
 ```
 
 `data` is passed through `v.any()` at the network boundary — the CLI's generated types
 validate the shape against your Convex schema at build time, not at the network layer.
-`update`'s `data` is a partial patch: only the keys you pass are written; everything else on
+
+`update`'s `data` is a partial patch: only the keys you pass are written, everything else on
 the document is left alone. `remove` accepts one or many ids in the same call — pass a
 single-element array for one document, or a longer array for a bulk delete.
 
@@ -363,14 +411,18 @@ Each also takes an optional `base`, which rejects the write when another write h
 changed one of your fields since you read it. See
 [Concurrent edits](/guides/versioning-and-drafts/#concurrent-edits).
 
-A top-level key set to `undefined` in `data` ALWAYS unsets the field — the same convention
-Convex's own `ctx.db.patch` uses — regardless of `nullable`/`required`; a required field left
-undefined still fails validation and names the field. A top-level `null` is translated
-instead, since JSON (the network boundary) has no `undefined`: `null` for a plain
-(non-nullable) field removes its key entirely, the same as never setting it, while `null` on
-a `nullable: true` field is a real stored value, so sending `null` there writes `null`, not
-an unset. Either rule only applies to the top level of `data`; a `null`/`undefined` nested
-inside a container's own value (an array item, a group's field, a keyValue row) is just that
+A top-level key in `data` behaves differently depending on whether you set it to
+`undefined` or `null` — the same convention Convex's own `ctx.db.patch` uses:
+
+- **`undefined`** always unsets the field, regardless of `nullable`/`required`. A required
+  field left `undefined` still fails validation, naming the field.
+- **`null`** is translated instead, since JSON — the network boundary — has no
+  `undefined`. On a plain, non-nullable field it removes the key entirely, the same as never
+  setting it. On a `nullable: true` field it's a real stored value, so sending `null` writes
+  `null`, not an unset.
+
+Either rule only applies to the top level of `data`. A `null`/`undefined` nested inside a
+container's own value — an array item, a group's field, a keyValue row — is just that
 container's own stored value. See [Nullable values](/fields/text/#nullable-values).
 
 ### Replacing a document in full: `replace`
@@ -378,39 +430,48 @@ container's own stored value. See [Nullable values](/fields/text/#nullable-value
 ```ts
 export const restorePost = mutation({
   args: { id: v.id("posts"), data: v.any() },
-  handler: (ctx, args) => replace({ ctx, collection: "posts", id: args.id, data: args.data }),
+  handler: (ctx, args) =>
+    replace({ ctx, collection: "posts", id: args.id, data: args.data }),
 });
 ```
 
 `replace` runs through the same permission action, field validation, `beforeChange` hook,
-and `commitTs` stamping as `update` — the one difference is `data` itself. `update`'s `data`
-is a merge patch (an omitted key is left untouched); `replace`'s `data` is the document's
-next content IN FULL: a declared field the stored document carries but `data` omits is
-unset, the same way Convex's own `ctx.db.replace` drops any field you don't pass. On a
-versioned collection it follows `update`'s own draft rule — a draft row must go through
-`versions.saveDraft` — and a successful replace of a published row records a new published
-history version. There's no network (`api.vex.*`) twin: a whole-document overwrite from an
+and `commitTs` stamping as `update` — the one difference is `data` itself. `update`'s
+`data` is a merge patch, where an omitted key is left untouched. `replace`'s `data` is the
+document's next content in full: a declared field the stored document carries but `data`
+omits is unset, the same way Convex's own `ctx.db.replace` drops any field you don't pass.
+
+On a versioned collection, `replace` follows `update`'s own draft rule — a draft row must go
+through `versions.saveDraft` — and a successful replace of a published row records a new
+published history version.
+
+There's no network (`api.vex.*`) twin for `replace`: a whole-document overwrite from an
 untrusted client is unsafe to expose generically, since every field the client happens to
-omit silently unsets it.
+omit would silently unset it.
 
 ### Access overrides on `create`
 
 `access: { bypass: true }` bypasses every check `create` performs, including the extra
 permission check its draft-status path runs when the collection declares
-`versions.drafts: true` and the insert lands as a draft — a bypassed, unauthenticated
-`create({ ..., status: "draft" })` (e.g. from a seed script or a system mutation with no
-caller identity) succeeds exactly as a bypassed published create does.
+`versions.drafts: true` and the insert lands as a draft.
+
+A bypassed, unauthenticated `create({ ..., status: "draft" })` — from a seed script or a
+system mutation with no caller identity, for example — succeeds exactly as a bypassed
+published create does.
 
 ### Skipping `validate()` for seeding and fixtures
 
 `create` and `update` accept a server-only `skipValidation?: boolean` option that skips
 every field's `validate()` hook for that one write — schema/type shape validation
-(`required`, `min`, `max`, etc.) still runs. It exists for seeding or test-fixture code that
-needs to write a row a project's own `validate()` would otherwise reject — for example, a
-slug-uniqueness check that a fixture intentionally wants to violate (two rows sharing a slug,
-one published and one draft). **Never** set `skipValidation` on a path that forwards user
-input: it is not exposed on the network `collectionsApi` mutations, and should stay that way
-in any wrapper you write around `create`/`update`.
+(`required`, `min`, `max`, etc.) still runs.
+
+It exists for seeding or test-fixture code that needs to write a row a project's own
+`validate()` would otherwise reject — for example, a slug-uniqueness check that a fixture
+intentionally wants to violate (two rows sharing a slug, one published and one draft).
+
+**Never** set `skipValidation` on a path that forwards user input. It isn't exposed on the
+network `collectionsApi` mutations, and any wrapper you write around `create`/`update`
+should keep it that way.
 
 ```ts
 await create({
@@ -439,7 +500,8 @@ export const allGlobals = query({
 
 export const saveSiteSettings = mutation({
   args: { data: v.any() },
-  handler: (ctx, args) => globals.upsert({ ctx, slug: "siteSettings", data: args.data }),
+  handler: (ctx, args) =>
+    globals.upsert({ ctx, slug: "siteSettings", data: args.data }),
 });
 ```
 
@@ -478,17 +540,20 @@ export const fileMeta = query({
 });
 
 export const recentUploads = query({
-  handler: (ctx) => system.find({ ctx, table: "_storage", order: "desc", limit: 20 }),
+  handler: (ctx) =>
+    system.find({ ctx, table: "_storage", order: "desc", limit: 20 }),
 });
 ```
 
 `system.get`/`system.find` are a thin, read-only wrapper around Convex's own
 `ctx.db.system` — `_storage` (file metadata: `sha256`, `size`, `contentType`) and
 `_scheduled_functions` (scheduled function state), typed straight from Convex's own
-`SystemDataModel`. `system.find` takes the same cheap query terminators every other Local
-API read does — `withIndex` (over the system indexes Convex itself declares on the table),
-`order`, `limit` (`limit: 0` means "return everything", same as collection `find`),
-`first`, `unique` — but no `where`, `populate`, or pagination.
+`SystemDataModel`.
+
+`system.find` takes the same cheap query terminators every other Local API read does —
+`withIndex` (over the system indexes Convex itself declares on the table), `order`, `limit`
+(`limit: 0` means "return everything", same as collection `find`), `first`, `unique` — but
+no `where`, `populate`, or pagination.
 
 **There is no access layer for a system table** — there's no `VexConfig` resource to check
 a permission against, since `_storage`/`_scheduled_functions` aren't collections your
@@ -506,7 +571,8 @@ import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { find } from "./vexApi";
 
-// A genuinely public read, opted out of RBAC explicitly — costs no session lookup.
+// A genuinely public read, opted out of RBAC explicitly —
+// costs no session lookup.
 export const bySlugPublic = query({
   args: { slug: v.string() },
   handler: (ctx, args) =>
@@ -520,15 +586,17 @@ export const bySlugPublic = query({
 
 // Checks a custom action instead of the function's natural verb ("read").
 export const featuredPosts = query({
-  handler: (ctx) => find({ ctx, collection: "posts", access: { action: "listFeatured" } }),
+  handler: (ctx) =>
+    find({ ctx, collection: "posts", access: { action: "listFeatured" } }),
 });
 ```
 
-`bypass` skips `hasPermission` (and the auth lookup that would otherwise resolve it)
-entirely — use it for a route that's meant to be public, not as a way to route around a
-matrix you haven't finished writing. `action` swaps in a custom action declared via
-`defineAccess`'s `customActions` (or a draft action like `readDrafts`) in place of the
-function's default verb.
+`bypass` skips `hasPermission` — and the auth lookup that would otherwise resolve it —
+entirely. Use it for a route that's meant to be public, not as a way to route around a
+matrix you haven't finished writing.
+
+`action` swaps in a custom action declared via `defineAccess`'s `customActions` (or a draft
+action like `readDrafts`) in place of the function's default verb.
 
 ## Gotchas
 
@@ -562,9 +630,9 @@ function's default verb.
   directly — gate who may call them yourself; there's no `VexConfig` resource for a
   `_storage`/`_scheduled_functions` permission check to run against.
 - **`limit`/`paginationOpts` never under-count because of access.** A deny rule
-  `resolveQueryConstraint` can't compile into the query (a bare predicate callback, a
-  multi-role union) only runs per-document, AFTER the raw rows are fetched — `find`/
-  `search` keep reading further rounds internally so `limit: N` still returns `N` readable
-  documents (or fewer only once the table is exhausted, or the internal 10,000-raw-row
-  cap is hit), and a paginated page keeps pulling more raw rows rather than handing back
-  a short page with gaps — short of that cap.
+  `resolveQueryConstraint` can't compile into the query — a bare predicate callback, a
+  multi-role union — only runs per-document, after the raw rows are fetched. `find`/`search`
+  keep reading further rounds internally, so `limit: N` still returns `N` readable documents
+  (or fewer only once the table is exhausted, or the internal 10,000-raw-row cap is hit). A
+  paginated page keeps pulling more raw rows rather than handing back a short page with
+  gaps, short of that cap.

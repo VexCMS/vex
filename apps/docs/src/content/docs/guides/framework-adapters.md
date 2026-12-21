@@ -5,41 +5,44 @@ description: How to implement a VexCMS framework adapter for React, Solid, Vue, 
 
 VexCMS separates its data model and admin logic from the UI layer via a framework adapter system. The React package (`@vexcms/react`) is the reference implementation; this guide explains how the system works so you can build adapters for other frameworks.
 
-> **Status:** Only the React adapter exists today. This guide reflects what is implemented and is written to help React adapter consumers understand the architecture, and to serve as a starting point for future framework adapter authors.
+> **Status:** Only the React adapter exists today. This guide describes what's implemented,
+> to help React adapter consumers understand the architecture and to give future
+> framework-adapter authors a starting point.
 
 ## What ships to your pages
 
-`@vexcms/react` ships one dist file per source module and splits its exports by who
-reaches them: the root (`@vexcms/react`, `@vexcms/react/form`) is everything a page or a
-`vex.config.ts` touches, `@vexcms/react/admin` is the panel.
+`@vexcms/react` ships one file per source module, split into three entry points based on who
+imports them:
 
-**In a client component, importing from the root costs only what you import.** `import {
-cn } from "@vexcms/react"` in a `"use client"` component pulls in `cn`'s own module graph —
-nothing else in the package ships because your bundler never reached it.
+| Entry point | Who imports it | Contains |
+|---|---|---|
+| `@vexcms/react` (root) | A page or `vex.config.ts` | Field, config, access and auth types/hooks, `cn`, UI primitives, `Icon` |
+| `@vexcms/react/form` | A field admin component, or a config-referenced form elsewhere in your app | `AppForm`, `useAppForm` |
+| `@vexcms/react/admin` | The admin panel only | The adapter, the field registry, every `*FieldAdmin`/`*FieldCell`, slots, the document-edit runtime, admin layout and views, the data table and its drag-and-drop primitives |
 
-**In a server component, importing from the root costs the root's whole reach.** Next
-registers every `"use client"` module a barrel import can statically reach as a client
-reference, independent of which parts of that barrel your component actually renders — so
-a server component doing `import { Icon } from "@vexcms/react"` pays for everything else
-exported at the root too. That is exactly what the root is kept small for: it holds field,
-config, access and auth types/hooks, `cn`, UI primitives and `Icon` — never the admin
-panel — and a CI gate fails the build if that ever stops being true.
+Where you import from matters for bundle size, in opposite ways on the client and the server:
 
-**`/admin` is for extending the panel**, not for pages: the adapter, the field registry,
-every `*FieldAdmin`/`*FieldCell`, slots, the document-edit runtime, admin layout and views,
-the data table and the drag-and-drop primitives it's built on.
+- **Client component:** importing from the root only costs what you actually use. `import {
+  cn } from "@vexcms/react"` in a `"use client"` component pulls in `cn`'s own module graph
+  alone — your bundler never reaches the rest of the package.
+- **Server component:** importing from the root costs the root's entire reach. Next.js
+  registers every `"use client"` module a barrel import can statically reach as a client
+  reference, regardless of which parts your component actually renders. A server component
+  doing `import { Icon } from "@vexcms/react"` pays for everything else exported at the root
+  too.
 
-**The app form lives at `@vexcms/react/form`**, not at the root — `AppForm`/`useAppForm`
-are not root exports, because some of the root's own field types reach `dnd` through them
-(`ArrayField`, `BlocksField`), which the root must never do. Import the form from `./form`
-whether you're building a field admin component or a config-referenced form elsewhere in
-your app.
+That's why the root stays small, and never includes the admin panel — a CI gate fails the
+build if it ever does.
 
-**`Icon` loads icons lazily, on public pages and in the admin panel alike.** Icon names
-usually come from content you don't control ahead of time, so `Icon` renders a same-sized
-placeholder and loads only the one icon it was asked for, into a reserved box with no
-layout shift. The admin panel uses the same lazy `Icon` for its sidebar, collection/global
-icons, and menu items — there's no separate eager admin icon component.
+The app form lives at `@vexcms/react/form`, not at the root, because some root field types
+(`ArrayField`, `BlocksField`) reach drag-and-drop through it, and the root must never pull in
+`dnd`. Import `AppForm`/`useAppForm` from `./form` regardless of where you use them.
+
+`Icon` loads icons lazily, on public pages and in the admin panel alike. Icon names usually
+come from content you don't control ahead of time, so `Icon` renders a same-sized placeholder
+and loads only the icon it was asked for, into a reserved box with no layout shift. The admin
+panel's sidebar, collection/global icons, and menu items all use this same lazy `Icon` —
+there's no separate eager admin version.
 
 ---
 
@@ -87,17 +90,25 @@ Each field type needs a **field component** that renders in the document edit fo
 The props interface your component must accept:
 
 ```ts
-interface FieldComponentProps<TField extends AdminField = AdminField> {
+interface FieldComponentProps<
+  TField extends AdminField = AdminField,
+> {
   /** The field key name (e.g., "title") */
   name: string;
   /** The resolved field definition */
   fieldDef: TField;
-  /** Whether the field is read-only from config or permissions */
+  /** Read-only from config or permissions */
   readOnly: boolean;
-  /** The config for the collection this field is attached to */
+  /** This field's index inside an array() item */
+  index?: number;
+  /** The collection or global this field is on */
   collection: CollectionConfig | GlobalConfig;
-  /** Renders the previous stage of the `Field` override chain */
-  renderDefault?: ComponentType<FieldComponentProps<TField>>;
+  /** 'draft' or 'published' doc, for edit views */
+  documentStatus?: VexVersionStatus;
+  /** Renders the previous `Field` override stage */
+  renderDefault?: ComponentType<
+    FieldComponentProps<TField>
+  >;
 }
 ```
 
@@ -148,13 +159,21 @@ Each field type also needs a **cell component** that renders in the data table l
 The props interface:
 
 ```ts
-interface CellComponentProps<TField extends AdminField = AdminField> {
-  /** The raw value from the document (may be null or undefined) */
+interface CellComponentProps<
+  TField extends AdminField = AdminField,
+> {
+  /** The raw value (may be null or undefined) */
   value: TField["defaultValue"];
   /** The full document row */
-  row: Record<string, unknown>;
+  row: { original: Record<string, unknown> };
   /** The resolved field definition for this column */
   fieldDef: TField;
+  /** The resolved field key for this column */
+  fieldKey: string;
+  /** Whether this is the `useAsTitle` cell */
+  isTitleField: boolean;
+  /** The parent collection config */
+  collection: CollectionConfig;
 }
 ```
 
@@ -189,11 +208,15 @@ Your adapter must supply three view components. These are the high-level content
 ```ts
 interface DashboardProps {}
 
-interface CollectionListViewProps<TCollectionSlug extends CollectionSlug = CollectionSlug> {
+interface CollectionListViewProps<
+  TCollectionSlug extends CollectionSlug = CollectionSlug,
+> {
   collection: TCollectionSlug;
-  // Optional server-resolved first-paint hints read from the `vex-admin:<collection>` cookie
-  // (density, local view tabs, skeleton row count/footer, filter-chip titles). Document data
-  // itself is never a prop — prefetch it into the TanStack Query cache instead.
+  // Optional server-resolved first-paint hints read
+  // from the `vex-admin:<collection>` cookie (density,
+  // local view tabs, skeleton row count/footer,
+  // filter-chip titles). Document data itself is never
+  // a prop — prefetch it into the TanStack Query cache.
   initialPreferences?: ListViewConfigCookieValues;
   initialLocalIndex?: LocalSavedListViewsIndexEntry[];
   initialSkeletonRowCount?: number;
@@ -201,18 +224,27 @@ interface CollectionListViewProps<TCollectionSlug extends CollectionSlug = Colle
   initialFilterValueTitles?: Record<string, string | null>;
 }
 
-interface CollectionEditViewProps<TCollectionSlug extends CollectionSlug = CollectionSlug> {
+interface CollectionEditViewProps<
+  TCollectionSlug extends CollectionSlug = CollectionSlug,
+> {
   collection: TCollectionSlug;
   documentId: VexDocument["_id"];
   initialData?: VexDocument | null;
+  // Server-resolved live-preview panel state, read
+  // from the `vex-admin:<collection>` cookie.
+  initialPreviewPanelOpen?: boolean;
+  initialPreviewPanelSize?: number;
+  initialPreviewUrl?: string;
 }
 ```
 
-None of the three takes a `config` prop — every view resolves the collection/global it needs by
-slug, reading the full resolved config from `useVexConfig()` (populated by the framework's own
-config provider — see [Step 6](#step-6--implement-the-layout-shell) below).
+None of the three takes a `config` prop. Each view resolves the collection or global it needs
+by slug, reading the full resolved config from `useVexConfig()` — populated by the
+framework's own config provider (see [Step 6](#step-6--implement-the-layout-shell) below).
 
-The React implementations (`DashboardView`, `CollectionListView`, `CollectionEditView`) in `@vexcms/react` use `vexConvexApi` with TanStack Query for live data subscriptions and SSR hydration. Your views can use the same approach or fetch data differently.
+The React implementations — `DashboardView`, `CollectionListView`, `CollectionEditView` —
+use TanStack Query for live data subscriptions and SSR hydration. Your own views can use the
+same approach, or fetch data differently.
 
 ---
 
@@ -286,7 +318,8 @@ The admin panel contains internal navigation links. Rather than hardcoding `<a>`
 `VexLink` is the component that reads this context:
 
 ```tsx
-// Renders NextLink, RouterLink, etc. — falls back to <a> if nothing is configured
+// Renders NextLink, RouterLink, etc. — falls back to
+// <a> if nothing is configured
 <VexLink href="/admin/collections/posts">Posts</VexLink>
 ```
 
@@ -330,7 +363,13 @@ rest of the shell (sidebar, top bar) still renders.
 // app/admin/[[...path]]/page.tsx
 import { fetchQuery } from "convex/nextjs";
 import { vexConvexApi } from "@vexcms/core";
-import { DashboardView, CollectionsIndexView, GlobalsListView, CollectionListView, CollectionEditView } from "@vexcms/react/admin";
+import {
+  DashboardView,
+  CollectionsIndexView,
+  GlobalsListView,
+  CollectionListView,
+  CollectionEditView,
+} from "@vexcms/react/admin";
 
 export async function NextAdminPage(props: {
   config: VexConfig;
@@ -340,15 +379,20 @@ export async function NextAdminPage(props: {
   const [section, collectionSlug, documentId] = path;
 
   if (path.length === 0) return <DashboardView />;
-  if (section !== "collections" && section !== "globals") return <p>Not found.</p>;
+  if (section !== "collections" && section !== "globals") {
+    return <p>Not found.</p>;
+  }
   if (section === "globals") {
     if (!collectionSlug) return <GlobalsListView />;
-    // ...render GlobalEditView for /admin/globals/:slug, omitted for brevity
+    // ...render GlobalEditView for /admin/globals/:slug,
+    // omitted for brevity
   }
 
   if (!collectionSlug) return <CollectionsIndexView />;
 
-  const collection = props.config.collections.find(c => c.slug === collectionSlug);
+  const collection = props.config.collections.find(
+    (c) => c.slug === collectionSlug,
+  );
   if (!collection) return <p>Collection not found.</p>;
 
   if (documentId) {
@@ -356,20 +400,29 @@ export async function NextAdminPage(props: {
       collection: collectionSlug,
       id: documentId,
     });
-    return <CollectionEditView collection={collectionSlug} documentId={documentId} initialData={initialData} />;
+    return (
+      <CollectionEditView
+        collection={collectionSlug}
+        documentId={documentId}
+        initialData={initialData}
+      />
+    );
   }
 
   return <CollectionListView collection={collectionSlug} />;
 }
 ```
 
-`CollectionEditView` passes `initialData` to TanStack Query as `initialData`, so the document renders immediately without a loading state on first load. `CollectionListView` takes no data prop: the real `NextAdminPage` prefetches the list query on the server (via `useVexListQuery`'s query key) into a `QueryClient` and hydrates it with a `HydrationBoundary`, so the table's first paint is server-rendered. Subsequent navigations use the live Convex subscription.
+`CollectionEditView` passes `initialData` to TanStack Query, so the document renders
+immediately with no loading state on first load. `CollectionListView` takes no data prop: the
+real `NextAdminPage` prefetches the list query on the server — via `useVexListQuery`'s query
+key — into a `QueryClient`, then hydrates it with a `HydrationBoundary`, so the table's first
+paint is server-rendered. Later navigations use the live Convex subscription.
 
-**The `[[...path]]` catch-all:** the optional catch-all route param is named `path` — this
-matches `NextAdminPage`'s own `params: Promise<{ path?: string[] }>` type (required, not just
-convention — a mismatched param name produces a compile error against the real signature).
-The directory is `app/admin/[[...path]]/page.tsx`.
-
+**The `[[...path]]` catch-all.** Name the optional catch-all route param `path` — it must
+match `NextAdminPage`'s own `params: Promise<{ path?: string[] }>` type. This isn't just
+convention: a mismatched param name is a compile error against the real signature. The
+directory is `app/admin/[[...path]]/page.tsx`.
 
 ---
 
@@ -404,14 +457,18 @@ export function NextAdminLayout(props: { children: ReactNode }) {
 }
 ```
 
-`AdminLayout` no longer takes a `config` prop — it reads the resolved config from
+`AdminLayout` doesn't take a `config` prop. It reads the resolved config from
 `useVexConfig()`, populated by a `VexConfigProvider` your app mounts once around the whole
-admin route tree (see [Wiring it into an app](#wiring-it-into-an-app) below), not threaded
+admin route tree (see [Wiring it into an app](#wiring-it-into-an-app) below) — not threaded
 through the layout component.
 
 **Why `usePathname` instead of route params:** Next.js layouts don't receive the child route's params — only the page component does. Parsing `pathname` is the canonical way to know which collection is active from the layout.
 
-**Sub-path exports for server/client split:** If your adapter package exports both async server components and `"use client"` components, you must use sub-path exports (`./server`, `./client`) with separate tsup entry points. A shared entry with a global `"use client"` banner would incorrectly mark server components as client components. The `@vexcms/next` package uses this pattern:
+**Sub-path exports for server/client split.** If your adapter package exports both async
+server components and `"use client"` components, split them into sub-path exports (`./server`,
+`./client`) with separate tsup entry points. A shared entry with one global `"use client"`
+banner would mark the server components as client components too. `@vexcms/next` uses this
+pattern:
 
 ```json
 {
@@ -426,12 +483,14 @@ through the layout component.
 
 ## Step 9 — Implement the navigation-blocker and navigate capabilities (both optional)
 
-`@vexcms/react` defines an unsaved-changes navigation guard framework-neutrally and asks the
-adapter for two independent, optional capabilities: intercepting in-app navigation
-(`navigationBlocker`) and performing a post-mutation programmatic navigation
-(`useNavigate`). An adapter that skips both still works — `beforeunload` still prompts on tab
-close / hard reload, but in-app navigation and a built-in's post-mutation redirect are
-unguarded.
+`@vexcms/react` implements an unsaved-changes navigation guard framework-neutrally, and asks
+your adapter for two independent, optional capabilities:
+
+- `navigationBlocker` — intercepts in-app navigation.
+- `useNavigate` — performs a post-mutation programmatic navigation.
+
+Skipping both still works: `beforeunload` keeps prompting on tab close or a hard reload. What
+you lose is guarding in-app navigation and a built-in's post-mutation redirect.
 
 ```ts
 interface NavigationBlockerAdapter {
@@ -442,59 +501,66 @@ interface NavigationBlockerAdapter {
 }
 ```
 
-`useBlocker` is a hook: while `when` is `true`, the adapter intercepts in-app navigation and
-calls `onBlock(proceed)` instead of letting it through. Calling `proceed()` lets the
-navigation that triggered the block continue; not calling it cancels that navigation attempt.
-`@vexcms/react`'s `useUnsavedChangesGuard`
-(`packages/react/src/documents/useUnsavedChangesGuard.ts`) is the only caller — it supplies
-`onBlock` and owns the Stay/Leave dialog; the adapter owns nothing about *why* navigation is
-blocked, only *how* to intercept it. `beforeunload` is handled by `@vexcms/react` directly
-(every framework runs in a browser), so the adapter contract has no unload hook. Without
-`navigationBlocker`, in-app navigation is unguarded but `beforeunload` still works.
+`useBlocker` is a hook. While `when` is `true`, the adapter intercepts in-app navigation and
+calls `onBlock(proceed)` instead of letting it through: calling `proceed()` lets the blocked
+navigation continue, and not calling it cancels that attempt.
 
-There is no `pushState`/`replaceState` patching, and no patching of a framework router's own
-`push`/`replace`, in this contract. `@vexcms/next`'s implementation
-(`useNextNavigationBlocker`, `packages/next/src/navigation/`) intercepts only the two surfaces
-that fire BEFORE a route change commits: same-origin anchor clicks, in the capture phase
-(skipping modifier-key clicks, clicks on an anchor with a `target`, and clicks on a
-cross-origin or same-page-hash `href`), and browser back/forward, via a same-URL `popstate`
-sentinel pushed on mount that lets the hook catch and correct the first back-press. Next
-itself calls `pushState` only AFTER the new route has already committed (from
-`HistoryUpdater`'s `useInsertionEffect`), and patches `pushState`/`replaceState` itself — by
-the time either fires, the outgoing page is already unmounted, so intercepting there is too
-late to prevent anything. A raw `<button onClick={() => router.push(...)}>` or any other
-programmatic navigation is therefore invisible to `navigationBlocker` by design.
+`@vexcms/react`'s `useUnsavedChangesGuard`
+(`packages/react/src/documents/useUnsavedChangesGuard.ts`) is the only caller. It supplies
+`onBlock` and owns the Stay/Leave dialog — the adapter only intercepts navigation; it never
+decides why to block it.
+
+`beforeunload` is handled by `@vexcms/react` directly, since every framework runs in a
+browser, so the adapter contract has no unload hook of its own. Skip `navigationBlocker` and
+in-app navigation stays unguarded, but `beforeunload` still works.
+
+There's no patching of `pushState`/`replaceState`, and no patching of a framework router's
+own `push`/`replace`, in this contract. `@vexcms/next`'s implementation
+(`useNextNavigationBlocker`, `packages/next/src/navigation/`) only intercepts the two surfaces
+that fire before a route change commits:
+
+- Same-origin anchor clicks, in the capture phase — skipping modifier-key clicks, clicks on
+  an anchor with a `target`, and clicks on a cross-origin or same-page-hash `href`.
+- Browser back/forward, via a same-URL `popstate` sentinel pushed on mount, which lets the
+  hook catch and correct the first back-press.
+
+Next itself calls `pushState` only after the new route has already committed (from
+`HistoryUpdater`'s `useInsertionEffect`), by which point the outgoing page is already
+unmounted — too late to intercept. A raw `<button onClick={() => router.push(...)}>`, or any
+other programmatic navigation, is invisible to `navigationBlocker` by design.
 
 ```ts
 useNavigate?: () => (href: string) => void;
 ```
 
-`useNavigate` closes that gap a different way: it is consumed only by `@vexcms/react`'s
-`useVexNavigate()`, the supported path for programmatic navigation inside the admin — used by
-built-ins for a post-mutation redirect (after delete, after a duplicate's create resolves).
-`useVexNavigate` consults the same blocking state as `navigationBlocker` itself before calling
-through, so every built-in that navigates after a mutation stays guarded without
-`navigationBlocker`'s involvement. Everything clickable keeps using `VexLink`/`Link`, covered
-by `navigationBlocker` above — a raw framework `router.push` called from third-party code is
-NOT guarded, only `useVexNavigate` is. Omitting `useNavigate` falls back to
-`window.location.assign`, a full page navigation.
+`useNavigate` closes that gap differently. Only `@vexcms/react`'s `useVexNavigate()` consumes
+it — the supported path for programmatic navigation inside the admin, used by built-ins for a
+post-mutation redirect (after delete, after a duplicate's create resolves). `useVexNavigate`
+checks the same blocking state `navigationBlocker` uses before it calls through, so every
+built-in that navigates after a mutation stays guarded.
+
+Everything clickable still goes through `VexLink`/`Link`, covered by `navigationBlocker`
+above. A raw framework `router.push` called from third-party code is not guarded — only
+`useVexNavigate` is. Omit `useNavigate` and it falls back to `window.location.assign`, a full
+page navigation.
 
 Provide both capabilities through the same framework-components mechanism as `Link`/`Image`
-(Step 6, above) — `@vexcms/next` supplies `navigationBlocker: { useBlocker:
-useNextNavigationBlocker }` and `useNavigate: useNextNavigate` (wrapping `useRouter().push`
-from `next/navigation`) from `NextAdminLayoutClient.tsx`, mounted once above the admin route
-tree alongside `Link`/`Image`.
+(Step 6). `@vexcms/next` supplies `navigationBlocker: { useBlocker: useNextNavigationBlocker
+}` and `useNavigate: useNextNavigate` — wrapping `useRouter().push` from `next/navigation` —
+from `NextAdminLayoutClient.tsx`, mounted once above the admin route tree alongside
+`Link`/`Image`.
 
 **For non-React or server-rendered frameworks:** implement `useBlocker` against your router's
 own navigation-interception primitive, and `useNavigate` against its programmatic-navigation
-API. A framework with no client-side router (full page loads only) has no in-app navigation to
-intercept and no programmatic navigation to wrap — omit both; `beforeunload` alone still
-covers it, since that is handled outside the adapter.
+API. A framework with no client-side router — full page loads only — has no in-app navigation
+to intercept and no programmatic navigation to wrap. Omit both; `beforeunload` alone still
+covers it, since `@vexcms/react` handles that outside the adapter.
 
 ## Step 10 — Implement the auth capability (optional)
 
 `AdminTopNav` renders a sign-in/out control at the opposite edge of the bar from the
-sidebar-trigger/breadcrumbs/"View site" cluster — but only when the adapter configures it:
+sidebar-trigger, breadcrumbs, and "View site" cluster — but only when the adapter configures
+it:
 
 ```ts
 auth?: {
@@ -506,43 +572,46 @@ auth?: {
 Omitted (the default), the control renders nothing — identical to before this capability
 existed.
 
-The signed-in/signed-out determination itself does NOT come from this adapter — it comes
-from `useVexAuth()`, the same server-resolved `{ user, organization }` every other
-RBAC-aware component in the tree reads, so there is no client-only flash. `user === null`
-or `user.isAnonymous === true` (Better Auth's `anonymous()` plugin convention — relevant
-once you have configured `anonRole` for read-only public admin access, see the Access
-Control guide) both render "Sign in"; anything else renders "Sign out".
+The signed-in/signed-out determination doesn't come from this adapter. It comes from
+`useVexAuth()`, the same server-resolved `{ user, organization }` every other RBAC-aware
+component in the tree reads — so there's no client-only flash.
 
-`signInHref` receives the current admin URL, including its full query string (list filter,
-sort, search, saved view, active tab, …), as `redirectTo`, so signing in returns to exactly
-the page and state the visitor left. If the new identity can't see that page, the page
-handles it like any other URL (redirect, not-found, or a fallback to the default view). The
-query comes from the `useSearchParams` capability (Step 11); without it, `redirectTo` is the
-path alone. `signInHref` must
-return the full sign-in route URL to link to — typically appending it as a query param
-your sign-in page/route-level auth guard already reads (the same convention a `redirect()`
-to the sign-in page from a server component gate should already be using, see
-`app/admin/[[...path]]/page.tsx` above). `signOut` must sign the session out, then
-full-reload the current document (`window.location.reload()`, NEVER
-`router.push`/`router.refresh`/a navigation to a different destination) once the session
-cookie is actually cleared — not just the auth-client call. The admin shell (sidebar, top
-bar) must never re-render in a signed-out state: a client-side refresh keeps it mounted
-while queries re-run anonymously and a route guard redirects underneath it, which is
-exactly the multi-second "sidebar lingers, then a sign-in flash" sequence this full-reload
-contract exists to avoid. The reload re-requests the exact URL the caller was on, so your
-app's own server-side access guards decide what it shows signed out (the same page if it's
-readable by `anonRole`, a redirect to sign-in, or `/unauthorized`). `AdminTopNav` shows a
-pending state for exactly as long as the returned promise takes to settle, and only calls
-it once per click (a second click while pending is a no-op, the control disables itself).
+`AdminTopNav` renders "Sign in" when `user === null` or `user.isAnonymous === true` (Better
+Auth's `anonymous()` plugin convention, relevant once you've configured `anonRole` for
+read-only public admin access — see the Access Control guide), and "Sign out" otherwise.
 
-Provide it through the same framework-components mechanism as `Link`/`Image`/
-`navigationBlocker`/`useNavigate` — `@vexcms/next` supplies this one differently, though:
-`NextAdminLayout`/your admin `layout.tsx` are both server components, so a `signOut`
-closure over your app's own auth client cannot reach them as a prop. Instead,
-`@vexcms/next/auth` exports `VexAdminAuthAdapterProvider` — a context provider you mount
-anywhere above `NextAdminLayout` in your own CLIENT tree (both ends are client components,
-so the boundary that blocks a prop does not apply to a context). The template projects
-mount it inside their own Better Auth client provider:
+**`signInHref`** receives the current admin URL — including its full query string (list
+filter, sort, search, saved view, active tab, …) — as `redirectTo`, so signing in returns to
+exactly the page and state the visitor left. If the new identity can't see that page, the
+page handles it like any other URL: a redirect, a not-found, or a fallback to the default
+view. The query comes from the `useSearchParams` capability (Step 11); without it,
+`redirectTo` is just the path. Return the full sign-in route URL to link to, typically with
+`redirectTo` appended as a query param your sign-in page already reads — the same convention
+a server-component gate's `redirect()` should already use (see
+`app/admin/[[...path]]/page.tsx` above).
+
+**`signOut`** must sign the session out, then full-reload the current document —
+`window.location.reload()`, never `router.push`/`router.refresh`/a navigation elsewhere — once
+the session cookie is actually cleared, not just once the auth-client call resolves. The
+admin shell (sidebar, top bar) must never re-render in a signed-out state: a client-side
+refresh keeps it mounted while queries re-run anonymously and a route guard redirects
+underneath it, producing a multi-second "sidebar lingers, then a sign-in flash." The full
+reload exists to avoid exactly that, and it re-requests the exact URL the caller was on — so
+your app's own server-side access guards decide what a signed-out visitor sees there (the
+same page if `anonRole` can read it, a redirect to sign-in, or `/unauthorized`).
+
+`AdminTopNav` shows a pending state for as long as the returned promise takes to settle, and
+calls `signOut` only once per click — a second click while pending is a no-op.
+
+Provide `auth` through the same framework-components mechanism as
+`Link`/`Image`/`navigationBlocker`/`useNavigate` — with one difference. `NextAdminLayout` and
+your admin `layout.tsx` are both server components, so a `signOut` closure over your app's
+own auth client can't reach them as a prop.
+
+Instead, `@vexcms/next/auth` exports `VexAdminAuthAdapterProvider`, a context provider you
+mount anywhere above `NextAdminLayout` in your own client tree — both ends are client
+components, so the prop boundary doesn't apply to a context. The template projects mount it
+inside their own Better Auth client provider:
 
 ```tsx
 // components/providers/client.tsx or auth/client.tsx ("use client")
@@ -553,7 +622,8 @@ function AuthAdapterProvider({ children }: { children: React.ReactNode }) {
   return (
     <VexAdminAuthAdapterProvider
       value={{
-        signInHref: (redirectTo) => `/auth/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`,
+        signInHref: (redirectTo) =>
+          `/auth/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`,
         signOut: () => {
           const reloadPage = () => {
             window.location.reload();
@@ -571,20 +641,21 @@ function AuthAdapterProvider({ children }: { children: React.ReactNode }) {
 ```
 
 **For non-React or server-rendered frameworks:** implement `signInHref` against your own
-sign-in route's URL scheme, and `signOut` against your auth library's own sign-out call
-plus a full reload of the current page (`window.location.reload()` or equivalent). A
-framework with no sign-in/out concept at all — omit `auth` entirely; the control simply
-does not render.
+sign-in route's URL scheme, and `signOut` against your auth library's own sign-out call plus
+a full reload of the current page (`window.location.reload()` or equivalent). If your
+framework has no sign-in/out concept at all, omit `auth` entirely — the control simply
+doesn't render.
 
 ## Step 11 — Covering routes: `useIsRouteCovered` and `useSearchParams` (both optional)
 
-A framework may draw a route *over* the admin without unmounting it — Next.js's
-intercepting routes do this for the templates' root-level `@auth` sign-in modal. The URL then
-belongs to the covering route (`/auth/sign-in?redirectTo=…&modal=1`) while the admin page
-stays mounted underneath and keeps reading the URL. Without help from the adapter, the
-page reads the modal's URL instead of its own. The list's filter, view and search drop and
-the wrong rows load, a tabbed form jumps to its first tab, and the sidebar loses its active
-collection.
+A framework may draw a route *over* the admin without unmounting it — Next.js's intercepting
+routes do this for the templates' root-level `@auth` sign-in modal. The URL then belongs to
+the covering route (`/auth/sign-in?redirectTo=…&modal=1`) while the admin page stays mounted
+underneath and keeps reading the URL.
+
+Without help from the adapter, the admin page reads the modal's URL instead of its own: the
+list's filter, view, and search drop and the wrong rows load, a tabbed form jumps to its
+first tab, and the sidebar loses its active collection.
 
 ```ts
 useIsRouteCovered?: () => boolean;
@@ -593,16 +664,16 @@ useSearchParams?: () => URLSearchParams;
 
 `useIsRouteCovered` returns `true` while a non-admin route covers the admin. While it does:
 
-- admin URL-state readers keep their last admin value;
-- the list view drops URL writes, which would otherwise land on the covering route's URL
-  (e.g. Escape closing the modal also reaching the list's peek panel);
-- admin-wide keyboard shortcuts stand down.
+- Admin URL-state readers keep their last admin value.
+- The list view drops URL writes that would otherwise land on the covering route's URL (for
+  example, Escape closing the modal would otherwise also reach the list's peek panel).
+- Admin-wide keyboard shortcuts stand down.
 
 `@vexcms/next`'s `useNextIsRouteCovered` reports `true` while `usePathname()` is outside the
-configured `basePath`. Admin UI only mounts on an admin route, and really leaving the admin
-unmounts it, so a foreign pathname while still mounted can only mean a covering route. With
-`basePath: "/"` the admin shares the app's namespace, so nothing is ever reported as covered.
-Omitted → never covered.
+configured `basePath`. Admin UI only mounts on an admin route, and actually leaving the admin
+unmounts it — so a foreign pathname while still mounted can only mean a covering route. With
+`basePath: "/"`, the admin shares the app's namespace, so nothing is ever reported as covered.
+Omit `useIsRouteCovered` entirely and nothing is ever covered either.
 
 `useSearchParams` reads the current query reactively, including shallow history-only updates
 (the list view's `nuqs` writes), and must be SSR-safe. `AdminTopNav` uses it for the sign-in
@@ -610,12 +681,13 @@ Omitted → never covered.
 `useSearchParams` from `next/navigation`.
 
 A link that *opens* a covering route carries the `COVERING_ROUTE_LINK_ATTRIBUTE` data
-attribute (exported from `@vexcms/react`; `AdminTopNav`'s "Sign in" sets it). Your
-`navigationBlocker` must let such a click through: opening the modal leaves nothing behind,
-and the edit view underneath keeps its unsaved state. It must also treat the back-navigation
-that closes the covering route as a return, not a leave. `useNextNavigationBlocker` does both:
-it skips anchors with the attribute, and a `popstate` that lands back on its own sentinel
-entry is not blocked.
+attribute, exported from `@vexcms/react` (`AdminTopNav`'s "Sign in" sets it). Your
+`navigationBlocker` must let such a click through — opening the modal leaves nothing behind,
+and the edit view underneath keeps its unsaved state. It must also treat the
+back-navigation that closes the covering route as a return, not a leave.
+
+`useNextNavigationBlocker` does both: it skips anchors with the attribute, and treats a
+`popstate` landing back on its own sentinel entry as not blocked.
 
 ## Wiring it into an app
 
@@ -667,10 +739,12 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
 ```tsx
 import { NextAdminLayout } from "@vexcms/next/client";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <NextAdminLayout>{children}</NextAdminLayout>
-  );
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return <NextAdminLayout>{children}</NextAdminLayout>;
 }
 ```
 
@@ -688,31 +762,50 @@ export default async function AdminPage({
   searchParams,
 }: {
   params: Promise<{ path?: string[] }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<
+    Record<string, string | string[] | undefined>
+  >;
 }) {
-  const [resolvedParams, resolvedSearchParams] = await Promise.all([params, searchParams]);
+  const [resolvedParams, resolvedSearchParams] = await Promise.all([
+    params,
+    searchParams,
+  ]);
 
   let token, auth;
   try {
     token = await getToken();
     auth = await getUserOrg();
   } catch {
-    // Session verification itself failed (backend unreachable, lookup timeout) — fail
-    // closed instead of surfacing a 500 or letting the request through.
+    // Session verification itself failed (backend
+    // unreachable, lookup timeout) — fail closed instead
+    // of surfacing a 500 or letting the request through.
     redirect("/unauthorized");
   }
-  if (
-    !canAccessAdminPanel({ access: config.access, user: auth.user, organization: auth.organization })
-  ) {
-    // Only redirect to sign-in when there was genuinely no token — a signed-in caller
-    // whose own role still fails the check goes to /unauthorized instead. Don't
-    // hard-redirect on a missing token before this check: an app whose `anonRole`
-    // grants `adminPanel.access` (see the Access Control guide's "Read-only public
-    // admin via anonRole" section) needs this check to run for an anonymous caller too.
-    // `redirectTo` carries the full deep link (path + query) so sign-in returns to it;
-    // the templates build it with a small `buildAdminRequestPath` helper.
-    const requestedPath = buildAdminRequestPath(resolvedParams.path, resolvedSearchParams);
-    redirect(token ? "/unauthorized" : `/auth/sign-in?redirectTo=${encodeURIComponent(requestedPath)}`);
+  const canAccess = canAccessAdminPanel({
+    access: config.access,
+    user: auth.user,
+    organization: auth.organization,
+  });
+  if (!canAccess) {
+    // Only redirect to sign-in when there was genuinely no
+    // token — a signed-in caller whose own role still fails
+    // the check goes to /unauthorized instead. Don't
+    // hard-redirect on a missing token before this check: an
+    // app whose `anonRole` grants `adminPanel.access` (see
+    // the Access Control guide's "Read-only public admin via
+    // anonRole" section) needs this check to run for an
+    // anonymous caller too. `redirectTo` carries the full
+    // deep link (path + query) so sign-in returns to it; the
+    // templates build it with a small `buildAdminRequestPath`
+    // helper.
+    const requestedPath = buildAdminRequestPath(
+      resolvedParams.path,
+      resolvedSearchParams,
+    );
+    const signInUrl = `/auth/sign-in?redirectTo=${encodeURIComponent(
+      requestedPath,
+    )}`;
+    redirect(token ? "/unauthorized" : signInUrl);
   }
 
   return (
@@ -727,32 +820,48 @@ export default async function AdminPage({
 }
 ```
 
-**`convex/vex/collections.ts`** (copy from the Vex template):
-The `list`, `get`, `create`, `update`, and `remove` functions must exist at `vex.collections.*` — that is where `vexConvexApi` points. Copy the template from `apps/test/convex/vex/collections.ts`.
+**`convex/vex.ts`** (copy from the Vex template):
+`collectionsApi({ config, getAuth, query, mutation })` registers `find`,
+`get`, `search`, `create`, `update`, `remove`, `livePreviewUrl`,
+`listViews`, `saveView`, and `removeView` at `vex.*` — that is where
+`vexConvexApi` points. Copy `apps/test/convex/vex.ts` as a starting
+point, alongside `convex/vex/globals.ts`, `convex/vex/media.ts`, and
+`convex/vex/versions.ts` for globals, media, and drafts.
 
 ---
 
 ## The Convex CRUD functions
 
-`vexConvexApi` in `@vexcms/core` is a set of typed `anyApi` references that point to functions in your project's `convex/vex/collections.ts`. All view components call through this API:
+`vexConvexApi` in `@vexcms/core` is a set of typed `anyApi` references
+that point to functions registered at `vex.*` in your project's
+`convex/vex.ts` (`collectionsApi`). All view components call through
+this API:
 
 | Function | Kind | Args | Returns |
 |---|---|---|---|
-| `list` | query | `{ collection: string; limit?: number }` | `VexDocument[]` |
-| `get` | query | `{ collection: string; id: string }` | `VexDocument \| null` |
-| `create` | mutation | `{ collection: string; data: Record<string, unknown> }` | `string` (new ID) |
-| `update` | mutation | `{ collection: string; id: string; data: Record<string, unknown> }` | `void` |
-| `remove` | mutation | `{ collection: string; id: string }` | `void` |
+| `find` | query | `{ collection, where?, paginationOpts?, drafts?, populate?, depth? }` | `VexDocument[]`, or a paginated page when `paginationOpts` is set |
+| `get` | query | `{ collection, id, populate?, depth?, drafts? }` | `VexDocument \| null` |
+| `create` | mutation | `{ collection, data, status? }` | `string` (new ID) |
+| `update` | mutation | `{ collection, id, data, base? }` | `{ id, base }` |
+| `remove` | mutation | `{ collection, ids, softDelete? }` | `void` |
 
-The collection slug in `vex.config.ts` must match the Convex table name in your schema. Vex enforces this convention instead of keeping a separate mapping.
+`vexConvexApi` also exposes `search`, `globals.*`, `versions.*`, and
+`media.*` — see the [Local API](/guides/local-api/),
+[Globals](/guides/globals/), and
+[Versioning & Drafts](/guides/versioning-and-drafts/) guides for those.
+
+The collection slug in `vex.config.ts` must match the Convex table
+name in your schema. Vex enforces this convention instead of keeping
+a separate mapping.
 
 ---
 
 ## What's not implemented yet
 
-The following are planned but not yet built:
-
-- **Form submission** — `CollectionEditView` renders the form but the Save button is a no-op. Create/update mutations will be wired in a future spec.
-- **Additional field types** — only `text` is implemented. Number, checkbox, select, textarea, and date are planned.
-- **Auth** — no authentication layer yet. The admin panel is currently unprotected.
-- **Media** — no media library or image field type yet.
+Only the React adapter (`@vexcms/react`/`@vexcms/next`) exists today
+— see the status note at the top of this guide. Writing a second
+framework adapter means implementing every piece this guide
+describes — field and cell components for every field type, the
+admin views, the layout shell, navigation blocking, auth, and the
+covering-route capabilities — from scratch; none of it is shared
+across frameworks yet.

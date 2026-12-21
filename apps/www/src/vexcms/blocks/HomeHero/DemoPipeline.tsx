@@ -43,7 +43,15 @@ export function DemoPipeline(props: { block: DemoPipelineBlockData; readoutChann
   const reducedMotion = useReducedMotion()
   const [state, setState] = useState<DemoPlaybackState>(() =>
     reducedMotion
-      ? { fields: [...DEMO_FIELD_ORDER], freshField: null, mode: "settled", rewinding: false, status: statusIdle, typingField: null }
+      ? {
+          fields: [...DEMO_FIELD_ORDER],
+          freshField: null,
+          mode: "settled",
+          rewinding: false,
+          status: statusIdle,
+          typingField: null,
+          typingRowsRevealed: 0,
+        }
       : {
           fields: [],
           freshField: null,
@@ -51,6 +59,10 @@ export function DemoPipeline(props: { block: DemoPipelineBlockData; readoutChann
           rewinding: false,
           status: WATCHING_STATUS,
           typingField: DEMO_FIELD_ORDER[0],
+          // Matches `playFrom`'s own first emission (row 0 counts from its
+          // own first frame) — so hydration has nothing to visibly
+          // transition into; see `demoPlayback.ts`'s `typingRowsRevealed`.
+          typingRowsRevealed: 1,
         }
   )
   const [tab, setTab] = useState<DemoPipelinePane>("config")
@@ -153,6 +165,7 @@ export function DemoPipeline(props: { block: DemoPipelineBlockData; readoutChann
           fields: state.fields,
           freshField: state.freshField,
           typingField: state.typingField,
+          typingRowsRevealed: state.typingRowsRevealed,
         })}
         freshField={state.freshField}
         onTabChange={(nextTab) => {

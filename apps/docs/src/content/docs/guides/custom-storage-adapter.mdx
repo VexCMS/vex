@@ -3,153 +3,261 @@ title: Custom Storage Adapter
 description: Build a custom storage adapter for VexCMS to support S3, Cloudinary, or any other file backend.
 ---
 
-Vex supports custom storage adapters through the `StorageAdapterBaseInterface`. This guide walks you through building a complete adapter, with examples for both the **presigned URL** protocol (used by Convex) and a hypothetical S3 direct-upload adapter.
+Vex ships one storage adapter out of the box — `@vexcms/file-storage-convex`, backed by Convex's
+built-in file storage. Build a custom adapter to plug in S3, Cloudinary, R2, or any other backend
+instead.
 
-## Protocol types
+An adapter is a small class plus a factory function. Vex calls into it from the admin panel for
+every upload, delete, and URL lookup, and from your Convex functions when a document references a
+media file.
 
-Vex supports three upload protocols:
+## What an adapter provides
 
-| Protocol | Description | Use case |
-|----------|-------------|----------|
-| `presigned-url` (default) | Server generates a short-lived URL, client POSTs directly to storage | Convex Storage API |
-| `direct-upload` (planned) | Client uploads directly to storage with credentials embedded in the request body or headers | S3, Cloudinary (with signed requests) |
-| `streaming` (planned) | Resumable upload sessions for large files | Backblaze B2, Wasabi (with multipart) |
+Two pieces, declared in two different places:
 
-**Important:** Only `presigned-url` is currently supported in the admin UI. If you build an adapter using a different protocol, **you must submit a PR** to add the necessary client-side support in `@vexcms/core` and `@vexcms/react`.
+- **A media collection** — declared on the client config (`vex.config.ts`) via
+  `defineConfig({ mediaCollections: [...] })`. It's a regular Convex collection that stores each
+  uploaded file's metadata: filename, size, and whatever storage reference your backend needs.
+- **A storage adapter instance** — registered on the server config (`vex.config.server.ts`) via
+  `defineServerConfig({ server: { storage: { adapters: [...] } } })`. It moves the actual bytes in
+  and out of your backend.
 
-## The interface
+Every adapter today implements the presigned-URL protocol: the browser uploads straight to your
+storage, bypassing Convex compute, then tells Vex the resulting storage ID.
+`StorageAdapterBaseInterface`'s `type` field anticipates other upload strategies later, but
+`STORAGE_ADAPTER_PROTOCOLS` currently exports only one value, `"presigned-url"` — build against
+the `StorageAdapterPresignedUrl` base class below.
 
-Every adapter must implement:
+## 1. Declare a media collection for it
+
+Media collections are plain collections — there's no special `defineMediaCollection()` required
+unless you're packaging the adapter for reuse across projects (see the last section). Tag it with
+`meta.storageAdapter` set to the name your adapter instance will use:
 
 ```ts
-import type { StorageAdapterBaseInterface } from "@vexcms/core";
+// vex.config.ts (client)
+import { defineCollection, text, number } from "@vexcms/core";
 
-interface MyStorageAdapter extends StorageAdapterBaseInterface {
-  // Required fields: name, type, mediaCollections, admin.softDelete
-  
-  generateUploadUrl(ctx): Promise<{ url: string; storageId?: string }>;
-  
-  createMediaDocument(
-    ctx, 
-    { collectionSlug, storageId, filename, mimeType, size, alt?, adapterFields? }
-  ): Promise<string>; // Returns the media document ID
-  
-  deleteMedia(
-    ctx, 
-    { collectionSlug, mediaId, softDelete? }
-  ): Promise<boolean>; // Returns true if deleted
-  
-  getUrl(
-    ctx, 
-    { collectionSlug, mediaId }
-  ): Promise<{ url: string; error?: never } | { url?: never; error: string }>;
-  
-  uploadFile(file, uploadUrl): Promise<{ storageId: string; url?: string }>;
-}
+export const images = defineCollection({
+  slug: "images",
+  meta: { storageAdapter: "s3" },
+  admin: { useAsTitle: "filename" },
+  fields: {
+    filename: text({ label: "Filename", required: true }),
+    mimeType: text({ label: "MIME type", required: true }),
+    size: number({ label: "Size", required: true }),
+    storageId: text({ label: "Storage key", required: true }), // S3 object key
+    url: text({ label: "URL", required: true }), // public/CDN URL
+    alt: text({ label: "Alt text", required: true }),
+  },
+});
 ```
 
-## Example 1: Presigned URL adapter (Convex-style)
+`defineConfig()` validates every `upload({ to })` and `richtext()` field against this collection
+list at build time. Registering the adapter is a separate check: `defineServerConfig()` throws
+`VexStorageConfigError` if a collection's `meta.storageAdapter` names an adapter that isn't
+registered there (step 4 below). Field names beyond that are entirely up to you — design them
+to match whatever your adapter's methods read and write below.
 
-This is the pattern used by `@vexcms/file-storage-convex`. The server generates a presigned URL, the client POSTs to it directly (bypassing your API), then calls `createMediaDocument` with the returned storage ID.
+## 2. Implement the adapter class
+
+Extend `StorageAdapterPresignedUrl` from `@vexcms/core` and implement its five members. `ctx` is
+the real Convex mutation or query context, so `ctx.db` is available for every method:
 
 ```ts
-import { StorageAdapterPresignedUrl } from "@vexcms/core";
-import type { MediaCollectionConfig, GenericMutationCtx, GenericQueryCtx } from "@vexcms/core";
+// storage/s3Adapter.ts (server-only)
+import type {
+  GenericDataModel,
+  GenericMutationCtx,
+  GenericQueryCtx,
+} from "convex/server";
+import {
+  StorageAdapterPresignedUrl,
+  STORAGE_ADAPTER_PROTOCOLS,
+  type MediaCollectionConfig,
+  type GenerateUploadUrlReturn,
+  type GetUrlReturn,
+  type UploadFileReturn,
+} from "@vexcms/core";
 
-export class MyPresignedAdapter extends StorageAdapterPresignedUrl {
-  readonly name = "my-storage"; // Must match the adapter slug in your config
-  
-  async generateUploadUrl(ctx: GenericMutationCtx) {
-    // Server-side: call your storage provider's generateUploadUrl API
-    const url = await myStorageProvider.generatePresignedPost(); // Returns { url, fields }
-    return { url };
+import { s3Client } from "./s3Client"; // your configured AWS SDK client
+
+export interface S3StorageAdapterOptions {
+  bucket: string;
+  region: string;
+  /**
+   * Marks media as deleted instead of removing the object, until a
+   * cleanup job runs.
+   */
+  softDelete?: boolean;
+}
+
+export class S3StorageAdapter extends StorageAdapterPresignedUrl {
+  // Must match `meta.storageAdapter` on every collection above.
+  readonly name = "s3";
+  readonly type = STORAGE_ADAPTER_PROTOCOLS.presignedUrl;
+  // Nothing reads this at runtime — media collections are declared on the
+  // client config directly, not flattened from the adapter. Keep it empty.
+  mediaCollections: MediaCollectionConfig[] = [];
+  admin: { softDelete: boolean };
+
+  constructor(private options: S3StorageAdapterOptions) {
+    super();
+    this.admin = { softDelete: options.softDelete ?? false };
   }
 
-  async createMediaDocument(
-    ctx: GenericMutationCtx, 
-    args: { collectionSlug: string; storageId: string; filename: string; mimeType: string; size: number }
+  async generateUploadUrl<
+    TDataModel extends GenericDataModel = GenericDataModel,
+  >(
+    _ctx: GenericMutationCtx<TDataModel>,
+  ): Promise<GenerateUploadUrlReturn> {
+    const key = crypto.randomUUID();
+    const url = await s3Client.getPresignedPutUrl({
+      bucket: this.options.bucket,
+      key,
+    });
+    return { url, storageId: key };
+  }
+
+  async createMediaDocument<
+    TDataModel extends GenericDataModel = GenericDataModel,
+  >(
+    ctx: GenericMutationCtx<TDataModel>,
+    args: {
+      collectionSlug: string;
+      storageId: string;
+      filename: string;
+      mimeType: string;
+      size: number;
+      alt?: string;
+      adapterFields?: Record<string, unknown>;
+    },
   ): Promise<string> {
-    // Server-side: insert a document into the media collection table
-    return await ctx.db.insert(args.collectionSlug, { ...args });
+    const { bucket, region } = this.options;
+    const url =
+      `https://${bucket}.s3.${region}.amazonaws.com/` + args.storageId;
+    // @ts-expect-error — collectionSlug is a runtime string, not a
+    // literal `TDataModel` table name
+    return await ctx.db.insert(args.collectionSlug, {
+      storageId: args.storageId,
+      filename: args.filename,
+      mimeType: args.mimeType,
+      size: args.size,
+      alt: args.alt ?? args.filename,
+      url,
+      ...args.adapterFields,
+    });
   }
 
-  async deleteMedia(
-    ctx: GenericMutationCtx, 
-    args: { collectionSlug: string; mediaId: string }
+  async deleteMedia<
+    TDataModel extends GenericDataModel = GenericDataModel,
+  >(
+    ctx: GenericMutationCtx<TDataModel>,
+    args: { collectionSlug: string; mediaId: string; softDelete?: boolean },
   ): Promise<boolean> {
-    // Server-side: delete the document and optionally remove from storage provider
-    await ctx.db.delete(args.mediaId);
-    
-    // Optionally delete the file from your storage provider:
-    await myStorageProvider.deleteFile(args.storageId); // You'd need to fetch storageId from the doc
-    
+    const doc = await ctx.db.get(args.mediaId as never);
+    if (!doc) return false;
+
+    if (args.softDelete ?? this.admin.softDelete) {
+      await ctx.db.patch(args.mediaId as never, { deleted: true });
+      return true;
+    }
+    await s3Client.deleteObject({
+      bucket: this.options.bucket,
+      key: doc.storageId,
+    });
+    await ctx.db.delete(args.mediaId as never);
     return true;
   }
 
-  async getUrl(
-    ctx: GenericQueryCtx, 
-    args: { collectionSlug: string; mediaId: string }
-  ): Promise<{ url?: never; error: string }> {
-    // Server-side: generate a serving URL for the file (e.g., CloudFront signed URLs)
-    const doc = await ctx.db.get(args.mediaId); // You'd need to fetch the document
-    if (!doc) return { error: "Media not found" };
-    
-    const url = await myStorageProvider.getSignedUrl(doc.storageId); // Returns a signed URL
-    return { url };
+  async getUrl<
+    TDataModel extends GenericDataModel = GenericDataModel,
+  >(
+    ctx: GenericQueryCtx<TDataModel>,
+    args: { collectionSlug: string; mediaId: string },
+  ): Promise<GetUrlReturn> {
+    const doc = await ctx.db.get(args.mediaId as never);
+    if (!doc) return { error: "Media document not found" };
+    return { url: doc.url };
   }
 
-  async uploadFile(file: File, uploadUrl: string): Promise<{ storageId?: never; url?: never }> {
-    // Client-side (browser): POST the file to the presigned URL directly
-    
-    const formData = new FormData();
-    
-    // Append all fields from the presigned URL response (e.g., AWS S3 requires these)
-    // The exact fields depend on your storage provider's presigned URL format
-    
-    formData.append("file", file);
-    
-    const response = await fetch(uploadUrl, { method: "POST", body: formData });
-    
-    if (!response.ok) throw new Error("Upload failed");
-    
-    // Parse the response to extract storageId (format depends on provider)
-    const data = await response.json(); // e.g., { Key: "abc123.jpg" }
-    const storageId = data.Key; // Or however your provider returns the ID
-    
-    return { url: `https://cdn.example.com/${storageId}` };
+  // Runs in the browser — POSTs the file to the presigned URL directly.
+  async uploadFile(file: File, uploadUrl: string): Promise<UploadFileReturn> {
+    const res = await fetch(uploadUrl, { method: "PUT", body: file });
+    if (!res.ok) {
+      throw new Error(
+        `Upload failed: ${res.status} ${res.statusText}`,
+      );
+    }
+    const storageId = new URL(uploadUrl).pathname.split("/").pop()!;
+    return { storageId };
   }
-
-  // Required fields (set in constructor or as class properties)
-  
-  mediaCollections: MediaCollectionConfig[] = []; // Populated by defineMediaAdapter
-  
-  admin = { softDelete: false };
 }
+```
 
-// Factory function (recommended) to create adapter instances with media collections
-  
-export interface MyAdapterOptions {
-  storageProvider: any; // Your configured storage provider instance
+## 3. Export a factory function
+
+Wrap the class in a factory so your adapter reads the same as the built-in one:
+
+```ts
+// storage/s3Adapter.ts (continued)
+export function s3Storage(options: S3StorageAdapterOptions): S3StorageAdapter {
+  return new S3StorageAdapter(options);
 }
+```
 
-export function myStorageAdapter(options: MyAdapterOptions) {
-  const adapter = new MyPresignedAdapter();
-  
-  // Process media collections and tag them with the storage adapter name
-  
-  return {
-    type: "presigned-url" as const, // Must match STORAGE_ADAPTER_PROTOCOLS.presignedUrl
-    name: "my-storage",
-    
-    // Process media collections and tag them with the storage adapter name
-    
-  };
+## 4. Register the adapter
 
-// Factory function (recommended) to create adapter instances with media collections
-  
-export interface MyAdapterOptions {
-  storageProvider: any; // Your configured storage provider instance
-}
+Add it to `server.storage.adapters` on the server config, alongside any other adapters the project
+uses:
 
-export function myStorageAdapter(options: MyAdapterOptions) {
-  const adapter = new MyPresignedAdapter();
+```ts
+// vex.config.server.ts (server)
+import { defineServerConfig } from "@vexcms/core";
+
+import { s3Storage } from "./storage/s3Adapter";
+import vexConfig from "./vex.config";
+
+export default defineServerConfig({
+  config: vexConfig,
+  server: {
+    storage: {
+      adapters: [s3Storage({ bucket: "my-app-media", region: "us-east-1" })],
+    },
+  },
+});
+```
+
+`defineServerConfig()` checks every media collection's `meta.storageAdapter` against this list and
+throws `VexStorageConfigError` naming the missing adapter if one isn't registered.
+
+## The upload flow at runtime
+
+The project's `convex/vex/media.ts` — created when the project was scaffolded — already calls
+`mediaApi()`, which looks up the right adapter by its `name` from `config.storage.adapters` on
+every request. Registering a new adapter in `defineServerConfig` is enough; there's nothing to
+edit in that file.
+
+At upload time the admin panel, in order:
+
+1. Calls `generateUploadUrl` with the target collection — your adapter returns a short-lived URL.
+2. Calls `uploadFile(file, url)` in the browser to POST or PUT the file straight to your storage.
+3. Calls `createMediaDocument` with the returned `storageId` to save the document.
+
+Deleting a media document calls `deleteMedia`; rendering it anywhere calls `getUrl`.
+
+## Packaging an adapter for reuse
+
+A reusable storage package splits across two entry points, the way `@vexcms/file-storage-convex`
+does:
+
+- The **main entry** exports the adapter class and its factory function — server-only code, safe
+  to import from `vex.config.server.ts`.
+- A **`/client` entry** exports a `defineMediaCollection()` helper that wraps `defineCollection()`,
+  injects your adapter's required fields, and sets `meta.storageAdapter` automatically — safe to
+  import from the client `vex.config.ts` and bundled into the browser.
+
+Keeping the split means a project using your package only ever imports server code on the server,
+the same guarantee `upload()` fields rely on. See the
+[upload field guide](/fields/upload/#media-collections-and-storage-adapters) for the matching
+client/server example with the built-in Convex adapter.

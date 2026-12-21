@@ -1,24 +1,45 @@
-import { createCssVariablesTheme, createHighlighter, type Highlighter, type ThemeRegistration } from "shiki"
+import { createHighlighter, type Highlighter, type ThemeRegistration } from "shiki"
 
 import { BLOCK_SLUG_FIELD_EXPLORER } from "~/vexcms/blocks/constants"
 import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "~/vexcms/blocks/FieldExplorer/fieldTypeCatalog"
 
 import { codeHighlightKey } from "./codeHighlightKey"
 import { CODE_LANGUAGES, type CodeLanguage, toCodeLanguage } from "./codeLanguage"
+import tokyoNightLight from "../code-themes/tokyo-night-light.json"
 
 export { CODE_LANGUAGES, type CodeLanguage, toCodeLanguage }
 
 /**
- * Shiki theme for every code pane, server and browser alike.
+ * Shiki themes for every code pane, server and browser alike — the same pair
+ * the docs site renders (`apps/docs/astro.config.mjs`): `tokyo-night` in dark
+ * mode, enkia's official Tokyo Night Light (vendored in `src/code-themes/`) in
+ * light mode.
  *
- * A CSS-variables theme, not a baked palette: every token's generated HTML
- * carries `style="color:var(--shiki-token-keyword)"` rather than a literal
- * colour, and `globals.css` maps each `--shiki-*` variable onto the
- * `--color-syn-*` scale. That is what lets code panes follow the site's own
- * light/dark theme — including a theme edited in the admin — with one
- * highlighter pass and no second theme to ship to the client.
+ * Highlighting runs with `defaultColor: false`, so every token carries both
+ * colours as `--shiki-light`/`--shiki-dark` and `globals.css` (`[data-code-
+ * themes]`) picks one by the site's `.dark` class. `highlightCode` discards
+ * shiki's `<pre>` wrapper, where a theme's own background lives, so the pane
+ * takes each theme's background and default text colour from
+ * `--color-codepane-bg`/`-fg` (`globals.css`), set per mode.
  */
-export const CODE_THEME: ThemeRegistration = createCssVariablesTheme({ name: "vex-css-variables" })
+export const CODE_THEMES = {
+  dark: "tokyo-night",
+  light: "tokyo-night-light",
+} as const
+
+/**
+ * Each theme's comment colour is below WCAG AA's 4.5:1 against its own
+ * background — Tokyo Night's `#51597d` is 2.50:1 on `#1a1b26`, Tokyo Night
+ * Light's `#888b94` 2.76:1 on `#e6e7ed`. Swapped for a shade of the same hue
+ * that clears 4.5:1, per theme, at highlight time.
+ */
+export const CODE_COLOR_REPLACEMENTS: Record<string, Record<string, string>> = {
+  "tokyo-night": { "#51597d": "#7b84aa" },
+  "tokyo-night-light": { "#888b94": "#64666d" },
+}
+
+/** Theme inputs both highlighters load. */
+export const CODE_THEME_INPUTS = ["tokyo-night", tokyoNightLight as unknown as ThemeRegistration] as const
 
 /**
  * Per-line tokenize budget, in milliseconds, for both highlighters.
@@ -50,10 +71,22 @@ export async function highlightCode(props: {
   code: string
   language: CodeLanguage
 }): Promise<string> {
-  const highlighter = await getHighlighter()
+  return codeToInnerHtml(await getHighlighter(), props)
+}
+
+/**
+ * Shared by the server and browser highlighters so their output can't drift.
+ *
+ * @param highlighter - A highlighter loaded with {@link CODE_THEME_INPUTS}.
+ * @param props - Source and grammar.
+ * @returns Highlighted inner HTML — `<pre>`/`<code>` wrapper stripped.
+ */
+export function codeToInnerHtml(highlighter: Highlighter, props: { code: string; language: CodeLanguage }): string {
   const html = highlighter.codeToHtml(props.code, {
+    colorReplacements: CODE_COLOR_REPLACEMENTS,
+    defaultColor: false,
     lang: props.language,
-    theme: CODE_THEME,
+    themes: CODE_THEMES,
     tokenizeTimeLimit: CODE_TOKENIZE_TIME_LIMIT_MS,
   })
   // `codeToHtml` returns `<pre …><code>…</code></pre>`; keep the inner code
@@ -70,7 +103,7 @@ export async function highlightCode(props: {
 function getHighlighter(): Promise<Highlighter> {
   highlighterPromise ??= createHighlighter({
     langs: [...CODE_LANGUAGES],
-    themes: [CODE_THEME],
+    themes: [...CODE_THEME_INPUTS],
   })
   return highlighterPromise
 }

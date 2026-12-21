@@ -10,10 +10,16 @@ export interface ReelHandle {
 
 /** One line already sitting in a pane before playback starts. */
 export interface ReelLineSource {
+  /** How many of {@link closeupShift}'s reserved units are already revealed right now — `closeupShift - closeupRevealed` is the live gap still to close. Pairs with `closeupShift` the same way HomeHero's `pipelineData.ts` does: a pure `transform` on the group's wrapper (see `renderReelLines`), never a box-size change, so it costs no layout shift. */
+  closeupRevealed?: number
+  /** This line is part of a trailing closer group that sits directly under the last-revealed line above it and steps down (one grouped `transform: translateY`, not a reflow) as more is revealed — like a real editor's closing brace. The group's fixed total reserved-unit count (HomeHero's `closeupShift` scheme, Local API reel, developer review 2026-12-21); every consecutive line in a pane sharing the same value renders as one wrapper. */
+  closeupShift?: number
   /** Plain source text, tokenized through `./syntax`'s `highlightCodeLine` (the reel's own lightweight look, not `CodePane`'s shiki pass). */
   code?: string
   /** A pre-built rich line (terminal prompt/output styling) — a `ReactNode`, never an HTML string: the script is authored TypeScript, not injected markup. */
   html?: ReactNode
+  /** An `init` line not yet revealed — pre-rendered at its final position (opacity 0, `aria-hidden`) so a later `replaceAt` step only ever fades it in, never inserts/shifts a sibling (no reflow/pop — Local API reel, developer review 2026-12-20). Cleared automatically once a step replaces the line. */
+  pending?: boolean
 }
 
 export type ReelMode = "ended" | "holding" | "paused" | "playing" | "rewinding" | "settled"
@@ -39,6 +45,8 @@ export interface ReelRenderedLine extends ReelLineSource {
   /** Character count behind the typing duration (`charMs * charCount`). */
   charCount: number
   cls?: string
+  /** Currently opacity-fading in (a staged-reveal step, no caret/clip) — the caller adds the fade class. */
+  fading: boolean
   /** Currently flashing (an instant, non-typed reveal). */
   flash: boolean
   /** An added line (not a `replaceAt`) — gets `.demo-rewindable` treatment on rewind. */
@@ -70,11 +78,19 @@ export interface ReelState {
 export interface ReelStep extends ReelLineSource {
   /** Extra class on the rendered line (e.g. `"add"` for codegen's added-field tint). */
   cls?: string
+  /** Opacity-fades the line in (no caret, no clip-reveal) instead of an instant flash or typed clip-reveal — staged semantic-chunk reveals (Local API reel). A quick, fixed-duration fade, so a run of consecutive `fade` steps with no explicit `wait` reads as one chunk appearing together; an explicit `wait` on the chunk's last step is what separates it from the next chunk. */
+  fade?: boolean
+  /** Chains this step into the same simultaneous reveal batch as the next step(s) — a run of `group: true` steps (ending at the first step without it) applies as one state update with one timer, instead of each line fading in on its own tick. */
+  group?: boolean
   /** Insert before this line index, instead of appending. */
   insertAt?: number
   pane: number
-  /** Replace the line at this index in place — never gets the rewind fade (it isn't an added line). */
+  /** Silently updates a line already on screen (e.g. a closer group's `closeupRevealed` stepping down) with no fade/flash/typing effect — only the group wrapper's own `transform` transition is visible. Suppresses the default flash a non-`typed`/non-`fade` step would otherwise get. */
+  quiet?: boolean
+  /** Replace the line at this index in place — never gets the rewind fade (it isn't an added line), unless `rewindFade` overrides that. */
   replaceAt?: number
+  /** Forces the rewind-fade (`isNew`/`.demo-rewindable`) treatment on a `replaceAt` step that wouldn't normally get it — for a pane whose `init` pre-reserves every line as a `pending` placeholder and only ever `replaceAt`s it into view (never `insertAt`/push), so every reveal still fades out on rewind like an inserted line would. */
+  rewindFade?: boolean
   /** Line-at-a-time clip-reveal typing (22–24ms/char) instead of an instant flash. */
   typed?: boolean
   /** Typed-char-count override for an `html` step (`code.length` is used otherwise). */
@@ -145,35 +161,57 @@ export function createReelPlayback(props: {
       }
       return
     }
-    const thisStep = script.steps[stepIndex]
-    stepIndex += 1
-    const rendered: ReelRenderedLine = {
-      key: `step-${stepIndex - 1}`,
-      code: thisStep.code,
-      html: thisStep.html,
-      cls: thisStep.cls,
-      typing: Boolean(thisStep.typed),
-      flash: !thisStep.typed,
-      isNew: thisStep.replaceAt == null || state.paneLines[thisStep.pane]?.[thisStep.replaceAt]?.isNew === true,
-      charCount: stepCharCount(thisStep),
+    // A `group: true` step chains into the next one(s) as a single simultaneous
+    // reveal batch (one state update, one timer) instead of each line fading
+    // in on its own tick — the batch ends at the first step without `group`.
+    const batchIndices: number[] = []
+    let cursor = stepIndex
+    for (;;) {
+      batchIndices.push(cursor)
+      const grouped = script.steps[cursor].group
+      cursor += 1
+      if (!grouped || cursor >= script.steps.length) {break}
     }
-    const pane = [...state.paneLines[thisStep.pane]]
-    if (thisStep.replaceAt != null) {pane[thisStep.replaceAt] = rendered}
-    else if (thisStep.insertAt != null) {pane.splice(thisStep.insertAt, 0, rendered)}
-    else {pane.push(rendered)}
-    setState({
-      ...state,
-      paneLines: state.paneLines.map((existing, index) => (index === thisStep.pane ? pane : existing)),
-      stateLabel: "playing",
-    })
+    stepIndex = cursor
 
-    const revealMs = thisStep.typed ? Math.max(180, rendered.charCount * charMs) : 90
-    const settleDelayMs = thisStep.wait ?? (thisStep.typed ? 140 : 60)
+    const nextPaneLines = state.paneLines.map((lines) => [...lines])
+    const renderedKeys: string[] = []
+    for (const index of batchIndices) {
+      const thisStep = script.steps[index]
+      const rendered: ReelRenderedLine = {
+        key: `step-${index}`,
+        code: thisStep.code,
+        html: thisStep.html,
+        cls: thisStep.cls,
+        closeupShift: thisStep.closeupShift,
+        closeupRevealed: thisStep.closeupRevealed,
+        typing: Boolean(thisStep.typed),
+        flash: !thisStep.typed && !thisStep.fade && !thisStep.quiet,
+        fading: Boolean(thisStep.fade),
+        isNew:
+          thisStep.rewindFade === true ||
+          thisStep.replaceAt == null ||
+          nextPaneLines[thisStep.pane]?.[thisStep.replaceAt]?.isNew === true,
+        charCount: stepCharCount(thisStep),
+      }
+      renderedKeys.push(rendered.key)
+      const pane = [...nextPaneLines[thisStep.pane]]
+      if (thisStep.replaceAt != null) {pane[thisStep.replaceAt] = rendered}
+      else if (thisStep.insertAt != null) {pane.splice(thisStep.insertAt, 0, rendered)}
+      else {pane.push(rendered)}
+      nextPaneLines[thisStep.pane] = pane
+    }
+    setState({ ...state, paneLines: nextPaneLines, stateLabel: "playing" })
+
+    const lastStep = script.steps[batchIndices[batchIndices.length - 1]]
+    const revealMs = lastStep.typed ? Math.max(180, stepCharCount(lastStep) * charMs) : lastStep.fade ? 420 : 90
+    const settleDelayMs = lastStep.wait ?? (lastStep.typed ? 140 : lastStep.fade ? 60 : 60)
     timer = setTimeout(() => {
-      const settledPane = state.paneLines[thisStep.pane].map((line) =>
-        line.key === rendered.key ? { ...line, typing: false, flash: false } : line
+      const keys = new Set(renderedKeys)
+      const settledPaneLines = state.paneLines.map((lines) =>
+        lines.map((line) => (keys.has(line.key) ? { ...line, typing: false, flash: false, fading: false } : line))
       )
-      setState({ ...state, paneLines: state.paneLines.map((existing, index) => (index === thisStep.pane ? settledPane : existing)) })
+      setState({ ...state, paneLines: settledPaneLines })
       step()
     }, revealMs + settleDelayMs)
   }
@@ -243,8 +281,11 @@ export function reelFinalLines(script: ReelScript): ReelRenderedLine[][] {
       code: step.code,
       html: step.html,
       cls: step.cls,
+      closeupShift: step.closeupShift,
+      closeupRevealed: step.closeupRevealed,
       typing: false,
       flash: false,
+      fading: false,
       isNew: step.replaceAt == null || lines[step.pane]?.[step.replaceAt]?.isNew === true,
       charCount: stepCharCount(step),
     }
@@ -273,8 +314,12 @@ function initPaneLines(script: ReelScript): ReelRenderedLine[][] {
       key: `init-${paneIndex}-${lineIndex}`,
       code: line.code,
       html: line.html,
+      pending: line.pending,
+      closeupShift: line.closeupShift,
+      closeupRevealed: line.closeupRevealed,
       typing: false,
       flash: false,
+      fading: false,
       isNew: false,
       charCount: 0,
     }))

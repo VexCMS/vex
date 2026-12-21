@@ -77,12 +77,12 @@ const contacts = defineCollection({
 
 ## Admin UI
 
-The email field renders as a native `<input type="email">`. Browser built-in
-email validation is disabled (no constraint attributes beyond `type` are
-set) — format validation is enforced on submit by `emailFieldToInputSchema`,
-not by the browser. `placeholder` and `description` display inline, as with
-`text()`. In the list-view table, the value is shown as a clickable
-`mailto:` link instead of plain text, mirroring how a title field links to
-the document edit page. When `admin.mask` resolves (field-level or a
-project-wide `fields.inputMasks.email` default), the input switches to
-`type="text"` and renders uncontrolled, driven by `use-mask-input`.
+The email field renders as a native `<input type="email">`. Browser built-in email
+validation is disabled (no constraint attributes beyond `type` are set) — format
+validation is enforced on submit by `emailFieldToInputSchema`, not by the browser.
+`placeholder` and `description` display inline, as with `text()`.
+
+In the list-view table, the value is shown as a clickable `mailto:` link instead of plain
+text, mirroring how a title field links to the document edit page. When `admin.mask`
+resolves (field-level or a project-wide `fields.inputMasks.email` default), the input
+switches to `type="text"` and renders uncontrolled, driven by `use-mask-input`.

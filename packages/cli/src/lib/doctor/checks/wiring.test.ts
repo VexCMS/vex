@@ -3,14 +3,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createProjectFixture, type ProjectFixture } from "../test/projectFixture";
 import { CONVEX_HTTP_CHECK, CONVEX_SCHEMA_CHECK, GLOBAL_STYLES_CHECK, PATH_ALIAS_CHECK } from "./wiring";
 
-const FRAMEWORK_TABLES = `
-  vex_globals: defineTable({ slug: v.string() }),
-  organization: defineTable({}),
-  team: defineTable({}),
-  teamMember: defineTable({}),
-  member: defineTable({}),
-  invitation: defineTable({}),
-  [TABLE_SLUG_ACCOUNTS]: defineTable({}),`;
+const GENERATED_SCHEMA = [
+  "export const posts = defineTable({})",
+  "export const account = defineTable({})",
+  "export const vex_globals = defineTable({",
+  "  slug: v.string(),",
+  "})",
+].join("\n");
 
 describe("wiring checks", () => {
   let fixture: ProjectFixture;
@@ -40,23 +39,35 @@ describe("wiring checks", () => {
     expect((await fixture.run(CONVEX_HTTP_CHECK)).status).toBe("pass");
   });
 
-  it("convex-schema names the missing framework tables beside the app's own", async () => {
+  it("convex-schema names every generated table convex/schema.ts doesn't register", async () => {
     fixture = createProjectFixture({
-      "convex/schema.ts": `export default defineSchema({\n  tasks: defineTable({}),\n  vex_globals: defineTable({}),\n});\n`,
+      "convex/vex.schema.ts": GENERATED_SCHEMA,
+      "convex/schema.ts": `export default defineSchema({\n  tasks: defineTable({}),\n  posts,\n});\n`,
     });
 
     expect(await fixture.run(CONVEX_SCHEMA_CHECK)).toEqual({
       status: "fail",
-      detail: "convex/schema.ts doesn't define: organization, team, teamMember, member, invitation, account",
-      fix: "Add the tables from the guide's Convex schema step.",
+      detail: "convex/schema.ts doesn't register: account, vex_globals",
+      fix: "Import these tables from ./vex.schema and add them to defineSchema({ ... }).",
     });
 
-    fixture.write({ "convex/schema.ts": `export default defineSchema({\n  tasks: defineTable({}),${FRAMEWORK_TABLES}\n});\n` });
+    fixture.write({
+      "convex/schema.ts": `export default defineSchema({\n  tasks: defineTable({}),\n  posts,\n  account,\n  vex_globals,\n});\n`,
+    });
     expect((await fixture.run(CONVEX_SCHEMA_CHECK)).status).toBe("pass");
   });
 
+  it("convex-schema warns until vex dev has generated vex.schema.ts", async () => {
+    fixture = createProjectFixture({ "convex/schema.ts": "export default defineSchema({});\n" });
+
+    expect((await fixture.run(CONVEX_SCHEMA_CHECK)).status).toBe("warn");
+  });
+
   it("convex-schema only warns when a spread may hold the tables", async () => {
-    fixture = createProjectFixture({ "convex/schema.ts": "export default defineSchema({\n  ...appTables,\n});\n" });
+    fixture = createProjectFixture({
+      "convex/vex.schema.ts": GENERATED_SCHEMA,
+      "convex/schema.ts": "export default defineSchema({\n  ...appTables,\n});\n",
+    });
 
     expect((await fixture.run(CONVEX_SCHEMA_CHECK)).status).toBe("warn");
   });

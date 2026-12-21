@@ -44,11 +44,12 @@ quantity: v.number(),
 ## Storage override
 
 `schema: { validator: "int64" }` switches the field's storage from Convex's default
-`v.float64()` to `v.int64()` (native `bigint`). This is for adopting an existing `v.int64()`
-column — counters, large ids kept as a 64-bit integer — without a conversion field. The input
-stays a numeric entry, but the value is `bigint` end to end: the generated type, `min`/`max`/
-`defaultValue`, Vex reads, and the admin form all hold a `bigint`, not a `number` scaled through
-milliseconds the way `commitTs` is.
+`v.float64()` to `v.int64()` (native `bigint`). Use it to adopt an existing `v.int64()`
+column — counters, large ids kept as a 64-bit integer — without a conversion field.
+
+The input stays a numeric entry, but the value is `bigint` end to end: the generated type,
+`min`/`max`/`defaultValue`, Vex reads, and the admin form all hold a `bigint`, not a
+`number` scaled through milliseconds the way `commitTs` is.
 
 ```ts
 // Default storage (no schema override)

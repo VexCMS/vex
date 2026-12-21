@@ -9,39 +9,36 @@ here, to the section for its category.
 
 ## How the banner works
 
-`defineConfig`, `defineServerConfig`, `defineCollection`, `defineAccess` and the field builders
-throw while their module evaluates, before React renders anything. A static
-`import config from "~/vex.config"` would take the route down with no error boundary able to catch
-it. The scaffolded app loads both configs through `loadVexConfigModule` from `@vexcms/core`
-instead:
+Config functions like `defineConfig` and `defineAccess` throw while their module evaluates,
+before React renders anything. A plain `import config from "~/vex.config"` would take the whole
+route down with no error boundary able to catch it. The scaffolded app avoids that by loading
+both configs through `loadVexConfigModule` instead:
 
 ```tsx
 import { loadVexConfigModule } from "@vexcms/core"
 import { VexConfigErrorBanner } from "@vexcms/react"
 
-const clientConfig = await loadVexConfigModule({ load: () => import("~/vex.config") })
+const clientConfig = await loadVexConfigModule({
+  load: () => import("~/vex.config"),
+})
 if (clientConfig.status === "invalid") {
   return <VexConfigErrorBanner error={clientConfig.error} />
 }
 // clientConfig.config is the resolved config
 ```
 
-- **Root layout** — in development, `src/app/layout.tsx` loads `~/vex.config`. If it fails, the
-  whole app renders the banner, because the client providers cannot mount without a config. The
-  check is stripped from production builds: importing the config there would ship every client
-  component it reaches, the rich-text editor included, to every public page. A config that always
-  throws fails `next build` instead, and one that throws only at runtime is caught by
-  `global-error.tsx`.
-- **Admin page** — `src/app/(vexcms)/admin/[[...path]]/page.tsx` loads `~/vex.config.server`
-  after the sign-in gate, so a server-only failure shows the banner inside the admin panel, and
-  only to people allowed into it.
-- **Proxy** — `src/proxy.ts` loads `~/vex.config` the same way. In production a middleware
-  module that throws while loading fails every request, including `/admin`, before any page
-  renders; loading it inside the handler keeps requests reaching the banner.
-- **Error files** — `admin/error.tsx` and `global-error.tsx` show the banner for a config error
-  that is thrown somewhere else, such as in the browser only.
+Four places in the scaffolded app call it, each for a different reason:
 
-The banner is rendered on the server, so it is in the first HTML response.
+| Location | Why it loads the config this way |
+| --- | --- |
+| Root layout (`src/app/layout.tsx`) | In development, a failure here renders the banner for the whole app, since the client providers can't mount without a config. The check is stripped from production builds, so importing it there doesn't ship every client component it reaches — the rich-text editor included — to every public page. |
+| Admin page (`admin/[[...path]]/page.tsx`) | Loads `~/vex.config.server` after the sign-in gate, so a server-only failure shows the banner inside the admin panel, only to people allowed into it. |
+| Proxy (`src/proxy.ts`) | In production, a middleware module that throws while loading fails every request, including `/admin`, before any page renders. Loading it inside the handler keeps requests reaching the banner instead. |
+| Error files (`admin/error.tsx`, `global-error.tsx`) | Show the banner for a config error thrown somewhere else, such as in the browser only. |
+
+A config that always throws still fails `next build`; one that throws only at runtime is caught
+by `global-error.tsx`. The banner itself renders on the server, so it's in the first HTML
+response.
 
 ### What the banner shows
 
@@ -50,40 +47,41 @@ The banner is rendered on the server, so it is in the first HTML response.
 | Development (`NODE_ENV=development`) | The error class, its full message, and a link to this page |
 | Production | The category, a link to this page, and the framework digest when there is one |
 
-In production the message is never sent to the browser, because it can contain slugs and config
-values. `loadVexConfigModule` logs the full error with `console.error` on the server, so look in
-your server logs for it. To change what is shown, pass `includeDetail` to `loadVexConfigModule`.
+Production never sends the message to the browser, since it can contain slugs and config
+values. Check your server logs instead: `loadVexConfigModule` logs the full error with
+`console.error` on the server. To change what's shown, pass `includeDetail` to
+`loadVexConfigModule`.
 
 ## Config
 
-`VexConfigError` — a collection, field, global or `defineConfig` option is invalid. Common causes:
+`VexConfigError` means a collection, field, global, or `defineConfig` option is invalid. Common
+causes:
 
-- A saved list view (`admin.view`/`admin.views`) names a field, column or index the collection
-  does not have, or two views share one `viewId`.
-- A field's `dependsOn` names a field that does not exist.
+- A saved list view (`admin.view`/`admin.views`) names a field, column, or index the collection
+  doesn't have, or two views share one `viewId`.
+- A field's `dependsOn` names a field that doesn't exist.
 - A `select()` with `schema.validator: "literal"` has no options, or a `variant()` has no
-  variants or two members that store the same kind of value.
-- `admin.livePreview.expiredSessions` is not `"allow"` or `"deny"`.
-- `schema.autoMigrate` is set. It is not implemented yet; remove it.
+  variants, or two members that store the same kind of value.
+- `admin.livePreview.expiredSessions` isn't `"allow"` or `"deny"`.
+- `schema.autoMigrate` is set. It isn't implemented yet — remove it.
 
-The message names the collection, view or field that failed. Fix the option it names.
-
-Some field builders still throw a plain `Error` (for example `number()` with `min` greater than
+The message names the collection, view, or field that failed. Fix the option it names. Some
+field builders still throw a plain `Error` (for example `number()` with `min` greater than
 `max`); those show under [Unexpected](#unexpected).
 
 ## Access
 
-`VexAccessConfigError` — the `access` rules reference a collection, field or index that does not
-exist, often after a rename. Update the rule, or the resource it points at. See
+`VexAccessConfigError` means the `access` rules reference a collection, field, or index that
+doesn't exist, often after a rename. Update the rule, or the resource it points at. See
 [Access control](/guides/access-control/).
 
 ## Auth
 
-`VexAuthConfigError` — thrown by `defineServerConfig` when:
+`VexAuthConfigError` is thrown by `defineServerConfig` when:
 
 - The `authCollections` in `vex.config.ts` disagree with the collections the registered auth
-  adapter builds from your auth options. Update the `betterAuthCollections(...)` call (or your
-  adapter's equivalent) so both read the same schema.
+  adapter builds from your auth options. Update the `betterAuthCollections(...)` call, or your
+  adapter's equivalent, so both read the same schema.
 - The roles field named by `access.userRolesField` is writable from the client. Declare it with
   `input: false` in your Better Auth `additionalFields`.
 
@@ -91,16 +89,16 @@ See [Authentication](/guides/auth/).
 
 ## Components
 
-`VexComponentConfigError` — an `admin.components` override or contribution is invalid, usually
-two entries with the same `id` in one slot. To replace a built-in, hide it with
+`VexComponentConfigError` means an `admin.components` override or contribution is invalid,
+usually two entries with the same `id` in one slot. To replace a built-in, hide it with
 `{ id, hidden: true }` and add yours under a new id. See
 [Admin customization](/guides/admin-customization/).
 
 ## Storage
 
-`VexStorageConfigError` — a media collection names a storage adapter that is not registered in
-`defineServerConfig({ server: { storage: { adapters } } })`, an `upload()` field points at a media
-collection that does not exist, or a media collection's slug collides with a regular
+`VexStorageConfigError` means a media collection names a storage adapter that isn't registered
+in `defineServerConfig({ server: { storage: { adapters } } })`, an `upload()` field points at a
+media collection that doesn't exist, or a media collection's slug collides with a regular
 collection's. Register the adapter, or fix the slug. See
 [Custom storage adapter](/guides/custom-storage-adapter/).
 

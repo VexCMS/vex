@@ -2,11 +2,12 @@
 
 import type { ReactNode } from "react"
 
-import { useLayoutEffect, useRef } from "react"
+import { useRef } from "react"
 
 import { cn } from "~/lib/utils"
 
 import { highlightTerminalLine } from "./syntax"
+import { useAutoScrollToBottom } from "./useAutoScroll"
 
 /** One printed terminal line — either raw text (highlighted through `highlightTerminalLine`) or already-built rich content. Pass exactly one of `html`/`text`. */
 export interface TerminalLogLine {
@@ -78,10 +79,12 @@ export function TerminalLog(props: { heightPx: number; lines: readonly TerminalL
   const scrollRef = useRef<HTMLDivElement>(null)
   const lineCount = props.lines.length
 
-  useLayoutEffect(() => {
-    const element = scrollRef.current
-    if (element) {element.scrollTop = element.scrollHeight}
-  }, [lineCount])
+  // Keeps the newest printed line in view, until the user scrolls the
+  // terminal themselves — stops for the rest of the run, resuming once
+  // the loop rewinds and starts over (one convention with `Reel`'s code
+  // panes — `~/components/console/useAutoScroll`, developer review
+  // 2026-12-22).
+  useAutoScrollToBottom(scrollRef, { dependency: lineCount, resetKey: props.rewinding })
 
   return (
     <div

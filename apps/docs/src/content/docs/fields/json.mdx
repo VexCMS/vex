@@ -69,12 +69,12 @@ const siteSettings = defineCollection({
 
 ## Admin UI
 
-The field renders a CodeMirror 6 JSON editor with syntax highlighting, line
-numbers, fold/lint gutters, and inline lint diagnostics. The CodeMirror
-view is code-split behind `React.lazy`/`Suspense` so `@codemirror/*` never
-lands in the main bundle — while the chunk loads, a plain `<Textarea>`
-renders in its place. Edits are parsed on change; an invalid document shows
-a local parse-error state without discarding the typed text, plus a Format
-button that re-serializes valid JSON. `admin.readOnly` renders a read-only
-`JsonEditor`. In the list-view table, the cell shows a truncated
-`JSON.stringify` preview.
+The field renders a CodeMirror 6 JSON editor with syntax highlighting, line numbers,
+fold/lint gutters, and inline lint diagnostics. The CodeMirror view is code-split behind
+`React.lazy`/`Suspense` so `@codemirror/*` never lands in the main bundle — while the chunk
+loads, a plain `<Textarea>` renders in its place.
+
+Edits are parsed on change. An invalid document shows a local parse-error state without
+discarding the typed text, plus a Format button that re-serializes valid JSON.
+`admin.readOnly` renders a read-only `JsonEditor`. In the list-view table, the cell shows a
+truncated `JSON.stringify` preview.

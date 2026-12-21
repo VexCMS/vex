@@ -97,14 +97,14 @@ const posts = defineCollection({
 
 ## Admin UI
 
-The array field renders a dynamic list with an "Add [Singular]" button below
-the items, where "Singular" comes from the `items` field's own `label`
-(defaults to "Item"; the array's own `label` is the plural form, defaulting
-to "Items"). Each item appears as a sub-field using the `items` field type's
-input component (e.g. a `text()` field renders as a text input, `number()` as
-a number input); object-shaped (`group()`) items get a stored `id`. Per-item
-actions — duplicate, move up/down, remove — render as inline icons on wide
-forms and collapse into a single ⋯ menu on narrow ones. The header carries
-"Collapse all" / "Expand all" toggles once there is more than one item.
-Controls are disabled when `admin.readOnly` is `true`. The list view table
-cell shows the item count (e.g. "3 items.").
+The array field renders a dynamic list with an "Add [Singular]" button below the items,
+where "Singular" comes from the `items` field's own `label` (defaults to "Item"; the
+array's own `label` is the plural form, defaulting to "Items"). Each item appears as a
+sub-field using the `items` field type's input component (e.g. a `text()` field renders as
+a text input, `number()` as a number input); object-shaped (`group()`) items get a stored
+`id`.
+
+Per-item actions — duplicate, move up/down, remove — render as inline icons on wide forms
+and collapse into a single ⋯ menu on narrow ones. The header carries "Collapse all" /
+"Expand all" toggles once there is more than one item. Controls are disabled when
+`admin.readOnly` is `true`. The list view table cell shows the item count (e.g. "3 items.").

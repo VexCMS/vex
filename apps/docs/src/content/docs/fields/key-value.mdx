@@ -44,7 +44,7 @@ userScores: v.record(v.id("users"), v.number())
 tallies: v.nullable(v.record(v.string(), v.number()))
 ```
 
-**Usage**
+## Usage
 
 ```ts
 import { defineCollection, keyValue, number, text } from "@vexcms/core";
@@ -72,7 +72,7 @@ const games = defineCollection({
 });
 ```
 
-**Nesting**
+## Nesting
 
 `keyValue()` nests anywhere a data field nests — inside a `group()`, an `array()`'s `items`, a
 `blocks()` block's own fields, or another `keyValue()`'s/`variant()`'s value — and its own
@@ -80,18 +80,22 @@ const games = defineCollection({
 (interface generation, populate/depth, telemetry) recurses into a `keyValue()`'s `value` the
 same way it recurses into a `group()`'s `fields`.
 
-**Admin UI**
+## Admin UI
 
 The field renders as a list of key/value rows, each with a key input (plain text, or a
 relationship-style picker when `keys.collection` is set) and the `value` field's own input
-rendered per row. Every row shows its own key and value labels. Adding a row appends an empty
-key; removing one deletes the row. Every key is required — a row with an empty key shows
-"This field is required." under that row's key input and blocks submission. Keys must also be unique within the
-field — a duplicate key shows an inline error and blocks submission. In the
-list-view table, the cell shows a compact `{ n keys }` badge, matching `group()`'s cell;
-sorting is disabled for the same reason.
+rendered per row. Every row shows its own key and value labels. Adding a row appends an
+empty key; removing one deletes the row.
 
-**TypeScript output**
+- Every key is required — a row with an empty key shows "This field is required." under
+  that row's key input and blocks submission.
+- Keys must be unique within the field — a duplicate key shows an inline error and blocks
+  submission.
+
+In the list-view table, the cell shows a compact `{ n keys }` badge, matching `group()`'s
+cell; sorting is disabled for the same reason.
+
+## TypeScript output
 
 ```ts
 // Generated document interface

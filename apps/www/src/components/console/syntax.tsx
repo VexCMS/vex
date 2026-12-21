@@ -1,29 +1,43 @@
 import type { ReactNode } from "react"
 
 /**
- * Lightweight line-at-a-time TypeScript highlighter for the console demos
- * (reels, the hero pipeline, terminals). Ports the design reference's `hl()`
- * (design/reference/redesign.js) so animated code is coloured without shipping
- * shiki to the client. Colours come from the `--color-syn-*` theme tokens.
+ * Lightweight line-at-a-time TypeScript highlighter for the console code
+ * windows (reel code panes, the hero pipeline, `AccessCodeWindow`). Ports the
+ * design reference's `hl()` (design/reference/redesign.js) so animated code
+ * is coloured without shipping shiki to the client.
  *
- * Token classes: keyword, string, comment, function/identifier, property,
- * punctuation — the same six the reference uses.
+ * Colours come from the `--tn-*` tokens (`globals.css`, CODE WINDOWS): Tokyo
+ * Night in dark mode, Tokyo Night Light in light mode, each sampled from the
+ * theme's own shiki output so these windows match `<CodePane>`.
  */
-const KEYWORDS = /^(?:export|const|import|from|async|await|return|default|function|true|false|as|type|let|new|null|undefined)$/
+const MODULE_KEYWORDS = /^(?:export|import|from)$/
+const KEYWORDS = /^(?:const|async|await|return|default|function|as|type|let|new|interface|extends)$/
+const CONSTANTS = /^(?:true|false|null|undefined)$/
 
 const TOKEN_PATTERN =
-  /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|([A-Za-z_$][\w$]*)(?=\s*\()|([A-Za-z_$][\w$]*)(?=\s*:)|([A-Za-z_$][\w$]*)|([{}()[\],.:;=<>|?!&+*/-]+)/g
+  /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|([A-Za-z_$][\w$]*)(?=\s*\()|([A-Za-z_$][\w$]*)(?=\s*\??:)|([A-Za-z_$][\w$]*)|(\d[\d_.]*)|([{}()[\]]+)|([,.:;=<>|?!&+*/-]+)/g
 
 const TOKEN_CLASS = {
-  comment: "text-syn-dim italic",
-  function: "text-syn-fg",
-  keyword: "text-syn-keyword font-medium",
-  property: "text-syn-ident",
-  punctuation: "text-syn-punct",
-  string: "text-syn-string",
+  brace: "text-(--tn-brace)",
+  comment: "text-(--tn-comment) italic",
+  constant: "text-(--tn-constant)",
+  function: "text-(--tn-function)",
+  keyword: "text-(--tn-keyword) italic",
+  module: "text-(--tn-module)",
+  property: "text-(--tn-property)",
+  punctuation: "text-(--tn-punct)",
+  string: "text-(--tn-string)",
+  variable: "text-(--tn-variable)",
 } as const
 
 type TokenKind = keyof typeof TOKEN_CLASS
+
+function identifierKind(text: string, fallback: TokenKind): TokenKind {
+  if (MODULE_KEYWORDS.test(text)) return "module"
+  if (KEYWORDS.test(text)) return "keyword"
+  if (CONSTANTS.test(text)) return "constant"
+  return fallback
+}
 
 /** One highlighted line of TypeScript as React nodes (no HTML strings). */
 export function highlightCodeLine(line: string): ReactNode[] {
@@ -37,8 +51,11 @@ export function highlightCodeLine(line: string): ReactNode[] {
     let kind: TokenKind = "punctuation"
     if (match[1] !== undefined) kind = "comment"
     else if (match[2] !== undefined) kind = "string"
-    else if (match[3] !== undefined || match[5] !== undefined) kind = KEYWORDS.test(text) ? "keyword" : "function"
+    else if (match[3] !== undefined) kind = identifierKind(text, "function")
     else if (match[4] !== undefined) kind = "property"
+    else if (match[5] !== undefined) kind = identifierKind(text, "variable")
+    else if (match[6] !== undefined) kind = "constant"
+    else if (match[7] !== undefined) kind = "brace"
     nodes.push(
       <span className={TOKEN_CLASS[kind]} key={key++}>
         {text}

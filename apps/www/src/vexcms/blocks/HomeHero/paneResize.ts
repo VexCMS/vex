@@ -9,8 +9,13 @@
  * Decision 4 / PROMPT Part D.2: minimum pane widths are config 190px,
  * schema 190px, admin 320px (the admin form needs the most room) — `index`
  * `0` is the config↔schema separator, `1` is schema↔admin.
+ *
+ * The default split is 27.5% config / 27.5% schema / 45% admin (developer
+ * review 2026-12-20: the admin form reads best with the most room, config
+ * and schema split the rest evenly) — summing to exactly 100 so each
+ * value is also its own default percentage.
  */
-export const PANE_FR0: readonly [number, number, number] = [1.15, 1.1, 0.9]
+export const PANE_FR0: readonly [number, number, number] = [27.5, 27.5, 45]
 export const PANE_MIN_PX: readonly [number, number, number] = [190, 190, 320]
 
 /**

@@ -49,7 +49,9 @@ deno add -D npm:@vexcms/cli@alpha
 
 </details>
 
-The CLI is exposed as the `vex` binary.
+The CLI is exposed as the `vex` binary. Run it through your package manager — `pnpm vex dev`,
+`npx vex dev`, `yarn vex dev`, `bunx vex dev`, `deno x vex dev`. Scaffolded projects also include
+`vex:*` package scripts (`vex:dev`, `vex:deploy`, ...) as optional aliases for the same commands.
 
 ## Commands
 

@@ -41,7 +41,7 @@ payload: v.bytes()
 signature: v.nullable(v.bytes())
 ```
 
-**Usage**
+## Usage
 
 ```ts
 import { defineCollection, bytes, text } from "@vexcms/core";
@@ -64,17 +64,20 @@ const attachments = defineCollection({
 });
 ```
 
-**Admin UI**
+## Admin UI
 
-The field renders two tabs, mirroring `upload()`'s file/library split: a **File** tab (a
-drag-and-drop/picker input that replaces the whole value on selection) and a **Hex** tab (a
-monospace textarea showing the current value as a hex dump, editable in place and re-parsed on
-blur). Both tabs show the current size, a download button, and a clear button. `maxSize` is
-enforced on both tabs — a file over the cap, or a hex edit that decodes to more bytes than the
+The field renders two tabs, mirroring `upload()`'s file/library split:
+
+- **File** — a drag-and-drop/picker input that replaces the whole value on selection.
+- **Hex** — a monospace textarea showing the current value as a hex dump, editable in place
+  and re-parsed on blur.
+
+Both tabs show the current size, a download button, and a clear button. `maxSize` is
+enforced on both — a file over the cap, or a hex edit that decodes to more bytes than the
 cap, is rejected with an inline error. In the list-view table, the cell shows the byte size
 (e.g. `"2.4 KB"`), not the raw bytes.
 
-**Filtering**
+## Filtering
 
 Only `isEmpty`/`isNotEmpty` operators are available in the list-view filter builder — a binary
 value has no meaningful equality or range comparison in the UI.

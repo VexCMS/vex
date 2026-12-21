@@ -1,9 +1,7 @@
-import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
-
-import { TABLE_SLUG_ACCOUNTS } from "~/db/constants";
+import { defineSchema } from "convex/server";
 
 import {
+  account,
   apikey,
   footers,
   headers,
@@ -59,21 +57,5 @@ export default defineSchema({
   themes,
   pages,
   user,
-
-  [TABLE_SLUG_ACCOUNTS]: defineTable({
-    accessToken: v.optional(v.string()),
-    accessTokenExpiresAt: v.optional(v.number()),
-    accountId: v.string(),
-    createdAt: v.number(),
-    idToken: v.optional(v.string()),
-    password: v.optional(v.string()),
-    providerId: v.string(),
-    refreshToken: v.optional(v.string()),
-    refreshTokenExpiresAt: v.optional(v.number()),
-    scope: v.optional(v.string()),
-    updatedAt: v.number(),
-    userId: v.string(),
-  })
-    .index("by_userId", ["userId"])
-    .index("by_accountId", ["accountId"]),
+  account,
 });

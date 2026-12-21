@@ -2,8 +2,6 @@
   <img src=".github/assets/vexcms-wordmark.svg" alt="VexCMS" width="176" height="40">
 </p>
 
-# VexCMS
-
 > [!WARNING]
 > VexCMS is pre-release software, published only under the `alpha` npm dist-tag
 > (`0.1.0-alpha.x`) — the `latest` tag on npm still points at an old, unrelated
@@ -38,12 +36,13 @@ and yarn 1 work on a best-effort basis. Node.js 22 or newer.
 ```bash
 npm create vexcms@alpha my-site
 cd my-site
-npx convex dev --once
+# Terminal 1 — leave running
+npx vex dev
+# Terminal 2
 npx convex env set SITE_URL http://localhost:3010
 npx convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>
-npm run vex:dev   # terminal 1
-npm run dev       # terminal 2
-npm run seed      # marketing-site starter only: once, while vex:dev runs
+npm run dev
+npm run seed      # marketing-site starter only: once, while vex dev runs
 ```
 
 </details>
@@ -54,12 +53,13 @@ npm run seed      # marketing-site starter only: once, while vex:dev runs
 ```bash
 pnpm create vexcms@alpha my-site
 cd my-site
-pnpm convex dev --once
+# Terminal 1 — leave running
+pnpm vex dev
+# Terminal 2
 pnpm convex env set SITE_URL http://localhost:3010
 pnpm convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>
-pnpm vex:dev      # terminal 1
-pnpm dev          # terminal 2
-pnpm seed         # marketing-site starter only: once, while vex:dev runs
+pnpm dev
+pnpm seed         # marketing-site starter only: once, while vex dev runs
 ```
 
 </details>
@@ -70,12 +70,13 @@ pnpm seed         # marketing-site starter only: once, while vex:dev runs
 ```bash
 yarn create vexcms@alpha my-site   # yarn 1: npx create-vexcms@alpha my-site --use-yarn
 cd my-site
-yarn convex dev --once
+# Terminal 1 — leave running
+yarn vex dev
+# Terminal 2
 yarn convex env set SITE_URL http://localhost:3010
 yarn convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>
-yarn vex:dev      # terminal 1
-yarn dev          # terminal 2
-yarn seed         # marketing-site starter only: once, while vex:dev runs
+yarn dev
+yarn seed         # marketing-site starter only: once, while vex dev runs
 ```
 
 </details>
@@ -86,12 +87,13 @@ yarn seed         # marketing-site starter only: once, while vex:dev runs
 ```bash
 bun create vexcms@alpha my-site
 cd my-site
-bunx convex dev --once
+# Terminal 1 — leave running
+bunx vex dev
+# Terminal 2
 bunx convex env set SITE_URL http://localhost:3010
 bunx convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>
-bun run vex:dev   # terminal 1
-bun run dev       # terminal 2
-bun run seed      # marketing-site starter only: once, while vex:dev runs
+bun run dev
+bun run seed      # marketing-site starter only: once, while vex dev runs
 ```
 
 </details>
@@ -102,12 +104,13 @@ bun run seed      # marketing-site starter only: once, while vex:dev runs
 ```bash
 deno run -A npm:create-vexcms@alpha my-site
 cd my-site
-deno x convex dev --once
+# Terminal 1 — leave running
+deno x vex dev
+# Terminal 2
 deno x convex env set SITE_URL http://localhost:3010
 deno x convex env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>
-deno task vex:dev # terminal 1
-deno task dev     # terminal 2
-deno task seed    # marketing-site starter only: once, while vex:dev runs
+deno task dev
+deno task seed    # marketing-site starter only: once, while vex dev runs
 ```
 
 </details>

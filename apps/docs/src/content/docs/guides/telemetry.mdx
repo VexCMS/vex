@@ -3,55 +3,65 @@ title: Telemetry
 description: What vex and create-vexcms send, why, and the exact payload shape.
 ---
 
-VexCMS's CLI (`vex`), scaffolder (`create-vexcms`) and the admin panel of every deployed
-Vex site collect **pseudonymous** usage data so 0.1.x development targets the field types,
-features and config shapes real projects use, and so the north star — weekly active
-admin deployments — is measurable. Telemetry is **on by default**. It never collects a name,
-email, domain, IP address, file path or any of your content, and every field ever sent is
-listed on this page, with a real example payload.
+The Vex CLI (`vex`), the `create-vexcms` scaffolder, and the admin panel of every deployed
+Vex site collect **pseudonymous** usage data. Telemetry is **on by default**.
 
-"Pseudonymous" means events carry stable random ids (a project, a deployment, a machine, and
-a one-way hash per editor) so activity can be followed over time, without us ever being able
-to tell who or what is behind an id. Under the GDPR that is pseudonymous data, not anonymous
-data, and we treat it that way: it's collected on the basis of legitimate interest (improving
-Vex), kept only by the maintainers, and deleted on request — see
+It never collects a name, email, domain, IP address, file path, or any of your content.
+Every field ever sent is listed on this page, along with a real example payload.
+
+**Pseudonymous** means events carry stable random ids — one for a project, a deployment, a
+machine, and a one-way hash per editor — so we can follow activity over time without knowing
+who or what is behind an id. Under the GDPR this counts as pseudonymous data, not anonymous
+data. We collect it on the basis of legitimate interest (improving Vex), keep it only within
+the maintainer team, and delete it on request — see
 [Retention and access](#retention-and-access).
 
-Two kinds of events exist. **CLI events** (`dev`, `deploy`, `create`) come from `vex` and
-`create-vexcms`, running on your machine or in CI. **Runtime events** (`server-init`,
-`admin-init`) come from the Next.js admin page of a running, deployed Vex site — see
-[Runtime events](#runtime-events) below.
+There are two kinds of events:
+
+- **CLI events** (`dev`, `deploy`, `create`) come from `vex` and `create-vexcms`, running on
+  your machine or in CI.
+- **Runtime events** (`server-init`, `admin-init`) come from the Next.js admin page of a
+  running, deployed Vex site — see [Runtime events](#runtime-events).
 
 ## When events are sent
 
 | Event | Command | Timing |
 |---|---|---|
-| `dev` | `vex dev` | Once per process. A successful run sends only after the first Convex push resolves — so a receiver hosted on the SAME deployment the push just hit isn't raced — awaited before exit in `--once` mode, fire-and-forget in watch mode. A `resolveConfig`/`loadConfig`/`generateSchema` failure sends immediately, before any push starts, and is awaited before the error is rethrown so the event goes out even though the process is about to exit. Not sent again on later file-watch reloads in the same process. |
-| `deploy` | `vex deploy` | Once per invocation, ok or failed, awaited (bounded to ~1.5s) before the process exits. |
-| `create` | `create-vexcms` | Once per invocation, ok or failed, awaited (bounded to ~1.5s) before the CLI exits. |
+| `dev` | `vex dev` | Once per process, after the first Convex push resolves. |
+| `deploy` | `vex deploy` | Once per invocation, success or failure. |
+| `create` | `create-vexcms` | Once per invocation, success or failure. |
 
-Each event is one HTTP POST. There is no session concept and no batching.
+Each event is one HTTP POST. There's no session concept and no batching.
+
+- A `dev` event waits for the first Convex push to resolve before sending, so a receiver on
+  the same deployment the push just hit isn't raced. It's awaited before exit in `--once`
+  mode and fire-and-forget in watch mode, and it doesn't repeat on later file-watch reloads
+  in the same process.
+- If config loading or schema generation fails before any push starts, the `dev` event sends
+  immediately and is awaited before the process exits.
+- `deploy` and `create` events are awaited for up to about 1.5 seconds before the process
+  exits.
 
 ## The first-run notice
 
-The first time any of the three commands run on a machine, a one-time notice is printed to
-stderr: what is collected, a link to this page, and how to disable telemetry
-(`vex telemetry disable`, or `DO_NOT_TRACK=1`). It is never shown again on that machine (a
-timestamp is stored locally) and it never blocks or delays the command.
+The first time any of the three commands runs on a machine, a one-time notice prints to
+stderr. It covers what's collected, links to this page, and shows how to disable telemetry
+(`vex telemetry disable`, or `DO_NOT_TRACK=1`). A timestamp stored locally means it never
+shows again on that machine, and it never blocks or delays the command.
 
 ## The per-run reminder
 
-Every later run that sends an event (not the first run on a machine, which shows the full
-notice above instead) prints one line to stderr:
+Every later run that sends an event prints a two-line reminder to stderr (the first run on a
+machine shows the full notice above instead):
 
 ```
 [vex] VexCMS collects pseudonymous telemetry to help improve the project.
 [vex] Disable with "vex telemetry disable" or DO_NOT_TRACK=1: https://docs.vexcms.dev/guides/telemetry/
 ```
 
-It's not printed when telemetry is disabled, in a CI environment, or in [debug
-mode](#debug-mode) — in every one of those cases nothing was actually sent, so there's
-nothing to remind about.
+It's skipped when telemetry is disabled, in a CI environment, or in [debug
+mode](#debug-mode) — in each case nothing was actually sent, so there's nothing to remind
+about.
 
 ### Silencing the reminder
 
@@ -67,11 +77,12 @@ export default defineServerConfig({
 });
 ```
 
-`telemetry: false` in `defineServerConfig`'s `server` config (instead of an object) disables
-telemetry entirely — every runtime event, and every CLI event sent after the config loads. It
-can't cover a `resolveConfig`/`loadConfig` failure (the config hasn't loaded yet) or
-`create-vexcms` (no config exists yet). For those, opt out with `vex telemetry disable`,
-`DO_NOT_TRACK=1`, or `VEX_TELEMETRY_DISABLED=1` — see [Opting out](#opting-out) below.
+Set `telemetry: false` (instead of an object) in the same config to disable telemetry
+entirely — every runtime event, and every CLI event sent after the config loads.
+
+This can't cover a config-load failure, since the config hasn't loaded yet, or
+`create-vexcms`, since no config exists yet. For those, opt out with `vex telemetry disable`,
+`DO_NOT_TRACK=1`, or `VEX_TELEMETRY_DISABLED=1` — see [Opting out](#opting-out).
 
 ## Field reference
 
@@ -118,11 +129,12 @@ Both share this envelope (`RuntimeTelemetryEvent`):
 | `editorId` | `string \| undefined` | `admin-init` only, present only for a signed-in caller: a one-way hash per editor — see [Pseudonymous ids](#pseudonymous-ids). |
 | `config` | `object \| undefined` | `server-init` only — a positionally anonymized config snapshot (`idKind: "positional"`, `c1`/`g1`/`m1`/`k1`-style paths, never hashed — the running site has no access to the project secret). Same shape as the CLI's [Config payload](#config-payload). |
 
-Runtime events carry no `machineId` and no `projectId` — they're sent from a deployed site,
-not a developer's machine, and are linked only to the `deploymentId`. Opt out the same way CLI
-events do: `DO_NOT_TRACK=1`, `VEX_TELEMETRY_DISABLED=1`, or `telemetry: false` in
-`defineServerConfig`. Runtime code never detects CI, since Vercel sets `VERCEL=1` at runtime,
-which would otherwise disable every production event.
+Runtime events carry no `machineId` and no `projectId`. They're sent from a deployed site,
+not a developer's machine, and link only to the `deploymentId`.
+
+Opt out the same way CLI events do: `DO_NOT_TRACK=1`, `VEX_TELEMETRY_DISABLED=1`, or
+`telemetry: false` in `defineServerConfig`. Runtime code never checks for CI, because Vercel
+sets `VERCEL=1` at runtime — treating that as CI would disable every production event.
 
 ### `environment`
 
@@ -199,12 +211,15 @@ Fields are always positional inside their parent (`c_359b10e1522817a9.f3` or `c1
 | `.b<n>` | A `blocks()` field's nth listed block type (a placement, not a field) — only ever appears inside an `AnonymizedBlock.paths` entry, never as a `fields` entry itself. |
 | `.i` | An array field's single `items` row — no index, since every row shares one shape. Fields inside it are `<arrayFieldPath>.i.f<m>` (or just `<arrayFieldPath>.i` if the item is one field, not a group). |
 
-Worked example: in `c3.f4.b1`, collection 3's 4th field is a `blocks()` field, and `.b1` is
-the first block type listed in it — this exact string shows up inside that block
-definition's `paths` array, not as its own `fields` entry. In `k1.f2`, `k1` is a block
-DEFINITION — walked once, wherever it first appears — and `.f2` is that block's own 2nd
-field. In `c3.f5.i.f1`, collection 3's 5th field is an `array` field; `.i` is its one
-`items` row, and `.f1` is the first field inside that row (e.g. a `group`'s first field).
+Worked examples:
+
+- `c3.f4.b1` — collection 3's 4th field is a `blocks()` field, and `.b1` is the first block
+  type listed in it. This string appears inside that block definition's `paths` array, not
+  as its own `fields` entry.
+- `k1.f2` — `k1` is a block definition, walked once wherever it first appears, and `.f2` is
+  that block's own 2nd field.
+- `c3.f5.i.f1` — collection 3's 5th field is an `array` field. `.i` is its one `items` row,
+  and `.f1` is the first field inside that row (for example, a `group`'s first field).
 
 #### Top level (`AnonymizedConfig`)
 
@@ -261,10 +276,12 @@ here, they're flat entries in the top-level `fields` array keyed by this resourc
 
 #### Blocks (`AnonymizedBlock`)
 
-One entry per block DEFINITION, numbered by first appearance walking collections → globals →
-media depth-first. The same block type reused by several `blocks()` fields (even across
-different resources, or nested inside another block) is still exactly one definition — its
-own fields are walked once, as flat entries in `fields` under `${id}.fN`.
+One entry per block definition, numbered by first appearance walking collections, then
+globals, then media, depth-first.
+
+A block type reused by several `blocks()` fields — even across different resources, or
+nested inside another block — still counts as one definition. Its fields are walked once, as
+flat entries in `fields` under `${id}.fN`.
 
 | Field | Type | Description |
 |---|---|---|
@@ -326,22 +343,26 @@ Any config key not on this allowlist is silently dropped, not sent as-is.
 
 #### Size cap
 
-Every event is capped at 512KB serialized. If a project's anonymized config pushes the full
-event over that cap, `config.resources`, `config.blocks`, and `config.fields` are all emptied
-and `config.truncated` is set to `true` — every count (`collectionCount`, `fieldCount`, …)
-and `features` still reflect the real config, only the three arrays are dropped. If the event
-is still over the cap even with those arrays emptied (realistically only possible with an
-extreme `features`/count payload), it is not sent at all.
+Every event is capped at 512KB serialized.
+
+If a project's anonymized config pushes the event over that cap, `config.resources`,
+`config.blocks`, and `config.fields` are emptied and `config.truncated` is set to `true`.
+The counts (`collectionCount`, `fieldCount`, and so on) and `features` still reflect the
+real config — only those three arrays are dropped.
+
+If the event is still over the cap with those arrays emptied, it isn't sent at all. In
+practice this needs an extreme `features`/count payload.
 
 #### Example payload
 
-Output of `vex telemetry status --json` for the `apps/test` fixture project, with
-`vexcms.projectId` set to an all-zero placeholder secret, so `projectId` and the hashed
-resource ids below are the real values for that secret. `machineId` is zeroed, `vexVersions`
-shows published ranges instead of the monorepo's `workspace:*`, and `isCi` is `false`.
+This is the output of `vex telemetry status --json` for the `apps/test` fixture project.
+`vexcms.projectId` is set to an all-zero placeholder secret, so `projectId` and the hashed
+resource ids below are real values for that secret; `machineId` is zeroed and `isCi` is
+`false`.
+
 `resources` is shown in full. `blocks` and `fields` are trimmed to the first 3 block
-definitions and 24 field entries under them and the first collection; the top-level counts
-(`collectionCount`, `blockCount`, `fieldCount`, …) are the real, untrimmed totals.
+definitions and 24 field entries, to keep the example readable — the top-level counts
+(`collectionCount`, `blockCount`, `fieldCount`, and so on) are the real, untrimmed totals.
 
 ```json
 {
@@ -1275,9 +1296,9 @@ only `server-init` does, with positional ids.
 }
 ```
 
-Note this example has no `timings` key: `vex telemetry status --json` shows what the
-anonymized config payload would look like, not an actual `vex dev` run's measured timings, so
-`timings` is only ever present on a real `dev` event sent from a live `vex dev` process.
+This example has no `timings` key. `vex telemetry status --json` shows what the anonymized
+config payload would look like — not measured timings from an actual run — so `timings`
+only appears on a real `dev` event sent from a live `vex dev` process.
 
 ## What is never sent
 
@@ -1336,10 +1357,11 @@ want your data deleted, see [Retention and access](#retention-and-access).
 ## Retention and access
 
 Events are retained **indefinitely** in the vendor-owned Convex deployment that receives
-them. Only the Vex maintainers (the vendor) can read this data — it is never shared, sold,
-or made available to any other party. The legal basis for collecting it is legitimate
-interest: knowing which features real projects use, and whether deployed sites keep being
-used, decides what gets built next.
+them. Only the Vex maintainers can read this data — it's never shared, sold, or made
+available to any other party.
+
+The legal basis is legitimate interest: knowing which features real projects use, and
+whether deployed sites keep being used, shapes what gets built next.
 
 To have your data deleted, email hello@vexcms.dev with the `projectId` `vex telemetry status`
 prints (or, for a deployed site whose project never ran `vex dev`, its Convex deployment name,
@@ -1374,5 +1396,5 @@ as formatted JSON, instead of sending it over the network:
 VEX_TELEMETRY_DEBUG=1 vex dev
 ```
 
-This is also the quickest way to see precisely what a given project would report without
-waiting for `vex telemetry status --json` to finish a full config load.
+This is the quickest way to see exactly what a project would report, without waiting for
+`vex telemetry status --json` to finish a full config load.

@@ -23,7 +23,7 @@ describe("highlightCodeInBrowser", () => {
   // takes ~150ms; under `pnpm test`'s parallel turbo run it passed 5000ms
   // (2026-12-02), the same contention the `convex` project's 15s timeout covers.
   it(
-    "matches the server highlighter and carries no literal colour — only --shiki-* variable references",
+    "matches the server highlighter and carries both Tokyo Night colours per token",
     { timeout: 15_000 },
     async () => {
       const props = {
@@ -34,10 +34,11 @@ describe("highlightCodeInBrowser", () => {
       const browser = await highlightCodeInBrowser(props);
 
       expect(browser).toBe(await highlightCode(props));
-      expect(browser).toContain("var(--shiki-token-comment)");
-      expect(browser).toContain("var(--shiki-token-keyword)");
-      expect(browser).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
-      expect(browser).not.toMatch(/\brgb\(/);
+      // Comment colours, after each theme's contrast-fix replacement.
+      expect(browser).toContain("--shiki-dark:#7b84aa");
+      expect(browser).toContain("--shiki-light:#64666d");
+      expect(browser).not.toContain("#51597d");
+      expect(browser).not.toContain("#888b94");
     }
   );
 });

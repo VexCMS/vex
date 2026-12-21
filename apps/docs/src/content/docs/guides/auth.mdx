@@ -18,40 +18,43 @@ Auth adapters implement the `VexAuthAdapter` interface. They expose:
 Vex configuration is split into a client-safe `vex.config.ts` and a server-only
 `vex.config.server.ts` — the same split the [Upload field guide](/fields/upload/#media-collections-and-storage-adapters)
 documents for storage adapters. A live auth adapter instance closes over your real plugin
-factories (secrets, mailers, database calls), so it is registered only on the **server**
-config, via `defineServerConfig({ server: { auth: { adapter } } })` — never on
-`defineConfig()`. The **client** config still needs the collections that adapter would
-produce, so it builds them itself from a plain-data description of your auth setup, through
-the auth package's own client-safe builder — for Better Auth, `betterAuthCollections()` from
-`@vexcms/better-auth/client`. `defineConfig()` merges the result (`authCollections`) with your
-user-defined collections via `mergeAuthCollections`.
+factories: secrets, mailers, database calls. So it's registered only on the server config,
+via `defineServerConfig({ server: { auth: { adapter } } })`, never on `defineConfig()`.
+
+The client config still needs the collections that adapter would produce. It builds them
+itself, from a plain-data description of your auth setup, through the auth package's own
+client-safe builder — for Better Auth, `betterAuthCollections()` from
+`@vexcms/better-auth/client`. `defineConfig()` merges the result (`authCollections`) with
+your user-defined collections via `mergeAuthCollections`.
 
 ## Signing out of the admin panel
 
 `AdminTopNav`'s "Sign out" control calls the framework adapter's `signOut()` (see the
-[framework adapters guide](/guides/framework-adapters/), Step 10, for the full contract):
-once the session cookie actually clears, `signOut()` performs a **full reload of the
-current document** (`window.location.reload()`) — never a client-side `router.push`/
-`router.refresh`. The admin shell (sidebar, top bar) must never render in a signed-out
-state; a client-side refresh instead keeps it mounted while every query re-runs
-anonymously and the route guard redirects underneath it, which is exactly the multi-second
-"sidebar lingers, then a sign-in flash" sequence this full reload avoids.
+[framework adapters guide](/guides/framework-adapters/), Step 10, for the full contract).
+Once the session cookie actually clears, `signOut()` performs a **full reload of the current
+document** (`window.location.reload()`) — never a client-side `router.push`/`router.refresh`.
+
+The admin shell (sidebar, top bar) must never render in a signed-out state. A client-side
+refresh would instead keep it mounted while every query re-runs anonymously and the route
+guard redirects underneath it — exactly the multi-second "sidebar lingers, then a sign-in
+flash" sequence the full reload avoids.
 
 The reload re-requests the exact URL you were on, so your app's own server-side access
 guards decide what it shows signed out — the same page if it's readable by `anonRole` (see
 the [Access Control guide](/guides/access-control/#read-only-public-admin-via-anonrole)),
 a redirect to sign-in, or `/unauthorized`, the same as any other fresh request to that URL.
 
-The same reasoning applies to a successful **sign-in**: a client-side `router.push`
+The same reasoning applies to a successful **sign-in**. A client-side `router.push`
 dispatched right after an unawaited `router.refresh()` can race that refresh's own RSC
-re-fetch for the pre-navigation route, and when the refresh resolves after the push has
-already started, the router can reconcile the stale pre-navigation tree over the pushed
-destination — credentials accepted, nothing visibly happens, yet the session is real (a
-browser back/forward reveals it). The templates' own `AuthViewProvider` sidesteps this
-entirely: its `navigate`/`replace` (passed to `@daveyplate/better-auth-ui`'s
-`AuthUIProvider`) hard-navigate the same way `signOut()` does, so sign-in success always
-lands on the requested deep link or the page you were on, with no client-side router state
-left for a stale refresh to clobber.
+re-fetch for the pre-navigation route. When the refresh resolves after the push has already
+started, the router can reconcile the stale pre-navigation tree over the pushed
+destination: credentials are accepted and nothing visibly happens, yet the session is real —
+a browser back/forward reveals it.
+
+The templates' own `AuthViewProvider` sidesteps this entirely: its `navigate`/`replace`
+(passed to `@daveyplate/better-auth-ui`'s `AuthUIProvider`) hard-navigate the same way
+`signOut()` does, so sign-in success always lands on the requested deep link or the page you
+were on, with no client-side router state left for a stale refresh to clobber.
 
 ## Merge behavior
 
@@ -65,14 +68,14 @@ adapter's resolved collection rather than overwriting it:
 2. **Locked fields** — fields on auth collections with `meta.locked: true` are
    preserved during merge. User-defined fields with the same key are ignored.
 3. **Unlocked fields** — user-defined fields override or extend auth fields.
-4. **Every other key** (including top-level adapter settings like
-   `disableCreate`) — combined key by key: plain values and functions from the
-   project's `users.ts` replace the adapter's, and arrays replace the adapter's
-   (not concatenated). Objects merge key by key all the way down, including
-   `admin.view.where` and `admin.view.sort`: a project `sort` with only `order`
-   keeps the adapter's `field`, and two `where` filters are **not** combined
-   with AND — matching keys take the project's value. Set the whole `where`
-   yourself when you need a specific filter.
+4. **Every other key** (including top-level adapter settings like `disableCreate`) is
+   combined key by key: plain values and functions from the project's `users.ts` replace the
+   adapter's, and arrays replace the adapter's rather than concatenating. Objects merge key
+   by key all the way down, including `admin.view.where` and `admin.view.sort`.
+
+   A project `sort` with only `order` keeps the adapter's `field`. Two `where` filters are
+   **not** combined with AND — matching keys take the project's value. Set the whole
+   `where` yourself when you need a specific filter.
 5. **User-only collections** — user-defined collections with no matching auth
    collection are added as-is.
 6. **Auth-only collections** — auth collections with no matching user
@@ -93,23 +96,23 @@ produces (`user`, `session`, `account`, `verification`, etc.) — those rows
 only ever come from an external write path (sign-up, sign-in, token issuance),
 never an admin-authored create form.
 
-**Escape hatch.** A project's own `users.ts` can set `disableCreate: false` to
-bring the "+ New" button back on the user collection. This re-enables the
-generic admin-authored create form (`ListViewCreateDocumentForm`) — which
-collects whatever fields the merged collection has, not Better Auth's
-`/sign-up/email` flow — so a user created this way gets a document with no
-hashed password, no verified session, and no way to sign in until something
-else sets those up. Prefer Better Auth's admin plugin `createUser` (see
-below) for admins who actually need to create working logins.
+**Escape hatch.** A project's own `users.ts` can set `disableCreate: false` to bring the
+"+ New" button back on the user collection. This re-enables the generic admin-authored
+create form (`ListViewCreateDocumentForm`), which collects whatever fields the merged
+collection has rather than running Better Auth's `/sign-up/email` flow.
+
+A user created this way gets a document with no hashed password, no verified session, and
+no way to sign in until something else sets those up. Prefer Better Auth's admin plugin
+`createUser` (below) for admins who actually need to create working logins.
 
 ### Creating users as an admin
 
 Use Better Auth's [admin plugin](https://www.better-auth.com/docs/plugins/admin)
-`createUser` API (`auth.api.createUser({ body: { email, password, name, role } })`
-server-side, or the client's `authClient.admin.createUser(...)`) to create a
-user with a real, working login — it hashes the password and wires up
-everything `/sign-up/email` would, without going through the admin panel's
-generic create form. Vex has no admin-panel control for this yet.
+`createUser` API to create a user with a real, working login — it hashes the password and
+wires up everything `/sign-up/email` would, without going through the admin panel's generic
+create form. Call it server-side as
+`auth.api.createUser({ body: { email, password, name, role } })`, or from the client as
+`authClient.admin.createUser(...)`. Vex has no admin-panel control for this yet.
 
 
 ### Creating accounts from a script
@@ -154,7 +157,12 @@ import type { BetterAuthSchemaInput } from "@vexcms/better-auth/client";
 export const authSchema = {
   user: {
     additionalFields: {
-      roles: { type: "string[]", defaultValue: ["user"], required: true, input: false },
+      roles: {
+        type: "string[]",
+        defaultValue: ["user"],
+        required: true,
+        input: false,
+      },
     },
   },
   plugins: {
@@ -186,10 +194,11 @@ as given.
 is one of them:
 
 ```
-VexAuthConfigError: The access config's userRolesField "roles" is client-writable
-through the "better-auth" adapter's "user" collection. Mark it input: false wherever
-your auth provider configures field writability, so end users cannot set their own
-role.
+VexAuthConfigError: The access config's userRolesField
+"roles" is client-writable through the "better-auth"
+adapter's "user" collection. Mark it input: false
+wherever your auth provider configures field
+writability, so end users cannot set their own role.
 ```
 
 The fix is the `input: false` shown in the example above — add it to the field's entry
@@ -264,29 +273,33 @@ export default defineServerConfig({
 
 ### Verifying the two agree
 
-`server.auth` is optional — omit it for a project with no auth, or to skip verification;
-`authCollections` declared on the client config are still registered either way. When it's
-present, `defineServerConfig` compares `config.authCollections` (built from `authSchema`, at
-client-config eval time) against the live adapter's `collections` (built from the real
-`authOptions`), and throws `VexAuthConfigError` naming the first divergence the moment
-`authSchema` and `authOptions` fall out of sync — e.g. a field added to a plugin's real
-options but not to `authSchema`:
+`server.auth` is optional. Omit it for a project with no auth, or to skip verification —
+`authCollections` declared on the client config are still registered either way.
+
+When it's present, `defineServerConfig` compares `config.authCollections` (built from
+`authSchema`, at client-config eval time) against the live adapter's `collections` (built
+from the real `authOptions`). It throws `VexAuthConfigError` naming the first divergence the
+moment `authSchema` and `authOptions` fall out of sync — for example, a field added to a
+plugin's real options but not to `authSchema`:
 
 ```
-VexAuthConfigError: The auth collections declared in the client config disagree with the
-"better-auth" adapter: collection "user" is missing field(s) "phone". Update the client
-config's authCollections call to match your auth options.
+VexAuthConfigError: The auth collections declared in
+the client config disagree with the "better-auth"
+adapter: collection "user" is missing field(s)
+"phone". Update the client config's authCollections
+call to match your auth options.
 ```
 
 ### Modelled plugins and `extraSchema`
 
-`betterAuthCollections()` models 11 plugins' schemas directly: `admin`, `anonymous`, `apiKey`,
-`convex`, `deviceAuthorization`, `jwt`, `oauthProvider`, `organization` (`teams` is the
-one option that changes which tables exist), `phoneNumber`, `siwe`, and `twoFactor`. Each
-descriptor accepts `true` or schema-affecting options only (`{ schema: { ... } }` to rename
-columns or add fields) — runtime options like `adminRoles` or invitation mailers are rejected
-here by design, since accepting them would let a server callback end up in the browser bundle;
-they stay on the real plugin instances `createPlugins()` builds.
+`betterAuthCollections()` models 11 plugins' schemas directly: `admin`, `anonymous`,
+`apiKey`, `convex`, `deviceAuthorization`, `jwt`, `oauthProvider`, `organization` (`teams` is
+the one option that changes which tables exist), `phoneNumber`, `siwe`, and `twoFactor`.
+
+Each descriptor accepts `true` or schema-affecting options only — `{ schema: { ... } }`, to
+rename columns or add fields. Runtime options like `adminRoles` or invitation mailers are
+rejected here by design, since accepting them would let a server callback end up in the
+browser bundle. They stay on the real plugin instances `createPlugins()` builds.
 
 Naming any other `better-auth/plugins` export in `authSchema.plugins` is a **type error**
 pointing at the fix: read that plugin's `schema` off its real instance on the server, and pass
@@ -307,17 +320,6 @@ export const authSchema = {
 } satisfies BetterAuthSchemaInput;
 ```
 
-### Keeping the plugin schema snapshot fresh
-
-`betterAuthCollections()` reads plugin schemas from a snapshot committed to
-`@vexcms/better-auth` (`pluginSchemas.generated.ts`), so it never has to instantiate a real
-plugin factory. Projects never run codegen for this — regenerating the snapshot after a Better
-Auth upgrade is `@vexcms/better-auth`'s own maintenance task:
-`pnpm --filter @vexcms/better-auth gen:auth-schemas`. A parity test
-(`pluginSchemas.test.ts`) fails whenever the committed snapshot and the installed `better-auth`
-version disagree, and a new upstream plugin fails the package's typecheck via an exhaustiveness
-assertion until it is classified as modelled or explicitly left to `extraSchema`.
-
 ### Field mapping
 
 `betterAuthAdapter()` maps Better Auth `DBFieldAttribute` types to Vex field
@@ -328,9 +330,11 @@ builders:
 | `string` | `text()` |
 | `boolean` | `checkbox()` |
 | `number` | `number()` |
-| `date`, `timestamp` | `date()` |
+| `date` | `date()` |
 | `json` | `text()` (fallback) |
-| `string[]` (enum) | `select()` |
+| `string[]` | `array({ items: text() })` |
+| `number[]` | `array({ items: number() })` |
+| An array of literal values (enum, e.g. `["admin", "user"]`) | `select()` |
 | `references` | `relationship()` |
 
 System fields are automatically marked as `admin.readOnly` and `meta.locked`.
