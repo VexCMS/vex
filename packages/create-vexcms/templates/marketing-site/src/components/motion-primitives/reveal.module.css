@@ -1,12 +1,3 @@
-/*
- * Shared "reveal" animation for AnimatedGroup and TextEffect — the
- * blur + fade + rise entrance the hero uses, implemented in pure CSS so the
- * template carries no animation-library dependency.
- *
- * `both` fill-mode keeps elements hidden until their delay elapses, which is
- * what makes the stagger read as a sequence. Delay per element arrives via
- * the `--reveal-delay` custom property.
- */
 @keyframes reveal {
   from {
     opacity: 0;

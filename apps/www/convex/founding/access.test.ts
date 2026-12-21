@@ -5,7 +5,7 @@ import "../vex"
 
 import { USER_ROLES } from "~/db/constants"
 import { createConvexTest, insertTestUser } from "~/testing/createConvexTest"
-import { create } from "~/vexcms/api"
+import { create } from "~/vex/api"
 
 import { api } from "../_generated/api"
 

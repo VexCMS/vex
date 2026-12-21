@@ -13,7 +13,7 @@ import { api } from "@convex/_generated/api"
 
 import { TABLE_SLUG_IMAGES, TABLE_SLUG_JWKS } from "~/db/constants"
 import { createConvexTest } from "~/testing/createConvexTest"
-import { create } from "~/vexcms/api"
+import { create } from "~/vex/api"
 
 describe("images.getById", () => {
   it("returns the document for a valid images id", async () => {

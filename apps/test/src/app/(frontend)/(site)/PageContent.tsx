@@ -11,7 +11,7 @@ import type { Page } from "~/vex.types"
 
 import { CodeHighlightProvider } from "~/context/CodeHighlightContext"
 import { WelcomePage } from "~/components/WelcomePage"
-import { blockComponents } from "~/vexcms/blocks"
+import { blockComponents } from "~/vex/blocks"
 
 export interface PageContentProps {
   /**

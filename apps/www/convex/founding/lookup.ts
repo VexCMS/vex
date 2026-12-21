@@ -1,6 +1,6 @@
 import { TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_LISTINGS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
 
-import { find } from "~/vexcms/api"
+import { find } from "~/vex/api"
 
 import type { QueryCtx } from "../_generated/server"
 

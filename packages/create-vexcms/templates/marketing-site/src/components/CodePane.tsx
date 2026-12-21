@@ -23,18 +23,8 @@ export type CodePaneProps = {
 }
 
 /**
- * One code pane: a chrome bar and a scrolling body in Tokyo Night (dark
- * mode) or Tokyo Night Light (light mode). `data-code-themes` lets
- * `globals.css` pick each token's colour by mode (see `lib/highlight.ts`).
- *
- * Shared by CodeShowcase and Split so the two never drift.
- *
- * Synchronous, and a client component, because it renders inside
- * `PageContent` — which is client-side so live preview can overlay its query
- * result. Highlighting therefore happens outside it: the server pre-highlights
- * the fetched document's panes (`highlightPageBlocks`) and this reads the
- * result through `useCodeHighlight`. An async component here is the error
- * "<CodePane> is an async Client Component".
+ * One code pane: a chrome bar and a scrolling body in Tokyo Night (dark) or
+ * Tokyo Night Light (light). Shared by CodeShowcase and Split.
  */
 export function CodePane({
   bodyClassName,
@@ -48,10 +38,6 @@ export function CodePane({
   const html = useCodeHighlight({ code, language: resolvedLanguage })
 
   return (
-    // `min-w-0` is not optional. In a `1fr` grid track the longest line would
-    // otherwise set the min-content width, the column would outgrow the frame,
-    // and `overflow-x-auto` would never engage — the code gets clipped instead
-    // of scrolling.
     <div className="flex min-w-0 flex-col">
       <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3.5">
         <div className="flex min-w-0 items-center gap-3">
@@ -95,10 +81,6 @@ export function CodePane({
           className="font-mono text-xs leading-[1.7] whitespace-pre text-(--color-codepane-fg) xl:text-[12.5px]"
           data-code-themes=""
         >
-          {/* Pre-highlighted on the server for anything the page fetched. A
-              pane the server never saw (code being typed in live preview)
-              renders as plain source until the lazy browser highlighter
-              resolves — never blank, never a spinner over a code block. */}
           {html === undefined ? <code>{code}</code> : <code dangerouslySetInnerHTML={{ __html: html }} />}
         </pre>
       </div>

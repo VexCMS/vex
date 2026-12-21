@@ -1,6 +1,6 @@
 import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
 
-import { find } from "~/vexcms/api"
+import { find } from "~/vex/api"
 
 import type { QueryCtx } from "../_generated/server"
 

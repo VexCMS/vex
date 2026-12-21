@@ -5,7 +5,7 @@ import { v } from "convex/values";
 import type { Image, Page, Theme } from "~/vex.types";
 
 import { TABLE_SLUG_PAGES } from "~/db/constants";
-import { find, publishedSlugs as readPublishedSlugs } from "~/vexcms/api";
+import { find, publishedSlugs as readPublishedSlugs } from "~/vex/api";
 
 import { query } from "./_generated/server";
 

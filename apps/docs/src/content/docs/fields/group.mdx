@@ -34,21 +34,16 @@ for sub-structure inside `blocks()` block definitions and `array()` items.
 
 ## Schema output
 
-```ts
-// Optional group (default — required: false)
-seo: v.optional(v.object({ title: v.string(), description: v.optional(v.string()), ogImage: v.optional(v.string()) }))
-
-// Required group
-shippingAddress: v.object({ street: v.string(), city: v.string(), postalCode: v.string() })
-
-// Nested group inside a group — each level respects its own `required`
-address: v.optional(v.object({
-  street: v.optional(v.string()),
-  coordinates: v.optional(v.object({ lat: v.optional(v.number()), lng: v.optional(v.number()) })),
-}))
-```
+- Optional group, default (`required: false`): `seo: v.optional(v.object({ title: v.string(), description: v.optional(v.string()), ogImage: v.optional(v.string()) }))`
+- Required group: `shippingAddress: v.object({ street: v.string(), city: v.string(), postalCode: v.string() })`
+- Nested group inside a group — each level respects its own `required`: `address: v.optional(v.object({ street: v.optional(v.string()), coordinates: v.optional(v.object({ lat: v.optional(v.number()), lng: v.optional(v.number()) })) }))`
 
 ## Usage
+
+Three examples: `seo` keeps SEO metadata together in its own accordion; `advanced` is
+collapsed on load, since groups are expanded by default and `true` is the opt-in; and
+`shippingAddress` has a named type alias, emitting `export type Address = { ... }` instead
+of inlining the object shape into `PostsDocument`.
 
 ```ts
 import { defineCollection, group, text, url, number } from "@vexcms/core";
@@ -58,7 +53,6 @@ const posts = defineCollection({
   fields: {
     title: text({ required: true }),
 
-    // Basic group — SEO metadata kept together in its own accordion
     seo: group({
       label: "SEO",
       fields: {
@@ -68,8 +62,6 @@ const posts = defineCollection({
       },
     }),
 
-    // Collapsed on load — secondary field, reduces visual noise. Groups are
-    // expanded by default, so `true` is the opt-in.
     advanced: group({
       label: "Advanced",
       admin: { defaultCollapsed: true },
@@ -79,8 +71,6 @@ const posts = defineCollection({
       },
     }),
 
-    // Named type alias — emits `export type Address = { ... }` instead of
-    // inlining the object shape into PostsDocument
     shippingAddress: group({
       label: "Shipping Address",
       interfaceName: "Address",
@@ -131,11 +121,8 @@ Named groups (`interfaceName` set) are hoisted to a standalone type alias by
 `generateVexTypes`; unnamed groups are inlined:
 
 ```ts
-// Named group — standalone alias
 export type Address = { street: string; city: string; postalCode: string };
 
-// Generated document interface — the named group is referenced by name,
-// the unnamed `seo` group is inlined
 export interface PostsDocument extends VexDocument {
   _id: Id<"posts">;
   seo?: { title: string; description?: string; ogImage?: string };

@@ -8,7 +8,7 @@ import schema from "@convex/schema"
 import { convexTest } from "convex-test"
 
 import { TABLE_SLUG_SESSIONS, TABLE_SLUG_USERS } from "~/db/constants"
-import { create } from "~/vexcms/api"
+import { create } from "~/vex/api"
 
 export interface InsertTestUserResult {
   identity: TestUserIdentity

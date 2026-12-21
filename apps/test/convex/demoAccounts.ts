@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 
 import { TABLE_SLUG_FIELDS, TABLE_SLUG_USERS } from "~/db/constants";
-import { find, update } from "~/vexcms/api";
+import { find, update } from "~/vex/api";
 
 import { internalMutation } from "./_generated/server";
 

@@ -29,8 +29,7 @@ and available (advisory) on the client for UI gating.
 
 ## Setup
 
-```ts
-// vex.config.ts
+```ts title="vex.config.ts"
 import {
   defineAccess,
   defineConfig,
@@ -287,11 +286,10 @@ stop. A filter callback — form 2 above, or the `filter` beside `withIndex`/`wh
 1 — can answer with a **field map** instead of a boolean, restricting the check to specific
 fields without any new config surface.
 
-`apps/www` uses exactly this, to let an anonymous demo caller see most of a global's fields
-but change only one of them:
+`apps/www` uses exactly this, in its `user` role, to let an anonymous demo caller see most
+of a global's fields but change only one of them:
 
-```ts
-// apps/www/src/auth/access.ts — the `user` role
+```ts title="apps/www/src/auth/access.ts"
 siteSettings: {
   "*": false,
   read: () => ({ adminTheme: true, name: true, description: true }),
@@ -332,7 +330,6 @@ everything, system and UI fields included.
 ```ts
 posts: {
   "*": false,
-  // vex_status stays hidden
   read: () => ({
     title: true,
     slug: true,
@@ -376,28 +373,13 @@ whether or not the map carries a wildcard. The wildcard itself, `"*"`, is not re
   same fail-closed default the rest of RBAC uses: a field the map never mentions never gets
   through silently, including a field added to the resource later.
 
-```ts
-// Accepted — wildcard present, every other field falls back to it.
-() => ({ "*": false, adminTheme: true })
+- Wildcard present — accepted, every other field falls back to it: `() => ({ "*": false, adminTheme: true })`
+- No wildcard — accepted; only `adminTheme` is named, so every other field, including ones added later, is denied: `() => ({ adminTheme: true })`
+- Unknown field — rejected, `admnTheme` isn't a field on this resource, wildcard or not: `() => ({ "*": false, admnTheme: true })`
 
-// Accepted — no wildcard. Only `adminTheme` is named; every
-// other field, including ones added later, is denied.
-() => ({ adminTheme: true })
-
-// Rejected — "admnTheme" isn't a field on this resource,
-// wildcard or not.
-() => ({ "*": false, admnTheme: true })
-```
-
-Both polarities of the wildcard form read naturally:
-
-```ts
-// allow-list: only this field
-() => ({ "*": false, adminTheme: true })
-
-// deny-list: everything but this field
-() => ({ "*": true, adminTheme: false })
-```
+Both polarities of the wildcard form read naturally — an allow-list naming only the fields
+it grants (`() => ({ "*": false, adminTheme: true })`), or a deny-list naming only the
+fields it withholds (`() => ({ "*": true, adminTheme: false })`).
 
 Prefer a partial map with no wildcard, or an allow-list wildcard map, over a deny-list one.
 The reason is a design one, not a safety one: a field added to the resource later arrives
@@ -415,8 +397,6 @@ One function, three cases, and no new call for the common path:
 | Neither | A quantified check (nav/list gating) | Falls back to `scope`: the default `"all"` denies, since a map means not every field is permitted; `"any"` allows |
 
 ```ts
-// WRITE — changes names the keys being written.
-// Any changed key the map denies → false.
 hasPermission({
   access,
   user,
@@ -424,7 +404,7 @@ hasPermission({
   action: "update",
   data: storedDoc,
   changes: { name: "Defaced" },
-}); // → false (field: "name")
+});
 
 hasPermission({
   access,
@@ -433,25 +413,22 @@ hasPermission({
   action: "update",
   data: storedDoc,
   changes: { adminTheme: ["t2"] },
-}); // → true
+});
 
-// READ — no changes, so the map projects instead of denying.
-// Caller strips.
 hasPermission({
   access,
   user,
   resource: "siteSettings",
   action: "read",
   data: storedDoc,
-}); // → true
+});
 
-// QUANTIFIED — neither, so scope decides.
 hasPermission({
   access,
   user,
   resource: "siteSettings",
   action: "update",
-}); // → false
+});
 
 hasPermission({
   access,
@@ -459,8 +436,16 @@ hasPermission({
   resource: "siteSettings",
   action: "update",
   scope: "any",
-}); // → true
+});
 ```
+
+| Call | Result |
+| --- | --- |
+| Write, `changes: { name: "Defaced" }` | `false` (denied field: `name`) |
+| Write, `changes: { adminTheme: ["t2"] }` | `true` |
+| Read, no `changes` | `true` — the map projects instead of denying; the caller strips the rest |
+| Quantified, no `data`/`changes` | `false` — `scope` defaults to `"all"` |
+| Quantified, `scope: "any"` | `true` |
 
 A role with no field map anywhere takes the same code paths as before field maps — every existing call
 site that never passes `changes` is unaffected. Denial is reported as a `VexAccessError`
@@ -507,15 +492,18 @@ chrome with the *same* `adminPanel.access` predicate the server route runs
 to `/unauthorized`. It works in both trees:
 
 - **Inside `/admin`** — reads the server-resolved `{ user, organization }` `VexAuthProvider`
-  seeds (synchronous, no pending state).
+  seeds (synchronous, no pending state). When a `VexSessionAdapterProvider` is mounted,
+  `useVexAuth()` switches to the live client session once it settles, so a sign-in or
+  sign-out in this tab or another one reaches every permission check without a reload.
 - **Outside `/admin`** — every public page, where `VexAuthProvider` is never mounted — reads
   the caller from a `VexSessionAdapterProvider` instead, a thin bridge around the host app's
   own reactive client session (Better Auth's `authClient.useSession()`, typically). Mount it
   once at the app root, beside the root `VexConfigProvider` that already carries `access` to
   every route (P-004):
 
-  ```tsx
-  // ~/components/providers/client.tsx ("use client")
+  ```tsx title="~/components/providers/client.tsx"
+  "use client";
+
   import {
     VexConfigProvider,
     VexSessionAdapterProvider,
@@ -559,7 +547,6 @@ in after the header has already painted. This is the same "always occupy the slo
 ```tsx
 const { canAccess, isPending } = useCanAccessAdminPanel();
 
-// Invisible same-size placeholder.
 if (isPending) {
   return (
     <span aria-hidden className={linkClassName}>
@@ -735,14 +722,7 @@ const post = await get({
   populate: { author: true },
 });
 
-// A caller without "read" on "authors":
 post?.author;
-// [{
-//   _id: "...",
-//   code: "ACCESS_DENIED",
-//   resource: "authors",
-//   action: "read",
-// }]
 ```
 
 Narrow a populated field's resolved value with `isHiddenDocument` (exported from
@@ -754,9 +734,9 @@ to the real document type in the `false` branch:
 import { isHiddenDocument } from "@vexcms/core";
 
 if (isHiddenDocument(post?.author[0])) {
-  // narrowed to HiddenDocument — .code, .resource, .action
+  post.author[0].code;
 } else {
-  // narrowed to the real author document
+  post.author[0]._id;
 }
 ```
 
@@ -796,18 +776,15 @@ matcher excludes `/admin` — so the route check below is the whole story there.
 also puts a session gate in front of the route (Next.js middleware) has two gates that must
 agree to let an anonymous visitor through.
 
-**The route** checks `canAccessAdminPanel` BEFORE redirecting on a missing session —
-never unconditionally:
+**The route** checks `canAccessAdminPanel` BEFORE redirecting on a missing session — never
+unconditionally. `getToken()`/`getUserOrg()` resolve first as usual; `auth.user` may be
+`null` here since an anonymous visitor is a valid caller, and `anonRole` supplies the
+fallback role instead of redirecting them out purely for having no session:
 
 ```ts
 import { canAccessAdminPanel } from "@vexcms/core";
 import { redirect } from "next/navigation";
 
-// `getToken()`/`getUserOrg()` resolved first, as usual.
-// `auth.user` may be `null` here — an anonymous visitor
-// is a valid caller; `anonRole` supplies the fallback role
-// instead of redirecting them out purely for having no
-// session.
 const canAccess = canAccessAdminPanel({
   access: config.access,
   user: auth.user,
@@ -815,12 +792,6 @@ const canAccess = canAccessAdminPanel({
 });
 
 if (!canAccess) {
-  // Only redirect to sign-in when there was genuinely no
-  // token — a signed-in caller whose own role still fails
-  // the check goes to /unauthorized instead. `redirectTo`
-  // should carry the full requested path + query, so
-  // sign-in returns to the exact deep link (the templates
-  // rebuild it from `params`/`searchParams`).
   redirect(
     token
       ? "/unauthorized"
@@ -831,18 +802,22 @@ if (!canAccess) {
 }
 ```
 
+Only redirect to sign-in when there was genuinely no token — a signed-in caller whose own
+role still fails the check goes to `/unauthorized` instead. `redirectTo` should carry the
+full requested path and query, so sign-in returns to the exact deep link (the templates
+rebuild it from `params`/`searchParams`).
+
 **Middleware** (Next.js `proxy.ts`/`middleware.ts`), if your app gates `/admin` at that
-layer, needs the SAME check — a session gate there runs before the route ever executes,
-so fixing only the route still bounces an anonymous visitor before they reach it:
+layer, needs the SAME check — a session gate there runs before the route ever executes, so
+fixing only the route still bounces an anonymous visitor before they reach it.
+`canAccessAdminPanel` is pure and synchronous, so it skips the session-verification round
+trip entirely when `anonRole` already grants `adminPanel.access`:
 
 ```ts
 import { canAccessAdminPanel } from "@vexcms/core";
 import vexConfig from "~/vex.config";
 
 async function guardAdminRequest(request: NextRequest) {
-  // Pure, synchronous, no I/O — never throws. Skips the
-  // session-verification round trip entirely when
-  // `anonRole` already grants `adminPanel.access`.
   const canAccess = canAccessAdminPanel({
     access: vexConfig.access,
     user: null,
@@ -850,8 +825,7 @@ async function guardAdminRequest(request: NextRequest) {
   if (canAccess) {
     return NextResponse.next();
   }
-  // ...your existing session check, unchanged for every
-  // app that hasn't opted in.
+  // ...your existing session check, unchanged for apps that haven't opted in.
 }
 ```
 
@@ -870,10 +844,9 @@ exclusive.
 
 **Server (the enforcement point).** `hasPermission` is the single runtime entry point;
 the [Local API](/guides/local-api/) (`vexServerApi`) calls it for you on every
-collection/global operation:
+collection/global operation, written once in `convex/vexApi.ts`:
 
-```ts
-// convex/vexApi.ts — written once
+```ts title="convex/vexApi.ts"
 import { vexServerApi } from "@vexcms/core/server";
 import config from "../vex.config.server";
 import type { DataModel } from "./_generated/dataModel";
@@ -885,16 +858,16 @@ export const { get, find, search, create, update, remove, globals } =
 
 Per-call overrides ride one grouped `access: { action?, bypass? }` param on these raw server
 functions — never expose it in a client-callable Convex `args` validator, since an action no
-role declares falls through to deny only if the SERVER chose it:
+role declares falls through to deny only if the SERVER chose it. `bySlug` below opts out
+of RBAC entirely via `access: { bypass: true }` (no session lookup); `featured` checks a
+custom action instead of the collection's natural `read` verb, via
+`access: { action: "listFeatured" }`:
 
-```ts
-// convex/posts.ts
+```ts title="convex/posts.ts"
 import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { find } from "./vexApi";
 
-// A genuinely public read, opted out of RBAC explicitly —
-// costs no session lookup.
 export const bySlug = query({
   args: { slug: v.string() },
   handler: (ctx, args) =>
@@ -909,8 +882,6 @@ export const bySlug = query({
     }),
 });
 
-// Checks a custom action instead of the function's natural
-// verb ("read").
 export const featured = query({
   handler: (ctx) =>
     find({
@@ -927,8 +898,7 @@ the admin and the public site alike, importing the whole client-safe config dire
 client-bundle import, not a serialized RSC prop, since callbacks don't survive RSC
 serialization):
 
-```tsx
-// components/providers/client.tsx
+```tsx title="components/providers/client.tsx"
 "use client";
 
 import { VexConfigProvider } from "@vexcms/react";
@@ -964,10 +934,9 @@ function NewPostButton() {
 `hasPermission` from `@vexcms/core` raw at every call site — build a one-file
 wrapper that closes over your access config and auth context once, so call
 sites never fetch `user`/`organization` themselves. This is the pattern the
-Vex site itself uses:
+Vex site itself uses, written once:
 
-```tsx
-// src/auth/hasPermission.ts — written once
+```tsx title="src/auth/hasPermission.ts"
 "use client";
 
 import {

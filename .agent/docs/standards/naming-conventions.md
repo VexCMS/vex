@@ -103,19 +103,19 @@ rules:
     counter_examples: ["auth/client-auth.tsx", "auth/AuthClient.tsx"]
   - id: vexcms-resource-defs
     pattern: '^[a-z][a-zA-Z0-9-]*(\.typecheck)?\.ts$'
-    scope: ["apps/test/src/vexcms/collections/**", "apps/www/src/vexcms/collections/**"]
+    scope: ["apps/test/src/vex/collections/**", "apps/www/src/vex/collections/**"]
     description: Collection definitions are camelCase resource names (no PascalCase, no type suffixes). Preferred camelCase; kebab tolerated for legacy files pending rename. See /dev/naming-conventions/#vexcms-resource-defs.
     examples: ["collections/pages.ts", "collections/siteSettings.ts"]
     counter_examples: ["collections/PageCollection.ts"]
   - id: vexcms-block-module
     pattern: '^(config|index|constants)\.(ts|tsx)$'
-    scope: ["apps/test/src/vexcms/blocks/*/**"]
+    scope: ["apps/test/src/vex/blocks/*/**"]
     description: Each block is a PascalCase directory (named for the block, matching its blockType literal in title case) holding config.ts (the defineBlock() call) and index.tsx (the renderer); blocks/config.ts and blocks/index.ts at the top level only aggregate. See /dev/naming-conventions/#vexcms-block-module.
     examples: ["blocks/LogoCloud/config.ts", "blocks/LogoCloud/index.tsx", "blocks/Hero/config.ts"]
     counter_examples: ["blocks/logo-cloud.ts", "blocks/LogoCloud/LogoCloudConfig.ts"]
   - id: www-block-module
     pattern: '^(config|index|constants)\.(ts|tsx)$|^index\.test\.tsx$|^[A-Z][A-Za-z0-9]*(\.test)?\.tsx$|^[a-z][A-Za-z0-9]*(\.test)?\.ts$'
-    scope: ["apps/www/src/vexcms/blocks/*/**"]
+    scope: ["apps/www/src/vex/blocks/*/**"]
     description: A www block folder holds config.ts and index.tsx like every block, plus the parts of a demo island when the block has one — PascalCase components (`Static<Name>` for the server-rendered settled placeholder, `<Name>Island` for the lazy gate, the island component itself) and camelCase non-component modules (sample data, a playback state machine, a form mapping), each with an optional colocated test. Nothing in a block folder is imported by another block.
     examples: ["blocks/FieldExplorer/StaticFieldExplorerStage.tsx", "blocks/LiveDemo/LiveDemoIsland.tsx", "blocks/CodeShowcase/demoPlayback.ts", "blocks/FieldExplorer/sampleData.ts"]
     counter_examples: ["blocks/LiveDemo/live-demo-table.tsx", "blocks/CodeShowcase/DemoPlayback.ts"]

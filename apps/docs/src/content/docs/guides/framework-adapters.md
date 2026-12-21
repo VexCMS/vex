@@ -55,7 +55,6 @@ Vex uses a **Higher-Kinded Type (HKT)** pattern to describe framework components
 3. `defineFrameworkAdapter` validates that you have implemented all required components with the right prop types.
 
 ```ts
-// The abstract interface your HKT must extend
 interface ComponentHKT {
   readonly _props: unknown;
   readonly _extra: Record<string, unknown>;
@@ -212,11 +211,6 @@ interface CollectionListViewProps<
   TCollectionSlug extends CollectionSlug = CollectionSlug,
 > {
   collection: TCollectionSlug;
-  // Optional server-resolved first-paint hints read
-  // from the `vex-admin:<collection>` cookie (density,
-  // local view tabs, skeleton row count/footer,
-  // filter-chip titles). Document data itself is never
-  // a prop — prefetch it into the TanStack Query cache.
   initialPreferences?: ListViewConfigCookieValues;
   initialLocalIndex?: LocalSavedListViewsIndexEntry[];
   initialSkeletonRowCount?: number;
@@ -230,8 +224,6 @@ interface CollectionEditViewProps<
   collection: TCollectionSlug;
   documentId: VexDocument["_id"];
   initialData?: VexDocument | null;
-  // Server-resolved live-preview panel state, read
-  // from the `vex-admin:<collection>` cookie.
   initialPreviewPanelOpen?: boolean;
   initialPreviewPanelSize?: number;
   initialPreviewUrl?: string;
@@ -259,10 +251,9 @@ export const myAdapter = defineFrameworkAdapter<MyFrameworkHKT>({
   name: "my-framework",
   version: "0.1.0",
   fields: {
-    // One entry per AdminField union member
     text: {
-      field: MyTextFieldAdmin, // must accept FieldComponentProps<TextField>
-      cell: MyTextFieldCell,    // must accept CellComponentProps<TextField>
+      field: MyTextFieldAdmin,
+      cell: MyTextFieldCell,
     },
   },
   views: {
@@ -318,8 +309,6 @@ The admin panel contains internal navigation links. Rather than hardcoding `<a>`
 `VexLink` is the component that reads this context:
 
 ```tsx
-// Renders NextLink, RouterLink, etc. — falls back to
-// <a> if nothing is configured
 <VexLink href="/admin/collections/posts">Posts</VexLink>
 ```
 
@@ -327,7 +316,6 @@ When building a framework adapter, inject your router's link component via `Admi
 
 ```tsx
 import { Link as SolidLink } from "@solidjs/router";
-// wrap to normalise href → to if needed
 const RouterLink = ({ href, ...rest }) => <SolidLink to={href} {...rest} />;
 
 <AdminLayout components={{ Link: RouterLink }} pathname={pathname}>
@@ -359,8 +347,7 @@ rest of the shell (sidebar, top bar) still renders.
 
 **Next.js implementation pattern:**
 
-```tsx
-// app/admin/[[...path]]/page.tsx
+```tsx title="app/admin/[[...path]]/page.tsx"
 import { fetchQuery } from "convex/nextjs";
 import { vexConvexApi } from "@vexcms/core";
 import {
@@ -384,8 +371,7 @@ export async function NextAdminPage(props: {
   }
   if (section === "globals") {
     if (!collectionSlug) return <GlobalsListView />;
-    // ...render GlobalEditView for /admin/globals/:slug,
-    // omitted for brevity
+    // ...render GlobalEditView for /admin/globals/:slug, same pattern as below.
   }
 
   if (!collectionSlug) return <CollectionsIndexView />;
@@ -430,8 +416,7 @@ directory is `app/admin/[[...path]]/page.tsx`.
 
 The layout component wraps the page component and stays mounted across navigations. For Next.js, this is `NextAdminLayout`.
 
-```tsx
-// app/admin/layout.tsx
+```tsx title="app/admin/layout.tsx"
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -441,9 +426,8 @@ import { AdminLayout } from "@vexcms/react/admin";
 
 export function NextAdminLayout(props: { children: ReactNode }) {
   const pathname = usePathname();
-  // Derive active collection slug from pathname for sidebar highlighting
   const segments = pathname.split("/").filter(Boolean);
-  const activeSlug = segments[2]; // "posts" from "/admin/collections/posts"
+  const activeSlug = segments[2];
 
   return (
     <AdminLayout
@@ -613,8 +597,7 @@ mount anywhere above `NextAdminLayout` in your own client tree — both ends are
 components, so the prop boundary doesn't apply to a context. The template projects mount it
 inside their own Better Auth client provider:
 
-```tsx
-// components/providers/client.tsx or auth/client.tsx ("use client")
+```tsx title="components/providers/client.tsx"
 import { VexAdminAuthAdapterProvider } from "@vexcms/next/auth";
 import { signOut } from "~/auth/client";
 
@@ -629,8 +612,6 @@ function AuthAdapterProvider({ children }: { children: React.ReactNode }) {
             window.location.reload();
           };
           return signOut().then(reloadPage).catch(reloadPage);
-          // reload either way — a stale client cache after a failed
-          // sign-out is worse than a redundant reload.
         },
       }}
     >
@@ -748,7 +729,12 @@ export default function AdminLayout({
 }
 ```
 
-**`app/admin/[[...path]]/page.tsx`**:
+**`app/admin/[[...path]]/page.tsx`** — a session-verification failure fails closed to
+`/unauthorized`, and a denied caller with no token goes to sign-in with the full deep link
+as `redirectTo`; see [Read-only public admin via
+anonRole](/guides/access-control/#read-only-public-admin-via-anonrole) for why both of
+those checks matter:
+
 ```tsx
 import { canAccessAdminPanel } from "@vexcms/core";
 import { NextAdminPage } from "@vexcms/next/server";
@@ -776,9 +762,6 @@ export default async function AdminPage({
     token = await getToken();
     auth = await getUserOrg();
   } catch {
-    // Session verification itself failed (backend
-    // unreachable, lookup timeout) — fail closed instead
-    // of surfacing a 500 or letting the request through.
     redirect("/unauthorized");
   }
   const canAccess = canAccessAdminPanel({
@@ -787,17 +770,6 @@ export default async function AdminPage({
     organization: auth.organization,
   });
   if (!canAccess) {
-    // Only redirect to sign-in when there was genuinely no
-    // token — a signed-in caller whose own role still fails
-    // the check goes to /unauthorized instead. Don't
-    // hard-redirect on a missing token before this check: an
-    // app whose `anonRole` grants `adminPanel.access` (see
-    // the Access Control guide's "Read-only public admin via
-    // anonRole" section) needs this check to run for an
-    // anonymous caller too. `redirectTo` carries the full
-    // deep link (path + query) so sign-in returns to it; the
-    // templates build it with a small `buildAdminRequestPath`
-    // helper.
     const requestedPath = buildAdminRequestPath(
       resolvedParams.path,
       resolvedSearchParams,

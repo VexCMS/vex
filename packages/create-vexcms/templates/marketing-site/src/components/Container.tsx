@@ -2,14 +2,7 @@ import type { ReactNode } from "react"
 
 import { cn } from "@vexcms/react"
 
-/**
- * The site's single container. Every block uses it, so the left edge of a
- * heading in one block lines up with the left edge of a card in the next.
- *
- * `max-w-[1280px]` with 20 / 32 / 40px gutters. Nothing changes above `xl`
- * except centring. Prose-only sections nest a second `max-w-[46rem]` measure
- * inside this one rather than narrowing it.
- */
+/** The site's single container. `max-w-[1280px]` with 20/32/40px gutters. */
 export function Container({
   children,
   className,

@@ -34,8 +34,7 @@ Media collections are plain collections — there's no special `defineMediaColle
 unless you're packaging the adapter for reuse across projects (see the last section). Tag it with
 `meta.storageAdapter` set to the name your adapter instance will use:
 
-```ts
-// vex.config.ts (client)
+```ts title="vex.config.ts (client)"
 import { defineCollection, text, number } from "@vexcms/core";
 
 export const images = defineCollection({
@@ -46,8 +45,8 @@ export const images = defineCollection({
     filename: text({ label: "Filename", required: true }),
     mimeType: text({ label: "MIME type", required: true }),
     size: number({ label: "Size", required: true }),
-    storageId: text({ label: "Storage key", required: true }), // S3 object key
-    url: text({ label: "URL", required: true }), // public/CDN URL
+    storageId: text({ label: "Storage key", required: true }),
+    url: text({ label: "URL", required: true }),
     alt: text({ label: "Alt text", required: true }),
   },
 });
@@ -64,8 +63,7 @@ to match whatever your adapter's methods read and write below.
 Extend `StorageAdapterPresignedUrl` from `@vexcms/core` and implement its five members. `ctx` is
 the real Convex mutation or query context, so `ctx.db` is available for every method:
 
-```ts
-// storage/s3Adapter.ts (server-only)
+```ts title="storage/s3Adapter.ts (server-only)"
 import type {
   GenericDataModel,
   GenericMutationCtx,
@@ -80,7 +78,7 @@ import {
   type UploadFileReturn,
 } from "@vexcms/core";
 
-import { s3Client } from "./s3Client"; // your configured AWS SDK client
+import { s3Client } from "./s3Client";
 
 export interface S3StorageAdapterOptions {
   bucket: string;
@@ -93,11 +91,8 @@ export interface S3StorageAdapterOptions {
 }
 
 export class S3StorageAdapter extends StorageAdapterPresignedUrl {
-  // Must match `meta.storageAdapter` on every collection above.
   readonly name = "s3";
   readonly type = STORAGE_ADAPTER_PROTOCOLS.presignedUrl;
-  // Nothing reads this at runtime — media collections are declared on the
-  // client config directly, not flattened from the adapter. Keep it empty.
   mediaCollections: MediaCollectionConfig[] = [];
   admin: { softDelete: boolean };
 
@@ -181,7 +176,6 @@ export class S3StorageAdapter extends StorageAdapterPresignedUrl {
     return { url: doc.url };
   }
 
-  // Runs in the browser — POSTs the file to the presigned URL directly.
   async uploadFile(file: File, uploadUrl: string): Promise<UploadFileReturn> {
     const res = await fetch(uploadUrl, { method: "PUT", body: file });
     if (!res.ok) {
@@ -195,12 +189,14 @@ export class S3StorageAdapter extends StorageAdapterPresignedUrl {
 }
 ```
 
+`mediaCollections` stays empty — nothing reads it at runtime; media collections are
+declared on the client config directly, not flattened from the adapter.
+
 ## 3. Export a factory function
 
 Wrap the class in a factory so your adapter reads the same as the built-in one:
 
-```ts
-// storage/s3Adapter.ts (continued)
+```ts title="storage/s3Adapter.ts (continued)"
 export function s3Storage(options: S3StorageAdapterOptions): S3StorageAdapter {
   return new S3StorageAdapter(options);
 }
@@ -211,8 +207,7 @@ export function s3Storage(options: S3StorageAdapterOptions): S3StorageAdapter {
 Add it to `server.storage.adapters` on the server config, alongside any other adapters the project
 uses:
 
-```ts
-// vex.config.server.ts (server)
+```ts title="vex.config.server.ts (server)"
 import { defineServerConfig } from "@vexcms/core";
 
 import { s3Storage } from "./storage/s3Adapter";

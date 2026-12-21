@@ -8,12 +8,8 @@ import { env } from "~/env.mjs"
 
 import { withClientIpAttestation } from "./serverUtils"
 
-/**
- * Whether a caught query error looks like it was rejected for a stale/invalid
- * token specifically — used only to decide whether `jwtCache` (below) should
- * force a real token refresh and retry once, never to classify errors for
- * any other purpose.
- */
+// Whether a caught query error looks like a stale/invalid token — used only
+// to decide whether `jwtCache` should force a refresh and retry once.
 function isAuthTokenError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)
   return /unauthenticated|not authenticated|invalid token|expired/i.test(message)
@@ -30,28 +26,15 @@ export const {
 } = convexBetterAuthNextJs({
   convexSiteUrl: env.NEXT_PUBLIC_CONVEX_SITE_URL,
   convexUrl: env.NEXT_PUBLIC_CONVEX_URL,
-  // Fixes jwtCache measuring at ~170ms instead of a local
-  // decode's <5ms: `getToken`'s own jwtCache path reads `opts.cookiePrefix`
-  // (a TOP-LEVEL option, not nested under `jwtCache`) to find this app's own
-  // `<prefix>.convex_jwt` cookie at all — without it, it looks for a
-  // bare/`__Secure-` `convex_jwt` cookie that never exists here, so every call
-  // silently fell through to the network path despite `jwtCache.enabled: true`.
+  // `getToken`'s own jwtCache path reads `cookiePrefix` as a top-level
+  // option to find this app's `<prefix>.convex_jwt` cookie; without it
+  // every call silently fell through to the network path.
   cookiePrefix: AUTH_COOKIE_PREFIX,
-  // Trust a locally-decoded, non-expired JWT cookie
-  // instead of hitting `/api/auth/convex/token` on every request — this was
-  // the single largest hop in the admin panel's own reload waterfall (perf
-  // fix). Keeps the library's own default (short) JWT lifetime, not
-  // extended here.
-  //
-  // Tradeoff, accepted: an SSR permission change (a role
-  // edit, a ban, a revoked session) can lag by up to the JWT's own lifetime
-  // before THIS cache notices — the stale local decode is trusted until it
-  // expires or a query call fails with what `isAuthTokenError` recognizes as
-  // an auth error, which forces one real refresh+retry. This is a UX/latency
-  // tradeoff only, not a security hole: Convex re-checks `hasPermission`
-  // against the TOKEN'S OWN claims on every single query regardless of this
-  // cache, so a revoked/stale token can still only ever read/write what its
-  // own (possibly stale) claims allow — never more.
+  // Trusts a locally-decoded, non-expired JWT cookie instead of hitting
+  // `/api/auth/convex/token` on every request (perf fix). An SSR permission
+  // change can lag by up to the JWT's lifetime before this cache notices,
+  // but Convex re-checks `hasPermission` against the token's own claims on
+  // every query regardless, so this is a latency tradeoff, not a security hole.
   jwtCache: {
     enabled: true,
     isAuthError: isAuthTokenError,

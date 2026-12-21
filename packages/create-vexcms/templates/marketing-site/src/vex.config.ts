@@ -14,42 +14,30 @@ import {
   posts, // Example: posts
   themes,
   users,
-} from "~/vexcms/collections"
-import { siteSettings } from "~/vexcms/globals"
+} from "~/vex/collections"
+import { siteSettings } from "~/vex/globals"
 
 import { TABLE_SLUG_PAGES } from "./db/constants"
 
 /**
- * VexCMS client-safe configuration for the marketing site.
- *
- * Replaces `templates/base-nextjs`'s bare config wholesale (overlay copy is
- * file-level, not a merge): carries base's `users`/`images` and the example
- * `posts` collection forward and adds the four marketing collections plus
- * `siteSettings`. Imported directly by the browser via `VexConfigProvider`.
+ * VexCMS client-safe configuration for the marketing site. Imported directly
+ * by the browser via `VexConfigProvider`.
  *
  * @see ./vex.config.server for the auth adapter and storage adapter wiring
  */
 const vexConfig = defineConfig({
   access,
   authCollections: betterAuthCollections(authSchema),
-  // Editor for every `richtext()` field. Without one, a richtext field shows a config error in the admin.
   editor: plateEditor(),
   admin: {
     sidebar: {
       side: "right",
     },
     livePreview: {
-      // `headers` declares its preview here rather than in its own
-      // `defineCollection`, to keep both shapes exercised: a collection's own
-      // block still wins field by field over its entry in this map.
       collections: {
         headers: { url: "/" },
       },
       globals: {
-        // Server-resolved: reads the database with a real `ctx`. No helper and
-        // no type argument — `vex generate` emits this project's `DataModel`
-        // into the `@vexcms/core` augmentation, so `ctx` is typed from there
-        // and `doc` from the map key.
         siteSettings: {
           url: {
             server: async ({ vex }) => {

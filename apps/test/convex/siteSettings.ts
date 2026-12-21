@@ -1,5 +1,5 @@
 import { GLOBAL_SLUG_SITE_SETTINGS } from "~/db/constants"
-import { globals } from "~/vexcms/api"
+import { globals } from "~/vex/api"
 
 import { query } from "./_generated/server"
 

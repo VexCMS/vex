@@ -28,11 +28,11 @@ data (`convex export`, then `convex import` into the dev deployment).
 
 ## 1. Define the collection
 
-```ts title="src/vexcms/collections/posts.ts"
+```ts title="src/vex/collections/posts.ts"
 import { defineCollection, text } from "@vexcms/core"
 
 export const posts = defineCollection({
-  slug: "posts", // the existing table's name
+  slug: "posts",
   timestamps: false,
   admin: { useAsTitle: "title" },
   fields: {
@@ -107,7 +107,7 @@ posts: defineTable({
   .index("by_author", ["author"]),
 ```
 
-```ts title="src/vexcms/collections/posts.ts"
+```ts title="src/vex/collections/posts.ts"
 import {
   array, bytes, defineCollection, group, json, keyValue, number,
   relationship, select, text, textarea, url, variant,
@@ -249,7 +249,7 @@ Not every table adopted this way holds content editors manage. A queue, cache, o
 table can still go through Vex for its schema, types, and [Local API](/guides/local-api/), while
 staying out of the admin panel entirely — set `admin.hidden: true`:
 
-```ts title="src/vexcms/collections/jobQueue.ts"
+```ts title="src/vex/collections/jobQueue.ts"
 import { defineCollection, text } from "@vexcms/core"
 
 export const jobQueue = defineCollection({

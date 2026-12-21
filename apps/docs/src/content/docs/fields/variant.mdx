@@ -44,18 +44,25 @@ required internally regardless of the member field's own `required`.
 
 ## Schema output
 
+Discriminated — an object union keyed by `"kind"`, no `id`/`blockName` keys:
+
 ```ts
-// Discriminated — an object union keyed by "kind", no id/blockName keys
 channel: v.optional(v.union(
   v.object({ kind: v.literal("email"), address: v.string() }),
   v.object({ kind: v.literal("sms"), number: v.string() })
 ))
+```
 
-// Undiscriminated — a primitive union; members have distinct runtime kinds
+Undiscriminated — a primitive union; members have distinct runtime kinds:
+
+```ts
 amount: v.optional(v.union(v.string(), v.number()))
 ```
 
 ## Usage
+
+Two examples: `channel` is discriminated — an object union, switched on `"kind"`; `amount`
+is undiscriminated — a primitive union, requiring distinct runtime kinds.
 
 ```ts
 import { defineCollection, number, text, variant } from "@vexcms/core";
@@ -63,7 +70,6 @@ import { defineCollection, number, text, variant } from "@vexcms/core";
 const notifications = defineCollection({
   slug: "notifications",
   fields: {
-    // Discriminated — an object union, switched on "kind"
     channel: variant({
       discriminator: "kind",
       variants: {
@@ -72,7 +78,6 @@ const notifications = defineCollection({
       },
     }),
 
-    // Undiscriminated — a primitive union; distinct runtime kinds required
     amount: variant({
       variants: { label: text(), amount: number() },
     }),
@@ -81,10 +86,9 @@ const notifications = defineCollection({
 ```
 
 A config with two undiscriminated members that resolve to the same runtime kind throws at
-config time:
+config time — both members below are `v.string()`, indistinguishable at runtime:
 
 ```ts
-// Throws VexConfigError — both members are v.string(), indistinguishable at runtime
 variant({ variants: { a: text(), b: text() } });
 ```
 

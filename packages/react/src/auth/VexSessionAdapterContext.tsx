@@ -6,9 +6,13 @@ import { createContext, useContext, type ReactNode } from "react";
 import { globalSingleton } from "../utils/globalSingleton";
 
 /**
- * The reactive session shape `useCanAccessAdminPanel` needs on a public page,
- * where no `VexAuthProvider` is mounted (the server-resolved `{ user,
- * organization }` that provider seeds only exists inside `/admin`).
+ * The reactive session shape `useCanAccessAdminPanel` and `useVexAuth` need:
+ * on a public page, where no `VexAuthProvider` is mounted at all (the
+ * server-resolved `{ user, organization }` that provider seeds only exists
+ * inside `/admin`), and inside `/admin` itself, where `useVexAuth()` overlays
+ * this live session on top of the server-resolved seed once it settles (a
+ * same-tab or cross-tab sign-in/out after the admin route's own server
+ * layout already rendered).
  */
 export interface VexSessionState extends VexApiAuth {
   /**
@@ -22,7 +26,8 @@ export interface VexSessionState extends VexApiAuth {
 
 /**
  * App-provided bridge from the host app's own auth client to
- * `useCanAccessAdminPanel`, for a public page outside `/admin`.
+ * `useCanAccessAdminPanel` (public pages) and `useVexAuth` (every page,
+ * including `/admin`, once the session settles).
  *
  * @see {@link VexSessionAdapterProvider}
  */
@@ -42,13 +47,19 @@ export interface VexSessionAdapter {
 /**
  * Carries the app's client session hook from wherever
  * {@link VexSessionAdapterProvider} is mounted (the app root, so both the
- * public site and the admin tree see it — though the admin tree never needs
- * it, since `VexAuthProvider` already answers synchronously there) down to
- * `useCanAccessAdminPanel`.
+ * public site and the admin tree see it) down to `useCanAccessAdminPanel`
+ * and `useVexAuth`. The admin tree DOES need it, despite `VexAuthProvider`
+ * already answering synchronously there: that answer is resolved once, by
+ * the admin route's own Server Component layout, and never updates again on
+ * its own — `useVexAuth()` reads this adapter too so an already-open admin
+ * view notices a sign-in/out that happens after it mounted (same tab or a
+ * different one) instead of staying stuck on the value seeded at navigation
+ * time until a hard refresh.
  *
- * `undefined` default — a public page whose app never wired this adapter
- * keeps the hook's existing fail-closed behavior (`canAccess: false`)
- * instead of throwing, since most apps never gate a header on it.
+ * `undefined` default — an app that never wires this adapter keeps every
+ * consumer's existing fail-closed/seed-only behavior (`canAccess: false` on
+ * a public page, the static server-seeded value inside `/admin`) instead of
+ * throwing, since not every project needs live cross-tab reactivity.
  */
 export const VexSessionAdapterContext = globalSingleton("auth/VexSessionAdapterContext", () =>
   createContext<VexSessionAdapter | undefined>(undefined),
@@ -65,10 +76,11 @@ export function useVexSessionAdapter(): VexSessionAdapter | undefined {
 }
 
 /**
- * Mounts the client session adapter for `useCanAccessAdminPanel` to read on
- * public pages. Mount once, at the app root, beside `VexConfigProvider` —
- * the same root `VexConfigProvider` already carries `access` to every route,
- * public and admin alike (P-004); this is the matching bridge for `user`.
+ * Mounts the client session adapter `useCanAccessAdminPanel` (public pages)
+ * and `useVexAuth` (every page, admin included) read. Mount once, at the app
+ * root, beside `VexConfigProvider` — the same root `VexConfigProvider`
+ * already carries `access` to every route, public and admin alike (P-004);
+ * this is the matching bridge for `user`.
  *
  * @example
  * ```tsx

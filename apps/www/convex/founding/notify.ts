@@ -48,11 +48,9 @@ export function formatFoundingListingEmbed(props: { change: "added" | "removed" 
   }
 }
 
-/**
- * The #sales card for one founding notification: titled and coloured by type,
- * the amount in bold, the transaction ID, and links to the Paddle transaction
- * and the admin's founding members list. No buyer name and no email, ever.
- */
+// The #sales card for one founding notification: titled and coloured by
+// type, the amount in bold, the transaction ID, and links to the Paddle
+// transaction and the admin's founding members list. No buyer name, no email.
 function formatFoundingEmbed(notification: FoundingNotification): DiscordEmbed {
   const environment = readFoundingEnv().paddleEnvironment
   const amount = formatPaddleAmount(notification)
@@ -68,17 +66,14 @@ function formatFoundingEmbed(notification: FoundingNotification): DiscordEmbed {
   }
 }
 
-/** Joins `[label](url)` links, skipping any whose URL is `null`. */
+// Joins `[label](url)` links, skipping any whose URL is `null`.
 function formatLinks(links: [label: string, url: null | string][]): string {
   return links.flatMap(([label, url]) => (url ? [`[${label}](${url})`] : [])).join(" · ")
 }
 
-/**
- * Formats a Paddle amount, which arrives in the currency's lowest
- * denomination (`"4900"` USD → `$49.00`; `"4900"` JPY → `¥4,900`).
- *
- * @returns The formatted amount, or `null` when the amount or currency is missing.
- */
+// Formats a Paddle amount, which arrives in the currency's lowest
+// denomination (`"4900"` USD → `$49.00`; `"4900"` JPY → `¥4,900`). Returns
+// `null` when the amount or currency is missing.
 function formatPaddleAmount(props: { amount: null | string; currency: null | string }): null | string {
   if (props.amount === null || props.currency === null) {
     return null
@@ -87,7 +82,8 @@ function formatPaddleAmount(props: { amount: null | string; currency: null | str
   return format.format(Number(props.amount) / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2))
 }
 
-/** The card footer naming the Paddle environment, so sandbox purchases never read as real money. */
+// The card footer naming the Paddle environment, so sandbox purchases never
+// read as real money.
 function paddleFooter(): DiscordEmbed["footer"] {
   const environment = readFoundingEnv().paddleEnvironment
   return { text: environment === "sandbox" ? "🧪 Paddle sandbox" : environment === "production" ? "Paddle live" : "Paddle not configured" }

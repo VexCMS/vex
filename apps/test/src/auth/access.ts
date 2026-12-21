@@ -15,8 +15,8 @@ import {
   testimonials,
   themes,
   users,
-} from "~/vexcms/collections";
-import { announcement, nav, siteSettings } from "~/vexcms/globals";
+} from "~/vex/collections";
+import { announcement, nav, siteSettings } from "~/vex/globals";
 
 import { ownOnly, readOwn, readPublished } from "./permissions";
 

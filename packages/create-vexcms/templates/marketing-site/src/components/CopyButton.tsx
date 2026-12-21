@@ -63,8 +63,6 @@ export function CopyButton({
 
   return (
     <>
-      {/* Tooltips are pointer affordances; the live region is what carries the
-          confirmation to assistive tech. */}
       <span aria-live="polite" className="sr-only">
         {isCopied ? "Copied" : ""}
       </span>

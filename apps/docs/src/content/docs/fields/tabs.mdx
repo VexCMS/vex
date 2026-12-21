@@ -52,12 +52,11 @@ the schema. Instead:
   `name` — same schema shape a `group({ name, fields })` with those fields
   would produce.
 
-```ts
-// info: tabs({ tabs: [
-//   { label: "Content", fields: { note: text() } },            // unnamed — hoists
-//   { label: "Meta", name: "meta", fields: { tag: text() } },  // named — nests
-// ] })
+For example, `tabs({ tabs: [{ label: "Content", fields: { note: text() } }, { label: "Meta",
+name: "meta", fields: { tag: text() } }] })` — the unnamed "Content" tab hoists `note`; the
+named "Meta" tab nests `tag` under a `meta` key:
 
+```ts
 note: v.optional(v.string()),
 meta: v.optional(v.object({ tag: v.optional(v.string()) })),
 ```
@@ -67,6 +66,11 @@ fields named the same, a named tab reusing a sibling's key, or two tabs
 sharing a `name`.
 
 ## Usage
+
+Five tabs: "General" is unnamed, so its field hoists to the top level; "SEO" is named, so
+its fields nest as a group-shaped `seo` data field; "Advanced" isn't the first tab but
+opens first by default; "Visibility" is gated by a sibling checkbox; "Composed" nests a
+`row()` and a `collapsible()` inside a tab.
 
 ```ts
 import { defineCollection, tabs, row, collapsible, text, textarea, checkbox } from "@vexcms/core";
@@ -79,10 +83,8 @@ const pages = defineCollection({
     layout: tabs({
       label: "Layout",
       tabs: [
-        // Unnamed — hoists its field to the top level
         { label: "General", fields: { title: text({ required: true }) } },
 
-        // Named — nests as a group-shaped "seo" data field
         {
           label: "SEO",
           name: "seo",
@@ -92,17 +94,14 @@ const pages = defineCollection({
           },
         },
 
-        // Not the first tab, but opens first by default
         { label: "Advanced", defaultOpen: true, fields: { internalId: text() } },
 
-        // Gated by a sibling checkbox
         {
           label: "Visibility",
           admin: { condition: ({ data }) => data.showAdvanced === true },
           fields: { hiddenNote: text() },
         },
 
-        // Nests a row() and a collapsible() — composing layout fields inside a tab
         {
           label: "Composed",
           fields: {

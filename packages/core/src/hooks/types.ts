@@ -22,7 +22,7 @@ export interface BaseHookProps<TDataModel extends GenericDataModel = GenericData
    * Read-only VexCMS API bound to this mutation's `ctx`/`config` — the same
    * shape a field's `validate()` and a live-preview resolver receive. Lets a
    * hook read another collection/global without importing the app's bound
-   * `~/vexcms/api` (a circular import from a collection file) or reaching
+   * `~/vex/api` (a circular import from a collection file) or reaching
    * into `ctx.db` directly (forbidden — P-031).
    */
   vex: VexCallbackApi;

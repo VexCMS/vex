@@ -6,7 +6,7 @@ import { RenderBlocks, useLivePreviewDocumentQuery } from "@vexcms/react"
 
 import type { HeadersDocument } from "~/vex.types"
 
-import { blockComponents } from "~/vexcms/blocks"
+import { blockComponents } from "~/vex/blocks"
 
 export function SiteHeader({
   initialData,

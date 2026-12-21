@@ -150,8 +150,7 @@ Author a small module — conventionally `src/auth/schema.ts` — holding everyt
 Better Auth setup that determines which collections exist and which fields they carry: model
 names, `user.additionalFields`, and which plugins are registered. Nothing else belongs in it:
 
-```ts
-// src/auth/schema.ts — no server imports, safe in the browser bundle
+```ts title="src/auth/schema.ts"
 import type { BetterAuthSchemaInput } from "@vexcms/better-auth/client";
 
 export const authSchema = {
@@ -212,8 +211,7 @@ redeclares the type rather than spreading `schemaOptions`.
 result with the same pipeline `betterAuthAdapter()` uses server-side, so the two are identical
 by construction:
 
-```ts
-// vex.config.ts (client)
+```ts title="vex.config.ts (client)"
 import { betterAuthCollections } from "@vexcms/better-auth/client";
 import { defineConfig } from "@vexcms/core";
 
@@ -231,8 +229,7 @@ export default defineConfig({
 instances, so `options.ts` drops that key by name and supplies the real plugin factories —
 along with the secret, base URL, and anything else server-only — instead:
 
-```ts
-// src/auth/options.ts (server)
+```ts title="src/auth/options.ts (server)"
 import type { BetterAuthOptions } from "better-auth";
 
 import { createPlugins } from "./plugins";
@@ -254,8 +251,7 @@ without being written twice. The plugin *list* is necessarily stated twice: `aut
 names which plugins affect the schema, `createPlugins()` builds the real instances with their
 runtime options (admin roles, invitation mailers, OAuth secrets).
 
-```ts
-// vex.config.server.ts (server)
+```ts title="vex.config.server.ts (server)"
 import { betterAuthAdapter } from "@vexcms/better-auth";
 import { defineServerConfig } from "@vexcms/core";
 
@@ -304,14 +300,13 @@ browser bundle. They stay on the real plugin instances `createPlugins()` builds.
 Naming any other `better-auth/plugins` export in `authSchema.plugins` is a **type error**
 pointing at the fix: read that plugin's `schema` off its real instance on the server, and pass
 the plain-data value through `extraSchema` instead — hand-copied into the client-safe module,
-never imported from `better-auth/plugins`:
+never imported from `better-auth/plugins`. `magicLink` isn't modelled here, so its `schema`
+shape is copied from the real plugin instance (`./plugins.ts`) rather than importing
+`better-auth/plugins`:
 
-```ts
-// src/auth/schema.ts
+```ts title="src/auth/schema.ts"
 export const authSchema = {
   plugins: { admin: true },
-  // `magicLink` isn't modelled — copy its `schema` shape from the real plugin
-  // instance (`./plugins.ts`) rather than importing `better-auth/plugins` here.
   extraSchema: {
     verification: {
       fields: {},
@@ -346,8 +341,9 @@ the admin UI with `admin.hidden: true`.
 The user collection is **not** protected, so you can extend it with
 user-defined fields:
 
-```ts
-// vex.config.ts (client) — the server config from above is unchanged
+The server config from above is unchanged:
+
+```ts title="vex.config.ts (client)"
 import { betterAuthCollections } from "@vexcms/better-auth/client";
 import { defineConfig, defineCollection, checkbox, text } from "@vexcms/core";
 

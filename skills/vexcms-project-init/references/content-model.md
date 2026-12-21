@@ -26,16 +26,16 @@ a yes before writing any file.
 
 ## 2. Write it the way the project already does
 
-Copy the shape of the files the scaffold already has: `src/vexcms/collections/users.ts` on a bare
-project, `src/vexcms/collections/pages.ts` and `src/vexcms/globals/siteSettings.ts` on the
+Copy the shape of the files the scaffold already has: `src/vex/collections/users.ts` on a bare
+project, `src/vex/collections/pages.ts` and `src/vex/globals/siteSettings.ts` on the
 marketing starter.
 
 - **Slug constant**: add `TABLE_SLUG_<NAME>` to `src/db/constants/index.ts`, in the same style as
   `TABLE_SLUG_IMAGES`.
-- **Collection**: `src/vexcms/collections/<camelCaseName>.ts` exports a `defineCollection({ … })`
-  from `@vexcms/core`. Export it from `src/vexcms/collections/index.ts`.
-- **Global**: `src/vexcms/globals/<camelCaseName>.ts` exports a `defineGlobal({ … })`. Export it
-  from `src/vexcms/globals/index.ts` (on a bare project, create the folder and its `index.ts`).
+- **Collection**: `src/vex/collections/<camelCaseName>.ts` exports a `defineCollection({ … })`
+  from `@vexcms/core`. Export it from `src/vex/collections/index.ts`.
+- **Global**: `src/vex/globals/<camelCaseName>.ts` exports a `defineGlobal({ … })`. Export it
+  from `src/vex/globals/index.ts` (on a bare project, create the folder and its `index.ts`).
   Guide: https://docs.vexcms.dev/guides/globals/.
 - **Register**: add each collection to `collections: [...]` and each global to `globals: [...]` in
   `src/vex.config.ts`.

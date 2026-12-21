@@ -28,7 +28,7 @@ import Link from "next/link"
 
 import { readSelect } from "~/lib/readSelect"
 import { cn } from "~/lib/utils"
-import { LUCIDE_CHECKLIST_ICONS } from "~/vexcms/fields/console"
+import { LUCIDE_CHECKLIST_ICONS } from "~/vex/fields/console"
 
 export interface ChecklistRow {
   description: ReactNode

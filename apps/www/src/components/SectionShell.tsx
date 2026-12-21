@@ -6,7 +6,7 @@ import { useProcNumber } from "~/components/console/ProcNumberProvider"
 import { Container, ContainerRails } from "~/components/Container"
 import { readSelect } from "~/lib/readSelect"
 import { cn } from "~/lib/utils"
-import { SECTION_TONES } from "~/vexcms/fields/sectionFields"
+import { SECTION_TONES } from "~/vex/fields/sectionFields"
 
 /**
  * The one section wrapper every block-level block renders through: the

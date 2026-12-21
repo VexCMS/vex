@@ -79,29 +79,17 @@ appear in the `fields` object: `blockType`, `blockName`, and `id`.
 
 ## Schema output
 
-```ts
-// Optional blocks array (default — required: false)
-body: v.optional(v.array(v.union(
-  v.object({ blockType: v.literal("heading"), blockName: v.optional(v.string()), id: v.string(), level: v.optional(v.string()), text: v.optional(v.string()) }),
-  v.object({ blockType: v.literal("image"), blockName: v.optional(v.string()), id: v.string(), url: v.optional(v.string()), alt: v.optional(v.string()), width: v.optional(v.number()) }),
-)))
-
-// Required blocks array with min/max
-body: v.array(v.union(
-  v.object({ blockType: v.literal("heading"), blockName: v.optional(v.string()), id: v.string(), level: v.optional(v.string()), text: v.optional(v.string()) }),
-  v.object({ blockType: v.literal("image"), blockName: v.optional(v.string()), id: v.string(), url: v.optional(v.string()), alt: v.optional(v.string()), width: v.optional(v.number()) }),
-)).min(1).max(10)
-
-// Single block type (no union — simpler schema)
-hero: v.array(v.object({ blockType: v.literal("hero"), blockName: v.optional(v.string()), id: v.string(), title: v.optional(v.string()), subtitle: v.optional(v.string()) }))
-```
+- Optional blocks array, default (`required: false`): `body: v.optional(v.array(v.union(...)))`
+- Required blocks array with `min`/`max`: `body: v.array(v.union(...)).min(1).max(10)`
+- Single block type, no union (simpler schema): `hero: v.array(v.object({ blockType: v.literal("hero"), ... }))`
 
 ## Usage
 
+Three examples: `body` is a basic blocks field with multiple block types; `sections` is a
+named union alias with `min`/`max` constraints; `hero` has a pre-filled default block.
+
 ```ts
 import { defineCollection, blocks, defineBlock, text, select, number } from "@vexcms/core";
-
-// Define reusable block types
 const headingBlock = defineBlock({
   slug: "heading",
   label: "Heading",
@@ -129,12 +117,10 @@ const spacerBlock = defineBlock({
 const pages = defineCollection({
   slug: "pages",
   fields: {
-    // Basic blocks field with multiple block types
     body: blocks({
       blocks: [headingBlock, paragraphBlock, spacerBlock],
     }),
 
-    // Named union alias with min/max constraints
     sections: blocks({
       label: "Page Sections",
       interfaceName: "PageSection",
@@ -144,7 +130,6 @@ const pages = defineCollection({
       labels: { singular: "Section", plural: "Sections" },
     }),
 
-    // Pre-filled default blocks
     hero: blocks({
       blocks: [headingBlock],
       defaultValue: [
@@ -184,20 +169,18 @@ clipboard data to the target block definition's fields and drops any unknown key
 ## TypeScript output
 
 When you use `defineBlock()` and `blocks()`, Vex generates TypeScript types
-automatically:
+automatically — one interface for the blocks field, one for the document, and one per
+block type:
 
 ```ts
-// Generated interface for the blocks field
 export type BodyBlock = HeadingBlock | ParagraphBlock | SpacerBlock;
 
-// Generated document interface
 export interface PagesDocument extends VexDocumentShape {
   _id: Id<"pages">;
   body: BodyBlock[];
   // ...other fields
 }
 
-// Each individual block type
 export type HeadingBlock = { blockType: "heading"; blockName?: string; id: string; level?: "h1" | "h2"; text?: string };
 export type ParagraphBlock = { blockType: "paragraph"; blockName?: string; id: string; content?: string };
 export type SpacerBlock = { blockType: "spacer"; blockName?: string; id: string; height?: number };
@@ -210,6 +193,9 @@ the generated `BodyBlock[]` type.
 
 `populate`/`depth` reach a `relationship()`/`upload()` field declared on one of a
 `blocks()` field's own block types — keyed by the block's `blockType` slug:
+
+`content` is the `blocks()` field, `hero` is the block's own `blockType`, and `image` is the
+`upload()` field declared on that block:
 
 ```ts
 const heroBlock = defineBlock({
@@ -228,8 +214,6 @@ const pages = defineCollection({
   },
 });
 
-// `content` is the blocks() field; `hero` is the block's own `blockType`;
-// `image` is the upload() field declared on that block.
 get({ ctx, id, collection: "pages", populate: { content: { hero: { image: true } } } });
 ```
 

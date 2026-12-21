@@ -1,5 +1,5 @@
 import { GLOBAL_SLUG_SITE_SETTINGS, TABLE_SLUG_THEMES } from "~/db/constants"
-import { get, globals, normalizeId } from "~/vexcms/api"
+import { get, globals, normalizeId } from "~/vex/api"
 import type { Theme } from "~/vex.types"
 
 import type { QueryCtx } from "./_generated/server"
@@ -8,24 +8,8 @@ import { v } from "convex/values"
 
 import { query } from "./_generated/server"
 
-/** A theme document, or `null` when none is selected. */
 type ActiveTheme = Theme | null
 
-/**
- * Resolves one of `siteSettings`' theme references to its document.
- *
- * `relationship` always stores an array of ids — `hasMany` only controls how
- * many the admin picker lets you choose — so the first entry is the selection.
- *
- * Access control is bypassed: a site's palette is public by definition, and an
- * anonymous visitor must get the same colours as a signed-in editor.
- *
- * @param props - Input props.
- * @param props.ctx - Convex query context.
- * @param props.field - Which `siteSettings` reference to follow.
- * @returns The referenced theme, or `null` when the global is unset, the
- * reference is empty, or the referenced theme has been deleted.
- */
 async function resolveTheme(props: {
   ctx: QueryCtx
   field: "activeTheme" | "adminTheme"

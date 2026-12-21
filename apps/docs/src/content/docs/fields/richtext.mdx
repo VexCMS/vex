@@ -41,14 +41,16 @@ contract (every entry is `{ type, children }` or `{ text }`) is enforced
 only by the admin form's Zod schema, not the database schema:
 
 ```ts
-// Optional (required: false — default)
 body: v.optional(v.array(v.any()))
-
-// Required
 summary: v.array(v.any())
 ```
 
+`body` is optional (`required: false`, the default); `summary` is required.
+
 ## Usage
+
+Two examples: `body` is a plain field with no inline images; `content` allows inline
+images, uploaded into the "images" media collection.
 
 ```ts
 import { defineCollection, richtext, text } from "@vexcms/core";
@@ -58,13 +60,11 @@ const posts = defineCollection({
   fields: {
     title: text({ required: true }),
 
-    // Plain body, no inline images
     body: richtext({
       label: "Body",
       description: "Rich text content for the post.",
     }),
 
-    // Allows inline images, uploaded into the "images" media collection
     content: richtext({
       label: "Content",
       mediaCollectionSlug: "images",
@@ -81,8 +81,7 @@ config's `editor` option — it supplies both the interactive admin editor
 component and the frontend renderer. Without it, every richtext field in the
 admin panel shows a configuration error instead of markup.
 
-```ts
-// vex.config.ts
+```ts title="vex.config.ts"
 import { defineConfig, defineCollection, richtext } from "@vexcms/core";
 import { plateEditor } from "@vexcms/richtext-plate";
 
@@ -117,13 +116,13 @@ import { plateEditor } from "@vexcms/richtext-plate";
 import { BoldFeature, ItalicFeature, LinkFeature } from "@vexcms/richtext-plate/editor";
 
 export default defineConfig({
-  // Only bold, italic, and links
   editor: plateEditor({ features: [BoldFeature, ItalicFeature, LinkFeature] }),
 });
 ```
 
+To remove tables from the defaults and keep everything else:
+
 ```ts
-// Remove tables from the defaults, keep everything else
 editor: plateEditor({ features: (defaults) => defaults.filter((f) => f.key !== "table") }),
 ```
 

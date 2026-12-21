@@ -162,12 +162,11 @@ Once every account the deployment needs exists, you can close public sign-up wit
 code — read a Convex env var in your own `convex/auth/options.ts` and set Better Auth's
 `emailAndPassword.disableSignUp` from it, for example an env var named `AUTH_DISABLE_SIGN_UP`:
 
-```ts
-// convex/auth/options.ts
+```ts title="convex/auth/options.ts"
 emailAndPassword: {
   enabled: true,
   disableSignUp: process.env.AUTH_DISABLE_SIGN_UP === "true",
-  // ...your other emailAndPassword options
+  ...
 },
 ```
 

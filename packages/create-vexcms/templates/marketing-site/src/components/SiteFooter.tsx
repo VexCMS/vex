@@ -6,15 +6,13 @@ import { RenderBlocks, useLivePreviewDocumentQuery } from "@vexcms/react"
 
 import type { FootersDocument } from "~/vex.types"
 
-import { blockComponents } from "~/vexcms/blocks"
+import { blockComponents } from "~/vex/blocks"
 
 export function SiteFooter({
   initialData,
 }: {
   initialData?: FootersDocument | null
 }) {
-  // See `SiteHeader`: the overlay only reaches documents a consumer hands it,
-  // so editing the footer while previewing a page needs this wrapper.
   const { data: footer } = useLivePreviewDocumentQuery(
     {
       ...convexQuery(api.footers.getFirst, {}),

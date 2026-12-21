@@ -340,11 +340,11 @@ describe('package.json protocol per mode (Contract 5 / Contract 8)', () => {
 describe('overlay merge behavior (Contract 2 — template split)', () => {
   it('marketing-only collections/globals are present in full and absent in bare', () => {
     const marketingOnly = [
-      'src/vexcms/collections/pages.ts',
-      'src/vexcms/collections/headers.ts',
-      'src/vexcms/collections/footers.ts',
-      'src/vexcms/collections/themes.ts',
-      'src/vexcms/globals/siteSettings.ts',
+      'src/vex/collections/pages.ts',
+      'src/vex/collections/headers.ts',
+      'src/vex/collections/footers.ts',
+      'src/vex/collections/themes.ts',
+      'src/vex/globals/siteSettings.ts',
       'convex/seed.ts',
     ];
     for (const rel of marketingOnly) {
@@ -358,8 +358,8 @@ describe('overlay merge behavior (Contract 2 — template split)', () => {
       'package.json',
       'convex/auth/index.ts',
       'convex/auth/db.ts',
-      'src/vexcms/collections/users.ts',
-      'src/vexcms/api.ts',
+      'src/vex/collections/users.ts',
+      'src/vex/api.ts',
       '.gitignore',
     ];
     for (const rel of baseOwned) {
@@ -551,7 +551,7 @@ describe('organization wiring (--orgs declined vs accepted)', () => {
         expect(source).toContain('resolveOrgs: false');
         expect(source).not.toContain('orgCollectionSlug');
       }
-      const api = fs.readFileSync(path.join(dir, 'src/vexcms/api.ts'), 'utf-8');
+      const api = fs.readFileSync(path.join(dir, 'src/vex/api.ts'), 'utf-8');
       expect(api).toContain('resolveOrgs: false');
       expect(api).not.toContain('orgCollectionSlug');
     }

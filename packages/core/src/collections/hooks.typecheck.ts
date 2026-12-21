@@ -5,7 +5,7 @@ import { beforeChangeHook, beforeDeleteHook, afterChangeHook, afterDeleteHook } 
  * Compile-time pin: every collection lifecycle hook's props include `vex:
  * VexCallbackApi` — the same read-only API a field's `validate()` and a
  * live-preview resolver receive — so a hook can read another collection
- * without importing the app's bound `~/vexcms/api` (a circular import from
+ * without importing the app's bound `~/vex/api` (a circular import from
  * a collection file) or reaching into `ctx.db` directly (P-031).
  *
  * `pnpm typecheck` IS the assertion, no test runner involved.

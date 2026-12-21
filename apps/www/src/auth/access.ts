@@ -23,8 +23,8 @@ import {
   testimonials,
   themes,
   users,
-} from "~/vexcms/collections";
-import { siteSettings } from "~/vexcms/globals";
+} from "~/vex/collections";
+import { siteSettings } from "~/vex/globals";
 
 const readOnly = {
   "*": false,
@@ -32,23 +32,12 @@ const readOnly = {
 };
 
 /**
- * `pages.versions.drafts: true` (versioning-drafts spec) adds five actions to `pages`'
- * permission surface — `readDrafts`, `saveDraft`, `publish`, `unpublish`,
- * `deleteVersions` (`DRAFT_ACTIONS`, `@vexcms/core`) — beside the CRUD set every
- * resource already carries. Neither role below needed a new entry to gate them:
- * - `[USER_ROLES.admin]`'s blanket `"*": true` already covers every action on every
- *   resource, drafts included.
- * - `[USER_ROLES.user]`'s `pages: readOnly` (`"*": false, read: true`) already denies
- *   every action it does not name, drafts included — the same default-deny posture
- *   that already denies `create`/`update`/`delete` here. `anonRole` resolves
- *   to `user`, so this is also what an unauthenticated visitor gets.
- * `convex/pages.ts`'s `getBySlugPreview` passes `drafts: true` with NO `access`
- * override — it relies on `find`'s own per-caller fallback (`readDrafts` granted →
- * draft-merged row; not granted → published row) rather than requesting
- * `readDrafts` explicitly, so a caller without it falls back to the published row
- * instead of being denied the row entirely. Every explicit draft action
- * (`saveDraft`/`publish`/`unpublish`/`deleteVersions`) is still exercised only from
- * the admin panel, which always runs as `admin`.
+ * `pages.versions.drafts: true` adds five draft actions to `pages`' permission
+ * surface. Neither role below needs a new entry: `admin`'s blanket `"*": true`
+ * already covers them, and `user`'s `pages: readOnly` already denies them by
+ * default. `getBySlugPreview` passes `drafts: true` with no `access` override,
+ * relying on `find`'s per-caller fallback to the published row when
+ * `readDrafts` isn't granted.
  */
 export const access = defineAccess({
   anonRole: USER_ROLES.user,

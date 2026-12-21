@@ -33,18 +33,15 @@ supported here; use `group()` for that shape instead.
 
 ## Schema output
 
-```ts
-// String-keyed record of numbers (default — required: false)
-scores: v.optional(v.record(v.string(), v.number()))
-
-// Id-keyed record — values keyed by a user document's Id
-userScores: v.record(v.id("users"), v.number())
-
-// Nullable, required
-tallies: v.nullable(v.record(v.string(), v.number()))
-```
+- String-keyed record of numbers, default (`required: false`): `scores: v.optional(v.record(v.string(), v.number()))`
+- Id-keyed record, values keyed by a user document's Id: `userScores: v.record(v.id("users"), v.number())`
+- Nullable, required: `tallies: v.nullable(v.record(v.string(), v.number()))`
 
 ## Usage
+
+Three examples: `scores` has string-keyed number values; `userScores` has Id-keyed values,
+keyed by users' Ids rather than arbitrary strings; `rounds` is nullable, with each key
+mapping to a small group.
 
 ```ts
 import { defineCollection, keyValue, number, text } from "@vexcms/core";
@@ -54,16 +51,13 @@ const games = defineCollection({
   fields: {
     name: text({ required: true }),
 
-    // String-keyed number values
     scores: keyValue({ value: number() }),
 
-    // Id-keyed values — keys are users' Ids, not arbitrary strings
     userScores: keyValue({
       keys: { collection: { slug: "users" } },
       value: number({ defaultValue: 0 }),
     }),
 
-    // Nested container value — each key maps to a small group
     rounds: keyValue({
       value: text({ label: "Winner" }),
       nullable: true,
@@ -98,7 +92,6 @@ cell; sorting is disabled for the same reason.
 ## TypeScript output
 
 ```ts
-// Generated document interface
 export interface GamesDocument extends VexDocument {
   _id: Id<"games">;
   scores?: Record<string, number>;

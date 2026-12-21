@@ -547,7 +547,7 @@ export abstract class VexFrameworkInstaller {
    * regen. Every transform throws loudly when its expected pattern is
    * missing (template drift), rather than silently no-opping.
    *
-   * `src/vexcms/api.ts` ships in every scaffold (base template).
+   * `src/vex/api.ts` ships in every scaffold (base template).
    */
   protected async stripOrganizationWiring(): Promise<void> {
     const requiredFiles: Array<{
@@ -565,7 +565,7 @@ export abstract class VexFrameworkInstaller {
       { rel: 'src/context/AuthContext.tsx', transform: stripOrgFromAuthContext },
       { rel: 'src/auth/hasPermission.ts', transform: stripOrgFromHasPermission },
       { rel: 'src/db/constants/index.ts', transform: stripOrgFromDbConstants },
-      { rel: 'src/vexcms/api.ts', transform: stripOrgFromGetAuthCall },
+      { rel: 'src/vex/api.ts', transform: stripOrgFromGetAuthCall },
     ];
 
     for (const file of requiredFiles) {

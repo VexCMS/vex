@@ -5,7 +5,7 @@ import "./vex"
 
 import { TABLE_SLUG_TELEMETRY_CLI_EVENTS, TELEMETRY_SCHEMA_VERSION } from "~/db/constants"
 import { createConvexTest } from "~/testing/createConvexTest"
-import { find } from "~/vexcms/api"
+import { find } from "~/vex/api"
 
 function cliEventBody(overrides: Record<string, unknown> = {}) {
   return {

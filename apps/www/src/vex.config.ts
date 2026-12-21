@@ -23,8 +23,8 @@ import {
   testimonials,
   themes,
   users,
-} from "~/vexcms/collections";
-import { siteSettings } from "~/vexcms/globals";
+} from "~/vex/collections";
+import { siteSettings } from "~/vex/globals";
 
 import { TABLE_SLUG_PAGES } from "./db/constants";
 

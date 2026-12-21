@@ -1,9 +1,4 @@
 // @vitest-environment jsdom
-//
-// This template ships inside scaffolded projects, which have no test runner
-// of their own (no `vitest.config`, no `test` script) — `create-vexcms`'s own
-// suite is the only place this file ever runs, so it opts into jsdom here
-// rather than depending on `create-vexcms`'s default `node` environment.
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 

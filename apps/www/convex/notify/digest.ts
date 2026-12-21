@@ -5,7 +5,7 @@ import { v } from "convex/values"
 import * as z from "zod"
 
 import { TABLE_SLUG_TELEMETRY_DEPLOYMENT_DAYS, TABLE_SLUG_TELEMETRY_PROJECTS } from "~/db/constants"
-import { find } from "~/vexcms/api"
+import { find } from "~/vex/api"
 
 import type { DiscordEmbed } from "./discord"
 
@@ -61,16 +61,12 @@ interface VercelSite {
   token: string
 }
 
-/** `**3** new projects` / `**1,234** views`: the bolded count with its noun in the right number. */
+// `**3** new projects` / `**1,234** views`: the bolded count with its noun in the right number.
 function count(value: number, singular: string, plural = `${singular}s`): string {
   return `**${value.toLocaleString("en-US")}** ${value === 1 ? singular : plural}`
 }
 
-/**
- * GETs JSON from a stats API.
- *
- * @throws `HTTP <status>` on a non-2xx answer, the timeout, or the network error.
- */
+// GETs JSON from a stats API. Throws `HTTP <status>` on a non-2xx answer, the timeout, or the network error.
 async function getJson(props: { headers?: Record<string, string>; url: string | URL }): Promise<unknown> {
   const response = await fetchWithTimeout({ init: { headers: props.headers }, url: props.url })
   if (!response.ok) {
@@ -79,17 +75,13 @@ async function getJson(props: { headers?: Record<string, string>; url: string | 
   return response.json()
 }
 
-/**
- * Shows a value as inline code. Visitor-supplied text (paths, referrers) can
- * be any length and contain backticks, so backticks are dropped and the value
- * is cut to {@link INLINE_VALUE_MAX} characters.
- */
+// Shows a value as inline code; visitor-supplied text is cut to {@link INLINE_VALUE_MAX} and backticks dropped.
 function inlineCode(value: string): string {
   const clean = value.replaceAll("`", "")
   return `\`${clean.length > INLINE_VALUE_MAX ? `${clean.slice(0, INLINE_VALUE_MAX - 1)}…` : clean}\``
 }
 
-/** One GET against Vercel's Web Analytics API (production traffic). */
+// One GET against Vercel's Web Analytics API (production traffic).
 async function queryVercelAnalytics(props: { params: Record<string, string>; path: string; site: VercelSite }): Promise<unknown> {
   const url = new URL(`https://api.vercel.com/v1/query/web-analytics/${props.path}`)
   url.searchParams.set("projectId", props.site.project)
@@ -99,12 +91,8 @@ async function queryVercelAnalytics(props: { params: Record<string, string>; pat
   return getJson({ headers: { authorization: `Bearer ${props.site.token}` }, url })
 }
 
-/**
- * The weekly GitHub field: stars, forks and open issues + PRs from the REST
- * API. Convex's outbound IP is shared, so anonymous calls hit GitHub's
- * 60/hour limit; `GITHUB_DIGEST_TOKEN` (a fine-grained token with no
- * permissions, public repos only) authenticates the call when set.
- */
+// The weekly GitHub field: stars, forks and issues from the REST API;
+// `GITHUB_DIGEST_TOKEN` avoids the anonymous 60/hour rate limit.
 async function readGithubField(): Promise<string> {
   return readOrUnavailable({
     label: "GitHub stats",
@@ -138,11 +126,7 @@ async function readNpmField(): Promise<string> {
   return lines.join("\n")
 }
 
-/**
- * Runs one digest read. A failure (HTTP error, timeout, unexpected body)
- * logs `digest: <label> unavailable: <reason>` and shows `_unavailable_`, so
- * one broken source never stops the digest.
- */
+// Runs one digest read; a failure logs and shows `_unavailable_` so one broken source never stops the digest.
 async function readOrUnavailable(props: { label: string; read: () => Promise<string> }): Promise<string> {
   try {
     return await props.read()
@@ -152,7 +136,7 @@ async function readOrUnavailable(props: { label: string; read: () => Promise<str
   }
 }
 
-/** Top 3 `requestPath` or `referrerHostname` values per configured site for [`fromMs`, `toMs`), skipping Vercel's "Others" bucket and direct visits. */
+// Top 3 `requestPath` or `referrerHostname` values per configured site for [`fromMs`, `toMs`), skipping Vercel's "Others" bucket and direct visits.
 async function readTopField(props: { dimension: "referrerHostname" | "requestPath"; fromMs: number; sites: VercelSite[]; toMs: number }): Promise<string> {
   const lines = await Promise.all(
     props.sites.map(
@@ -181,7 +165,7 @@ async function readTopField(props: { dimension: "referrerHostname" | "requestPat
   return lines.join("\n")
 }
 
-/** `**vexcms.dev** 1,234 views · 567 visitors` per configured site for [`fromMs`, `toMs`). */
+// `**vexcms.dev** 1,234 views · 567 visitors` per configured site for [`fromMs`, `toMs`).
 async function readTrafficField(props: { fromMs: number; sites: VercelSite[]; toMs: number }): Promise<string> {
   const lines = await Promise.all(
     props.sites.map(
@@ -200,7 +184,7 @@ async function readTrafficField(props: { fromMs: number; sites: VercelSite[]; to
   return lines.join("\n")
 }
 
-/** The {@link VERCEL_SITES} that have both env vars set. */
+// The {@link VERCEL_SITES} that have both env vars set.
 function readVercelSites(): VercelSite[] {
   return VERCEL_SITES.flatMap(({ key, label }) => {
     const token = process.env[`VERCEL_ANALYTICS_TOKEN_${key}`]

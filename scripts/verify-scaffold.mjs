@@ -427,7 +427,7 @@ function injectOverrides(projectDir, tarballs) {
  * @param {string} projectDir absolute path to a scaffolded project
  */
 function addUserField(projectDir) {
-  const usersPath = path.join(projectDir, "src/vexcms/collections/users.ts");
+  const usersPath = path.join(projectDir, "src/vex/collections/users.ts");
   if (!fs.existsSync(usersPath)) {
     throw new Error(`${usersPath} does not exist \u2014 scaffold did not produce users.ts`);
   }

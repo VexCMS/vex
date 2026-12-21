@@ -28,19 +28,12 @@ export function WelcomePage() {
   const [promoting, setPromoting] = useState(false)
   const [navigating, setNavigating] = useState(false)
 
-  // Reset `navigating` when the user lands back on the home page (e.g. they
-  // dismissed the intercepting auth dialog). Adjusting state during render on
-  // a changed input is the pattern React documents for this; an effect would
-  // paint the stale spinner for a frame first.
   const [lastPathname, setLastPathname] = useState(pathname)
   if (lastPathname !== pathname) {
     setLastPathname(pathname)
     if (pathname === "/") {setNavigating(false)}
   }
 
-  // Run-once latch. `promoting` and `navigating` both render, so they stay
-  // state; the guard does not, so it is a ref — that keeps it out of the
-  // dependency array and stops the effect re-running just to re-read it.
   const promotingRef = useRef(false)
 
   useEffect(() => {
@@ -67,7 +60,6 @@ export function WelcomePage() {
       })
   }, [session, isBootstrapped, promoteFirstAdmin, router])
 
-  // Treat undefined (query still loading) as not bootstrapped — show the welcome page immediately
   const bootstrapped = isBootstrapped === true
 
   const buttonClass =

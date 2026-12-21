@@ -43,9 +43,9 @@ import {
   BLOCK_SLUG_ROADMAP,
   BLOCK_SLUG_ROADMAP_STATS,
   BLOCK_SLUG_SERVICES_PACKAGE,
-} from "~/vexcms/blocks/constants";
-import { footers, headers, pages, products } from "~/vexcms/collections";
-import { create, find, globals, update } from "~/vexcms/api";
+} from "~/vex/blocks/constants";
+import { footers, headers, pages, products } from "~/vex/collections";
+import { create, find, globals, update } from "~/vex/api";
 
 import type { Doc } from "./_generated/dataModel";
 
@@ -1168,6 +1168,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           blockName: "Hero",
           id: "home-hero",
           procLabel: "Overview",
+          procLabelRight: "0.1.0-alpha.47",
           pillText: "Public alpha — now on npm",
           pillHref: "https://www.npmjs.com/package/@vexcms/core",
           heading: "Mission control for your content.",
@@ -1230,13 +1231,13 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                   " and ",
                   code({ text: "remove" }),
                   ", created once in ",
-                  code({ text: "src/vexcms/api.ts" }),
+                  code({ text: "src/vex/api.ts" }),
                   " with ",
                   code({ text: "vexServerApi()" }),
                   ", and called inside your own Convex functions.",
                 ),
               ],
-              code: "import { find } from \"~/vexcms/api\"\nawait find({ ctx, collection: \"posts\" })",
+              code: "import { find } from \"~/vex/api\"\nawait find({ ctx, collection: \"posts\" })",
               linkLabel: "Local API docs",
               linkHref: "https://docs.vexcms.dev/guides/local-api/",
             },
@@ -1733,7 +1734,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
               note: [
                 paragraph(
                   "Created once in ",
-                  code({ text: "src/vexcms/api.ts" }),
+                  code({ text: "src/vex/api.ts" }),
                   " with ",
                   code({ text: "vexServerApi()" }),
                   ", called inside your own Convex functions.",
@@ -2527,12 +2528,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
     }
   }
 
-  // ── Posts ──────────────────────────────────────────────────────────────
-  // Seeded as a draft (Design Decision 21): published from the admin on D1
-  // morning. Unlike `pages`, a draft-only row has no published twin to find,
-  // so the locator cannot filter on `vex_status: "published"` the way the
-  // page locators above do — collect by slug and prefer a non-draft row, the
-  // same preference order `getBySlugPreview` already uses.
+  // Seeded as a draft (Design Decision 21); a draft-only row has no published
+  // twin, so collect by slug and prefer a non-draft row.
   const announcementRows = await find({
     access: { bypass: true },
     collection: TABLE_SLUG_POSTS,
@@ -2606,15 +2603,8 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
       },
     ],
   };
-  // D1 publish guard: `reinit` reconciles every other seeded document
-  // unconditionally, but once an admin has published this post from the
-  // panel, blind-patching it back to this file's hard-coded `draft` status
-  // would silently unpublish the live announcement and overwrite its real
-  // body with this skeleton. Only skip when the LOCATED row is the
-  // published twin (`existingAnnouncementPost.vex_status !== "draft"`,
-  // same predicate the locator above uses) and this file still says
-  // `draft` — the inverse (seed flips to `"published"` on D1, cross-spec
-  // decision 1) is allowed to patch through normally.
+  // `reinit` otherwise reconciles unconditionally; skip patching back to
+  // `draft` once an admin has published this post from the panel.
   const announcementPublishedInAdmin =
     existingAnnouncementPost !== undefined && existingAnnouncementPost.vex_status !== "draft";
   if (existingAnnouncementPost) {

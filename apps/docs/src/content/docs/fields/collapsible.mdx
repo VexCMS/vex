@@ -30,17 +30,19 @@ the parent `fields` record, each ending up as its own top-level (or
 group-level) schema field exactly as if declared there directly — the
 fieldset itself contributes nothing to the schema.
 
-```ts
-// seoFields: collapsible({ label: "SEO", fields: {
-//   metaTitle: text(),
-//   metaDescription: textarea(),
-// } })
+For example, `collapsible({ label: "SEO", fields: { metaTitle: text(), metaDescription:
+textarea() } })` produces:
 
+```ts
 metaTitle: v.optional(v.string()),
 metaDescription: v.optional(v.string()),
 ```
 
 ## Usage
+
+Three examples: `seoFields` starts collapsed; `readOnlySection`'s `admin.readOnly`
+propagates to its own field, so `archiveId` renders disabled; `details` is gated by a
+sibling's own value via `siblingData` (e.g. inside an array item).
 
 ```ts
 import { defineCollection, collapsible, text, textarea, checkbox } from "@vexcms/core";
@@ -57,14 +59,12 @@ const pages = defineCollection({
       },
     }),
 
-    // admin.readOnly propagates to its own field — archiveId renders disabled
     readOnlySection: collapsible({
       label: "Read-Only Section",
       admin: { defaultCollapsed: true, readOnly: true },
       fields: { archiveId: text() },
     }),
 
-    // Gated by a sibling's own value via siblingData (e.g. inside an array item)
     details: collapsible({
       label: "Details",
       admin: {

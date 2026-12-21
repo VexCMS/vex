@@ -7,7 +7,7 @@ import { expectConsole } from "@vexcms/test-utils/consoleGuard"
 
 import { TABLE_SLUG_TELEMETRY_PROJECTS } from "~/db/constants"
 import { createConvexTest } from "~/testing/createConvexTest"
-import { create, find } from "~/vexcms/api"
+import { create, find } from "~/vex/api"
 
 import type { Doc } from "../_generated/dataModel"
 

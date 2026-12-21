@@ -2,7 +2,7 @@ import type { CliTelemetryEvent } from "@vexcms/telemetry"
 import type { RuntimeTelemetryEvent } from "@vexcms/telemetry/runtime"
 
 import { TABLE_SLUG_TELEMETRY_CLI_EVENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENT_DAYS, TABLE_SLUG_TELEMETRY_PROJECTS, TELEMETRY_DAY_EDITOR_CAP } from "~/db/constants"
-import { create, find, update } from "~/vexcms/api"
+import { create, find, update } from "~/vex/api"
 
 import type { MutationCtx } from "../_generated/server"
 

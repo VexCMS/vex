@@ -33,19 +33,15 @@ rendered height.
 
 ## Schema output
 
-```ts
-// Optional (required: false — default)
-bio: v.optional(v.string())
-
-// Required with length constraints
-notes: v.string()
-
-// With a search index
-bio: v.string(),
-.searchIndex("search_bio", { searchField: "bio", filterFields: [] })
-```
+- Optional, default (`required: false`): `bio: v.optional(v.string())`
+- Required with length constraints: `notes: v.string()`
+- With a search index: `bio: v.string(), .searchIndex("search_bio", { searchField: "bio", filterFields: [] })`
 
 ## Usage
+
+Three examples: the first `bio` has a minimal config, label inferred from the key ("Bio");
+the second `bio` is required, length-limited, with a taller textarea; `notes` has a
+min/max with a custom error message via the `[value, error]` tuple.
 
 ```ts
 import { defineCollection, textarea } from "@vexcms/core";
@@ -53,13 +49,10 @@ import { defineCollection, textarea } from "@vexcms/core";
 const authors = defineCollection({
   slug: "authors",
   fields: {
-    // Minimal — label inferred from key ("Bio")
     bio: textarea(),
 
-    // Required, length-limited, taller textarea
     bio: textarea({ required: true, min: 10, max: 500, rows: 8 }),
 
-    // Min/max with a custom error message via the [value, error] tuple
     notes: textarea({ max: [280, "Keep it under 280 characters."] }),
   },
 });

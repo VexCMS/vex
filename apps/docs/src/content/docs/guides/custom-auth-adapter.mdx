@@ -113,7 +113,8 @@ Three things connect the Next.js side:
   [framework adapters guide](/guides/framework-adapters/) explains why.
 - **`VexSessionAdapterProvider`** from `@vexcms/react` gives public pages a
   `useSession()` returning `{ user, organization?, isPending }`, so `useCanAccessAdminPanel`
-  can show an "Admin" link outside `/admin`.
+  can show an "Admin" link outside `/admin`, and `useVexAuth()` inside `/admin` follows
+  sign-ins and sign-outs that happen after the page loaded.
 
 <ScaffoldFile path="src/app/(vexcms)/admin/[[...path]]/page.tsx" />
 

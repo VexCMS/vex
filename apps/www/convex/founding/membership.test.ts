@@ -7,7 +7,7 @@ import "../vex"
 
 import { TABLE_SLUG_USERS, USER_ROLES } from "~/db/constants"
 import { createConvexTest, insertTestUser } from "~/testing/createConvexTest"
-import { create, find, update } from "~/vexcms/api"
+import { create, find, update } from "~/vex/api"
 
 import { api } from "../_generated/api"
 

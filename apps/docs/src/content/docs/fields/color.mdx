@@ -38,14 +38,18 @@ form layer, not in the database schema. Changing `format` therefore never
 triggers a schema migration.
 
 ```ts
-// Optional (default — required: false)
 accentColor: v.optional(v.string())
-
-// Required
 brandColor: v.string()
 ```
 
+`accentColor` is optional (`required: false`, the default); `brandColor` is required.
+
 ## Usage
+
+Three examples: `brandColor` has a minimal config, label inferred from the key ("Brand
+Color"), stored as hex; `primaryLight` is stored as oklch so the front end can interpolate
+it directly; `overlayTint` is half-width, offering the host app's design tokens as a second
+picker tab.
 
 ```ts
 import { color, defineCollection } from "@vexcms/core";
@@ -53,17 +57,14 @@ import { color, defineCollection } from "@vexcms/core";
 export const themes = defineCollection({
   slug: "themes",
   fields: {
-    // Minimal — label inferred from the key ("Brand Color"), stored as hex
     brandColor: color(),
 
-    // Stored as oklch so the front end can interpolate it directly
     primaryLight: color({
       format: "oklch",
       required: true,
       defaultValue: "oklch(65.7% 0.179 40.9)",
     }),
 
-    // Half-width, offering the host app's design tokens as a second picker tab
     overlayTint: color({ themeColors: true, admin: { width: "50%" } }),
   },
 });

@@ -19,7 +19,7 @@ import {
   TESTIMONIAL_SOURCES,
 } from "~/db/constants"
 import config from "~/vex.config.server"
-import { create, find, globals, update } from "~/vexcms/api"
+import { create, find, globals, update } from "~/vex/api"
 import {
   BLOCK_SLUG_CODE_SHOWCASE,
   BLOCK_SLUG_CTA,
@@ -32,8 +32,8 @@ import {
   BLOCK_SLUG_ROADMAP,
   BLOCK_SLUG_SPLIT,
   BLOCK_SLUG_STATS,
-} from "~/vexcms/blocks/constants"
-import { footers, headers, pages } from "~/vexcms/collections"
+} from "~/vex/blocks/constants"
+import { footers, headers, pages } from "~/vex/collections"
 
 import type { Doc, Id } from "./_generated/dataModel"
 import type { MutationCtx } from "./_generated/server"
@@ -805,7 +805,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           panes: [
             {
               label: "You write",
-              filename: "src/vexcms/collections/posts.ts",
+              filename: "src/vex/collections/posts.ts",
               language: ["ts"],
               authored: ["authored"],
               code: `export const posts = defineCollection({
@@ -897,13 +897,12 @@ export const posts = defineTable({
           mediaPosition: ["right"],
           codeFilename: "convex/posts.ts",
           codeLanguage: ["ts"],
-          code: `import { find } from "~/vexcms/api"
+          code: `import { find } from "~/vex/api"
 
 import { query } from "./_generated/server"
 
-// An ordinary Convex query, so every client reading it is
-// subscribed to it. Convex does that, not Vex. find() applies
-// your access rules for whoever calls it.
+// An ordinary Convex query — every client reading it subscribes automatically.
+// find() applies your access rules for whoever calls it.
 export const featuredPosts = query({
   args: {},
   handler: async (ctx) =>
@@ -1242,7 +1241,7 @@ export default async function AdminPage({
           panes: [
             {
               label: "You write",
-              filename: "src/vexcms/collections/testimonials.ts",
+              filename: "src/vex/collections/testimonials.ts",
               language: ["ts"],
               authored: ["authored"],
               code: `export const testimonials = defineCollection({
@@ -1322,7 +1321,7 @@ export const testimonials = defineTable({
           ],
           media: ["code"],
           mediaPosition: ["left"],
-          codeFilename: "src/vexcms/access.ts",
+          codeFilename: "src/vex/access.ts",
           codeLanguage: ["ts"],
           code: `export const access = defineAccess({
   roles: ["admin", "editor", "guest"] as const,
@@ -1950,21 +1949,9 @@ export const testimonials = defineTable({
     created.push("page:accessibility")
   }
 
-  // ── TEST-ONLY: editorial fixtures ──────────────────────────────────────
-  // Seeds `articles`, `case_studies`, `changelog`, and `comments` with rows
-  // spanning every access outcome, so the shared access rules have something
-  // to discriminate on. Lifted unchanged from apps/test/convex/seed.ts's
-  // standalone `editorial` mutation (now folded into `runSeed` instead of a
-  // separate exported mutation).
-  //
-  // Assigns authorship to the two oldest users so ownership rules have
-  // something to discriminate on: user A authors the published rows plus one
-  // draft, user B authors the rest. Requires at least one signed-in user to
-  // exist already — throws otherwise (sign in once, then re-run).
-  //
-  // Always insert-if-missing regardless of `mode`: unlike the real-site
-  // sections above, these fixtures are never reconciled in place by `patch`,
-  // matching the original mutation's behaviour.
+  // TEST-ONLY: seeds articles/case_studies/changelog/comments spanning every
+  // access outcome, so the shared access rules have something to discriminate on.
+  // Insert-if-missing regardless of mode (unlike the real-site sections above).
   const users = await find({ access: { bypass: true }, collection: TABLE_SLUG_USERS, ctx, limit: 2 })
   if (users.length === 0) {
     throw new Error("seed:editorial needs at least one user — sign in once, then run this again.")
@@ -2149,17 +2136,10 @@ export const testimonials = defineTable({
   }
 
   // ── Testimonials ──────────────────────────────────────────────────────
-  // 200 deterministic rows, insert-if-missing as a single batch (checked by
-  // total count, like `comments` above) — `mode: "patch"` never touches this
-  // section, since there is no natural per-row identifier to reconcile
-  // against and the acceptance only needs the 200 rows to exist once.
-  // Deliberately varied on every axis the collection config exercises:
-  // `source` rotates through all 4 enum values (index pushdown), `rating`
-  // 1-5, `featured`/`approved` each true for roughly 1 in 3 rows (the row/
-  // bulk actions + "Featured" preset view have something to act on),
-  // `contributorId` set for every 3rd row (the "From Contributors" preset
-  // view's relationship filter), and `internalScore` spans 10-99 with every
-  // 4th row landing under 50 (the "Needs Review" hidden-where preset view).
+  // 200 deterministic rows, insert-if-missing as a single batch (checked by total
+  // count); `mode: "patch"` never touches this section. Varied on every axis the
+  // collection config exercises (source, rating, featured/approved, contributorId,
+  // internalScore) so every preset view and index has rows to act on.
   const existingTestimonials = await find({
     access: { bypass: true },
     collection: TABLE_SLUG_TESTIMONIALS,

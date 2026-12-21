@@ -3,7 +3,7 @@ import type { Id } from "@convex/_generated/dataModel"
 import { ConvexError, v } from "convex/values"
 
 import { TABLE_SLUG_USERS } from "~/db/constants"
-import { get } from "~/vexcms/api"
+import { get } from "~/vex/api"
 
 import type { QueryCtx } from "../_generated/server"
 

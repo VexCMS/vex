@@ -1,7 +1,7 @@
 import { v } from "convex/values"
 
 import { TABLE_SLUG_SESSIONS, TABLE_SLUG_USERS } from "~/db/constants"
-import { find, get, normalizeId } from "~/vexcms/api"
+import { find, get, normalizeId } from "~/vex/api"
 
 import { query } from "../_generated/server"
 

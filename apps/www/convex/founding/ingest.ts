@@ -9,7 +9,7 @@ import {
 import { reduceFoundingMember } from "@vexcms/paddle/server"
 import { v } from "convex/values"
 
-import { create, find, update } from "~/vexcms/api"
+import { create, find, update } from "~/vex/api"
 
 import { internal } from "../_generated/api"
 import { vexInternalMutation } from "../vex"

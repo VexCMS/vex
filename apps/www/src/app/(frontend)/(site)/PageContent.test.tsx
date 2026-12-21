@@ -9,7 +9,7 @@ vi.mock("@convex/_generated/api", () => ({
 }))
 vi.mock("@convex-dev/react-query", () => ({ convexQuery: vi.fn((query: unknown) => ({ query })) }))
 vi.mock("~/components/WelcomePage", () => ({ WelcomePage: () => <div>Welcome</div> }))
-vi.mock("~/vexcms/blocks", () => ({ blockComponents: {} }))
+vi.mock("~/vex/blocks", () => ({ blockComponents: {} }))
 
 const useLivePreviewQueryMock = vi.fn()
 vi.mock("@vexcms/react", async (importOriginal) => {

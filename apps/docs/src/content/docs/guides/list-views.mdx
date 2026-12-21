@@ -10,7 +10,7 @@ Every piece of state that affects what's on screen — search, sort, filter, vis
 resized columns, the active saved view, the peek panel — round-trips through query params.
 That's what lets the server prerender the exact HTML the client would have produced.
 
-This guide uses `apps/test/src/vexcms/collections/testimonials.ts` as a running example: it's
+This guide uses `apps/test/src/vex/collections/testimonials.ts` as a running example: it's
 built specifically to exercise nearly everything described below in one collection.
 
 ## Server prerender and zero layout shift
@@ -252,8 +252,9 @@ shape `(props: { user, organization? }) => boolean | undefined`. Never a field m
 `where`/`filter` object: a saved view is one whole collection-level row, never read or written
 per-field or per-document:
 
-```ts
-// apps/test/src/auth/access.ts — the `contributor` role
+In `apps/test`'s `contributor` role:
+
+```ts title="apps/test/src/auth/access.ts"
 testimonials: {
   "*": false,
   read: () => ({ "*": true, internalScore: false }),
@@ -349,27 +350,33 @@ the active view's hidden-filter summary, the peek opener, and more) comes from
 import { useListViewContext } from "@vexcms/react/admin";
 
 const {
-  collection, // the resolved CollectionConfig
-  urlState, // useListViewUrlState()'s return —
-  // q/qf/sort/filter/size/view/cols + setters
-  selection, // row selection: selectedIds, isSelected,
-  // toggle, clear, …
-  density, // "comfortable" | "compact"
+  collection,
+  urlState,
+  selection,
+  density,
   onDensityChange,
-  columns, // the active view's full
-  // ColumnEntry<string>[] (every field, visible or not)
+  columns,
   onColumnsChange,
   peekWidth,
   onPeekWidthChange,
-  columnMenuEntries, // readable columns for the columns menu
+  columnMenuEntries,
   hasActiveView,
-  activeViewHiddenFilter, // { count, description? } | undefined
+  activeViewHiddenFilter,
   isSearchFetching,
-  onInspect, // opens the Inspect peek for a document id
+  onInspect,
   viewPrefetch,
   effectiveFilterWhere,
 } = useListViewContext();
 ```
+
+| Property | What it is |
+|---|---|
+| `collection` | The resolved `CollectionConfig`. |
+| `urlState` | `useListViewUrlState()`'s return — `q`/`qf`/`sort`/`filter`/`size`/`view`/`cols` plus setters. |
+| `selection` | Row selection: `selectedIds`, `isSelected`, `toggle`, `clear`, … |
+| `columns` | The active view's full `ColumnEntry<string>[]` (every field, visible or not). |
+| `activeViewHiddenFilter` | `{ count, description? } \| undefined`. |
+| `onInspect` | Opens the Inspect peek for a document id. |
 
 `list.row.actions`/`list.bulkActions` contributions additionally receive `docs: TDocument[]`
 as their own prop — exactly one document for a row action, every selected document for a
@@ -388,8 +395,9 @@ function ExportRowAction(props: { docs: TDocument[] }) {
     </button>
   );
 }
+```
 
-// vex.config.ts
+```ts title="vex.config.ts"
 admin: {
   components: {
     rowActions: [{ id: "acme.exportRow", component: ExportRowAction }],

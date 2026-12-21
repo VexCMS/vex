@@ -3,7 +3,7 @@ import type { Id } from "@convex/_generated/dataModel"
 import { v } from "convex/values"
 
 import { TABLE_SLUG_ACCOUNTS, TABLE_SLUG_USERS } from "~/db/constants"
-import { find, get } from "~/vexcms/api"
+import { find, get } from "~/vex/api"
 
 import { query } from "./_generated/server"
 import { findMembersForUser, pickMembership } from "./founding/members"

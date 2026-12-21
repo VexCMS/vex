@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { TABLE_SLUG_POLICIES, TABLE_SLUG_POSTS } from "~/db/constants"
 import { createConvexTest } from "~/testing/createConvexTest"
-import { create, find } from "~/vexcms/api"
+import { create, find } from "~/vex/api"
 
 // Warm-up: the first `t.mutation` into `convex/seed.ts` otherwise pays
 // `vex.config.server`'s cold start (evaluating the whole site config) inside

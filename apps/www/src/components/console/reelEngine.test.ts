@@ -5,7 +5,7 @@ import { createReelPlayback, reelFinalLines, type ReelScript, reelSettledState, 
 const SCRIPT: ReelScript = {
   caption: "A two-step reel.",
   loop: true,
-  panes: [{ file: "src/vexcms/collections/testimonials.ts", heightPx: 200, init: [{ code: "export const testimonials = defineCollection({" }, { code: "})" }], label: "You write" }],
+  panes: [{ file: "src/vex/collections/testimonials.ts", heightPx: 200, init: [{ code: "export const testimonials = defineCollection({" }, { code: "})" }], label: "You write" }],
   steps: [
     { code: '  quote: text({ required: true }),', insertAt: 1, pane: 0, typed: true },
     { code: '  author: text({ required: true }),', insertAt: 2, pane: 0, typed: true },

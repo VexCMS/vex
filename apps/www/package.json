@@ -95,5 +95,8 @@
     "vite": "catalog:",
     "vitest": "catalog:",
     "vitest-axe": "catalog:"
+  },
+  "vexcms": {
+    "projectId": "a034f3931d3940010c2b53342b204b90d05c6dd2363a67aa2e0ca059a83ec0f3"
   }
 }

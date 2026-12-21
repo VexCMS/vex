@@ -11,8 +11,7 @@ database read (a uniqueness constraint, for example).
 
 ## The four hooks
 
-```ts
-// vex.config.ts
+```ts title="vex.config.ts"
 import { defineCollection, text } from "@vexcms/core";
 
 export const posts = defineCollection({
@@ -23,21 +22,14 @@ export const posts = defineCollection({
   },
   hooks: {
     beforeChange: async ({ doc, operation, vex }) => {
-      // Runs inline in the write path, before the document is committed.
-      // Return the (possibly modified) doc, or throw to reject the write.
-      // `vex` is the same read-only API a field's `validate()` receives — use
-      // it to read another collection/global instead of `ctx.db` directly.
       return { ...doc, slug: doc.slug.toLowerCase() };
     },
     beforeDelete: async ({ doc, vex }) => {
-      // Runs inline, before a hard delete. Throw to abort the delete.
       if (doc.pinned) throw new Error("Cannot delete a pinned post.");
     },
     afterChange: async ({ operation, oldDoc, newDoc, vex }) => {
-      // Runs after the write has committed, via convex-helpers triggers.
     },
     afterDelete: async ({ oldDoc, vex }) => {
-      // Runs after a hard delete has committed.
     },
   },
 });
@@ -49,6 +41,9 @@ export const posts = defineCollection({
 | `beforeDelete` | Inline, before a hard `remove()` commits | Yes (throw) | `{ id, doc, ctx, vex, collection, commitTs }` |
 | `afterChange` | After `create`/`update` commits | No | `{ operation, id, oldDoc, newDoc, ctx, vex, collection, commitTs }` |
 | `afterDelete` | After a hard `remove()` commits | No | `{ id, oldDoc, ctx, vex, collection, commitTs }` |
+
+`vex` is the same read-only API a field's `validate()` receives — use it to read another
+collection/global instead of `ctx.db` directly.
 
 `beforeChange`/`beforeDelete` run for every `create`/`update`/`remove` call, with no extra
 setup. `afterChange`/`afterDelete` additionally require wrapping your app's `mutation`/
@@ -102,8 +97,7 @@ write made through a `mutation`/`internalMutation` builder they wrap. Wrap your 
 Convex builders once with `createVexMutations`, then build every collection, global, and
 media mutation on the result:
 
-```ts
-// convex/vex.ts
+```ts title="convex/vex.ts"
 import { collectionsApi, createVexMutations } from "@vexcms/core/server";
 import config from "~/vex.config.server";
 import { internalMutation, mutation, query } from "./_generated/server";
@@ -123,9 +117,11 @@ export const { find, get, search, create, update, remove } = collectionsApi({
 });
 ```
 
+Swap `globalsApi` for `mediaApi` when wiring a media collection's mutations instead, in
+`convex/vex/globals.ts`/`convex/vex/media.ts`:
+
 ```ts
-// convex/vex/globals.ts and convex/vex/media.ts
-import { globalsApi } from "@vexcms/core/server"; // or mediaApi
+import { globalsApi } from "@vexcms/core/server";
 import config from "~/vex.config.server";
 import { query } from "../_generated/server";
 import { getAuth, vexMutation as mutation } from "../vex";
@@ -219,15 +215,15 @@ On a partial write (`update`, `saveDraft`), `validate()` runs only for fields wh
 changed — a validator that reads `doc` to check ANOTHER field's value still won't re-run just
 because that other field changed. List those keys on `dependsOn`:
 
+The `room` field below only validates its own value, but a clash also depends on
+`startTime`/`endTime` — changing either time while leaving `room` untouched still needs to
+re-check that room for an overlap, so both go in `dependsOn`:
+
 ```ts
 import { textValidator, VexError } from "@vexcms/core";
 import { TABLE_SLUG_BOOKINGS } from "~/db/constants";
 
 text({
-  // Declared on `room`, but a clash depends on `startTime`/
-  // `endTime` too: changing either time while leaving `room`
-  // untouched must still re-check this room for an overlap,
-  // not just the other way around.
   dependsOn: ["startTime", "endTime"],
   validate: textValidator(TABLE_SLUG_BOOKINGS, async ({ value, doc, vex }) => {
     const sameRoom = await vex.find({

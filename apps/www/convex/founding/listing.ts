@@ -11,7 +11,7 @@ import {
 } from "@vexcms/paddle/collections"
 import { ConvexError, v } from "convex/values"
 
-import { create, find, remove, update } from "~/vexcms/api"
+import { create, find, remove, update } from "~/vex/api"
 
 import type { MutationCtx } from "../_generated/server"
 

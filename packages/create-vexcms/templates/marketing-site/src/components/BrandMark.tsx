@@ -1,23 +1,8 @@
 /**
- * The VexCMS mark, inline in the layout rather than in the media library.
- *
- * A freshly scaffolded project has an empty media library, so the mark cannot
- * be an upload — the header and footer would render a wordmark with a hole
- * next to it on first run. `logoImage` overrides this when an editor sets one.
- *
- * `variant` selects between:
- * - `trace` (default) — the V drawn as one circuit trace: flat in, down into
- *   the V, flat tip, flat out. Used in the header, footer and `Wordmark`.
- * - `key` — the same trace cut straight through a square tile (two filled
- *   pieces, no mask — unlike the earlier stroke-based version, a filled
- *   shape needs no `useId` to inline more than once without collisions).
- *   Used for the favicon, app icon and avatars.
- *
- * Both variants are filled shapes, not strokes, so they render identically
- * everywhere (this component, `next/og`, RealFaviconGenerator, email).
- * Geometry and colour come from the `vexcms-brand-assets` masters
- * (`geometry.json`, `svg/vex-trace.svg`, `svg/vex-key.svg`): ember via
- * `currentColor`.
+ * The VexCMS mark, inline rather than in the media library (a fresh scaffold
+ * has no uploads). `variant="trace"` (default) draws the V as one circuit
+ * trace; `variant="key"` cuts the same trace through a square tile, for the
+ * favicon, app icon and avatars.
  */
 export type BrandMarkVariant = "trace" | "key"
 

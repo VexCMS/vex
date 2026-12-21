@@ -7,7 +7,7 @@ import { api } from "../_generated/api"
 
 import { TABLE_SLUG_TELEMETRY_CLI_EVENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENT_DAYS, TABLE_SLUG_TELEMETRY_PROJECTS, USER_ROLES } from "~/db/constants"
 import { createConvexTest, insertTestUser } from "~/testing/createConvexTest"
-import { create } from "~/vexcms/api"
+import { create } from "~/vex/api"
 
 const TELEMETRY_COLLECTIONS = [
   "telemetryCliEvents",

@@ -6,7 +6,7 @@ import "../vex"
 
 import { TABLE_SLUG_TELEMETRY_CLI_EVENTS, TABLE_SLUG_TELEMETRY_DEPLOYMENT_DAYS, TABLE_SLUG_TELEMETRY_DEPLOYMENTS, TABLE_SLUG_TELEMETRY_PROJECTS, TELEMETRY_DAY_EDITOR_CAP } from "~/db/constants"
 import { createConvexTest } from "~/testing/createConvexTest"
-import { find } from "~/vexcms/api"
+import { find } from "~/vex/api"
 
 import { internal } from "../_generated/api"
 

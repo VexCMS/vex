@@ -8,69 +8,27 @@ import { type NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE_PREFIX } from "~/db/constants";
 
 /**
- * Public-route pass for this app — the only thing left in `proxy.ts`:
- * the admin panel's session gate used to
- * live here too (`guardAdminRequest`), but it imported `~/vex.config` — a
- * module that drags client components and `@vexcms/react` along with it —
- * into the edge bundle for every request, including ones this proxy never
- * even reached. `/admin/*` is excluded from `config.matcher` below, so this
- * function never runs for it at all; the gate now lives entirely in
- * `src/app/(vexcms)/admin/[[...path]]/page.tsx`, which fails closed the same
- * way this one used to (see that file's doc comment). This proxy now imports
- * `~/vex.config` too, but only to read one plain field —
- * `admin.livePreview.expiredSessions` — not to drive route-by-route guard
- * logic, so it does not reintroduce the per-collection/field bundle this
- * comment used to warn about.
- *
- * **This is the marketing-site variant.** The base template guards every route
- * except a small allowlist, which is right for a private app and wrong here:
- * a marketing site's pages are public content served from the CMS, so a
- * fail-closed gate over `/(.*)` would send anonymous visitors from
- * `/features` and `/roadmap` straight to sign-in. There is no session gate
- * here at all anymore — the only thing this proxy does is hand a request
- * carrying `?vexLivePreview=1` off to `/api/vex/live-preview`
- * (`createVexDraftModeRoute`) once a verified admin session backs it, and
+ * Public-route pass for this app — the marketing-site variant. Unlike
+ * base's gate-every-route-but-an-allowlist, this site's pages are public
+ * content served from the CMS, so there is no session gate here. The only
+ * things this proxy does: hand a request carrying `?vexLivePreview=1` off
+ * to `/api/vex/live-preview` once a verified admin session backs it, and
  * (in `"deny"` mode) clear a live-preview session whose auth has expired.
- * Fails **open** — an unauthenticated or unverifiable session here renders
- * the page normally rather than redirecting, except when it is carrying a
- * live-preview marker and `expiredSessions` is `"deny"` (see below).
+ * Fails open otherwise.
  *
- * **Why a hand-off instead of setting a cookie directly, like before.** Live
- * preview of a document that has never been published needs Next.js Draft
- * Mode enabled (`[slug]/page.tsx`'s own doc comment) so its public route can
- * skip `notFound()` for the client-side preview layer to take over — and
- * `draftMode().enable()` can only be called from a Route Handler or Server
- * Action, never from middleware. The route handler re-verifies the session,
- * enables Draft Mode, sets `vex-live-preview` itself now (the marker
- * `LivePreviewProvider` gates on client-side), and redirects back to this
- * exact URL; the cookie check below then requires BOTH that marker AND
- * Next's own Draft Mode cookie (`DRAFT_MODE_BYPASS_COOKIE`,
- * `__prerender_bypass`) before letting the second pass through instead of
- * handing off again — the marker alone is not enough, because it outlives
- * Draft Mode: it is set for `LIVE_PREVIEW_COOKIE_MAX_AGE_SECONDS` (1h) while
- * `__prerender_bypass` is a browser-session cookie Next can clear well before
- * that (closed browser, a separate disable). Short-circuiting on the marker
- * alone would then skip the hand-off — and never re-enable Draft Mode — for
- * up to the rest of that hour.
+ * The hand-off (rather than setting a cookie directly) exists because Draft
+ * Mode can only be enabled from a Route Handler/Server Action, never
+ * middleware; the route handler re-verifies the session, enables Draft
+ * Mode, sets the live-preview marker, and redirects back. Both the marker
+ * and Next's own Draft Mode cookie are required before letting a second
+ * pass through, since the marker outlives Draft Mode's own cookie.
  *
- * **Re-verifying the session on an expired-preview check — `admin.livePreview.expiredSessions`.**
- * A request carrying either live-preview cookie — the marker or Draft Mode's
- * own `__prerender_bypass` — could, in principle, have had its session
- * revoked since the hand-off: signed out in this tab (the pop-out preview
- * tab calling the app's sign-out route) or another one, or a natural session
- * expiry. Left alone (`"allow"`, the default), that means Draft Mode stays on
- * past sign-out until one of the two cookies expires on its own — not a
- * content-secrecy gap either way, since Draft Mode only changes which branch
- * a page takes and draft content stays gated behind each query's own
- * `readDrafts` check, but an anonymous visitor can be served the draft-only
- * base layer's published fallback (or nothing) instead of the live site in
- * the meantime. Setting `admin.livePreview.expiredSessions: "deny"` closes
- * that gap: any request carrying either cookie — with or without
- * `?vexLivePreview=1` — calls `resolveSessionStatus` once, and when the
- * session no longer verifies, redirects to
- * `/api/vex/live-preview?disable=1&redirect=<this path>` to clear both
- * cookies and reload the page published. `/api/vex/live-preview` itself is
- * excluded from `config.matcher` below, so that redirect can never loop.
+ * `admin.livePreview.expiredSessions: "deny"` re-verifies the session on
+ * every request carrying either cookie and clears both if it no longer
+ * verifies — the default (`"allow"`) leaves Draft Mode on until the cookies
+ * expire on their own, which is not a content-secrecy gap (draft content
+ * stays gated behind each query's own `readDrafts` check) but can serve a
+ * stale fallback instead of the live site.
  *
  * @param request - The incoming request.
  * @returns `NextResponse.next()`, or a redirect to the Draft Mode hand-off
@@ -115,12 +73,12 @@ export async function proxy(request: NextRequest) {
   return NextResponse.redirect(draftModeUrl);
 }
 
-/** Extract the raw token — better-auth stores "<raw_token>.<hmac_signature>" */
+// Extract the raw token — better-auth stores "<raw_token>.<hmac_signature>"
 function extractToken(cookieValue: string) {
   return cookieValue.includes(".") ? cookieValue.split(".")[0] : cookieValue;
 }
 
-/** Reads and verifies the Better Auth session cookie — used by `proxy`. */
+// Reads and verifies the Better Auth session cookie — used by `proxy`.
 async function resolveSessionStatus(
   request: NextRequest,
 ): Promise<"authenticated" | "unauthenticated" | "verification-failed"> {

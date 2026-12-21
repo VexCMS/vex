@@ -1,9 +1,10 @@
 "use client";
 
 import type { VexApiAuth } from "@vexcms/core";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 import { globalSingleton } from "../utils/globalSingleton";
+import { useVexSessionAdapter } from "./VexSessionAdapterContext";
 
 // A stable, module-private reference — `createContext()` runs once, so this
 // object's IDENTITY (not its shape) is what `useIsVexAuthProviderMounted`
@@ -18,14 +19,48 @@ const DEFAULT_VEX_AUTH: VexApiAuth = { user: null };
 const VexAuthContext = globalSingleton("auth/VexAuthContext", () => createContext<VexApiAuth>(DEFAULT_VEX_AUTH));
 
 /**
- * Reads the RBAC caller `{ user, organization }` provided by the admin server
- * layout, so client components (`usePermission`, nav gating) can check
- * access without re-fetching the session.
+ * Reads the current caller `{ user, organization }` for permission checks
+ * (`usePermission`, `useFieldPermissions`, `useVexPermissions`, nav gating).
  *
- * @returns The current caller `{ user, organization }` from the server layout.
+ * Merges two layers:
+ * - The SEEDED value `VexAuthProvider` carries — the admin server layout's
+ *   own auth resolution at the time this route was navigated into.
+ *   Synchronous and correct for first paint, but otherwise static: a Server
+ *   Component layout never re-renders just because a DIFFERENT browser tab
+ *   signed in or out.
+ * - The LIVE value from `useVexSessionAdapter()`, if the host app mounted
+ *   one (most apps mount `VexSessionAdapterProvider` once at the root,
+ *   covering `/admin` too — see that module's own doc comment). This is the
+ *   SAME reactive client session (e.g. Better Auth's
+ *   `authClient.useSession()`) a public-page header already reads via
+ *   `useCanAccessAdminPanel()`. Better Auth's client session store updates
+ *   immediately on a same-tab sign-in/out and, for a DIFFERENT tab's
+ *   sign-in/out, via its own `storage`-event broadcast
+ *   (`better-auth/client/broadcast-channel`) — no polling required.
+ *
+ * Once the live session settles (`isPending: false`), it wins: it is
+ * strictly newer information than whatever the server resolved at
+ * navigation time. While it is still resolving, or no adapter is mounted at
+ * all, the seeded value is used, so first paint never blocks on a client
+ * round trip and a project with no session adapter wired keeps today's
+ * (purely server-resolved) behaviour exactly. `organization` falls back to
+ * the seeded value whenever the adapter's own mapping omits it (most apps
+ * do — see `VexSessionAdapter.useSession`'s own doc comment).
+ *
+ * @returns The current caller `{ user, organization }`, live once a session
+ *   adapter is mounted and resolved.
  */
 export function useVexAuth(): VexApiAuth {
-  return useContext(VexAuthContext);
+  const seeded = useContext(VexAuthContext);
+  // Called unconditionally, like `useCanAccessAdminPanel`'s own identical
+  // call — an adapter's presence is fixed for the app's lifetime (it never
+  // toggles render to render), only whether the optional call below fires
+  // does.
+  const session = useVexSessionAdapter()?.useSession();
+  return useMemo(() => {
+    if (!session || session.isPending) return seeded;
+    return { user: session.user, organization: session.organization ?? seeded.organization };
+  }, [seeded, session?.user, session?.organization, session?.isPending]);
 }
 
 /**

@@ -72,7 +72,7 @@ see `convex/vex/firstUser.ts`. From there, "Go to Admin Panel" opens `/admin`.
 │   │   └── layout.tsx          # Root layout
 │   ├── auth/                   # Auth client + server helpers, access control
 │   ├── components/             # React components
-│   ├── vexcms/collections/     # Collection definitions
+│   ├── vex/collections/     # Collection definitions
 │   ├── vex.config.ts           # VexCMS config
 │   └── env.mjs                 # Typed environment variables
 ├── convex/                     # Convex backend

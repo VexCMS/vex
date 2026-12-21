@@ -549,7 +549,7 @@ function assertAndReplace(
 /**
  * Strips organization wiring from a `createGetAuth({...})` call site —
  * `convex/vex.ts`, `convex/vex/globals.ts`, `convex/vex/media.ts`, and (full
- * scaffolds only) `src/vexcms/api.ts` all share this exact shape: an
+ * scaffolds only) `src/vex/api.ts` all share this exact shape: an
  * `orgCollectionSlug: TABLE_SLUG_ORGANIZATIONS,` prop, a `resolveOrgs: true,`
  * flag, and `TABLE_SLUG_ORGANIZATIONS` in the `~/db/constants` import.
  * Removes the prop and the import entirely (no placeholder — `getAuth.ts`'s

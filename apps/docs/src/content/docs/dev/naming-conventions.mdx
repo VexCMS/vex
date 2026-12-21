@@ -369,7 +369,7 @@ slug-aware action unions).
 
 #### vexcms-resource-defs
 
-Collection definitions (`src/vexcms/collections/**` in `apps/test` and `apps/www`) are camelCase
+Collection definitions (`src/vex/collections/**` in `apps/test` and `apps/www`) are camelCase
 resource names — no PascalCase, no type suffixes.
 
 - **OK:** `collections/pages.ts`, `collections/siteSettings.ts`
@@ -377,7 +377,7 @@ resource names — no PascalCase, no type suffixes.
 
 #### vexcms-block-module
 
-Each block (`apps/test/src/vexcms/blocks/*/**`) is a PascalCase directory
+Each block (`apps/test/src/vex/blocks/*/**`) is a PascalCase directory
 (named for the block, matching its `blockType` literal in title case)
 holding `config.ts` (the `defineBlock()` call) and `index.tsx` (the
 renderer); `blocks/config.ts`/`blocks/index.ts` at the top level only

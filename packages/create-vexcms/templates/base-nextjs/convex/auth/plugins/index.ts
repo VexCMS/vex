@@ -19,6 +19,5 @@ export const createPlugins = () => [
   apiKey(),
   convex({ authConfig }),
   // {{ORGANIZATIONS_PLUGIN}}
-  // this plugin must be last, per the convex dev CLI's own warnings
   nextCookies(),
 ]
