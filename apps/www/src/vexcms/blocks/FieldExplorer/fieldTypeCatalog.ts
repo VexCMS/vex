@@ -6,7 +6,7 @@
  * Plain data — no `"use client"`, no `@vexcms/core`/`@vexcms/react` runtime
  * import — so both the server shell (`index.tsx`) and the client stages
  * (`FieldExplorerStage.tsx`/`StaticFieldExplorerStage.tsx`/
- * `fieldExplorerForm.tsx`) can read it without crossing a module boundary
+ * `FieldExplorerForm.tsx`) can read it without crossing a module boundary
  * that would pull `@vexcms/react/form` into a server render.
  *
  * Owned by the component, not the CMS: the block's own `types` field only
@@ -180,8 +180,14 @@ export const FIELD_EXPLORER_CONFIGS: Record<FieldExplorerType, string> = {
   label: "Notification channel",
   discriminator: "kind",
   variants: {
-    email: { label: "Email", fields: { address: text({ required: true }) } },
-    sms: { label: "SMS", fields: { phoneNumber: text({ required: true }) } },
+    email: {
+      label: "Email",
+      fields: { address: text({ required: true }) },
+    },
+    sms: {
+      label: "SMS",
+      fields: { phoneNumber: text({ required: true }) },
+    },
   },
 })`,
   commitTs: `publishedCommitTs: commitTs({ on: "publish" })`,

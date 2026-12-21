@@ -3,20 +3,19 @@ title: upload field
 description: Stores references to uploaded files in a media collection — hero images, galleries, and file attachments — with a drag-and-drop uploader and library picker in the admin panel.
 ---
 
-An `upload()` field stores one or more Convex `Id` references pointing to
-documents in a **media collection** — a collection created via a storage
-package's `defineMediaCollection()` (e.g. `@vexcms/file-storage-convex/client`)
-and declared directly on the client config's `mediaCollections`. The
-generated Convex schema always emits `v.array(v.id("<to-slug>"))` regardless
-of `hasMany` — `hasMany` is a UI-only hint that switches the admin panel
-between a single-file and multi-file picker, mirroring how `relationship()`
-handles `hasMany`.
+An `upload()` field stores one or more Convex `Id` references pointing to documents in a
+**media collection** — a collection created via a storage package's
+`defineMediaCollection()` (e.g. `@vexcms/file-storage-convex/client`) and declared directly
+on the client config's `mediaCollections`. The generated Convex schema always emits
+`v.array(v.id("<to-slug>"))` regardless of `hasMany` — `hasMany` is a UI-only hint that
+switches the admin panel between a single-file and multi-file picker, mirroring how
+`relationship()` handles `hasMany`.
 
 At `defineConfig()` time, `to` is validated against the client config's own
 `mediaCollections` array; referencing an unregistered collection throws
-`VexStorageConfigError`. After running `vex generate`, `to`
-is typed as `MediaCollectionSlug` — a compile-time union of every registered
-media collection slug — so an invalid reference is also a TypeScript error.
+`VexStorageConfigError`. After running `vex generate`, `to` is typed as
+`MediaCollectionSlug` — a compile-time union of every registered media collection slug — so
+an invalid reference is also a TypeScript error.
 
 Common uses: featured/hero images, photo galleries, PDF or document
 attachments, and any field that needs to reference an uploaded file instead
@@ -153,18 +152,20 @@ against the client config's whole `mediaCollections` array, not tied to any one 
 
 ## Admin UI
 
-The upload field renders a two-part control. The **empty state** shows a
-dropzone ("Drop files here or click to browse") plus a "Browse media library"
-button that opens a media-library picker modal scoped to the target
-collection; `accept` is applied to the file input. The **filled state** shows
-each attached file via a thumbnail preview with drag-to-reorder and per-file
-removal, plus a "Select `<plural>`" button (labeled with the target media
-collection's plural label) that reopens the picker, and a `count/max`
-indicator once `max` is set. `hasMany: false` allows only a single selection;
-`hasMany: true` allows selecting or uploading multiple files. In the
-list-view table, the cell shows the first file's thumbnail and filename with
-a `+N` badge when more than one file is attached; sorting is disabled since
-file references aren't meaningfully sortable.
+The upload field renders a two-part control.
+
+- **Empty state** — a dropzone ("Drop files here or click to browse") plus a "Browse media
+  library" button that opens a media-library picker modal scoped to the target collection;
+  `accept` is applied to the file input.
+- **Filled state** — each attached file via a thumbnail preview with drag-to-reorder and
+  per-file removal, plus a "Select `<plural>`" button (labeled with the target media
+  collection's plural label) that reopens the picker, and a `count/max` indicator once `max`
+  is set.
+
+`hasMany: false` allows only a single selection; `hasMany: true` allows selecting or
+uploading multiple files. In the list-view table, the cell shows the first file's thumbnail
+and filename with a `+N` badge when more than one file is attached; sorting is disabled
+since file references aren't meaningfully sortable.
 
 ## Populating
 

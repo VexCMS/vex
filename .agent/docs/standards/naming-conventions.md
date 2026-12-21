@@ -174,9 +174,9 @@ rules:
     examples: ["providers/client.tsx", "providers/server.tsx", "providers/auth.tsx", "providers/convex.tsx", "providers/convex.test.tsx"]
     counter_examples: ["providers/Providers.tsx", "providers/AppProviders.tsx"]
   - id: host-app-lib-camel
-    pattern: '^[a-z][A-Za-z0-9.-]*\.ts$'
+    pattern: '^[a-z][A-Za-z0-9.-]*\.ts$|^[a-z][A-Za-z0-9.-]*\.test\.tsx$'
     scope: ["apps/test/src/lib/**", "apps/www/src/lib/**", "packages/create-vexcms/templates/*/src/lib/**"]
-    description: Host-app `lib/` holds camelCase utility functions and hooks (useXxx.ts for hooks, camelCase.ts for utilities) — no feature-folder restructure; each file is a self-contained concern (metadata.ts, highlight.ts, vex.ts). See /dev/naming-conventions/#host-app-lib-camel.
+    description: Host-app `lib/` holds camelCase utility functions and hooks (useXxx.ts for hooks, camelCase.ts for utilities) — no feature-folder restructure; each file is a self-contained concern (metadata.ts, highlight.ts, vex.ts). A colocated test may end in `.test.tsx` when it renders JSX. See /dev/naming-conventions/#host-app-lib-camel.
     examples: ["lib/resolvePagePath.ts", "lib/useSitePreviewMode.ts", "lib/metadata.ts"]
     counter_examples: ["lib/ResolvePagePath.ts", "lib/resolve-page-path.ts"]
   - id: next-adapter-layout

@@ -1,6 +1,6 @@
 import type { RailEventDetail } from "~/lib/demoEvents"
 
-import { demoFieldTypingDurationMs } from "./pipelineData"
+import { demoFieldRowStepMs, demoFieldTypingDurationMs } from "./pipelineData"
 
 export const DEMO_FIELD_ORDER = ["title", "slug", "featured", "cover", "tags", "minutes"] as const
 
@@ -21,6 +21,8 @@ export interface DemoPlaybackState {
   rewinding: boolean
   status: string
   typingField: DemoFieldKey | null
+  /** How many of `typingField`'s own rows count toward the tail's position right now — 0 when nothing's typing, 1 the instant typing starts (row 0's first frame counts immediately), then one more at each later row's own first character (`demoFieldRowStepMs`'s schedule) — never a row's *last* character, which left the tail sitting on that row's own line for its whole typing duration (developer review 2026-12-20, a regression of the original per-row fix at 2026-12-21, which first cured jumping the field's full height at typing-start — a floating gap above the tail before any character appeared — and jumping only at save — the tail overlapping whichever row was still typing). */
+  typingRowsRevealed: number
 }
 
 export const DEMO_PLAYBACK_TIMING = {
@@ -97,10 +99,16 @@ export function createDemoPlayback(props: {
     rewinding: false,
     status: props.copy.statusIdle,
     typingField: null,
+    typingRowsRevealed: 0,
   }
   let visible = false
   let lastTyping: boolean | null = null
-  let timer: null | ReturnType<typeof setTimeout> = null
+  // A run of row-step ticks (one per typing field's rows but its last, see
+  // `demoFieldRowStepMs`) now fires alongside the field's own save timer —
+  // more than one timer in flight at once, all of which pausing/hiding
+  // must cancel together, hence an array instead of the one-timer-at-a-time
+  // `timer` this used to be.
+  let timers: ReturnType<typeof setTimeout>[] = []
 
   function emit() {
     props.onChange(state)
@@ -117,10 +125,19 @@ export function createDemoPlayback(props: {
   }
 
   function clear() {
-    if (timer !== null) {
-      clearTimeout(timer)
-      timer = null
-    }
+    for (const timer of timers) {clearTimeout(timer)}
+    timers = []
+  }
+
+  function schedule(fn: () => void, ms: number) {
+    timers.push(setTimeout(fn, ms))
+  }
+
+  /** Steps `typingRowsRevealed` up to `rowIndex + 1` the moment `key`'s row `rowIndex` *starts* appearing (its own first character) — counting the row actively typing as revealed from its first frame, not its last, so the tail always sits on the line below it. A no-op if something else (a pause, a save, the next field) already moved on from typing this exact row of this exact field. */
+  function tickRow(key: DemoFieldKey, rowIndex: number) {
+    if (state.mode !== "playing" || !visible || state.typingField !== key || state.typingRowsRevealed !== rowIndex) {return}
+    state = { ...state, typingRowsRevealed: rowIndex + 1 }
+    emit()
   }
 
   function step() {
@@ -133,10 +150,14 @@ export function createDemoPlayback(props: {
       hold()
       return
     }
-    state = { ...state, freshField: null, typingField: nextKey }
+    // Row 0 counts as revealed from this very frame — it starts typing
+    // the instant `typingField` becomes `nextKey`, same as every other
+    // row counts from its own first character, not its last.
+    state = { ...state, freshField: null, typingField: nextKey, typingRowsRevealed: 1 }
     emit()
     railEvent({ type: "typing" })
-    timer = setTimeout(() => save(nextKey), demoFieldTypingDurationMs(nextKey))
+    demoFieldRowStepMs(nextKey).forEach((ms, index) => schedule(() => tickRow(nextKey, index + 1), ms))
+    schedule(() => save(nextKey), demoFieldTypingDurationMs(nextKey))
   }
 
   function save(key: DemoFieldKey) {
@@ -146,25 +167,26 @@ export function createDemoPlayback(props: {
       freshField: key,
       status: SAVING_STATUS,
       typingField: null,
+      typingRowsRevealed: 0,
     }
     emit()
     railEvent({ type: "save", file: "posts.ts" })
-    timer = setTimeout(() => regenerate(key), DEMO_PLAYBACK_TIMING.saveFlashMs)
+    schedule(() => regenerate(key), DEMO_PLAYBACK_TIMING.saveFlashMs)
   }
 
   function regenerate(key: DemoFieldKey) {
     state = { ...state, freshField: key, status: regeneratedStatus(state.fields.length) }
     emit()
     railEvent({ type: "regen", ms: regeneratedMs(state.fields.length) })
-    timer = setTimeout(step, DEMO_PLAYBACK_TIMING.stepGapMs)
+    schedule(step, DEMO_PLAYBACK_TIMING.stepGapMs)
   }
 
   /** Every field saved — holds the finished file (admin form live) before the loop rewinds. */
   function hold() {
-    state = { ...state, mode: "holding", freshField: null, status: props.copy.statusDone, typingField: null }
+    state = { ...state, mode: "holding", freshField: null, status: props.copy.statusDone, typingField: null, typingRowsRevealed: 0 }
     emit()
     railEvent({ type: "end" })
-    timer = setTimeout(collapse, DEMO_PLAYBACK_TIMING.holdMs)
+    schedule(collapse, DEMO_PLAYBACK_TIMING.holdMs)
   }
 
   /** Fades the added lines/fields, then closes the brackets back up — `rewinding: true` for the whole beat. */
@@ -172,7 +194,7 @@ export function createDemoPlayback(props: {
     if (state.mode !== "holding" || !visible) {return}
     state = { ...state, mode: "rewinding", rewinding: true, status: "rewinding" }
     emit()
-    timer = setTimeout(() => playFrom({ typeFirstFieldImmediately: false }), DEMO_PLAYBACK_TIMING.rewindMs)
+    schedule(() => playFrom({ typeFirstFieldImmediately: false }), DEMO_PLAYBACK_TIMING.rewindMs)
   }
 
   function playFrom(opts: { typeFirstFieldImmediately: boolean }) {
@@ -182,14 +204,32 @@ export function createDemoPlayback(props: {
     railEvent({ type: "play" })
     if (opts.typeFirstFieldImmediately) {
       const first = DEMO_FIELD_ORDER[0]
-      state = { fields: [], freshField: null, mode: "playing", rewinding: false, status: WATCHING_STATUS, typingField: first }
+      state = {
+        fields: [],
+        freshField: null,
+        mode: "playing",
+        rewinding: false,
+        status: WATCHING_STATUS,
+        typingField: first,
+        // Row 0 counts as revealed from this very frame — see `step()`.
+        typingRowsRevealed: 1,
+      }
       emit()
       railEvent({ type: "typing" })
-      timer = setTimeout(() => save(first), demoFieldTypingDurationMs(first))
+      demoFieldRowStepMs(first).forEach((ms, index) => schedule(() => tickRow(first, index + 1), ms))
+      schedule(() => save(first), demoFieldTypingDurationMs(first))
     } else {
-      state = { fields: [], freshField: null, mode: "playing", rewinding: false, status: WATCHING_STATUS, typingField: null }
+      state = {
+        fields: [],
+        freshField: null,
+        mode: "playing",
+        rewinding: false,
+        status: WATCHING_STATUS,
+        typingField: null,
+        typingRowsRevealed: 0,
+      }
       emit()
-      timer = setTimeout(step, DEMO_PLAYBACK_TIMING.playStartDelayMs)
+      schedule(step, DEMO_PLAYBACK_TIMING.playStartDelayMs)
     }
   }
 
@@ -214,6 +254,7 @@ export function createDemoPlayback(props: {
         mode: "paused",
         status: pausedStatus(state.fields.length),
         typingField: null,
+        typingRowsRevealed: 0,
       }
       emit()
       railEvent({ type: "pause" })
@@ -248,8 +289,8 @@ export function createDemoPlayback(props: {
       // is a no-op (`wasVisible` above), not a second step racing an
       // already-scheduled one into duplicating a field.
       if (state.mode === "playing") {step()}
-      else if (state.mode === "holding") {timer = setTimeout(collapse, 2_500)}
-      else if (state.mode === "rewinding") {timer = setTimeout(() => playFrom({ typeFirstFieldImmediately: false }), 500)}
+      else if (state.mode === "holding") {schedule(collapse, 2_500)}
+      else if (state.mode === "rewinding") {schedule(() => playFrom({ typeFirstFieldImmediately: false }), 500)}
     },
   }
 }

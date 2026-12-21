@@ -20,7 +20,7 @@ editor (admin panel) and a server-safe static renderer (frontend) behind one
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `mediaCollectionSlug` | `MediaCollectionSlug` | — | Media collection inline images upload into. Validated against `VexConfig.mediaCollections` at `defineConfig()` time, exactly like `upload()`'s `to`. Absent means the editor's image feature is hidden entirely — no dropzone, no paste/drag upload, no "insert image" toolbar button — rather than rendering a feature that would fail every upload. |
+| `mediaCollectionSlug` | `MediaCollectionSlug` | — | Media collection inline images upload into. Validated against `VexConfig.mediaCollections` at `defineConfig()` time, like `upload()`'s `to`. Left unset, the editor's image feature is hidden entirely — no dropzone, no paste/drag upload, no "insert image" toolbar button. |
 | `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `RichTextDocument` | `[]` | Pre-filled document shown when creating a new document. |
@@ -129,13 +129,13 @@ editor: plateEditor({ features: (defaults) => defaults.filter((f) => f.key !== "
 
 ## Admin UI
 
-The editor renders inline in the document form — headings, marks (bold,
-italic, underline, strikethrough, code), blockquotes, code blocks, ordered
-and unordered lists, links, a horizontal rule, and tables, depending on
-which features are enabled. When `mediaCollectionSlug` is set, the image
-feature's toolbar button, drag-and-drop, and paste-to-upload all push new
-files into that media collection the same way an `upload()` field does;
-when it is unset, the image feature doesn't render at all.
+The editor renders inline in the document form — headings, marks (bold, italic,
+underline, strikethrough, code), blockquotes, code blocks, ordered and unordered lists,
+links, a horizontal rule, and tables, depending on which features are enabled.
+
+When `mediaCollectionSlug` is set, the image feature's toolbar button, drag-and-drop, and
+paste-to-upload all push new files into that media collection the same way an `upload()`
+field does; when it is unset, the image feature doesn't render at all.
 
 ## Rendering on the frontend
 

@@ -202,6 +202,107 @@ describe("resolveFieldPermissions", () => {
     expect(isFieldAllowed(resolved, "title")).toBe(false);
   });
 
+  it("applies `filter`'s map with no document under scope 'any' (list-view columns)", () => {
+    const access = buildAccess({
+      editor: {
+        posts: {
+          update: {
+            where: ({ q }: { q: AccessWhereBuilderLike }) => q.eq("authorId", "u1"),
+            filter: () => ({ "*": true, price: false }),
+          },
+        },
+      },
+    });
+    const resolved = resolveFieldPermissions({
+      access,
+      user: { roles: ["editor"] },
+      scope: "any",
+      ...CALL,
+    });
+    expect(isFieldAllowed(resolved, "price")).toBe(false);
+    expect(isFieldAllowed(resolved, "title")).toBe(true);
+  });
+
+  it("stays unrestricted under scope 'any' when `filter` reads the document", () => {
+    const access = buildAccess({
+      editor: {
+        posts: {
+          update: {
+            where: ({ q }: { q: AccessWhereBuilderLike }) => q.eq("authorId", "u1"),
+            filter: ({ data }: { data?: { status?: string } }) =>
+              data?.status === "draft" ? { "*": true, price: false } : false,
+          },
+        },
+      },
+    });
+    const resolved = resolveFieldPermissions({
+      access,
+      user: { roles: ["editor"] },
+      scope: "any",
+      ...CALL,
+    });
+    expect(isFieldAllowed(resolved, "price")).toBe(true);
+    expect(isFieldAllowed(resolved, "title")).toBe(true);
+  });
+
+  it("stays unrestricted under scope 'any' when the rule has no `filter`", () => {
+    const access = buildAccess({
+      editor: {
+        posts: {
+          update: { where: ({ q }: { q: AccessWhereBuilderLike }) => q.eq("authorId", "u1") },
+        },
+      },
+    });
+    const resolved = resolveFieldPermissions({
+      access,
+      user: { roles: ["editor"] },
+      scope: "any",
+      ...CALL,
+    });
+    expect(isFieldAllowed(resolved, "price")).toBe(true);
+  });
+
+  it("denies every field under scope 'any' when `filter` is a flat false", () => {
+    const access = buildAccess({
+      editor: {
+        posts: {
+          update: {
+            where: ({ q }: { q: AccessWhereBuilderLike }) => q.eq("authorId", "u1"),
+            filter: () => false,
+          },
+        },
+      },
+    });
+    const resolved = resolveFieldPermissions({
+      access,
+      user: { roles: ["editor"] },
+      scope: "any",
+      ...CALL,
+    });
+    expect(isFieldAllowed(resolved, "title")).toBe(false);
+  });
+
+  it("OR-merges a constrained rule's quantified map with a sibling role's flat allow", () => {
+    const access = buildAccess({
+      editor: {
+        posts: {
+          update: {
+            where: ({ q }: { q: AccessWhereBuilderLike }) => q.eq("authorId", "u1"),
+            filter: () => ({ "*": true, price: false }),
+          },
+        },
+      },
+      finance: { posts: { update: true } },
+    });
+    const resolved = resolveFieldPermissions({
+      access,
+      user: { roles: ["editor", "finance"] },
+      scope: "any",
+      ...CALL,
+    });
+    expect(isFieldAllowed(resolved, "price")).toBe(true);
+  });
+
   it("OR-merges across roles", () => {
     const access = buildAccess({
       viewer: { posts: { update: () => ({ "*": false }) } },

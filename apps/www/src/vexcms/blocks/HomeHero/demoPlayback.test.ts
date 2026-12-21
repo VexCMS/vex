@@ -53,6 +53,7 @@ describe("createDemoPlayback", () => {
       rewinding: false,
       status: COPY.statusIdle,
       typingField: null,
+      typingRowsRevealed: 0,
     })
 
     playback.setVisible(true)
@@ -109,6 +110,7 @@ describe("createDemoPlayback", () => {
       rewinding: false,
       status: COPY.statusDone,
       typingField: null,
+      typingRowsRevealed: 0,
     })
     // Still "busy" through the hold — the loop hasn't stopped, it's holding.
     expect(typing).toEqual([true])
@@ -128,6 +130,7 @@ describe("createDemoPlayback", () => {
       rewinding: true,
       status: "rewinding",
       typingField: null,
+      typingRowsRevealed: 0,
     })
     vi.advanceTimersByTime(DEMO_PLAYBACK_TIMING.rewindMs - 1)
     expect(playback.getState()).toMatchObject({ fields: [...DEMO_FIELD_ORDER], mode: "rewinding" })

@@ -451,7 +451,13 @@ function resolveConstrainedCheck<TData, TUser, TOrg>(props: {
   if (props.data === undefined) {
     // A condition is inherently per-document — the same situation a data-reading
     // callback is in, so answer the same quantified question. See `PERMISSION_SCOPES`.
-    if (props.scope === PERMISSION_SCOPES.any) return true;
+    if (props.scope === PERMISSION_SCOPES.any) {
+      if (props.check.filter === undefined) return true;
+      return resolvePermissionCheck<TData, TUser, TOrg>({
+        ...props,
+        check: props.check.filter as PermissionCheck,
+      });
+    }
     if (props.scope === PERMISSION_SCOPES.all) return false;
     throw new VexAccessError({
       resource: props.resource,

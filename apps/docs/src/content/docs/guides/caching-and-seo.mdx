@@ -8,106 +8,51 @@ sidebar:
 import PmCommand from '../../../components/PmCommand.astro';
 import PmTabs from '../../../components/PmTabs.astro';
 
-Public pages read Convex through a cached client so Next.js can prerender them at build time
-and serve them from the CDN. `@vexcms/next`'s `cache` and `seo` entry points, plus a
-`routes.map` function in `vex.config.ts`, are what make that possible without hand-writing the
-plumbing per project.
+Public pages in a Vex project can be prerendered at build time and served from the CDN. When an
+editor saves a document in the admin panel, Vex purges just the pages that show it, so visitors
+see the change on their next request.
+
+`@vexcms/next` provides the pieces: a cached Convex client, sitemap and robots helpers, and a
+revalidate route driven by `routes.map` in `vex.config.ts`.
 
 ## Setup checklist
 
-The default `create-vexcms` marketing-site starter already wires all of this — read on to
-understand how it works, or to add it yourself to a `--bare` scaffold or an existing project
-once you have a collection of public, slug-addressed documents (pages, posts, docs). Build in
-this order — each step is consumed by the one after it:
+The marketing-site starter already wires all of this. Follow these steps on a `--bare` project
+or an existing app once you have public, slug-addressed documents (pages, posts, docs). Each
+step builds on the one before it.
 
 ```
 src/
-├── lib/vex.ts                        # 1. the shared cached client
-├── vex.config.ts                     # 2. routes.map, for step 6
+├── lib/vex.ts                        # 1. shared cached client
+├── vex.config.ts                     # 2. routes.map
 └── app/
-    ├── layout.tsx                    # stays free of cookie reads and fetchQuery
+    ├── layout.tsx                    # no cookie reads, no fetchQuery
     ├── sitemap.ts                    # 4. createVexSitemap
-    ├── robots.ts                     # 5. createVexRobots (no Convex read at all)
+    ├── robots.ts                     # 5. createVexRobots
     ├── api/vex/revalidate/route.ts   # 6. createVexRevalidateRoute
-    └── (site)/                       # or wherever your public routes live
-        ├── layout.tsx                # mount shared server components (a theme
-        │                             #   injector, a footer) here — see the gotcha below
-        ├── page.tsx                  # 3. reads through `vex`, `export const revalidate`
+    └── (site)/                       # wherever your public routes live
+        ├── layout.tsx
+        ├── page.tsx                  # 3. reads through `vex`
         └── [slug]/
-            └── page.tsx              # 7. generateStaticParams + generateMetadata
+            └── page.tsx              # 7. static params + metadata
 ```
 
-1. **`src/lib/vex.ts`** — the one shared `createVexServerClient` instance (below).
-2. **`vex.config.ts`** — add `routes.map` for the collection driving your public routes (below).
-3. **Page routes** — read through `vex`, call `notFound()` on a missing document, and set an
-   inline `export const revalidate` literal (below).
-4. **`app/sitemap.ts`** — `createVexSitemap`, reading the same collection.
-5. **`app/robots.ts`** — `createVexRobots`; purely static, no dependency on the others.
-6. **`app/api/vex/revalidate/route.ts`** — `createVexRevalidateRoute`, wired to `vex.config.ts`'s
-   `routes.map`. Automatic purging (`useVexMutation`, `RevalidateButton`) then works with no
-   further setup.
-7. **`[slug]/page.tsx`** — `generateStaticParams` (`vexStaticParams`) and `generateMetadata`
-   (`vexMetadata`) for the dynamic segment.
+1. [Create the shared client](#1-create-the-shared-client) in `src/lib/vex.ts`.
+2. [Map documents to paths](#2-map-documents-to-paths) with `routes.map`.
+3. [Read in your page routes](#3-read-in-your-page-routes) through `vex`, with a revalidate window.
+4. [Add a sitemap](#4-add-a-sitemap).
+5. [Add robots.txt](#5-add-robotstxt).
+6. [Add the revalidate route](#6-add-the-revalidate-route), which turns on automatic purging.
+7. [Prerender dynamic segments](#7-prerender-dynamic-segments) with static params and metadata.
 
-Verify with a real build, not the dev server — `next dev` never shows which routes are static:
+Then [check the build](#check-the-build).
 
-<PmCommand type="run" pkg="build" />
+## 1. Create the shared client
 
-Check the printed route table for `○`/`●` (static/SSG) on every public route and `ƒ` only on
-`/admin`, auth routes, and the revalidate handler. A public route still showing `ƒ` means
-something in its render path — the page itself or a shared layout — is still reading a cookie
-or calling `fetchQuery`; see the next section.
+`createVexServerClient` wraps Convex's HTTP client so identical reads within one request run
+once. A page and its `generateMetadata` reading the same document cost one round trip.
 
-## Why public pages can prerender at all
-
-Two things used to force every route in a Vex project to render dynamically on every
-request, even a page that read no data:
-
-- **A cookie read in the root layout.** `AuthServerProvider` calls `getToken()`, which reads a
-  cookie — and a cookie read anywhere in a route's render path opts the whole route out of
-  static rendering. Mount it only where it's actually needed (the `/admin` route group), not in
-  a provider shared by every route.
-- **`fetchQuery` from `convex/nextjs` hard-codes `cache: "no-store"`.** It's built for dynamic
-  routes; using it in a page you want prerendered forces the route dynamic no matter what else
-  the page does.
-
-Removing both is what lets a page with real data fetching build as a static `○` route instead
-of a per-request `ƒ` one.
-
-### It's the whole render tree, not just the page
-
-Next decides a route's rendering mode from **everything React renders for that request** —
-every layout and every component mounted underneath it, not only the route's own `page.tsx`.
-A server component rendered from a *shared* layout (a theme-CSS injector, a footer reading a
-`siteSettings` global — anything) that calls `fetchQuery` or reads a cookie forces every route
-under that layout dynamic, even sibling routes whose own `page.tsx` reads no data at all or
-reads only through the cached `vex` client.
-
-This is easy to miss: the build still succeeds, nothing errors, the route just silently prints
-as `ƒ` instead of `○`/`●` in the route table. Audit every server component reachable from a
-route you expect to prerender, not only the page component:
-
-```bash
-grep -rn "fetchQuery" src/app src/components
-```
-
-Every hit outside `/admin`, auth routes, and route handlers you've deliberately kept dynamic is
-a candidate. If a route unexpectedly builds dynamic, bisect by swapping its layout for a
-trivial passthrough (`export default function L({ children }) { return children }`) and
-rebuilding — if the route table entry flips to static, the layout (or something it renders,
-transitively) is the cause, not the page.
-
-## The shared read client
-
-`createVexServerClient` (`@vexcms/next/cache`) wraps Convex's HTTP client in a `React.cache`,
-so every `.query()` call it makes within one request dedupes against every other call with the
-same arguments — a page component and its `generateMetadata` reading the same document collapse
-into a single round trip. That dedupe only works if every server read shares **one** client
-instance: `React.cache` memoises per client, so two files that each call
-`createVexServerClient()` build two independent caches that never dedupe with each other, and a
-page plus its metadata function end up making the same Convex call twice.
-
-Every project exports exactly one instance, conventionally from `src/lib/vex.ts`:
+That only works if every server read uses the same instance. Export one from `src/lib/vex.ts`:
 
 ```ts
 import { createVexServerClient } from "@vexcms/next/cache";
@@ -117,60 +62,14 @@ import { env } from "~/env.mjs";
 export const vex = createVexServerClient({ url: env.NEXT_PUBLIC_CONVEX_URL });
 ```
 
-Import `vex` everywhere a server component, layout, or route handler needs to read Convex —
-never call `createVexServerClient` a second time, and never call `fetchQuery` from
-`convex/nextjs` on a path you want prerenderable.
+Import `vex` wherever a server component, layout or route handler reads Convex. Don't create a
+second client, and don't use `fetchQuery` from `convex/nextjs` on a public page. It turns off
+caching, which forces the page to render on every request.
 
-A public page then reads through it and returns a real 404 for a document that doesn't exist,
-rather than a 200 with an empty body:
+## 2. Map documents to paths
 
-```tsx
-import { api } from "@convex/_generated/api";
-import { notFound } from "next/navigation";
-
-import { vex } from "~/lib/vex";
-
-export default async function PublicPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const initialData = await vex.query(api.pages.getBySlug, { slug });
-
-  if (initialData.length === 0) {
-    notFound();
-  }
-
-  return <PageContent initialData={initialData} slug={slug} />;
-}
-```
-
-## The revalidate window must be an inline literal
-
-Next reads a route's `export const revalidate` by static analysis, before any module in the
-route executes — so it accepts only an inline numeric literal, never a member expression or an
-imported constant. Measured: both `vexConfig.routes.revalidateSeconds` and a plain imported
-`const REVALIDATE_SECONDS = 3600` fail the build with `"Invalid segment configuration export
-detected"`. `revalidateSeconds` doesn't exist as a config option for this reason — a key no
-adapter could ever honor is worse than no key, since it reads as configuration while silently
-doing nothing.
-
-```ts
-// Next requires this to be an inline literal — it is read by static analysis
-// before any module executes, so neither a `vexConfig` member expression nor
-// an imported constant is accepted ("Invalid segment configuration export").
-// 3600s = 1 hour: the backstop for writes that never reached the purge route
-// (Convex dashboard edits, `npx convex import`), since every admin-panel write
-// purges this path immediately.
-export const revalidate = 3600;
-```
-
-Write this in every route that reads Convex and should serve from the CDN between purges — the
-number is the ISR backstop, not the primary invalidation mechanism (see below).
-
-## Path-based revalidation
-
-`vex.config.ts`'s `routes.map` maps one written document to the public paths it affects.
-`resolveTargets` calls it once for the document's `before` state and once for its `after` state
-on an update, so renaming a page's slug purges both the old path and the new one without the
-map itself having to know it's part of a rename:
+`routes.map` tells Vex which public paths show a given document. Return the paths for the
+document you're passed, or `[]` for collections without public pages:
 
 ```ts
 const vexConfig = defineConfig({
@@ -186,15 +85,93 @@ const vexConfig = defineConfig({
 });
 ```
 
-`map` is the only key `routes` takes — there is no `revalidateSeconds` here; the ISR
-window lives as the inline literal in each route instead, where Next requires it.
+On an update, Vex calls `map` with the document before and after the change. Renaming a page's
+slug therefore purges both the old path and the new one.
 
-### The revalidate route
+## 3. Read in your page routes
 
-`createVexRevalidateRoute` (`@vexcms/next/cache`) turns that map into `POST
-/api/vex/revalidate`. It's **session-authorized, not secret-authorized**: the caller must
-already hold a session, and the route re-checks `hasPermission` against the affected collection
-server-side before purging anything — no shared secret or environment variable is involved.
+Read through `vex`, and call `notFound()` when the document doesn't exist so the route returns a
+real 404 instead of an empty page:
+
+```tsx
+import { api } from "@convex/_generated/api";
+import { notFound } from "next/navigation";
+
+import { vex } from "~/lib/vex";
+
+export default async function PublicPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const initialData = await vex.query(api.pages.getBySlug, { slug });
+
+  if (initialData.length === 0) {
+    notFound();
+  }
+
+  return <PageContent initialData={initialData} slug={slug} />;
+}
+```
+
+Every route that reads Convex should also set a revalidate window:
+
+```ts
+// Next requires this to be an inline literal — it is read by static analysis
+// before any module executes, so neither a `vexConfig` member expression nor
+// an imported constant is accepted ("Invalid segment configuration export").
+// 3600s = 1 hour: the backstop for writes that never reached the purge route
+// (Convex dashboard edits, `npx convex import`), since every admin-panel write
+// purges this path immediately.
+export const revalidate = 3600;
+```
+
+Admin-panel saves purge pages immediately, so this window is only a backstop. It catches writes
+that never go through the admin panel, like Convex dashboard edits and imports.
+
+Write the number inline. Next reads it before your code runs, so an imported constant or a
+value from `vex.config.ts` fails the build with "Invalid segment configuration export". That's
+also why there's no `revalidateSeconds` config option.
+
+## 4. Add a sitemap
+
+`createVexSitemap` builds `app/sitemap.ts` from the same slug query your pages use:
+
+```ts
+// src/app/sitemap.ts
+export default createVexSitemap({
+  client: vex,
+  query: api.pages.publishedSlugs,
+  toUrl: (slug) =>
+    slug === "home"
+      ? env.NEXT_PUBLIC_SITE_URL
+      : `${env.NEXT_PUBLIC_SITE_URL}/${slug}`,
+  getSlug: (item) => item.slug,
+});
+```
+
+- If Convex can't be reached during the build, it falls back to an empty sitemap instead of
+  failing the build.
+- Pass `getUpdatedAt` to add `<lastmod>`. Entries without a valid timestamp are left without
+  one. See [`updatedAt` and `lastmod`](#updatedat-and-lastmod) below.
+
+## 5. Add robots.txt
+
+`createVexRobots` builds `app/robots.ts`. It doesn't read Convex:
+
+```ts
+// src/app/robots.ts
+export default createVexRobots({
+  siteUrl: env.NEXT_PUBLIC_SITE_URL,
+  disallow: ["/admin", "/api"],
+});
+```
+
+## 6. Add the revalidate route
+
+`createVexRevalidateRoute` creates `POST /api/vex/revalidate`, the endpoint the admin panel calls
+to purge pages:
 
 ```ts
 // src/app/api/vex/revalidate/route.ts
@@ -217,31 +194,27 @@ export const { POST } = createVexRevalidateRoute({
 });
 ```
 
-Four props wire the route to your app:
+| Option | What it does |
+|---|---|
+| `config` | Your resolved Vex config, for access rules and `routes.map`. |
+| `getToken` | Reads the caller's session token. No token means a `401`. |
+| `getAuth` | Resolves the signed-in user (and organization) for the permission check. |
+| `listCollection` | Lists every document in a collection, for **Revalidate all**. Without it, a collection-wide purge reports an error. |
 
-- **`config`** — the resolved `VexConfig`, so the route can look up `access` and each
-  collection's `routes.map`.
-- **`getToken`** — reads the caller's session token for the current request; a falsy return is
-  treated as "no session" and the route responds `401`.
-- **`getAuth`** — resolves `{ user, organization? }` for the permission check.
-- **`listCollection`** — required for the "Revalidate all" button. Without it, a
-  collection-wide purge request purges nothing and reports an error in the response instead of
-  silently succeeding. `.map(({ slug }) => ({ slug }))` is required here too: the return type is
-  `Partial<VexDocument>`, and `PublishedSlug` is an interface with no index signature, so it
-  does not structurally satisfy that without narrowing to the fields the route map actually reads.
+Map the results to plain objects as shown (`({ slug }) => ({ slug })`). The query's return type
+doesn't match what the route expects without it.
 
-### Automatic vs. manual purging
+The route needs no secret. Only callers with a signed-in session can use it, and it checks their
+permission on the affected collection before purging anything.
 
-Every admin-panel write purges its own paths automatically: `useVexMutation`
-(`@vexcms/react`) POSTs to the revalidate route after its underlying Convex mutation succeeds,
-fire-and-forget — a failed purge is a stale page, but a failed save is lost work, so the purge
-never delays or fails the mutation the caller is waiting on.
+### How purging happens
 
-The **`RevalidateButton`** (`@vexcms/react`) covers what an automatic purge can't reach: a
-Convex dashboard edit, `convex import`, a streaming import, or a tab that closed mid-request
-— none of those run application code, so nothing purges automatically. It's user-initiated, so
-unlike the automatic purge it renders the request's pending state and surfaces a failure instead
-of swallowing it:
+- **Automatically, on every admin-panel save.** After a save succeeds, the admin panel calls the
+  revalidate route in the background. A failed purge never fails the save: a stale page is
+  recoverable, lost work isn't.
+- **Manually, with `RevalidateButton`.** Use it after changes that run none of your app's code:
+  Convex dashboard edits, `convex import`, streaming imports, or a tab closed mid-save. Unlike
+  the automatic purge, it shows progress and reports errors.
 
 ```tsx
 // Purge the document currently open in an edit view
@@ -251,107 +224,93 @@ of swallowing it:
 <RevalidateButton collection={collection.slug} />
 ```
 
-Both call the same route through `useVexRevalidate` — there is one purge path, two triggers.
+## 7. Prerender dynamic segments
 
-## Static params, sitemaps, robots, and metadata
+In a dynamic segment like `[slug]/page.tsx`, `vexStaticParams` lists the pages to prerender at
+build time. It returns `[]` instead of failing when Convex can't be reached, so CI builds with
+placeholder env still pass:
 
-`@vexcms/next/seo` turns a Convex `publishedSlugs`-shaped query into the pieces a public site
-needs, without a bespoke reducer per project. Every one of these degrades gracefully rather than
-failing the build when Convex is unreachable — CI builds with placeholder env, and a build must
-not fail because a live deployment wasn't available to enumerate.
-
-- **`vexStaticParams`** builds `generateStaticParams` output for a slug-driven route, returning
-  `[]` — never throwing — when the read fails:
-
-  ```ts
-  export async function generateStaticParams() {
-    const entries = await vexStaticParams({
-      client: vex,
-      getSlug: (item: { slug: string }) => item.slug,
-      paramName: "slug",
-      query: api.pages.publishedSlugs,
-    });
-
-    return entries.filter((entry) => entry.slug !== "home");
-  }
-  ```
-
-- **`createVexSitemap`** returns `app/sitemap.ts`'s default export and degrades to a root-only
-  sitemap on a read failure:
-
-  ```ts
-  // src/app/sitemap.ts
-  export default createVexSitemap({
+```ts
+export async function generateStaticParams() {
+  const entries = await vexStaticParams({
     client: vex,
+    getSlug: (item: { slug: string }) => item.slug,
+    paramName: "slug",
     query: api.pages.publishedSlugs,
-    toUrl: (slug) => (slug === "home" ? env.NEXT_PUBLIC_SITE_URL : `${env.NEXT_PUBLIC_SITE_URL}/${slug}`),
-    getSlug: (item) => item.slug,
   });
-  ```
 
-  `getUpdatedAt` is safe to pass: it is resolved per item, and any entry whose value is
-  missing or non-finite is emitted with no `<lastmod>` rather than an unparseable one. That
-  matters because `updatedAt` exists on every content collection but is only populated by a
-  write through the admin panel or API — seeded and imported rows have none.
+  return entries.filter((entry) => entry.slug !== "home");
+}
+```
 
-- **`createVexRobots`** returns `app/robots.ts`'s default export. It takes no Convex read at all
-  — it's purely static:
+`vexMetadata` formats a Next.js `Metadata` object: title, description, canonical URL and an
+optional OG image. It doesn't fetch anything. Read the page and site SEO fields yourself
+(usually in a small helper that calls `vex.query`) and pass the result in:
 
-  ```ts
-  // src/app/robots.ts
-  export default createVexRobots({
-    siteUrl: env.NEXT_PUBLIC_SITE_URL,
-    disallow: ["/admin", "/api"],
-  });
-  ```
+```ts
+const metadata = vexMetadata({
+  title,
+  description,
+  siteUrl: env.NEXT_PUBLIC_SITE_URL,
+  path: canonicalPath,
+  imageUrl: ogImageUrl,
+});
+```
 
-- **`vexMetadata`** formats a `Metadata` object (title, description, `metadataBase`, canonical
-  link, conditional OG image) but does **not** fetch anything — resolving and merging
-  page-level and site-level SEO fields is your app's job, typically in a small
-  `generatePageMetadata` helper that calls `vex.query` and passes the result through:
+Title and description are always set, and only the OG image depends on `imageUrl`. Don't skip
+the whole `openGraph` block when a page has no image: it should still get an OG title and
+description.
 
-  ```ts
-  const metadata = vexMetadata({
-    title,
-    description,
-    siteUrl: env.NEXT_PUBLIC_SITE_URL,
-    path: canonicalPath,
-    imageUrl: ogImageUrl,
-  });
-  ```
+## Check the build
 
-  Title and description are always set; only `openGraph.images` depends on `imageUrl`
-  resolving. Never gate the whole `openGraph` block on the image — a page with no image
-  published should still carry an OG title and description.
+`next dev` doesn't show which routes are static, so check with a production build:
 
-## `updatedAt` and sitemap `lastmod`
+<PmCommand type="run" pkg="build" />
 
-`defineCollection` auto-injects an optional `updatedAt` field, stamped on `create`/`update`/
-`publish`/`unpublish` (never on an autosave draft), into every collection that isn't
-`meta.protected` or an auth-adapter table that already owns the column. Opt a collection out
-explicitly with `{ timestamps: false }` when its shape must match something external (an
-append-only log, a table an auth adapter dictates).
+In the printed route table, every public route should show `○` or `●` (static). Only `/admin`,
+the auth routes and the revalidate route should show `ƒ` (dynamic).
 
-The field's type is `commitTs()` — Convex's own database-stamped commit timestamp
-(`ctx.db.vars.commitTs`), not a client-computed `Date.now()`. That only changes how the value
-is produced inside `@vexcms/core`: it's always resolved to a plain Unix-ms `number` before it
-reaches app code — `find`/`get`/`search` convert Convex's resolved nanosecond `bigint` to ms
-internally. `createVexSitemap.ts` and every other consumer still just reads a `number`, exactly
-as before.
+### If a public route builds as dynamic
 
-This is what a sitemap's `getUpdatedAt` (above) reads, and it's collection-only:
+A route renders dynamically if anything it renders reads a cookie or calls `fetchQuery`. That
+includes its layouts and every server component inside them, not just `page.tsx`. Two common
+causes:
 
-- **Globals carry no `updatedAt`.** `defineGlobal` doesn't inject the field, so a global-backed
-  page (a settings singleton, say) has no per-document timestamp to surface in a sitemap or an
-  SEO `<lastmod>`.
-- **Auth-adapter tables never receive the injected version.** `betterAuthAdapter` populates its
-  own locked `updatedAt` from the auth provider's real schema attribute where one exists;
-  `defineCollection` leaves an already-declared field alone rather than overwriting it.
+- **An auth provider in a shared layout.** `AuthServerProvider` reads a cookie. Mount it only in
+  the `/admin` route group, not in a layout your public pages share.
+- **`fetchQuery` in a shared component**, such as a footer that reads a settings global. Read
+  through `vex` instead.
+
+The build doesn't warn you; the route just prints `ƒ`. To find the cause, search for
+`fetchQuery`:
+
+```bash
+grep -rn "fetchQuery" src/app src/components
+```
+
+Every hit outside `/admin`, the auth routes and route handlers you meant to keep dynamic is a
+suspect. If that finds nothing, temporarily replace the route's layout with one that just
+returns `children` and rebuild. If the route turns static, the cause is in that layout or
+something it renders.
+
+## `updatedAt` and `lastmod`
+
+Every collection gets an optional `updatedAt` field automatically. It's set on create, update,
+publish and unpublish, but not on autosaved drafts. This is what a sitemap's `getUpdatedAt`
+reads.
+
+- Your code always receives it as a Unix timestamp in milliseconds. Convex sets it at commit
+  time.
+- Seeded and imported documents have no `updatedAt` until they're edited.
+- Globals don't have it.
+- Turn it off for a collection with `{ timestamps: false }`, for example when its shape must
+  match an external table.
+- It isn't added to protected collections or to auth tables that already have their own
+  `updatedAt`.
 
 ## Adding page analytics
 
-The marketing-site starter ships with no analytics configured — nothing collects a page view or
-a performance metric until you add it.
+The marketing-site starter collects no analytics until you add them.
 
 ### Vercel Web Analytics
 
@@ -369,7 +328,11 @@ Install the package and mount `<Analytics />` once, in the root layout:
 // src/app/layout.tsx
 import { Analytics } from "@vercel/analytics/next";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
       <body>
@@ -381,15 +344,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-Then enable Web Analytics under the project's **Analytics** tab on the Vercel dashboard — the
-routes it needs (`/_vercel/insights/*`) only exist after the next deployment. Collection is
-cookieless: a visitor is identified by a hash of the request that resets every 24 hours, never a
-cookie or an IP address. See https://vercel.com/docs/analytics.
+Then enable Web Analytics in the project's **Analytics** tab on Vercel. Its routes
+(`/_vercel/insights/*`) only exist after your next deployment. It uses no cookies: visitors are
+identified by a hash of the request that resets every 24 hours. See
+https://vercel.com/docs/analytics.
 
 ### Speed Insights (optional)
 
-`<SpeedInsights />` from `@vercel/speed-insights/next` reports Core Web Vitals the same way.
-Mount it beside `<Analytics />`:
+`<SpeedInsights />` from `@vercel/speed-insights/next` reports Core Web Vitals. Mount it beside
+`<Analytics />`:
 
 ```tsx
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -398,23 +361,15 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 <SpeedInsights sampleRate={0.05} />
 ```
 
-`sampleRate` (0–1) caps how much of your traffic reports a Web Vital — useful if the free
-10,000-events-per-30-days pool, shared across every project on the team, needs to stretch across
-a traffic spike. Omit it to sample every page view. See https://vercel.com/docs/speed-insights.
+`sampleRate` (0–1) sets the share of page views that report. Use it to stretch the free tier
+(10,000 events per 30 days, shared by every project on the team) through a traffic spike, or
+omit it to report every page view. See https://vercel.com/docs/speed-insights.
 
-## What's deliberately out of scope
+## Not covered
 
-- **No server-side dispatch.** A Convex-write-triggered purge with no admin panel open at all
-  is deferred — the admin panel already carries a signed-in session, and there's no
-  design here for authorizing a purge with no request originating from one.
-- **No CLI or API-key auth mode.** A `vex revalidate` command would need its own credential (a
-  service-account token sitting in a CI/host environment), which is strictly worse than the
-  session-only design this system is built around.
-- **`/admin` and every auth route are deliberately never cached.** They're disallowed in
-  `robots.ts` and read through `fetchQuery`/dynamic rendering, not the shared `vex` client —
-  caching an authenticated, per-user surface behind a shared CDN entry is the wrong trade in
-  either direction.
-- **A Convex dashboard edit, `convex import`, or a streaming import never runs application
-  code**, so nothing purges automatically for any of them. That's exactly what the manual
-  **Revalidate** button and the `export const revalidate` ISR window exist to cover — the button
-  for "purge now", the window as a backstop for whichever write nobody caught in time.
+- **Purging without the admin panel.** Every purge comes from a signed-in admin session. There's
+  no server-side trigger for Convex writes made outside it.
+- **A `vex revalidate` CLI command.** It would need a long-lived service token in your CI or host
+  environment, which is less safe than session-only purging.
+- **Caching `/admin` and auth routes.** They're per-user, so they always render dynamically and
+  are disallowed in `robots.ts`.

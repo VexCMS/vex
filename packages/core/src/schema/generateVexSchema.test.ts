@@ -540,10 +540,13 @@ describe("generateVexSchema — globals", () => {
     expect(contents).toContain('.index("by_slug", ["slug"])');
   });
 
-  it("does not emit vex_globals when no globals registered", () => {
-    const config = defineConfig({ collections: [] });
+  it("emits vex_globals even when no globals are registered", () => {
+    const config = defineConfig({
+      collections: [defineCollection({ slug: "posts", fields: { title: url() } })],
+    });
     const { contents } = generateVexSchema({ config });
-    expect(contents).not.toContain("vex_globals");
+    expect(contents).toContain("export const vex_globals = defineTable({");
+    expect(contents).toContain('.index("by_slug", ["slug"])');
   });
 
   it("returns update: true when only globals are registered (no collections)", () => {

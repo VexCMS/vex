@@ -1,22 +1,7 @@
 import { resolve } from "node:path";
 
-import { readSchemaEntries } from "../../schemaSource.js";
+import { readGeneratedTables, readSchemaEntries } from "../../schemaSource.js";
 import type { DoctorCheck } from "../types.js";
-
-/**
- * Tables the template's `convex/schema.ts` writes by hand because `vex dev` only generates them
- * for some configs. The template keys `account` as `[TABLE_SLUG_ACCOUNTS]`, so a computed key
- * naming an account constant counts as `account`.
- */
-export const HAND_WRITTEN_TABLES = [
-  "vex_globals",
-  "organization",
-  "team",
-  "teamMember",
-  "member",
-  "invitation",
-  "account",
-] as const;
 
 /** tsconfig aliases the template files import through. */
 export const PATH_ALIAS_CHECK: DoctorCheck = {
@@ -57,7 +42,12 @@ export const CONVEX_HTTP_CHECK: DoctorCheck = {
   },
 };
 
-/** The hand-written framework tables in `convex/schema.ts`. */
+/**
+ * Every table `vex dev` generated into `convex/vex.schema.ts` must be registered in
+ * `convex/schema.ts`. Auth tables (including organization tables when the
+ * `organization()` plugin is on) and `vex_globals` come from the generated file, so
+ * none are hand-written. A computed key naming an account constant counts as `account`.
+ */
 export const CONVEX_SCHEMA_CHECK: DoctorCheck = {
   id: "convex-schema",
   title: "Convex schema",
@@ -68,6 +58,14 @@ export const CONVEX_SCHEMA_CHECK: DoctorCheck = {
     if (source === undefined) {
       return { status: "fail", detail: "Missing: convex/schema.ts", fix: "Create convex/schema.ts with the tables from the guide." };
     }
+    const generated = snapshot.readText("convex/vex.schema.ts");
+    if (generated === undefined) {
+      return {
+        status: "warn",
+        detail: "Missing: convex/vex.schema.ts",
+        fix: "Run `vex dev` to generate it, then import its tables into convex/schema.ts.",
+      };
+    }
     const entries = readSchemaEntries({ source });
     if (!entries) {
       return { status: "warn", detail: "Couldn't read the defineSchema({ ... }) object in convex/schema.ts." };
@@ -77,13 +75,13 @@ export const CONVEX_SCHEMA_CHECK: DoctorCheck = {
       if (entry.kind === "shorthand" || entry.kind === "property") names[entry.name] = true;
       if (entry.kind === "computed" && /ACCOUNT/i.test(entry.key)) names.account = true;
     }
-    const missing = HAND_WRITTEN_TABLES.filter((table) => !names[table]);
+    const missing = [...readGeneratedTables({ source: generated }).keys()].filter((table) => !names[table]);
     if (missing.length > 0) {
       const isOpaque = entries.some((entry) => entry.kind === "opaque" || entry.kind === "computed");
       return {
         status: isOpaque ? "warn" : "fail",
-        detail: `convex/schema.ts doesn't define: ${missing.join(", ")}`,
-        fix: "Add the tables from the guide's Convex schema step.",
+        detail: `convex/schema.ts doesn't register: ${missing.join(", ")}`,
+        fix: "Import these tables from ./vex.schema and add them to defineSchema({ ... }).",
       };
     }
     return { status: "pass" };

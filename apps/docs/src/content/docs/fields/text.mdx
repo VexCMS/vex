@@ -70,12 +70,16 @@ natural "empty" input state — every container (`group()`, `array()`, `blocks()
 label row instead; flipping it to on hides the field's own input and writes `null` on save.
 
 Sending `null` for a field's key in the `data` passed to `create`/`update`/`saveDraft`/
-`publish`/`globals.upsert` behaves differently depending on the field: for an optional,
-non-nullable field it **removes** the key (the stored document behaves as if it was never
-set); for a nullable field it **stores** `null`; for a required, non-nullable field it fails
-validation, naming the field. This only applies to top-level keys of the `data` argument — a
-`null` nested inside a container's own value is just that container's own stored value, not an
-unset signal. See [Writing: create, update, remove](/guides/local-api/#writing-create-update-remove)
+`publish`/`globals.upsert` behaves differently depending on the field:
+
+- **Optional, non-nullable field** — the key is removed, so the stored document behaves as
+  if it was never set.
+- **Nullable field** — the value is stored as `null`.
+- **Required, non-nullable field** — the write fails validation, naming the field.
+
+This only applies to top-level keys of the `data` argument. A `null` nested inside a
+container's own value is just that container's own stored value, not an unset signal. See
+[Writing: create, update, remove](/guides/local-api/#writing-create-update-remove)
 and [Draft, publish, unpublish](/guides/versioning-and-drafts/#draft-publish-unpublish).
 
 ## Schema output

@@ -111,10 +111,10 @@
   --spacing-section-md: 5rem;    /*  80px  tablet  */
   --spacing-section-xl: 7rem;    /* 112px  desktop */
 
-  /* ── Code pane — FIXED IN BOTH THEMES ─────────────────────────────────────
-     The one deliberate exception to "the theme decides colour": code panes
-     stay dark under a light theme. That is what lets shiki run a single
-     server pass with one theme and ship no highlighter to the client.
+  /* ── Install row — FIXED IN BOTH THEMES ───────────────────────────────────
+     `InstallCommand`'s terminal strip stays dark under a light theme. Code
+     panes no longer use these: they follow the site mode in Tokyo Night /
+     Tokyo Night Light (CODE PANE block below).
      These are @theme tokens, never part of the themes collection record. */
   --color-code-bg:     oklch(11%   0     0);
   --color-code-chrome: oklch(15.5% 0     0);
@@ -125,6 +125,35 @@
   --color-code-ident:  oklch(96%   0     0);  /* functions, type names          */
   --color-code-string: oklch(70%   0     0);  /* strings, slugs                 */
   --color-code-punct:  oklch(45%   0     0);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   CODE PANE — Tokyo Night
+   `<CodePane>` (shiki, `lib/highlight.ts`) renders in Tokyo Night in dark
+   mode and enkia's Tokyo Night Light in light mode. Shiki output carries both
+   themes per token (`defaultColor: false`); `[data-code-themes]` picks one by
+   mode, and these set each theme's own background and default text colour.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --color-codepane-bg: #e6e7ed;
+  --color-codepane-fg: #343b58;
+}
+
+.dark {
+  --color-codepane-bg: #1a1b26;
+  --color-codepane-fg: #a9b1d6;
+}
+
+[data-code-themes] span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+.dark [data-code-themes] span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
 }
 
 /* ────────────────────────────────────────────────────────────────────────────

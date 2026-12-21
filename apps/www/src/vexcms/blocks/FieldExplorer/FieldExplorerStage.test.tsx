@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_SAMPLES, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
 import { FieldExplorerStage, type FieldExplorerItem, type FieldExplorerStageProps } from "./FieldExplorerStage"
 
-/** The visible label a type's leaf renders, matching the sample label every `*Renderer` in `fieldExplorerForm.ts` passes. */
+/** The visible label a type's leaf renders, matching the sample label every `*Renderer` in `FieldExplorerForm.tsx` passes. */
 const LABEL_BY_TYPE: Record<FieldExplorerType, string> = {
   text: "Name",
   textarea: "Description",
@@ -74,14 +74,14 @@ describe("FieldExplorerStage", () => {
     const chips = screen.getByRole("group", { name: "Field type" })
     expect(within(chips).getByRole("button", { name: "text" })).toHaveAttribute("aria-pressed", "true")
     expect(within(chips).getByRole("button", { name: "number" })).toHaveAttribute("aria-pressed", "false")
-    expect(await screen.findByText("Name")).toBeInTheDocument()
+    expect(await screen.findByText("Name", { selector: "label" })).toBeInTheDocument()
 
     await user.click(within(chips).getByRole("button", { name: "number" }))
 
     expect(within(chips).getByRole("button", { name: "number" })).toHaveAttribute("aria-pressed", "true")
     expect(within(chips).getByRole("button", { name: "text" })).toHaveAttribute("aria-pressed", "false")
-    expect(await screen.findByText("Price")).toBeInTheDocument()
-    expect(screen.queryByText("Name")).not.toBeInTheDocument()
+    expect(await screen.findByText("Price", { selector: "label" })).toBeInTheDocument()
+    expect(screen.queryByText("Name", { selector: "label" })).not.toBeInTheDocument()
   })
 
   it("resets a changed value back to the chip's sample", async () => {

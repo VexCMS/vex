@@ -140,12 +140,12 @@ describe("FoundingCheckout block", () => {
     expect(mocks.openPaddleCheckout).not.toHaveBeenCalled()
   })
 
-  it("signed out: sign-in button text, hides the details fields, pushes to sign-in on click", () => {
+  it("signed out: sign-in button text, disabled details fields, pushes to sign-in on click", () => {
     mocks.mine = { account: "signedOut" }
     mocks.availability = { priceId: "pri_founding", status: "open" }
     render(<FoundingCheckoutBlockRenderer block={block} />)
 
-    expect(screen.queryByLabelText("GitHub username")).toBeNull()
+    expect(screen.getByLabelText("GitHub username")).toBeDisabled()
     fireEvent.click(screen.getByRole("button", { name: "Sign in to buy" }))
 
     expect(mocks.push).toHaveBeenCalledWith("/auth/sign-in?redirectTo=%2Ffounding&modal=1")

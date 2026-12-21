@@ -79,11 +79,10 @@ const posts = defineCollection({
 
 ## Admin UI
 
-The `Field` component renders at the field's position (`admin.position`
-places it in the main column or the sidebar) and receives the live
-`data`/`siblingData` as the form changes, plus `readOnly`. When
-`admin.components.Cell` is supplied, the list view shows an extra column
-rendering it for each row; omitting `Cell` shows no column for this field.
-Because `ui()` carries no data, it is excluded from every data-oriented
-admin concern (search, sort, filtering, RBAC) — it is purely a form/list
-presentation hook.
+The `Field` component renders at the field's position (`admin.position` places it in the
+main column or the sidebar) and receives the live `data`/`siblingData` as the form changes,
+plus `readOnly`. When `admin.components.Cell` is supplied, the list view shows an extra
+column rendering it for each row; omitting `Cell` shows no column for this field.
+
+Because `ui()` carries no data, it is excluded from every data-oriented admin concern
+(search, sort, filtering, RBAC) — it is purely a form/list presentation hook.

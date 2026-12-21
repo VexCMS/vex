@@ -95,27 +95,27 @@ export function generateVexSchema(props: { config: VexClientConfig }): {
     '  .index("by_view_id", ["viewId"])',
   ].join("\n");
 
-  let globalsTable = "";
-  if (props.config.globals.length > 0) {
-    const hasGlobalVersions = props.config.globals.some((global) => global.versions.drafts);
-    const versionSchema = hasGlobalVersions
-      ? versionFieldsToVexSchema({ tableName: "vex_globals" })
-      : { fields: [], indexes: [] };
-    globalsTable = [
-      "",
-      "/**",
-      " * VEX GLOBALS — singleton documents, one row per registered global slug",
-      " **/",
-      "",
-      "export const vex_globals = defineTable({",
-      "  slug: v.string(),",
-      "  data: v.any(),",
-      ...versionSchema.fields,
-      "})",
-      '  .index("by_slug", ["slug"])',
-      ...versionSchema.indexes,
-    ].join("\n");
-  }
+  // Always emitted, even with no globals registered: the globals API
+  // (`convex/vex/globals.ts`) is scaffolded into every project, so
+  // `convex/schema.ts` imports this table instead of hand-writing it.
+  const hasGlobalVersions = props.config.globals.some((global) => global.versions.drafts);
+  const versionSchema = hasGlobalVersions
+    ? versionFieldsToVexSchema({ tableName: "vex_globals" })
+    : { fields: [], indexes: [] };
+  const globalsTable = [
+    "",
+    "/**",
+    " * VEX GLOBALS — singleton documents, one row per registered global slug",
+    " **/",
+    "",
+    "export const vex_globals = defineTable({",
+    "  slug: v.string(),",
+    "  data: v.any(),",
+    ...versionSchema.fields,
+    "})",
+    '  .index("by_slug", ["slug"])',
+    ...versionSchema.indexes,
+  ].join("\n");
 
   return success(
     [header, imports, collectionSchemas, vexVersionsTable, vexViewsTable, globalsTable].join("\n"),

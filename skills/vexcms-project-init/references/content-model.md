@@ -1,7 +1,7 @@
 # Content model — after the checkpoint
 
 Goal: the user's first collections and globals are defined, registered, generated and
-typechecking, and each one shows up in `/admin`. Keep `pnpm vex:dev` and `pnpm dev` running from
+typechecking, and each one shows up in `/admin`. Keep `vex dev` and `pnpm dev` running from
 step 7.
 
 The field API changes between alphas. Before writing a field, read its page for the installed
@@ -54,8 +54,8 @@ marketing starter.
 
 ## 3. Check
 
-- `pnpm vex:dev` regenerates the schema and types on save. Without it running, use
-  `pnpm vex:generate` once.
+- `vex dev` regenerates the schema and types on save. Without it running, use
+  `npx vex dev --once`.
 - `pnpm typecheck` reports no errors in the files you wrote or changed. Run it once before step 2
   as well: an error that's already there comes from the scaffold. Report it to the user and
   leave it alone; fixing it isn't part of this task.

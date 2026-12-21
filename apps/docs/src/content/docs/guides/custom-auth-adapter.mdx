@@ -47,11 +47,13 @@ Better Auth builds all four from its options with
 
 ## 2. Client auth collections
 
-The admin also runs in the browser, where the server adapter, with its secrets and plugin code,
-must not go. `vex.config.ts` therefore gets the same collections from a client-safe description
-through `defineConfig({ authCollections })`, and `defineServerConfig` throws when the two
-disagree. Better Auth builds them with `betterAuthCollections` from `@vexcms/better-auth/client`,
-from `convex/auth/schema.ts`, a module with no server imports:
+The admin also runs in the browser, where the server adapter — with its secrets and plugin
+code — must not go. `vex.config.ts` gets the same collections from a client-safe description
+instead, through `defineConfig({ authCollections })`, and `defineServerConfig` throws when the
+two disagree.
+
+Better Auth builds them with `betterAuthCollections`, imported from `@vexcms/better-auth/client`.
+It reads from `convex/auth/schema.ts`, a module with no server imports:
 
 <ScaffoldFile path="src/vex.config.ts" />
 

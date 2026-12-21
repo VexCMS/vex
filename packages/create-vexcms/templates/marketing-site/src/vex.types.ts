@@ -386,6 +386,7 @@ export interface SessionDocument extends VexDocumentShape {
   userAgent?: string;
   userId: string;
   impersonatedBy?: string;
+  activeOrganizationId?: string;
 }
 
 export interface AccountDocument extends VexDocumentShape {
@@ -446,6 +447,34 @@ export interface JwksDocument extends VexDocumentShape {
   expiresAt?: number;
   alg?: string;
   crv?: string;
+}
+
+export interface OrganizationDocument extends VexDocumentShape {
+  _id: Id<"organization">;
+  name: string;
+  slug: string;
+  logo?: string;
+  createdAt: number;
+  metadata?: string;
+}
+
+export interface MemberDocument extends VexDocumentShape {
+  _id: Id<"member">;
+  organizationId: string;
+  userId: string;
+  role: string;
+  createdAt: number;
+}
+
+export interface InvitationDocument extends VexDocumentShape {
+  _id: Id<"invitation">;
+  organizationId: string;
+  email: string;
+  role?: string;
+  status: string;
+  expiresAt: number;
+  createdAt: number;
+  inviterId: string;
 }
 
 export interface Image extends VexDocumentShape {
@@ -514,6 +543,9 @@ export type CollectionSlug =
   | "verification"
   | "apikey"
   | "jwks"
+  | "organization"
+  | "member"
+  | "invitation"
   | "images";
 
 export type GlobalSlug = "siteSettings";
@@ -534,6 +566,9 @@ export type DocumentBySlug = {
   verification: VerificationDocument;
   apikey: ApikeyDocument;
   jwks: JwksDocument;
+  organization: OrganizationDocument;
+  member: MemberDocument;
+  invitation: InvitationDocument;
   images: Image;
 };
 
@@ -555,6 +590,9 @@ declare module "@vexcms/core" {
       | "verification"
       | "apikey"
       | "jwks"
+      | "organization"
+      | "member"
+      | "invitation"
       | "images";
     GlobalSlug: "siteSettings";
     MediaCollectionSlug: "images";
@@ -571,6 +609,9 @@ declare module "@vexcms/core" {
       verification: VerificationDocument;
       apikey: ApikeyDocument;
       jwks: JwksDocument;
+      organization: OrganizationDocument;
+      member: MemberDocument;
+      invitation: InvitationDocument;
       images: Image;
     };
     GlobalDocumentBySlug: {
@@ -618,7 +659,12 @@ declare module "@vexcms/core" {
       };
       session: {
         date: "expiresAt" | "createdAt" | "updatedAt";
-        text: "token" | "ipAddress" | "userAgent" | "impersonatedBy";
+        text:
+          | "token"
+          | "ipAddress"
+          | "userAgent"
+          | "impersonatedBy"
+          | "activeOrganizationId";
         relationship: "userId";
       };
       account: {
@@ -670,6 +716,20 @@ declare module "@vexcms/core" {
         text: "publicKey" | "privateKey" | "alg" | "crv";
         date: "createdAt" | "expiresAt";
       };
+      organization: {
+        text: "name" | "slug" | "logo" | "metadata";
+        date: "createdAt";
+      };
+      member: {
+        relationship: "organizationId" | "userId";
+        text: "role";
+        date: "createdAt";
+      };
+      invitation: {
+        relationship: "organizationId" | "inviterId";
+        text: "email" | "role" | "status";
+        date: "expiresAt" | "createdAt";
+      };
       images: {
         text: "filename" | "alt" | "mimeType" | "storageId" | "src";
         number: "size" | "width" | "height";
@@ -716,6 +776,23 @@ declare module "@vexcms/core" {
       verification: {};
       apikey: {};
       jwks: {};
+      organization: {};
+      member: {
+        organizationId: {
+          kind: "relationship";
+          target: "organization";
+          scalar: true;
+        };
+        userId: { kind: "relationship"; target: "user"; scalar: true };
+      };
+      invitation: {
+        organizationId: {
+          kind: "relationship";
+          target: "organization";
+          scalar: true;
+        };
+        inviterId: { kind: "relationship"; target: "user"; scalar: true };
+      };
       images: {};
     };
     GlobalsFieldTypeMap: {
@@ -787,6 +864,16 @@ declare module "@vexcms/core" {
         by_key: readonly ["key"];
       };
       jwks: {};
+      organization: { by_slug: readonly ["slug"] };
+      member: {
+        by_organizationId: readonly ["organizationId"];
+        by_userId: readonly ["userId"];
+      };
+      invitation: {
+        by_organizationId: readonly ["organizationId"];
+        by_email: readonly ["email"];
+        by_inviterId: readonly ["inviterId"];
+      };
       images: {
         by_deleted: readonly ["deleted"];
         by_updatedAt: readonly ["updatedAt"];

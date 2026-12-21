@@ -3,27 +3,25 @@ title: Pagination
 description: Cursor-based Load More pagination for VexCMS collections with usePaginatedQuery, DataTable, and per-collection page-size configuration.
 ---
 
-The admin panel's list views use a cursor-based **Load More** pattern, not page-number
-pagination. `usePaginatedQuery` accumulates pages fetched from Convex's native cursor
-pagination on the server, while a smaller client page size slices a visible window out of
-what's already been fetched — so clicking Load More against data that's already in memory
-never round-trips to the server.
+Admin list views use a **Load More** button instead of page numbers. The `usePaginatedQuery`
+hook fetches pages from Convex using cursor-based pagination, then holds everything it has
+fetched so far in a buffer. A smaller client page size slices a visible window out of that
+buffer, so clicking Load More often shows more rows instantly, with no server round trip,
+until the buffer runs out.
 
 ## How it works
 
-- The server fetches in batches of `paginationOpts.numItems` (a Convex cursor page) via
-  `find({ collection, paginationOpts })`.
-- The hook accumulates every document fetched from the server so far, then slices that
-  buffer into the visible page at `clientPageSize` boundaries. Clicking Load More first
-  exhausts the already-fetched buffer client-side; only once the buffer runs out does it
-  advance the server cursor and issue a new fetch.
-- `totalDocs` is requested via `paginationOpts.totalDocs: true` and is computed only on the
-  FIRST page. It resolves to a `number` on success, `null` when the collection exceeds
-  Convex's ~32k-document transaction scan limit, and `undefined` before it's loaded or when
-  not requested.
-- `initialData` (typically a server-fetched first page) seeds the first render with no
-  loading flash — this is what the Next.js admin page passes into the list view before
-  hydration.
+- The server fetches rows in batches sized by `paginationOpts.numItems`, one Convex cursor
+  page per call.
+- The hook keeps every document it has fetched so far in a buffer, then slices out the
+  visible page at `clientPageSize` boundaries. Clicking Load More first serves rows already
+  in that buffer. Only once the buffer runs out does the hook advance the server cursor and
+  fetch again.
+- Pass `paginationOpts.totalDocs: true` to get a total count, computed once on the first
+  page. It resolves to a `number`, to `null` once the collection passes Convex's roughly
+  32,000-document scan limit, or to `undefined` before it loads.
+- Pass a server-fetched first page as `initialData` to skip the loading flash on mount. The
+  built-in Next.js admin page does this before handing off to the client component.
 
 ## Setup: per-collection page size
 
@@ -48,25 +46,26 @@ export const posts = defineCollection({
 });
 ```
 
-`serverPageSize` should be `>= admin.view.pageSize`. The built-in admin list view computes the
-server fetch size as `Math.max(serverPageSize, admin.view.pageSize)`, so a single Load More
-click never needs an extra server round-trip just to fill one client page.
+Set `serverPageSize` to at least `pageSize`. The admin list view fetches
+`Math.max(serverPageSize, admin.view.pageSize)` rows per request, so one Load More click
+never needs a second round trip to fill a single client page.
 
-`pageSizeOptions` sets the choices in the list's "N per load" picker. Leave it unset and the
-picker offers `[10, 25, 50, 100]` plus your `pageSize` if it isn't one of them, sorted —
-`pageSize: 20` gives `10, 20, 25, 50, 100`. Set it explicitly and it's used exactly as given;
-`pageSizeOptions: []` (or a single entry) hides the picker.
+`pageSizeOptions` sets the choices in the "N per load" picker:
+
+- Leave it unset and the picker defaults to `[10, 25, 50, 100]` plus your `pageSize` if it
+  isn't already one of them, sorted (`pageSize: 20` gives `10, 20, 25, 50, 100`).
+- Set it explicitly and the picker uses exactly those values.
+- An empty array, or a single entry, hides the picker.
 
 ## Basic usage: a custom list outside the admin panel
 
-Row types are never hand-rolled — `vex generate` (and `vex dev`) writes an
-interface for every collection and global into your project's `vex.types.ts`,
-named by the collection's `interfaceName` (`posts` → `Post` here). Import the
-generated type; if the shape drifts from your config, regeneration fixes it and
-the compiler tells you.
+You never hand-write row types. Running `vex generate` (or `vex dev`) writes an interface
+for every collection and global into `vex.types.ts`, named from the collection's
+`interfaceName` (`posts` → `Post`). Import the generated type; if your config changes,
+regenerating updates the type and the compiler flags anywhere it no longer matches.
 
-`usePaginatedQuery` doesn't require the admin panel or `DataTable` — this is a self-contained
-"Load more posts" list for a public page:
+You can use `usePaginatedQuery` without the admin panel or `DataTable`. Here's a
+self-contained "Load more posts" list for a public page:
 
 ```tsx
 "use client";
@@ -101,10 +100,10 @@ export function PostList() {
 
 ## A table view: usePaginatedQuery + DataTable
 
-You know which collection you're rendering, so hardcode its slug and use its
-generated row type — the same wiring the built-in `CollectionListView` uses,
-specialized to one collection. Page sizes read from the collection's own
-config rather than being repeated inline:
+When you know which collection you're rendering, hardcode its slug and use its generated row
+type. This is the same wiring the built-in `CollectionListView` uses, specialized to one
+collection, with page sizes read from the collection's own config instead of repeated
+inline:
 
 ```tsx
 "use client";
@@ -149,50 +148,63 @@ export function PostsTable() {
 
 ## Showing the total count
 
-`find`/`search` cap the total-count scan at `admin.view.countLimit` (default `10000`,
-collection-wide, overridable per view) instead of counting the whole matching set — a count
-above Convex's ~32k-document transaction scan limit used to fail outright. `totalDocs` is
-always a `number` (never `null` in practice); a new `totalDocsCapped` flag is `true` once the
-cap is hit, meaning the real count is `totalDocs` or more, not exact:
+`find`/`search` cap the total-count scan at `admin.view.countLimit` (default `10000`)
+instead of counting every matching row. The limit is collection-wide but can be overridden
+per view.
+
+`totalDocs` is `undefined` until the first page settles, `null` once the
+collection passes the scan limit, and a number otherwise. A
+`totalDocsCapped` flag turns `true` once the scan hits the cap — the
+real count is `totalDocs` or higher, not exact:
 
 ```tsx
 <p>
   {pagination.isPending
     ? "Loading…"
-    : `${pagination.totalDocs?.toLocaleString() ?? 0} document${pagination.totalDocsCapped ? "+" : ""}`}
+    : `${pagination.totalDocs?.toLocaleString() ?? 0} document${
+        pagination.totalDocsCapped ? "+" : ""
+      }`}
 </p>
 ```
 
-Lower `countLimit` on a collection with a cheap, approximate count is fine — it only caps the
-displayed total, never the actual paginated rows returned. Lower it for collections with large
-documents: the count reads up to `countLimit + 1` full documents in one query, and Convex caps a
-query at 8 MiB read (10,001 documents averaging ~800 bytes reach that). `search` always clamps the
-cap to 1023, since a Convex search query returns at most 1024 results.
+- Lowering `countLimit` only caps the displayed total, never the paginated rows returned, so
+  it's safe to set low when an approximate count is fine.
+- Lower it for collections with large documents. The count reads up to `countLimit + 1` full
+  documents in one query, and Convex caps a query at 8 MiB — about 10,001 documents
+  averaging 800 bytes each.
+- `search` always clamps the cap to 1023, since a Convex search query returns at most 1024
+  results.
 
 ## Signing in and out while a list is open
 
-Every `find`/`search` page also carries `viewerId` — the id of the identity it was read as,
-`null` for an anonymous caller. While the Convex socket re-authenticates after a sign-in or
-sign-out, a page read as the previous identity can still arrive. Mount `AuthTransitionProvider`
-(`@vexcms/react`) around your Convex client tree and call `useAuthTransition().beginTransition(id)`
-from your sign-in/sign-out paths — the user's `_id` on sign-in, `null` on sign-out (the
-`create-vexcms` templates' `providers/convex.tsx` does this with a watcher on
-`authClient.useSession()`). Until a page with that `viewerId` arrives,
-`usePaginatedQuery`/`useVexListQuery` ignore pages read as any other identity. Without the
-provider every page commits as before. Independently, both hooks keep the current rows on screen
-while the query is in error instead of clearing them.
+Every `find`/`search` page carries a `viewerId`: the identity it was read as, or `null` for
+an anonymous caller. When a user signs in or out, the Convex socket re-authenticates, but a
+page read under the old identity can still arrive afterward.
 
-> The admin panel's own table doesn't use `usePaginatedQuery` directly — it's built on
-> `useVexListQuery` (`@vexcms/react`), which adds server/local search switching, sort, and
-> filter `where` composition on top of the same pagination primitive. Reach for
-> `usePaginatedQuery` directly only when building a custom list outside the admin panel;
-> `useVexListQuery` is usually the better starting point once you need more than a raw list.
+To guard against this, mount `AuthTransitionProvider` from `@vexcms/react` around your
+Convex client tree. From your sign-in and sign-out code, call
+`useAuthTransition().beginTransition(id)` with the user's `_id` on sign-in or `null` on
+sign-out. The `create-vexcms` templates already do this, watching
+`authClient.useSession()` in `providers/convex.tsx`.
+
+Once you call `beginTransition`, `usePaginatedQuery` and `useVexListQuery` ignore any page
+read under the previous identity until a page matching the new `viewerId` arrives. Skip the
+provider and every page commits as before.
+
+Independently of auth transitions, both hooks keep the current rows on screen while a query
+is in error, instead of clearing them.
+
+> The admin panel's own table is built on `useVexListQuery` (`@vexcms/react`), not
+> `usePaginatedQuery` directly. `useVexListQuery` adds server/local search switching, sort,
+> and filter composition on top of the same pagination primitive. Reach for
+> `usePaginatedQuery` only for a custom list outside the admin panel; `useVexListQuery` is
+> the better starting point once you need more than a raw list.
 
 ## Seeding the first render from the server
 
-Pass a server-fetched first page as `initialData` so the client hook renders immediately
-instead of showing a loading state on mount — this mirrors what the Next.js admin route
-does before handing off to the client component:
+Pass a server-fetched first page as `initialData` so the client hook renders immediately,
+with no loading state on mount. This mirrors what the Next.js admin route does before
+handing off to the client component:
 
 ```ts
 // app/posts/page.tsx (server component)

@@ -1,0 +1,52 @@
+/*
+ * Starlight theme tokens for "Control x Ember" — the same palette apps/www
+ * reads from `apps/www/src/app/globals.css` (`:root` / `.dark`) and
+ * `.agent/docs/product/brand.md` (§4 Colour). Primitives only: grays,
+ * background/foreground and the ember accent. Fonts stay Starlight's
+ * defaults — Archivo/Martian Mono/Geist are vendored for Next's
+ * `next/font/local` and aren't set up for this Astro site.
+ *
+ * Code blocks (Expressive Code) are configured separately in
+ * `astro.config.mjs` with `useStarlightUiThemeColors: false` and Tokyo Night
+ * (dark) / Tokyo Night Light (light), so they keep each theme's own colours —
+ * including its own background — instead of picking up this palette.
+ */
+
+:root {
+	/* Background/foreground extremes — www `--background` / `--foreground` (dark) */
+	--sl-color-black: oklch(14% 0.006 255);
+	--sl-color-white: oklch(95% 0.004 255);
+
+	/* Gray ramp, lightest (1) to darkest (6) — hue 255, chroma under 0.013,
+	   per brand.md §4. 2 and 5/6 pin to named www tokens; 1/3/4 interpolate. */
+	--sl-color-gray-1: oklch(88% 0.004 255);
+	--sl-color-gray-2: oklch(70% 0.012 255); /* www `--muted-foreground` (dark) — body text */
+	--sl-color-gray-3: oklch(55% 0.012 255);
+	--sl-color-gray-4: oklch(42% 0.012 255);
+	--sl-color-gray-5: oklch(27% 0.01 255); /* www `--border` (dark) — hairlines */
+	--sl-color-gray-6: oklch(18% 0.008 255); /* www `--card` (dark) — nav/sidebar/inline-code bg */
+
+	/* Ember accent — brand.md §4, dark: oklch(72% 0.175 50) */
+	--sl-color-accent-low: oklch(28% 0.09 50);
+	--sl-color-accent: oklch(72% 0.175 50);
+	--sl-color-accent-high: oklch(85% 0.09 50);
+}
+
+:root[data-theme='light'] {
+	/* Background/foreground extremes — www `--background` / `--foreground` (light) */
+	--sl-color-black: oklch(96.5% 0.003 255);
+	--sl-color-white: oklch(14% 0.006 255);
+
+	--sl-color-gray-1: oklch(27% 0.01 255);
+	--sl-color-gray-2: oklch(50% 0.012 255); /* www `--muted-foreground` (light) — body text */
+	--sl-color-gray-3: oklch(65% 0.01 255);
+	--sl-color-gray-4: oklch(78% 0.008 255);
+	--sl-color-gray-5: oklch(86% 0.006 255); /* www `--border` (light) — hairlines */
+	--sl-color-gray-6: oklch(98% 0.002 255); /* www `--secondary` (light) — inline-code bg */
+	--sl-color-gray-7: oklch(100% 0 0); /* www `--card` (light) — nav header bg */
+
+	/* Ember accent — brand.md §4, light: oklch(54% 0.175 42) */
+	--sl-color-accent-low: oklch(96% 0.025 42);
+	--sl-color-accent: oklch(54% 0.175 42);
+	--sl-color-accent-high: oklch(40% 0.1 42);
+}

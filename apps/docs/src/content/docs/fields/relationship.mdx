@@ -3,14 +3,14 @@ title: relationship field
 description: Stores Convex Id references pointing to documents in another registered collection, with a searchable picker in the admin panel.
 ---
 
-A `relationship()` field stores one or more Convex `Id` references pointing to
-documents in another registered collection. The generated Convex schema always
-emits `v.array(v.id("slug"))` — `hasMany` is a UI-only hint that controls
-whether the admin picker allows a single selection or multiple. Vex
-auto-generates a `.index("by_<fieldKey>", ["<fieldKey>"])` for every relationship
-field, and adds a `.searchIndex("search_<useAsTitle>", …)` on the target
-collection whenever one of its fields is referenced — so the picker's search
-works with no extra config.
+A `relationship()` field stores one or more Convex `Id` references pointing to documents in
+another registered collection. The generated Convex schema always emits
+`v.array(v.id("slug"))` — `hasMany` is a UI-only hint that controls whether the admin picker
+allows a single selection or multiple.
+
+Vex auto-generates a `.index("by_<fieldKey>", ["<fieldKey>"])` for every relationship field,
+and adds a `.searchIndex("search_<useAsTitle>", …)` on the target collection whenever one of
+its fields is referenced — so the picker's search works with no extra config.
 
 After running `vex generate`, passing an unregistered collection slug is a
 compile-time error.
@@ -109,26 +109,28 @@ const posts = defineCollection({
 
 ## Admin UI
 
-The relationship field renders as a searchable combobox picker in the edit form,
-with a button labeled "Select `<label>`" (the field's own label) that opens a
-picker dialog on its Select tab. Typing into the picker searches the target
-collection's `useAsTitle` field via the auto-generated search index. The
-picker finds existing relationships by field, so re-opening the picker on an
-already-filled field shows the current selection. When `hasMany: false`,
-selecting a result replaces the current value; when `hasMany: true`, results
-are added to the selection list and can be removed individually. In the
-list-view table, each referenced document row shows the target collection's
-`admin.icon` beside its preview component (or title field as a fallback).
+The relationship field renders as a searchable combobox picker in the edit form, with a
+button labeled "Select `<label>`" (the field's own label) that opens a picker dialog on its
+Select tab. Typing into the picker searches the target collection's `useAsTitle` field via
+the auto-generated search index. The picker finds existing relationships by field, so
+re-opening the picker on an already-filled field shows the current selection.
+
+When `hasMany: false`, selecting a result replaces the current value; when `hasMany: true`,
+results are added to the selection list and can be removed individually. In the list-view
+table, each referenced document row shows the target collection's `admin.icon` beside its
+preview component (or title field as a fallback).
 
 ## Populate
 
 A relationship field is stored as raw `Id`s — pass `populate: { <fieldKey>: true }` to
 `find`/`get`/`search`/`globals.get` to resolve it into the target document(s) instead
 (`depth` does the same automatically, to N levels, for every relationship/upload field on
-the collection). The target belongs to its OWN collection, so populate applies that
-collection's own `read` rule and field-permission map to every resolved target — the same
-decision a direct `get({ collection: <target> })` would make, independent of whatever rule
-let the caller read the document the relationship field lives on:
+the collection).
+
+The target belongs to its OWN collection, so populate applies that collection's own `read`
+rule and field-permission map to every resolved target — the same decision a direct
+`get({ collection: <target> })` would make, independent of whatever rule let the caller
+read the document the relationship field lives on:
 
 ```ts
 const post = await get({
@@ -140,11 +142,12 @@ post?.author; // Author[] — full target docs, when the caller may read "author
 
 A caller who may not read the target collection at all gets a `HiddenDocument` placeholder
 in its place instead of the document — `{ _id, code: "ACCESS_DENIED", resource, action:
-"read" }` — and a caller who may read the target but not every field on it gets the target
-with its denied fields stripped. The admin panel renders a denied target as a locked row
-(`AccessDeniedItemRow` in the list-view table cell, a compact lock badge in the peek
-panel's Fields tab) rather than attempting its preview component. See [Access control →
-Populated relationships](/guides/access-control/#populated-relationships-honor-the-targets-own-read-rule)
+"read" }`. A caller who may read the target but not every field on it gets the target with
+its denied fields stripped.
+
+The admin panel renders a denied target as a locked row (`AccessDeniedItemRow` in the
+list-view table cell, a compact lock badge in the peek panel's Fields tab) rather than
+attempting its preview component. See [Access control → Populated relationships](/guides/access-control/#populated-relationships-honor-the-targets-own-read-rule)
 for the full behavior, including how `access: { bypass: true }` propagates.
 
 ## Querying by a relationship
@@ -160,12 +163,14 @@ anywhere you compare against it: in a `find`/`get` call's `where`, in an access 
 is set AND `hasMany` is `false` — when `hasMany` is `true`, `schema` is typed `never`: the
 override only applies to a single reference.
 
-`schema: { validator: "id" }` stores a scalar `v.id("slug")`, typed `Id<"slug">`. `schema: {
-validator: "string" }` stores a scalar `v.string()`, typed `string` — for a reference column a
-library owns and keeps as a plain string (Better Auth's own `references` attributes use this;
-see the [auth guide](/guides/auth/)). Populate, `depth`, `where`, auto-generated indexes,
-access rules, and draft-relationship guards all accept the scalar id directly — none of them
-need the one-element-array unwrapping a `hasMany: false` array-stored relationship needs.
+`schema: { validator: "id" }` stores a scalar `v.id("slug")`, typed `Id<"slug">`.
+`schema: { validator: "string" }` stores a scalar `v.string()`, typed `string` — for a
+reference column a library owns and keeps as a plain string (Better Auth's own `references`
+attributes use this; see the [auth guide](/guides/auth/)).
+
+Populate, `depth`, `where`, auto-generated indexes, access rules, and draft-relationship
+guards all accept the scalar id directly — none of them need the one-element-array
+unwrapping a `hasMany: false` array-stored relationship needs.
 
 ```ts
 // Default storage — always an array, even with hasMany: false

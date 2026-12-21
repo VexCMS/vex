@@ -175,15 +175,17 @@ The CLI prints the next steps when it finishes, and the scaffolded `README.md` w
 them; both use the package manager the project was set up for. In order:
 
 1. Install dependencies, if you declined the install prompt.
-2. `convex dev --once` through your package manager (`npx convex`, `pnpm convex`,
-   `yarn convex`, `bunx convex`, `deno x convex`): creates or links a Convex project and writes
-   its URLs and `CONVEX_DEPLOYMENT` into `.env.local`, replacing the placeholders.
-3. `convex env set SITE_URL http://localhost:3010` and `convex env set BETTER_AUTH_SECRET <the
-   value from .env.local>`, the same way. Better Auth runs inside the Convex deployment and never
-   reads `.env.local`; skipping this is the most common cause of a `403` on the first sign-in.
-4. Run the `vex:dev` script and the `dev` script in two terminals. On the marketing-site
-   starter, run the `seed` script once while `vex:dev` runs.
-5. Open `http://localhost:3010` (or your chosen port) and sign up. The first account is
+2. In one terminal: `vex dev` through your package manager (`npx vex`, `pnpm vex`, `yarn vex`,
+   `bunx vex`, `deno x vex`, then `dev`) — leave it running. The first run logs you into Convex,
+   creates or links a dev deployment, and writes its URLs and `CONVEX_DEPLOYMENT` into
+   `.env.local`, replacing the placeholders. `vex dev` replaces `convex dev`; you never run
+   `convex dev` yourself.
+3. In a second terminal: `convex env set SITE_URL http://localhost:3010` and `convex env set
+   BETTER_AUTH_SECRET <the value from .env.local>`, the same way. Better Auth runs inside the
+   Convex deployment and never reads `.env.local`; skipping this is the most common cause of a
+   `403` on the first sign-in. Then run the `dev` script. On the marketing-site starter, run the
+   `seed` script once while `vex dev` runs.
+4. Open `http://localhost:3010` (or your chosen port) and sign up. The first account is
    promoted to admin and redirected into `/admin`.
 
 Every command for every package manager is in the
@@ -191,17 +193,20 @@ Every command for every package manager is in the
 
 ### Available scripts
 
+Run `vex` through your package manager, e.g. `npx vex dev`. The `vex:*` scripts below are
+optional aliases for the same commands.
+
 | Script | Description |
 |--------|-------------|
 | `dev` | Start the Next.js dev server |
-| `vex:dev` | Start the `vex` schema watcher and `convex dev` |
+| `vex:dev` | Alias for `npx vex dev` — schema watcher and `convex dev` |
 | `build` / `start` | Production build / serve it |
 | `typecheck` | Type-check the project |
 | `lint` / `format` | ESLint / Prettier |
 | `seed` | Run the marketing-site seed mutation (marketing-site only) |
 | `secret:create` | Generate a random 32-character secret and copy it to the clipboard |
 | `vex:update` | Update every `@vexcms/*` package |
-| `vex:deploy` | Generate schema/types and deploy to Convex production |
+| `vex:deploy` | Alias for `npx vex deploy` — generate schema/types and deploy to Convex production |
 
 ## Monorepo mode (`--monorepo`)
 
@@ -220,8 +225,8 @@ versions), and skips both `git init` and dependency install — the root workspa
 ## Deployment
 
 See the [deployment guide](https://docs.vexcms.dev/guides/deployment/) — Convex production via
-the `vex:deploy` script, then a Vercel production deploy whose build command runs `vex:deploy`
-with `--cmd '<your build command>'` (for example `pnpm vex:deploy --cmd 'pnpm build'`).
+`vex deploy`, then a Vercel production deploy whose build command runs `vex deploy`
+with `--cmd '<your build command>'` (for example `npx vex deploy --cmd 'pnpm build'`).
 
 ## Telemetry
 

@@ -465,7 +465,7 @@ describe('package manager (yarn and deno scaffolds)', () => {
 
     const readme = fs.readFileSync(path.join(yarnDir, 'README.md'), 'utf-8');
     expect(readme).toContain('yarn convex env set SITE_URL');
-    expect(readme).toContain("yarn vex:deploy --cmd 'yarn build'");
+    expect(readme).toContain("yarn vex deploy --cmd 'yarn build'");
     expect(readme).not.toMatch(/\bpnpm\b|\bnpx\b/);
   });
 
@@ -475,8 +475,8 @@ describe('package manager (yarn and deno scaffolds)', () => {
     expect(pkg.scripts['vex:update']).toMatch(/^deno add npm:@vexcms\/core@latest /);
 
     const readme = fs.readFileSync(path.join(denoDir, 'README.md'), 'utf-8');
-    expect(readme).toContain('deno task vex:dev');
-    expect(readme).toContain("deno task vex:deploy --cmd 'deno task build'");
+    expect(readme).toContain('deno x vex dev');
+    expect(readme).toContain("deno x vex deploy --cmd 'deno task build'");
     expect(readme).not.toMatch(/\bpnpm\b|\bnpx\b/);
   });
 });
@@ -496,15 +496,12 @@ describe('organization wiring (--orgs declined vs accepted)', () => {
     return out;
   }
 
-  // convex/schema.ts and src/vex.types.ts are pre-generated codegen fixtures
-  // that ship with every scaffold shaped for organizations unconditionally
-  // (see the comment atop convex/schema.ts) — a real `vex dev` regenerates
-  // both from the project's actual config. They are not part of the
-  // org-wiring surface `configureOrganizations` strips.
-  const GENERATED_FIXTURES: Record<string, true> = {
-    'convex/schema.ts': true,
-    'src/vex.types.ts': true,
-  };
+  // Every table-shaped codegen fixture (`convex/schema.ts`, `convex/vex.schema.ts`,
+  // `src/vex.types.ts`) is part of the org-wiring surface `configureOrganizations`
+  // strips: each registers/describes the organization-plugin tables only when
+  // `--orgs` is accepted (see `stripOrgTablesFromSchema`/`stripOrgTablesFromVexSchema`/
+  // `stripOrgTablesFromVexTypes`), so none need an exclusion here.
+  const GENERATED_FIXTURES: Record<string, true> = {};
 
   const ORG_PATTERNS = ['TABLE_SLUG_ORGANIZATIONS', 'resolveOrgs: true', 'OrganizationDoc'];
 
@@ -522,6 +519,28 @@ describe('organization wiring (--orgs declined vs accepted)', () => {
         }
       }
       expect(offenders).toEqual([]);
+    }
+  });
+
+  it('default (orgs declined) bare and full scaffolds drop the organization/member/invitation tables from schema.ts, vex.schema.ts, and vex.types.ts', () => {
+    for (const dir of [bareDir, fullDir]) {
+      const schema = fs.readFileSync(path.join(dir, 'convex/schema.ts'), 'utf-8');
+      const vexSchema = fs.readFileSync(path.join(dir, 'convex/vex.schema.ts'), 'utf-8');
+      const vexTypes = fs.readFileSync(path.join(dir, 'src/vex.types.ts'), 'utf-8');
+      for (const name of ['organization', 'member', 'invitation']) {
+        expect(schema).not.toContain(`  ${name},`);
+        expect(vexSchema).not.toContain(`export const ${name} = defineTable(`);
+      }
+      // `AuthSlugs: { organization: "organization" }` stays regardless of
+      // `--orgs` — only the document interfaces and their type-map entries
+      // are organization-plugin-conditional.
+      expect(vexTypes).not.toContain('OrganizationDocument');
+      expect(vexTypes).not.toContain('MemberDocument');
+      expect(vexTypes).not.toContain('InvitationDocument');
+      expect(vexSchema).not.toContain('activeOrganizationId');
+      expect(vexTypes).not.toContain('activeOrganizationId');
+      expect(vexSchema).toContain('export const vex_globals = defineTable(');
+      expect(schema).toContain('vex_globals,');
     }
   });
 
@@ -545,6 +564,21 @@ describe('organization wiring (--orgs declined vs accepted)', () => {
       for (const pattern of ORG_PATTERNS) {
         expect(combined).toContain(pattern);
       }
+    }
+  });
+
+  it('--orgs accepted bare and full scaffolds import the organization/member/invitation tables in schema.ts, define them in vex.schema.ts, and type them in vex.types.ts', () => {
+    for (const dir of [orgsBareDir, orgsFullDir]) {
+      const schema = fs.readFileSync(path.join(dir, 'convex/schema.ts'), 'utf-8');
+      const vexSchema = fs.readFileSync(path.join(dir, 'convex/vex.schema.ts'), 'utf-8');
+      const vexTypes = fs.readFileSync(path.join(dir, 'src/vex.types.ts'), 'utf-8');
+      for (const name of ['organization', 'member', 'invitation']) {
+        expect(schema).toContain(`  ${name},`);
+        expect(vexSchema).toContain(`export const ${name} = defineTable(`);
+        expect(vexTypes).toContain(name);
+      }
+      expect(vexSchema).toContain('activeOrganizationId');
+      expect(vexTypes).toContain('activeOrganizationId');
     }
   });
 

@@ -4,10 +4,13 @@ import { nudgePaneSplit, PANE_FR0, paneGridTemplate, paneSplitValueNow } from ".
 
 describe("nudgePaneSplit", () => {
   it("moves the separator proportionally to the drag distance", () => {
-    const next = nudgePaneSplit({ containerWidthPx: 1000, deltaPx: 100, fr: PANE_FR0, index: 0 })
+    // A small enough move that neither pane crosses its own minimum width
+    // under the tighter 27.5%/27.5%/45% default split (developer review
+    // 2026-12-20) — the clamping itself has its own test below.
+    const next = nudgePaneSplit({ containerWidthPx: 1000, deltaPx: 20, fr: PANE_FR0, index: 0 })
     const total = PANE_FR0[0] + PANE_FR0[1] + PANE_FR0[2]
-    expect(next[0]).toBeCloseTo(PANE_FR0[0] + 0.1 * total, 5)
-    expect(next[1]).toBeCloseTo(PANE_FR0[1] - 0.1 * total, 5)
+    expect(next[0]).toBeCloseTo(PANE_FR0[0] + 0.02 * total, 5)
+    expect(next[1]).toBeCloseTo(PANE_FR0[1] - 0.02 * total, 5)
     expect(next[2]).toBe(PANE_FR0[2])
   })
 

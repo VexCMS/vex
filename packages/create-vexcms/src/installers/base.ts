@@ -31,6 +31,9 @@ import {
   stripOrgFromAuthContext,
   stripOrgFromHasPermission,
   stripOrgFromDbConstants,
+  stripOrgTablesFromSchema,
+  stripOrgTablesFromVexSchema,
+  stripOrgTablesFromVexTypes,
 } from './stringUtils.js';
 
 /**
@@ -555,6 +558,9 @@ export abstract class VexFrameworkInstaller {
       { rel: 'convex/vex/globals.ts', transform: stripOrgFromGetAuthCall },
       { rel: 'convex/vex/media.ts', transform: stripOrgFromGetAuthCall },
       { rel: 'convex/auth/api.ts', transform: stripOrgFromAuthApi },
+      { rel: 'convex/schema.ts', transform: stripOrgTablesFromSchema },
+      { rel: 'convex/vex.schema.ts', transform: stripOrgTablesFromVexSchema },
+      { rel: 'src/vex.types.ts', transform: stripOrgTablesFromVexTypes },
       { rel: 'src/auth/access.ts', transform: stripOrgFromAccess },
       { rel: 'src/context/AuthContext.tsx', transform: stripOrgFromAuthContext },
       { rel: 'src/auth/hasPermission.ts', transform: stripOrgFromHasPermission },

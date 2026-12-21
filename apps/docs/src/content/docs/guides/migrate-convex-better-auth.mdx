@@ -74,7 +74,10 @@ import { v } from "convex/values"
 export default defineSchema({
   // ...your tables and the VexCMS tables
 
-  migration_betterAuth_user: defineTable(v.any()).index("by_legacyId", ["legacyId"]),
+  migration_betterAuth_user: defineTable(v.any()).index(
+    "by_legacyId",
+    ["legacyId"],
+  ),
   migration_betterAuth_session: defineTable(v.any()),
   migration_betterAuth_account: defineTable(v.any()),
   migration_betterAuth_verification: defineTable(v.any()),
@@ -97,7 +100,8 @@ mkdir -p staging
 for t in user session account verification twoFactor jwks; do
   jq -c '. + {legacyId: ._id} | del(._id, ._creationTime)' \
     "_components/betterAuth/$t/documents.jsonl" > "staging/$t.jsonl"
-  npx convex import --table "migration_betterAuth_$t" --replace -y "staging/$t.jsonl"
+  npx convex import --table "migration_betterAuth_$t" \
+    --replace -y "staging/$t.jsonl"
 done
 ```
 
@@ -116,22 +120,35 @@ import { internalMutation } from "./_generated/server"
 
 const BATCH_SIZE = 200
 
-/** Convex exports an unset optional field as `null`, which `v.optional` rejects. */
+/**
+ * Convex exports an unset optional field as `null`, which
+ * `v.optional` rejects.
+ */
 function dropNullValues(doc: Record<string, unknown>) {
-  return Object.fromEntries(Object.entries(doc).filter(([, value]) => value !== null))
+  return Object.fromEntries(
+    Object.entries(doc).filter(([, value]) => value !== null),
+  )
 }
 
-/** Copies users. `promoteEmail` gets the `admin` role; everyone else gets `user`. */
+/**
+ * Copies users. `promoteEmail` gets the `admin` role;
+ * everyone else gets `user`.
+ */
 export const migrateUsers = internalMutation({
-  args: { cursor: v.optional(v.string()), promoteEmail: v.optional(v.string()) },
+  args: {
+    cursor: v.optional(v.string()),
+    promoteEmail: v.optional(v.string()),
+  },
   handler: async (ctx, { cursor, promoteEmail }) => {
     const page = await ctx.db
       .query("migration_betterAuth_user")
       .paginate({ cursor: cursor ?? null, numItems: BATCH_SIZE })
     for (const row of page.page) {
       if (row.migrated) continue
-      const { _id, _creationTime, legacyId, migrated, newId: _newId, ...doc } = row
-      const roles = doc.email === promoteEmail ? ["user", "admin"] : ["user"]
+      const { _id, _creationTime, legacyId, migrated, newId: _newId, ...doc } =
+        row
+      const roles =
+        doc.email === promoteEmail ? ["user", "admin"] : ["user"]
       const newId = await ctx.db.insert("user", {
         ...dropNullValues(doc),
         roles,
@@ -142,10 +159,17 @@ export const migrateUsers = internalMutation({
   },
 })
 
-/** Copies a table whose rows point at a user, rewriting `userId` (and the credential `accountId`). */
+/**
+ * Copies a table whose rows point at a user, rewriting
+ * `userId` (and the credential `accountId`).
+ */
 export const migrateUserRows = internalMutation({
   args: {
-    table: v.union(v.literal("session"), v.literal("account"), v.literal("twoFactor")),
+    table: v.union(
+      v.literal("session"),
+      v.literal("account"),
+      v.literal("twoFactor"),
+    ),
     cursor: v.optional(v.string()),
   },
   handler: async (ctx, { table, cursor }) => {
@@ -154,14 +178,29 @@ export const migrateUserRows = internalMutation({
       .paginate({ cursor: cursor ?? null, numItems: BATCH_SIZE })
     for (const row of page.page) {
       if (row.migrated) continue
-      const { _id, _creationTime, legacyId, migrated, newId: _newId, userId, ...doc } = row
+      const {
+        _id,
+        _creationTime,
+        legacyId,
+        migrated,
+        newId: _newId,
+        userId,
+        ...doc
+      } = row
       const user = await ctx.db
         .query("migration_betterAuth_user")
         .withIndex("by_legacyId", (q) => q.eq("legacyId", userId))
         .unique()
-      if (!user?.newId) throw new Error(`No migrated user for ${table} row ${legacyId}. Run migrateUsers first.`)
+      if (!user?.newId) {
+        throw new Error(
+          `No migrated user for ${table} row ${legacyId}. ` +
+            `Run migrateUsers first.`,
+        )
+      }
       const fields = dropNullValues(doc)
-      if (table === "account" && fields.providerId === "credential") fields.accountId = user.newId
+      if (table === "account" && fields.providerId === "credential") {
+        fields.accountId = user.newId
+      }
       const newId = await ctx.db.insert(table, {
         ...fields,
         userId: user.newId,
@@ -174,24 +213,40 @@ export const migrateUserRows = internalMutation({
 
 /** Copies a table with no user column as it is. */
 export const migratePlainRows = internalMutation({
-  args: { table: v.union(v.literal("verification"), v.literal("jwks")), cursor: v.optional(v.string()) },
+  args: {
+    table: v.union(v.literal("verification"), v.literal("jwks")),
+    cursor: v.optional(v.string()),
+  },
   handler: async (ctx, { table, cursor }) => {
     const page = await ctx.db
       .query(`migration_betterAuth_${table}`)
       .paginate({ cursor: cursor ?? null, numItems: BATCH_SIZE })
     for (const row of page.page) {
       if (row.migrated) continue
-      const { _id, _creationTime, legacyId, migrated, newId: _newId, ...doc } = row
-      const newId = await ctx.db.insert(table, dropNullValues(doc) as WithoutSystemFields<Doc<"verification" | "jwks">>)
+      const { _id, _creationTime, legacyId, migrated, newId: _newId, ...doc } =
+        row
+      const newId = await ctx.db.insert(
+        table,
+        dropNullValues(doc) as WithoutSystemFields<
+          Doc<"verification" | "jwks">
+        >,
+      )
       await ctx.db.patch(_id, { migrated: true, newId })
     }
     return { cursor: page.continueCursor, isDone: page.isDone }
   },
 })
 
-/** Rewrites one of your own columns that stores a user id, e.g. `posts.authorId`. */
+/**
+ * Rewrites one of your own columns that stores a user id,
+ * e.g. `posts.authorId`.
+ */
 export const remapUserIdColumn = internalMutation({
-  args: { table: v.string(), column: v.string(), cursor: v.optional(v.string()) },
+  args: {
+    table: v.string(),
+    column: v.string(),
+    cursor: v.optional(v.string()),
+  },
   handler: async (ctx, { table, column, cursor }) => {
     const page = await ctx.db
       .query(table as TableNames)
@@ -203,7 +258,11 @@ export const remapUserIdColumn = internalMutation({
         .query("migration_betterAuth_user")
         .withIndex("by_legacyId", (q) => q.eq("legacyId", oldId))
         .unique()
-      if (user?.newId) await ctx.db.patch(row._id as Id<TableNames>, { [column]: user.newId })
+      if (user?.newId) {
+        await ctx.db.patch(row._id as Id<TableNames>, {
+          [column]: user.newId,
+        })
+      }
     }
     return { cursor: page.continueCursor, isDone: page.isDone }
   },
@@ -213,7 +272,9 @@ export const remapUserIdColumn = internalMutation({
 export const clearStaging = internalMutation({
   args: { table: v.string() },
   handler: async (ctx, { table }) => {
-    const rows = await ctx.db.query(`migration_betterAuth_${table}` as TableNames).take(BATCH_SIZE)
+    const rows = await ctx.db
+      .query(`migration_betterAuth_${table}` as TableNames)
+      .take(BATCH_SIZE)
     for (const row of rows) await ctx.db.delete(row._id)
     return { isDone: rows.length === 0 }
   },
@@ -228,28 +289,56 @@ column does nothing the second time.
 In this order, with your own email for `promoteEmail` so you can open `/admin` afterwards. Add
 `--prod` to each command when you migrate production.
 
-```bash
-npx convex run migrateBetterAuth:migrateUsers '{"promoteEmail":"you@example.com"}'
+<PmTabs
+	npm={`npx convex run migrateBetterAuth:migrateUsers '{"promoteEmail":"you@example.com"}'
 npx convex run migrateBetterAuth:migrateUserRows '{"table":"session"}'
 npx convex run migrateBetterAuth:migrateUserRows '{"table":"account"}'
 npx convex run migrateBetterAuth:migrateUserRows '{"table":"twoFactor"}'
 npx convex run migrateBetterAuth:migratePlainRows '{"table":"verification"}'
-npx convex run migrateBetterAuth:migratePlainRows '{"table":"jwks"}'
-```
+npx convex run migrateBetterAuth:migratePlainRows '{"table":"jwks"}'`}
+	pnpm={`pnpm convex run migrateBetterAuth:migrateUsers '{"promoteEmail":"you@example.com"}'
+pnpm convex run migrateBetterAuth:migrateUserRows '{"table":"session"}'
+pnpm convex run migrateBetterAuth:migrateUserRows '{"table":"account"}'
+pnpm convex run migrateBetterAuth:migrateUserRows '{"table":"twoFactor"}'
+pnpm convex run migrateBetterAuth:migratePlainRows '{"table":"verification"}'
+pnpm convex run migrateBetterAuth:migratePlainRows '{"table":"jwks"}'`}
+	yarn={`yarn convex run migrateBetterAuth:migrateUsers '{"promoteEmail":"you@example.com"}'
+yarn convex run migrateBetterAuth:migrateUserRows '{"table":"session"}'
+yarn convex run migrateBetterAuth:migrateUserRows '{"table":"account"}'
+yarn convex run migrateBetterAuth:migrateUserRows '{"table":"twoFactor"}'
+yarn convex run migrateBetterAuth:migratePlainRows '{"table":"verification"}'
+yarn convex run migrateBetterAuth:migratePlainRows '{"table":"jwks"}'`}
+	bun={`bunx convex run migrateBetterAuth:migrateUsers '{"promoteEmail":"you@example.com"}'
+bunx convex run migrateBetterAuth:migrateUserRows '{"table":"session"}'
+bunx convex run migrateBetterAuth:migrateUserRows '{"table":"account"}'
+bunx convex run migrateBetterAuth:migrateUserRows '{"table":"twoFactor"}'
+bunx convex run migrateBetterAuth:migratePlainRows '{"table":"verification"}'
+bunx convex run migrateBetterAuth:migratePlainRows '{"table":"jwks"}'`}
+	deno={`deno x convex run migrateBetterAuth:migrateUsers '{"promoteEmail":"you@example.com"}'
+deno x convex run migrateBetterAuth:migrateUserRows '{"table":"session"}'
+deno x convex run migrateBetterAuth:migrateUserRows '{"table":"account"}'
+deno x convex run migrateBetterAuth:migrateUserRows '{"table":"twoFactor"}'
+deno x convex run migrateBetterAuth:migratePlainRows '{"table":"verification"}'
+deno x convex run migrateBetterAuth:migratePlainRows '{"table":"jwks"}'`}
+/>
 
 Then once for every column of yours that stores a Better Auth user id:
 
-```bash
-npx convex run migrateBetterAuth:remapUserIdColumn '{"table":"posts","column":"authorId"}'
-```
+<PmTabs
+	npm={`npx convex run migrateBetterAuth:remapUserIdColumn '{"table":"posts","column":"authorId"}'`}
+	pnpm={`pnpm convex run migrateBetterAuth:remapUserIdColumn '{"table":"posts","column":"authorId"}'`}
+	yarn={`yarn convex run migrateBetterAuth:remapUserIdColumn '{"table":"posts","column":"authorId"}'`}
+	bun={`bunx convex run migrateBetterAuth:remapUserIdColumn '{"table":"posts","column":"authorId"}'`}
+	deno={`deno x convex run migrateBetterAuth:remapUserIdColumn '{"table":"posts","column":"authorId"}'`}
+/>
 
 A result of `{"isDone": false, "cursor": "..."}` means there's another page: run the same command
 again with `"cursor"` added to its arguments.
 
 ## 6. Check it
 
-Checking that the rows exist isn't enough. In testing, password sign-in failed while every row
-looked correct, until the credential account's `accountId` was rewritten too. So, as a real user:
+Checking that the rows exist isn't enough: in testing, password sign-in failed while every row
+looked correct, until the credential account's `accountId` was rewritten too. As a real user:
 
 - Reload a page where you were signed in before the migration. You should still be signed in.
 - Sign out, then sign in with your password.
@@ -260,9 +349,13 @@ looked correct, until the credential account's `accountId` was rewritten too. So
 
 Run `clearStaging` for each staging table until it returns `{"isDone": true}`:
 
-```bash
-npx convex run migrateBetterAuth:clearStaging '{"table":"user"}'
-```
+<PmTabs
+	npm={`npx convex run migrateBetterAuth:clearStaging '{"table":"user"}'`}
+	pnpm={`pnpm convex run migrateBetterAuth:clearStaging '{"table":"user"}'`}
+	yarn={`yarn convex run migrateBetterAuth:clearStaging '{"table":"user"}'`}
+	bun={`bunx convex run migrateBetterAuth:clearStaging '{"table":"user"}'`}
+	deno={`deno x convex run migrateBetterAuth:clearStaging '{"table":"user"}'`}
+/>
 
 Then delete the `migration_betterAuth_*` tables from `convex/schema.ts`, delete
 `convex/migrateBetterAuth.ts`, and push again.

@@ -12,10 +12,10 @@ admin edit page but no list view and no relationship-picker target.
 
 - `defineGlobal()` builds a `GlobalConfig`, registered via `defineConfig({ globals: [...] })`
   alongside `collections`.
-- Every global lives in one shared `vex_globals` table, discriminated by `_slug`. The API
-  layer flattens the DB row into a flat document on read (`getGlobal`/`findGlobals`) and
-  re-nests it on write (`updateGlobal`) — so `siteSettings.siteName` reads as a root-level
-  property alongside the system fields `_id`, `_creationTime`, `_slug`.
+- Every global lives in one shared `vex_globals` table, discriminated by `_slug`.
+- On read, the API layer flattens the DB row into a flat document (`getGlobal`/
+  `findGlobals`); on write it re-nests it (`updateGlobal`) — so `siteSettings.siteName`
+  reads as a root-level property alongside the system fields `_id`, `_creationTime`, `_slug`.
 - `_id`, `_creationTime`, and `_slug` are reserved field keys — `defineGlobal` rejects them
   both at compile time and at runtime.
 - Globals accept the same field types as collections (`text`, `number`, `checkbox`,
@@ -29,7 +29,13 @@ admin edit page but no list view and no relationship-picker target.
 
 ```ts
 // vex.config.ts
-import { defineConfig, defineGlobal, text, checkbox, relationship } from "@vexcms/core";
+import {
+  defineConfig,
+  defineGlobal,
+  text,
+  checkbox,
+  relationship,
+} from "@vexcms/core";
 import { themes } from "./collections/themes";
 
 export const siteSettings = defineGlobal({
@@ -38,7 +44,10 @@ export const siteSettings = defineGlobal({
   fields: {
     siteName: text({ label: "Site Name", required: true }),
     maintenanceMode: checkbox({ label: "Maintenance Mode" }),
-    activeTheme: relationship({ label: "Active Theme", collection: { slug: "themes" } }),
+  activeTheme: relationship({
+    label: "Active Theme",
+    collection: { slug: "themes" },
+  }),
   },
   admin: { group: "Site Builder", icon: "Settings" },
 });
@@ -124,7 +133,12 @@ function SiteNameForm() {
 
   return (
     <button
-      onClick={() => mutation.mutate({ slug: "siteSettings", data: { siteName: "New Name" } })}
+      onClick={() =>
+        mutation.mutate({
+          slug: "siteSettings",
+          data: { siteName: "New Name" },
+        })
+      }
     >
       Save
     </button>
@@ -142,17 +156,19 @@ it fails validation. See [Nullable values](/fields/text/#nullable-values).
 ## Access control
 
 When `defineAccess` is configured, `updateGlobal`/`globals.upsert` authorizes writes against
-`create` or `update` — never `read` — because a global is a singleton and the verb depends
-on whether it has ever been saved: the first write for a slug authorizes as `create`, every
-later one as `update`. A role that can `read` a global can no longer write it just from that
-grant; `create` and/or `update` must be granted explicitly. `access.action` overrides this
-the same way it does everywhere else in the Local API.
+`create` or `update` — never `read` — because a global is a singleton. The first write for a
+slug authorizes as `create`; every later one authorizes as `update`.
 
-The write also **merges** the payload into the stored document rather than replacing it: an
+A role that can `read` a global can't write it from that grant alone: `create` and/or
+`update` must be granted explicitly. `access.action` overrides this the same way it does
+everywhere else in the Local API.
+
+The write also **merges** the payload into the stored document rather than replacing it — an
 omitted field is left untouched, not deleted. A save carrying only `{ siteName: "New Name" }`
-leaves every other field on `siteSettings` exactly as it was — the merged result is what gets
-validated against the global's Zod schema, so a partial payload is still rejected if the
-document it produces would be invalid.
+leaves every other field on `siteSettings` exactly as it was.
+
+The merged result is what gets validated against the global's Zod schema, so a partial
+payload is still rejected if the document it produces would be invalid.
 
 Field-level permissions apply the same way they do to a collection: an `update` filter
 callback that returns a field map denies on the first changed key it forbids, and a field
@@ -191,10 +207,13 @@ export const nav = defineGlobal({
   on the offending field, plus a thrown `Error` at runtime for JS callers.
 - **No relationship target.** A global can't be the `collection` of another `relationship()`
   field — there's no admin picker for a singleton.
-- **`versions.drafts` is parsed but not enforced yet.** `defineGlobal({ versions: { drafts:
-  true } })` type-checks and is stored on the resolved config, but draft/publish workflow
-  for globals isn't implemented — every read returns the live document regardless of this
-  setting.
+- **`versions.drafts` runs the full draft/publish workflow.**
+  `defineGlobal({ versions: { drafts: true } })` behaves like a
+  versioned collection — see the
+  [Versioning & Drafts guide](/guides/versioning-and-drafts/).
+  `get`/`getGlobal` return the draft row only when the caller passes
+  `drafts: true` and holds `readDrafts`; everyone else still sees the
+  published row.
 - **`interfaceName` defaults from `slug` + a `Global` suffix** (`"siteSettings"` →
   `"SiteSettingsGlobal"`) — pass `interfaceName` explicitly if you need a different
   generated TypeScript name.

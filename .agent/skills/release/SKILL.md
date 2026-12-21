@@ -62,7 +62,7 @@ it publishes (`pnpm release`).
    - **Surface list.** `git diff --stat $BASE -- 'packages/*/src/**'` and each commit's body
      (`git log --format='%h %s%n%b' $BASE..dev`). List every added/removed/renamed export,
      config key, field/option, CLI flag, component prop and user-visible behavior.
-   - **Docs sweep over the full range** — the `commit` skill's step 8, driven by the range diff:
+   - **Docs sweep over the full range** — the `commit` skill's step 7, driven by the range diff:
      field pages, guides, `roadmap.md`, the www `Roadmap` block + `convex/seed.ts`, every
      `README.md`. Grep old AND new spellings. Delegate independent slices to subagents with the
      verified facts; review their output against the code before accepting (factories in

@@ -1,0 +1,100 @@
+---
+/**
+ * Wraps a wide markdown table so it scrolls horizontally with a second,
+ * synced scrollbar above it (the native one sits at the table's bottom, often
+ * off-screen) and keeps the first two columns — the row label and the column
+ * being compared against — pinned while the rest scroll under them.
+ *
+ * Pinning only applies from 64rem up: below that two pinned columns would
+ * cover most of the viewport.
+ */
+interface Props {
+	/** Accessible name for the scroll region. */
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="scroll-table">
+	<p class="scroll-table-hint">Scroll sideways to see every column.</p>
+	<div class="scroll-table-top" aria-hidden="true"><div></div></div>
+	<div class="scroll-table-body" role="region" aria-label={label} tabindex="0">
+		<slot />
+	</div>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('.scroll-table')) {
+		const top = root.querySelector<HTMLElement>('.scroll-table-top');
+		const body = root.querySelector<HTMLElement>('.scroll-table-body');
+		const table = body?.querySelector('table');
+		if (!top || !body || !table) continue;
+		const spacer = top.firstElementChild as HTMLElement;
+		const size = () => {
+			spacer.style.width = `${table.scrollWidth}px`;
+		};
+		size();
+		new ResizeObserver(size).observe(table);
+		let syncing: HTMLElement | null = null;
+		const sync = (from: HTMLElement, to: HTMLElement) => () => {
+			if (syncing && syncing !== from) return;
+			syncing = from;
+			to.scrollLeft = from.scrollLeft;
+			requestAnimationFrame(() => {
+				syncing = null;
+			});
+		};
+		top.addEventListener('scroll', sync(top, body), { passive: true });
+		body.addEventListener('scroll', sync(body, top), { passive: true });
+	}
+</script>
+
+<style>
+	.scroll-table-hint {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.scroll-table-top,
+	.scroll-table-body {
+		overflow-x: auto;
+	}
+	.scroll-table-top {
+		margin-top: 0.5rem;
+	}
+	.scroll-table-top > div {
+		height: 1px;
+	}
+	.scroll-table-body {
+		margin-top: 0 !important;
+	}
+	.scroll-table-body :global(table) {
+		display: table;
+		overflow: visible;
+		margin-top: 0;
+	}
+	.scroll-table-body :global(th),
+	.scroll-table-body :global(td) {
+		min-width: 14rem;
+	}
+	@media (min-width: 64rem) {
+		.scroll-table-body :global(th:nth-child(-n + 2)),
+		.scroll-table-body :global(td:nth-child(-n + 2)) {
+			position: sticky;
+			z-index: 1;
+			background-color: var(--sl-color-bg);
+		}
+		.scroll-table-body :global(th:first-child),
+		.scroll-table-body :global(td:first-child) {
+			left: 0;
+			width: 10rem;
+			min-width: 10rem;
+			max-width: 10rem;
+		}
+		.scroll-table-body :global(th:nth-child(2)),
+		.scroll-table-body :global(td:nth-child(2)) {
+			left: 10rem;
+			box-shadow: inset -1px 0 0 var(--sl-color-gray-5);
+		}
+	}
+</style>

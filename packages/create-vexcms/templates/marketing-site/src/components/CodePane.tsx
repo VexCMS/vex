@@ -23,7 +23,9 @@ export type CodePaneProps = {
 }
 
 /**
- * One code pane: a chrome bar and a scrolling body on the fixed dark surface.
+ * One code pane: a chrome bar and a scrolling body in Tokyo Night (dark
+ * mode) or Tokyo Night Light (light mode). `data-code-themes` lets
+ * `globals.css` pick each token's colour by mode (see `lib/highlight.ts`).
  *
  * Shared by CodeShowcase and Split so the two never drift.
  *
@@ -81,7 +83,7 @@ export function CodePane({
       <div
         aria-label={filename ? `${filename} code` : "Code"}
         className={cn(
-          "min-w-0 flex-1 overflow-auto overscroll-x-contain bg-(--color-code-bg) p-4 xl:px-4 xl:py-[18px]",
+          "min-w-0 flex-1 overflow-auto overscroll-x-contain bg-(--color-codepane-bg) p-4 xl:px-4 xl:py-[18px]",
           "max-h-[420px] md:max-h-[560px]",
           bodyClassName
         )}
@@ -89,7 +91,10 @@ export function CodePane({
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
       >
-        <pre className="font-mono text-xs leading-[1.7] whitespace-pre text-(--color-code-fg) xl:text-[12.5px]">
+        <pre
+          className="font-mono text-xs leading-[1.7] whitespace-pre text-(--color-codepane-fg) xl:text-[12.5px]"
+          data-code-themes=""
+        >
           {/* Pre-highlighted on the server for anything the page fetched. A
               pane the server never saw (code being typed in live preview)
               renders as plain source until the lazy browser highlighter

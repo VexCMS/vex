@@ -114,22 +114,25 @@ export interface DisplayNextStepsProps {
  */
 export function displayNextSteps(props: DisplayNextStepsProps): void {
   const { packageManager: pm } = props;
+  const vex = execBinCommand(pm, 'vex');
   const convex = execBinCommand(pm, 'convex');
   const lines = [
     ...(props.cdPath ? [`cd ${props.cdPath}`] : []),
     ...(props.installed ? [] : [`${pm} install`]),
-    `${convex} dev --once`,
-    `${convex} env set SITE_URL http://localhost:${props.port}`,
-    `${convex} env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>`,
   ];
 
   console.log(chalk.bold('  Next steps:'));
   console.log();
   for (const line of lines) console.log(chalk.cyan(`    ${line}`));
   console.log();
-  console.log(`  Then, in two terminals: ${chalk.cyan(runScriptCommand(pm, 'vex:dev'))} and ${chalk.cyan(runScriptCommand(pm, 'dev'))}`);
+  console.log(`  Terminal 1: ${chalk.cyan(`${vex} dev`)} — leave it running. The first run logs you`);
+  console.log('  into Convex, creates your dev deployment, and writes its URLs to .env.local.');
+  console.log();
+  console.log(`  Terminal 2: ${chalk.cyan(`${convex} env set SITE_URL http://localhost:${props.port}`)}`);
+  console.log(`  ${chalk.cyan(`${convex} env set BETTER_AUTH_SECRET <the BETTER_AUTH_SECRET value from .env.local>`)}`);
+  console.log(`  then ${chalk.cyan(runScriptCommand(pm, 'dev'))}`);
   if (props.marketing) {
-    console.log(`  Seed the starter content once, while vex:dev runs: ${chalk.cyan(runScriptCommand(pm, 'seed'))}`);
+    console.log(`  Seed the starter content once, while ${vex} dev runs: ${chalk.cyan(runScriptCommand(pm, 'seed'))}`);
   }
   console.log(`  Open http://localhost:${props.port} and sign up. The first account becomes the admin.`);
   console.log();

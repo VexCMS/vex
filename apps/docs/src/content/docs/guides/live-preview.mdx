@@ -21,26 +21,28 @@ page being previewed is the same page a visitor gets; only the data is overlaid.
    its current values immediately, so a duplicated tab, or a page you just navigated or
    reloaded to inside the preview, catches up without waiting for the next keystroke.
 
-On a narrow admin viewport — below the 768px mobile breakpoint, distinct from the
-simulated-width `breakpoints` toggle described below, which only applies to the
-desktop split — the split panel doesn't fit beside the form. Narrowing the browser
-past that breakpoint while the panel is open **auto-closes** it instead of rendering
-as a full-screen takeover, and remembers the close was automatic; widening back past
-the breakpoint reopens it, unless you explicitly opened or closed it while narrow
-(which clears that memory and the panel stays however you left it). Opening the panel
-below the breakpoint — the header button or the ⋯ menu's "Preview" item — instead
-shows it as a bottom sheet that slides up and covers the screen except a thin strip of
-the page at the top; Esc, a tap outside, or its own close button all dismiss it. None
-of these width-driven transitions touch the saved panel-open preference —
-only an explicit toggle does, so a refresh at desktop width always respects your last
-deliberate choice.
+On a narrow admin viewport — below the 768px mobile breakpoint — the split panel doesn't fit
+beside the form. This is distinct from the simulated-width `breakpoints` toggle described
+below, which only applies to the desktop split.
 
-Both panel preferences — open/closed and the handle position — persist in a
-consolidated, `basePath`-scoped admin cookie (`vex-admin`/`vex-admin:<collection>`)
-rather than localStorage, scoped per collection or global. The admin page reads them
-on the server, so a refresh paints the split at the width you left it at instead of
-snapping to it after hydration. See [Admin cookies](/guides/admin-cookies) for the
-full cookie layout.
+- Narrowing the browser past that breakpoint while the panel is open **auto-closes** it,
+  rather than rendering it as a full-screen takeover, and remembers that the close was
+  automatic.
+- Widening back past the breakpoint reopens it — unless you explicitly opened or closed it
+  while narrow, which clears that memory and leaves the panel however you left it.
+- Opening the panel below the breakpoint — the header button or the ⋯ menu's "Preview" item —
+  instead shows it as a bottom sheet that slides up and covers the screen except a thin strip
+  of the page at the top. Esc, a tap outside, or its own close button all dismiss it.
+
+None of these width-driven transitions touch the saved panel-open preference — only an
+explicit toggle does, so a refresh at desktop width always respects your last deliberate
+choice.
+
+Both panel preferences — open/closed and the handle position — persist in a consolidated,
+`basePath`-scoped admin cookie (`vex-admin`/`vex-admin:<collection>`), scoped per collection
+or global, rather than in localStorage. The admin page reads them on the server, so a refresh
+paints the split at the width you left it at, instead of snapping to it after hydration. See
+[Admin cookies](/guides/admin-cookies) for the full cookie layout.
 
 Lifecycle hooks never run on preview data — you see exactly what you typed, before
 `beforeChange` would transform it.
@@ -92,7 +94,8 @@ export default defineConfig({
       allowedOrigins: ["http://localhost:3000", "https://admin.example.com"],
       // Optional — defaults to 375 / 390 / sm / md / lg / xl / 2xl.
       // breakpoints: [{ label: "sm", width: 640, icon: "Smartphone" }],
-      // Optional — defaults to "allow". See "Signing out while preview is open" below.
+      // Optional — defaults to "allow". See "Signing out while
+      // preview is open" below.
       // expiredSessions: "deny",
     },
   },
@@ -102,10 +105,11 @@ export default defineConfig({
 ## Wire the public site
 
 `LivePreviewProvider` reads everything it needs — collections, globals, and
-`allowedOrigins` — from `VexConfigContext`, so it takes no props. Mount
-`VexConfigProvider` once at the app root, from a **client** component that imports your
-config directly: the config carries functions (`admin.livePreview.url`, field
-validators), so it cannot cross the server/client boundary as a prop.
+`allowedOrigins` — from `VexConfigContext`, so it takes no props.
+
+Mount `VexConfigProvider` once at the app root, from a **client** component that imports your
+config directly. The config carries functions (`admin.livePreview.url`, field validators), so
+it can't cross the server/client boundary as a prop.
 
 ```tsx
 // components/providers/client.tsx
@@ -114,13 +118,19 @@ validators), so it cannot cross the server/client boundary as a prop.
 import { VexConfigProvider } from "@vexcms/react"
 import config from "~/vex.config"
 
-export default function ClientProviders({ children }: { children: React.ReactNode }) {
-  return <VexConfigProvider config={config}>{children}</VexConfigProvider>
+export default function ClientProviders({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <VexConfigProvider config={config}>{children}</VexConfigProvider>
+  );
 }
 ```
 
-The root mount covers the admin panel and the public site from one provenance. Then wrap
-the tree once, in `app/layout.tsx`:
+This one root mount covers both the admin panel and the public site. Wrap the tree once, in
+`app/layout.tsx`:
 
 ```tsx
 <ClientProviders>
@@ -143,7 +153,13 @@ then the gate's real answer:
 ```tsx
 const isPreviewing = useIsLivePreviewActive()
 const { data: page } = useLivePreviewQuery(
-  { ...convexQuery(isPreviewing ? api.pages.getBySlugPreview : api.pages.getBySlug, { slug }), initialData },
+  {
+    ...convexQuery(
+      isPreviewing ? api.pages.getBySlugPreview : api.pages.getBySlug,
+      { slug },
+    ),
+    initialData,
+  },
   "pages",
 )
 ```
@@ -246,13 +262,14 @@ url: (doc) => `/${doc.slug}`              // resolved in the browser
 url: { server: async ({ doc, vex }) => … }  // resolved on Convex
 ```
 
-The `{ server }` form runs on Convex, so it can look the database up — e.g. find the
-page that references the document being edited. It receives **`vex`**, the read-only
-Vex API (`find`/`get`/`search`/`findIterator`/`normalizeId`/`globals`/`system`) that
-field `validate()` callbacks and collection hooks also get. It returns flat globals and
-populated relationships and shares the access resolver, so it's typed against your real
-collections and indexes after `vex generate`. The raw Convex `ctx` is passed too, but read
-through `vex` rather than `ctx.db`.
+The `{ server }` form runs on Convex, so it can look the database up — for example, to find
+the page that references the document being edited. It receives **`vex`**, the read-only Vex
+API (`find`/`get`/`search`/`findIterator`/`normalizeId`/`globals`/`system`) that field
+`validate()` callbacks and collection hooks also get.
+
+`vex` returns flat globals and populated relationships, and shares the access resolver, so
+it's typed against your real collections and indexes after `vex generate`. The raw Convex
+`ctx` is passed too, but read through `vex` rather than `ctx.db`.
 
 In the root map — `doc` comes from the key:
 
@@ -266,7 +283,10 @@ export default defineConfig({
             server: async ({ doc, vex }) => {
               const [page] = await vex.find({
                 collection: "pages",
-                withIndex: { name: "by_author", range: (q) => q.eq("author", [doc._id]) },
+                withIndex: {
+                  name: "by_author",
+                  range: (q) => q.eq("author", [doc._id]),
+                },
                 limit: 1,
               })
               return page ? `/${page.slug}` : undefined
@@ -290,7 +310,10 @@ defineCollection({
         server: async ({ doc, vex }) => {
           const [page] = await vex.find({
             collection: "pages",
-            withIndex: { name: "by_author", range: (q) => q.eq("author", [doc._id]) },
+            withIndex: {
+              name: "by_author",
+              range: (q) => q.eq("author", [doc._id]),
+            },
             limit: 1,
           })
           return page ? `/${page.slug}` : undefined
@@ -335,13 +358,14 @@ The listener attaches only when **both** are true on the previewed page:
   and
 - the `vex-live-preview` cookie (`LIVE_PREVIEW_COOKIE`) holds `"1"`.
 
-Your middleware sets that cookie, and only after verifying an admin session — session
-verification calls your own generated Convex API, so the framework cannot do it for you.
-It hands the request off to a Route Handler rather than setting the cookie itself,
-because enabling Next.js [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) —
-needed so a previewed document that has never been published can skip its page's own
-`notFound()` and still render for the client-side preview layer — can only be done from
-a Route Handler or Server Action, never from middleware:
+Your middleware sets that cookie, but only after verifying an admin session — session
+verification calls your own generated Convex API, so the framework can't do it for you.
+
+It hands the request off to a Route Handler rather than setting the cookie itself, because
+enabling Next.js [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) can only be done
+from a Route Handler or Server Action, never from middleware. Draft Mode is what lets a
+previewed document that has never been published skip its page's own `notFound()` and still
+render for the client-side preview layer:
 
 ```ts
 // middleware.ts / proxy.ts
@@ -374,7 +398,10 @@ async function grantPreviewIfRequested(request: NextRequest) {
   }
 
   const draftModeUrl = new URL("/api/vex/live-preview", request.url)
-  draftModeUrl.searchParams.set("redirect", request.nextUrl.pathname + request.nextUrl.search)
+  draftModeUrl.searchParams.set(
+    "redirect",
+    request.nextUrl.pathname + request.nextUrl.search,
+  )
   return NextResponse.redirect(draftModeUrl)
 }
 ```
@@ -385,32 +412,42 @@ import { createVexDraftModeRoute } from "@vexcms/next/livePreview"
 import { getToken, getUserOrgForVexApi } from "~/auth/server"
 import config from "~/vex.config.server"
 
-export const { GET } = createVexDraftModeRoute({ getToken, getRequestAuth: getUserOrgForVexApi, config })
+export const { GET } = createVexDraftModeRoute({
+  getToken,
+  getRequestAuth: getUserOrgForVexApi,
+  config,
+})
 ```
 
-`createVexDraftModeRoute` re-verifies the session with your own `getToken` (the same
-accessor `createVexRevalidateRoute` takes). It then resolves the caller with `getRequestAuth` and
-requires that they could preview at least one collection or global with live preview
+`createVexDraftModeRoute` re-verifies the session with your own `getToken` — the same
+accessor `createVexRevalidateRoute` takes. It then resolves the caller with `getRequestAuth`
+and requires that they could preview at least one collection or global with live preview
 configured: `readDrafts` on one with drafts, `read` on one without (`canAccessLivePreview`
-from `@vexcms/core`). A signed-in caller who can't, such as an anonymous demo session, is
-sent back to the page without `vexLivePreview=1` and Draft Mode stays off. Otherwise it
-calls `(await draftMode()).enable()`, sets
-`LIVE_PREVIEW_COOKIE` itself, and redirects to the validated `redirect` target — the
-middleware's cookie check above then lets that second pass straight through. A page
-that already has a published row never needs this hand-off at all; it only matters for
-a document with a draft row and no published one yet, which is exactly when the page's
-own published-only query comes back empty.
+from `@vexcms/core`).
 
-**Leaving preview mode.** The same route also disables: call it with `?disable=1` (no
-session required — turning preview off needs no authorization) to clear both Draft Mode
-and `LIVE_PREVIEW_COOKIE` and redirect to `redirect`, or `/` if `redirect` is absent. A
-signed-out request that still carries a `redirect` param — the exact shape the
-middleware above hands off, always including one — gets the same disable-and-redirect
-treatment instead of a bare `401`, so a session that expired between the page load and
-this request never leaves Draft Mode stuck on for an anonymous visitor. The one case
-that still returns `401` is no session AND no `redirect` param: a caller hitting the
-route directly rather than through the middleware hand-off. The open-redirect guard on
-`redirect` — same-origin relative paths only — applies to every one of these outcomes.
+A signed-in caller who can't — an anonymous demo session, for example — is sent back to the
+page without `vexLivePreview=1`, and Draft Mode stays off. Otherwise the route calls `(await
+draftMode()).enable()`, sets `LIVE_PREVIEW_COOKIE` itself, and redirects to the validated
+`redirect` target. The middleware's cookie check above then lets that second pass straight
+through.
+
+A page that already has a published row never needs this hand-off at all. It only matters
+for a document with a draft row and no published one yet — exactly when the page's own
+published-only query comes back empty.
+
+**Leaving preview mode.** The same route also disables preview: call it with `?disable=1` —
+no session required, since turning preview off needs no authorization — to clear both Draft
+Mode and `LIVE_PREVIEW_COOKIE`, then redirect to `redirect`, or `/` if `redirect` is absent.
+
+A signed-out request that still carries a `redirect` param — the shape the middleware above
+always hands off — gets the same disable-and-redirect treatment instead of a bare `401`.
+That way a session that expired between the page load and this request never leaves Draft
+Mode stuck on for an anonymous visitor.
+
+The one case that still returns `401` is no session and no `redirect` param: a caller
+hitting the route directly rather than through the middleware hand-off. The open-redirect
+guard on `redirect` — same-origin relative paths only — applies to every one of these
+outcomes.
 
 ## Signing out while preview is open
 
@@ -430,10 +467,12 @@ to know about them. Two things close that gap, and work together:
    ```ts
    import { disableLivePreview } from "@vexcms/next/livePreview/client"
 
-   // inside your signOut wrapper, before the full reload (skipRefresh: the reload
-   // below replaces the page, so no soft router.refresh() should race it):
+   // inside your signOut wrapper, before the full reload
+   // (skipRefresh: the reload below replaces the page, so
+   // no soft router.refresh() should race it):
    beginTransition(null, { skipRefresh: true })
-   void disableLivePreview() // fire-and-forget — never throws, never blocks sign-out
+   // fire-and-forget — never throws, never blocks sign-out
+   void disableLivePreview()
    return signOut().then(reloadPage).catch(reloadPage)
    ```
 
@@ -447,16 +486,17 @@ tab, or sign-out in an unrelated tab, still leaves the cookies on the OTHER tab 
 one of two things happens: that tab's own next request, or `admin.livePreview.expiredSessions`.
 
 **`admin.livePreview.expiredSessions: "deny"`** closes that remaining gap at the
-proxy/middleware layer instead of the client: set it in your root config, and every
-request carrying either preview cookie — with or without `?vexLivePreview=1` — gets
-one session check. An unauthenticated one is redirected to
+proxy/middleware layer instead of the client. Set it in your root config, and every request
+carrying either preview cookie — with or without `?vexLivePreview=1` — gets one session
+check. An unauthenticated one is redirected to
 `/api/vex/live-preview?disable=1&redirect=<original path>`, clearing both cookies and
-reloading the page published, before it ever reaches your route handlers. The default,
-`"allow"`, leaves this check out entirely — not a content-secrecy gap either way
-(draft content always stays behind its own `readDrafts` check), but a stale cookie can
-keep serving the draft-only base layer's published fallback until it expires on its
-own. `"deny"` costs one extra session verification per preview-tagged request; `"allow"`
-costs none.
+reloading the page published, before it ever reaches your route handlers.
+
+The default, `"allow"`, skips this check entirely. That's not a content-secrecy gap either
+way — draft content always stays behind its own `readDrafts` check — but a stale cookie can
+keep serving the draft-only base layer's published fallback until it expires on its own.
+`"deny"` costs one extra session verification per preview-tagged request; `"allow"` costs
+none.
 
 Checklist for any project embedding a preview surface:
 

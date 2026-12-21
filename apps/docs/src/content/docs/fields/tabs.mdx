@@ -123,11 +123,12 @@ const pages = defineCollection({
 
 ## Admin UI
 
-Tabs render as a tab strip above the grouped fields. The top-level
-`tabs()` field's selected tab is reflected in a `?<fieldKey>=` URL param so
-it survives a refresh/share; a nested `tabs()` field (inside a group, array
-item, or block) keeps local component state instead, since it isn't
-addressable by a top-level URL param. `admin.hidden`/`admin.readOnly` on the
-`tabs()` field OR into every nested field (hidden/read-only everywhere);
-`admin.condition` on the `tabs()` field ANDs into every nested field's own
-condition. A per-tab `admin.condition` only affects that tab's own fields.
+Tabs render as a tab strip above the grouped fields. The top-level `tabs()` field's
+selected tab is reflected in a `?<fieldKey>=` URL param so it survives a refresh/share; a
+nested `tabs()` field (inside a group, array item, or block) keeps local component state
+instead, since it isn't addressable by a top-level URL param.
+
+`admin.hidden`/`admin.readOnly` on the `tabs()` field OR into every nested field
+(hidden/read-only everywhere); `admin.condition` on the `tabs()` field ANDs into every
+nested field's own condition. A per-tab `admin.condition` only affects that tab's own
+fields.

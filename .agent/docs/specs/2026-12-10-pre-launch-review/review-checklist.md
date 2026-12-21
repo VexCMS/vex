@@ -4,10 +4,11 @@
 
 ## 1/180 · https://vexcms.dev/
 
-- [ ] reviewed
+- [x] reviewed
 - https://vexcms.dev/
 
 > pre-applied: homepage copy feedback + humanizer pass — VW-017–VW-023, AP-036 — apps/www/convex/seed.ts, blocks/*/config.ts (+ apps/test, marketing-site template). Not applied: buttons, package-manager dropdown, inline-code richtext, redesign prompt, "1 command" options. Needs `seed:reinit`.
+
 ### Feedback
 
 header block subtext: 'define collections in TS, Vex (not VexCMS) generates the convex schema and collection types. The server functions in the core package provide full typesafety while handling data. You and your clients get a real-time admin panel. No API layer. No second database'
@@ -72,6 +73,8 @@ i also feel like some of these sections of the homepage are a bit redundant, the
 - https://vexcms.dev/tour
 
 ### Feedback
+
+the media image here looks all weird and doesnt show a media collection
 
 ## 7/180 · https://vexcms.dev/admin
 
@@ -185,6 +188,8 @@ i also feel like some of these sections of the homepage are a bit redundant, the
 
 ### Feedback
 
+there is layout shifting on this page when the inputs pop in after hydration. they should already be there but disabled on first paint to prevent the footer from shifting down after hydration
+
 ## 23/180 · https://vexcms.dev/terms
 
 - [ ] reviewed
@@ -241,6 +246,8 @@ i also feel like some of these sections of the homepage are a bit redundant, the
 
 ### Feedback
 
+when navigating to this page from any other page the entire page flashes for some reason, even when using browser nav buttons for going forward and backwards
+
 ## 31/180 · https://vexcms.dev/sitemap.xml + robots.txt
 
 - [ ] reviewed
@@ -264,12 +271,22 @@ i also feel like some of these sections of the homepage are a bit redundant, the
 
 ### Feedback
 
+'Define your content in code. Vex generates your convex schema, a typed query/mutation local api, and renders a typed admin panel. Your schema and types never drift apart. Content lives in your app's backend, real-time updates, scaling, and transactions inherited through Convex'
+
 ## 34/180 · https://docs.vexcms.dev/guides/quickstart/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/quickstart/
 
 ### Feedback
+
+'regressions there don't block releases'
+
+'pass --use-npm...' is this not outdated? since there are already tags for selecting the package manager to use while installing the packages?
+
+why does the stand up your deployment section say to run convex dev --once? why doesnt it just run vex dev? this runs convex dev and will force the user to setup their convex project so that it starts properly. users should never have to run convex dev. the cli also ships with commands like secret:create to create secrets for use as the better auth secret value
+
+for the run the dev servers step are the commands not pnpm vex dev and pnpm dev for pnpm? does the pnpm convex login command need to be run first before any of these? the run dev servers could be combined with teh step before it potentially
 
 ## 35/180 · https://docs.vexcms.dev/guides/deployment/
 
@@ -278,12 +295,19 @@ i also feel like some of these sections of the homepage are a bit redundant, the
 
 ### Feedback
 
+'Deploy your Next.js app to production (Vercel)'
+'Build command (Vercel)'
+across all commands, can we have the commands just use the vex cli instead of defaulting to the command scripts in the package json of the create cli projects? there should be a note about this in the cli page or something wehre the flags are but i dont thing these vex:deploy and vex:* commands make sense over pnpm/npm/yarn vex dev/deploy/*
+
 ## 36/180 · https://docs.vexcms.dev/guides/caching-and-seo/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/caching-and-seo/
 
 ### Feedback
+
+'why public pages can't prerender at all' i dont understand this section, is it relevant information to know at all? why is it even here?
+'it's the whole render tree, not just the page' terrible obviously llm generated sentence. i expected to see these things already fixed when i ran hte humanize skill on all of hte docs from earlier. i dont really understand this section either. how is this differnt from the section that is right before it. also the docs in general do not scan well, and are terrible to read with long paragraphs with code words throughout. paragraphs are ok and often necessary, especially in docs, but the sentences and phrases in these two sections are horrible to read and need rewording and possibly a better reformat to better convey the necessary information across. i think we need to do a full pass on all of the docs pages after this, for each section, the general gist needs to be understood, then reiterated in a clear, concise, and humanized way that will give developers everything they need to understand about how what configs they set impact their project's data underneath. the sections following are not properly numbered to match the summary of the steps where they were listed in the sections earlier explaining how these steps will setup everything on the page.
 
 ## 37/180 · https://docs.vexcms.dev/roadmap/
 
@@ -299,12 +323,16 @@ i also feel like some of these sections of the homepage are a bit redundant, the
 
 ### Feedback
 
+'paid add-ons for vexcms will arrive later...' 'Free tier capability table' -> 'Vs Payload CMS'
+
 ## 39/180 · https://docs.vexcms.dev/accessibility/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/accessibility/
 
 ### Feedback
+
+'with no date promised.' remove this wording
 
 ## 40/180 · https://docs.vexcms.dev/guides/access-control/
 
@@ -313,12 +341,17 @@ i also feel like some of these sections of the homepage are a bit redundant, the
 
 ### Feedback
 
+the code in the withindex section and other sections needs more line breaks so there are no scrollbars necessary. the functions can have more line breaks and dont all need to be on the same line for the withIndex config examples
+publish is a bad example for a custom mutation action in the custom actions and resources section because enabling drafts will make this option available for mutations. this section should also be moved higher up the page since there are other sections that are built on custom actions and resources, so it should come before those
+
 ## 41/180 · https://docs.vexcms.dev/guides/add-to-existing-app/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/add-to-existing-app/
 
 ### Feedback
+
+im seeing things here about a pnpm workspace.yml, this is only for pnpm monorepos, not for single projects, most projects will just use a package.json file. we also need to have another review over the code in the project vs these guides in the docs. is this convex schema.ts file up to date with how everything currently works? we also need to review all guides after this and ensure they are up to date with how things in the code work currently. why are the account tables along with the team members and other aquth tables manually defined inthe convex schema file instead of coming from the vex.schema.ts file like the users and organizations table? this is even in the www app as well, but i would have expected all of them to come from the vex.schema.ts file instead of being manually defined in the convex schema file. explain this and what would need to be done to remove them for ones in the vex.schema.ts file instead, along wit hthe rest of the guides review to make sure they are up to date and humanized
 
 ## 42/180 · https://docs.vexcms.dev/guides/admin-cookies/
 

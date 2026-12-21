@@ -845,3 +845,270 @@ export function stripOrgFromDbConstants(filePath: string, content: string): stri
     'db/constants/index.ts organization table block'
   );
 }
+
+/**
+ * Removes the `organization`/`member`/`invitation` tables and the
+ * `activeOrganizationId` session field the better-auth `organization()` plugin
+ * adds from the generated `convex/vex.schema.ts`.
+ *
+ * Templates ship `vex.schema.ts` in its org-ENABLED shape — regenerated with
+ * the `organization()` plugin on — so `--orgs` needs no surgery. The default
+ * (orgs-declined) path has to cut these three tables and the field to match
+ * what `vex dev` would generate for a project with no `organization()`
+ * plugin registered; otherwise the first `vex dev` regen (and `vex doctor`'s
+ * convex-schema check in the meantime) would see a file `convex/schema.ts`
+ * no longer imports from.
+ *
+ * @param filePath - Absolute path, used only for thrown error messages.
+ * @param content - File contents to transform.
+ * @returns The transformed content with every organization-plugin table and field removed.
+ */
+export function stripOrgTablesFromVexSchema(filePath: string, content: string): string {
+  let result = assertAndReplace(
+    filePath,
+    content,
+    '  impersonatedBy: v.optional(v.string()),\n  activeOrganizationId: v.optional(v.string()),\n})',
+    '  impersonatedBy: v.optional(v.string()),\n})',
+    'vex.schema.ts session.activeOrganizationId field'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    'export const organization = defineTable({\n' +
+      '  name: v.string(),\n' +
+      '  slug: v.string(),\n' +
+      '  logo: v.optional(v.string()),\n' +
+      '  createdAt: v.number(),\n' +
+      '  metadata: v.optional(v.string()),\n' +
+      '}).index("by_slug", ["slug"]);\n' +
+      '\n' +
+      'export const member = defineTable({\n' +
+      '  organizationId: v.string(),\n' +
+      '  userId: v.string(),\n' +
+      '  role: v.string(),\n' +
+      '  createdAt: v.number(),\n' +
+      '})\n' +
+      '  .index("by_organizationId", ["organizationId"])\n' +
+      '  .index("by_userId", ["userId"]);\n' +
+      '\n' +
+      'export const invitation = defineTable({\n' +
+      '  organizationId: v.string(),\n' +
+      '  email: v.string(),\n' +
+      '  role: v.optional(v.string()),\n' +
+      '  status: v.string(),\n' +
+      '  expiresAt: v.number(),\n' +
+      '  createdAt: v.number(),\n' +
+      '  inviterId: v.string(),\n' +
+      '})\n' +
+      '  .index("by_organizationId", ["organizationId"])\n' +
+      '  .index("by_email", ["email"])\n' +
+      '  .index("by_inviterId", ["inviterId"]);\n' +
+      '\n',
+    '',
+    'vex.schema.ts organization/member/invitation tables'
+  );
+
+  return result;
+}
+
+/**
+ * Removes `organization`, `member`, and `invitation` from `convex/schema.ts`'s
+ * `./vex.schema` import specifiers and `defineSchema({...})` entries.
+ *
+ * Each name appears exactly twice in the org-enabled template — once as an
+ * import specifier, once as a shorthand `defineSchema` entry — at the same
+ * `  name,` indentation, so this one transform covers both `base-nextjs` and
+ * the `marketing-site` overlay: the surrounding collections differ, but the
+ * organization-plugin lines are byte-identical in both.
+ *
+ * @param filePath - Absolute path, used only for thrown error messages.
+ * @param content - File contents to transform.
+ * @returns The transformed content with the three org-plugin table references removed.
+ */
+export function stripOrgTablesFromSchema(filePath: string, content: string): string {
+  let result = content;
+  for (const name of ['organization', 'member', 'invitation']) {
+    const line = `  ${name},\n`;
+    const occurrences = result.split(line).length - 1;
+    if (occurrences !== 2) {
+      throw new Error(
+        `configureOrganizations: expected exactly 2 occurrences of "${line.trim()}" ` +
+          `(import specifier + defineSchema entry) in ${filePath}, found ${occurrences} — template drift?`
+      );
+    }
+    result = result.split(line).join('');
+  }
+  return result;
+}
+
+/**
+ * Removes the organization/member/invitation document interfaces, their
+ * `CollectionSlug`/`DocumentBySlug`/field-map/populate-map/index-map entries,
+ * and the `activeOrganizationId` session field the better-auth
+ * `organization()` plugin adds to the generated `src/vex.types.ts`.
+ *
+ * `vex.types.ts` is a pre-generated codegen fixture `configureOrganizations`
+ * does not otherwise touch — a real `vex dev` regenerates it from the
+ * project's actual config — but it must still typecheck against the
+ * `convex/schema.ts` this same pass strips the organization tables from:
+ * `Id<"organization">` et al. only satisfy Convex's `TableNames` constraint
+ * while those tables are still registered in the schema.
+ *
+ * @param filePath - Absolute path, used only for thrown error messages.
+ * @param content - File contents to transform.
+ * @returns The transformed content with every organization-plugin type removed.
+ */
+export function stripOrgTablesFromVexTypes(filePath: string, content: string): string {
+  let result = assertAndReplace(
+    filePath,
+    content,
+    '  impersonatedBy?: string;\n  activeOrganizationId?: string;\n}',
+    '  impersonatedBy?: string;\n}',
+    'vex.types.ts SessionDocument.activeOrganizationId field'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    'export interface OrganizationDocument extends VexDocumentShape {\n' +
+      '  _id: Id<"organization">;\n' +
+      '  name: string;\n' +
+      '  slug: string;\n' +
+      '  logo?: string;\n' +
+      '  createdAt: number;\n' +
+      '  metadata?: string;\n' +
+      '}\n' +
+      '\n' +
+      'export interface MemberDocument extends VexDocumentShape {\n' +
+      '  _id: Id<"member">;\n' +
+      '  organizationId: string;\n' +
+      '  userId: string;\n' +
+      '  role: string;\n' +
+      '  createdAt: number;\n' +
+      '}\n' +
+      '\n' +
+      'export interface InvitationDocument extends VexDocumentShape {\n' +
+      '  _id: Id<"invitation">;\n' +
+      '  organizationId: string;\n' +
+      '  email: string;\n' +
+      '  role?: string;\n' +
+      '  status: string;\n' +
+      '  expiresAt: number;\n' +
+      '  createdAt: number;\n' +
+      '  inviterId: string;\n' +
+      '}\n' +
+      '\n',
+    '',
+    'vex.types.ts Organization/Member/Invitation document interfaces'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '  | "organization"\n  | "member"\n  | "invitation"\n',
+    '',
+    'top-level CollectionSlug organization/member/invitation members'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '      | "organization"\n      | "member"\n      | "invitation"\n',
+    '',
+    'GeneratedVexTypes.CollectionSlug organization/member/invitation members'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '  organization: OrganizationDocument;\n  member: MemberDocument;\n  invitation: InvitationDocument;\n',
+    '',
+    'top-level DocumentBySlug organization/member/invitation entries'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '      organization: OrganizationDocument;\n      member: MemberDocument;\n      invitation: InvitationDocument;\n',
+    '',
+    'GeneratedVexTypes.DocumentBySlug organization/member/invitation entries'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '        text:\n' +
+      '          | "token"\n' +
+      '          | "ipAddress"\n' +
+      '          | "userAgent"\n' +
+      '          | "impersonatedBy"\n' +
+      '          | "activeOrganizationId";\n',
+    '        text: "token" | "ipAddress" | "userAgent" | "impersonatedBy";\n',
+    'CollectionsFieldTypeMap session.text union'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '      organization: {\n' +
+      '        text: "name" | "slug" | "logo" | "metadata";\n' +
+      '        date: "createdAt";\n' +
+      '      };\n' +
+      '      member: {\n' +
+      '        relationship: "organizationId" | "userId";\n' +
+      '        text: "role";\n' +
+      '        date: "createdAt";\n' +
+      '      };\n' +
+      '      invitation: {\n' +
+      '        relationship: "organizationId" | "inviterId";\n' +
+      '        text: "email" | "role" | "status";\n' +
+      '        date: "expiresAt" | "createdAt";\n' +
+      '      };\n',
+    '',
+    'CollectionsFieldTypeMap organization/member/invitation entries'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '      organization: {};\n' +
+      '      member: {\n' +
+      '        organizationId: {\n' +
+      '          kind: "relationship";\n' +
+      '          target: "organization";\n' +
+      '          scalar: true;\n' +
+      '        };\n' +
+      '        userId: { kind: "relationship"; target: "user"; scalar: true };\n' +
+      '      };\n' +
+      '      invitation: {\n' +
+      '        organizationId: {\n' +
+      '          kind: "relationship";\n' +
+      '          target: "organization";\n' +
+      '          scalar: true;\n' +
+      '        };\n' +
+      '        inviterId: { kind: "relationship"; target: "user"; scalar: true };\n' +
+      '      };\n',
+    '',
+    'CollectionsPopulateMap organization/member/invitation entries'
+  );
+
+  result = assertAndReplace(
+    filePath,
+    result,
+    '      organization: { by_slug: readonly ["slug"] };\n' +
+      '      member: {\n' +
+      '        by_organizationId: readonly ["organizationId"];\n' +
+      '        by_userId: readonly ["userId"];\n' +
+      '      };\n' +
+      '      invitation: {\n' +
+      '        by_organizationId: readonly ["organizationId"];\n' +
+      '        by_email: readonly ["email"];\n' +
+      '        by_inviterId: readonly ["inviterId"];\n' +
+      '      };\n',
+    '',
+    'IndexFieldsBySlug organization/member/invitation entries'
+  );
+
+  return result;
+}

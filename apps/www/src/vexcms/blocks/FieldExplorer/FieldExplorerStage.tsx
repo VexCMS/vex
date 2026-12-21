@@ -13,9 +13,9 @@ import { Button } from "~/components/ui/button"
 import { useDemoForm } from "~/lib/demoForm"
 import { cn } from "~/lib/utils"
 
-import { FIELD_EXPLORER_RENDERERS } from "./fieldExplorerForm"
+import { FIELD_EXPLORER_RENDERERS } from "./FieldExplorerForm"
 import { FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
-import { FIELD_EXPLORER_CODE_HEIGHT, FIELD_EXPLORER_STAGE_HEIGHT } from "./StaticFieldExplorerStage"
+import { FIELD_EXPLORER_CODE_HEIGHT, FIELD_EXPLORER_CODE_PANE, FIELD_EXPLORER_STAGE_HEIGHT } from "./StaticFieldExplorerStage"
 
 /** One `items[]` row from the block's `field_explorer` config — the config pane's text and the stage's starting value for one chip. */
 export interface FieldExplorerItem {
@@ -89,8 +89,9 @@ export function FieldExplorerStage(props: FieldExplorerStageProps): ReactNode {
 
         {activeItem ? (
           <div className="min-w-0 overflow-hidden rounded-md border border-border bg-background lg:flex lg:items-stretch">
-            <div className="bg-code lg:min-w-0 lg:flex-1">
+            <div className="bg-(--color-codepane-bg) lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
               <CodePane
+                className={FIELD_EXPLORER_CODE_PANE}
                 bodyClassName={FIELD_EXPLORER_CODE_HEIGHT}
                 channel="CH 01"
                 code={activeItem.config}

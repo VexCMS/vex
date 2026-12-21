@@ -15,14 +15,14 @@ directly under `admin.components` in `defineConfig()` or a field's own
 `admin.components`.
 :::
 
-Vex's admin panel exposes a small set of **extension points (slots)** a
-project can hook into without forking a component: per-field/per-type
-component overrides, and additive action-menu contributions on `blocks()` and
-`array()` fields. The built-in UI (duplicate/move/remove buttons, block
-copy/paste, …) is itself registered through this same mechanism, with
-`vex.`-prefixed ids — there is no private rendering path reserved for
-Vex's own actions, so hiding a built-in and adding your own use identical
-config shapes.
+Vex's admin panel exposes a small set of **extension points (slots)** a project can hook
+into without forking a component: per-field/per-type component overrides, and additive
+action-menu contributions on `blocks()` and `array()` fields.
+
+The built-in UI — duplicate/move/remove buttons, block copy/paste, and so on — is itself
+registered through this same mechanism, under `vex.`-prefixed ids. There's no private
+rendering path reserved for Vex's own actions, so hiding a built-in and adding your own use
+identical config shapes.
 
 ## Two kinds of slot
 
@@ -119,12 +119,11 @@ export default defineConfig({
 })
 ```
 
-Resolution order for a field's `Input` (same for `Cell`): the field's own
-`admin.components.Input` chain, composed outward from the project-wide
-`admin.components.fields.<type>.Input` chain, composed outward from the true
-built-in — so a field-level override's `renderDefault` reaches the
-project-wide override before the built-in, and the project-wide override's
-own `renderDefault` reaches the built-in directly.
+Resolution order for a field's `Input` (same for `Cell`) composes outward in three layers:
+the field's own `admin.components.Input` chain, then the project-wide
+`admin.components.fields.<type>.Input` chain, then the true built-in. A field-level
+override's `renderDefault` reaches the project-wide override before the built-in; the
+project-wide override's own `renderDefault` reaches the built-in directly.
 
 ## Hiding a built-in action
 
@@ -173,14 +172,19 @@ contribution or a hide directive:
 
 ```ts
 {
-  id: string              // stable, vex.-prefixed for built-ins
-  component: Component    // the contribution's component
-  order?: number          // sort key; ties broken by array position (default 0)
-  before?: string | string[] // id(s) this must render before
-  after?: string | string[]  // id(s) this must render after
-  hidden?: boolean         // omit from the resolved list without deleting the entry
-  access?: (ctx: { hasPermission: (resource: string, action: string) => boolean }) => boolean
-  condition?: (props: { data, siblingData }) => boolean // same signature as admin.condition
+  id: string                  // stable, vex.-prefixed for built-ins
+  component: Component        // the contribution's component
+  // sort key; ties broken by array position (default 0)
+  order?: number
+  before?: string | string[]  // id(s) this must render before
+  after?: string | string[]   // id(s) this must render after
+  // omit from the resolved list without deleting the entry
+  hidden?: boolean
+  access?: (ctx: {
+    hasPermission: (resource: string, action: string) => boolean
+  }) => boolean
+  // same signature as admin.condition
+  condition?: (props: { data, siblingData }) => boolean
 }
 // or, to hide an existing entry:
 { id: string; hidden: true }
@@ -230,12 +234,16 @@ on a `blocks()` field resolves `SLOT_IDS.blocks.itemActions`.
 
 ## Connection status
 
-The admin top bar shows a pill with the Convex client's connection: **Connecting…** until the
-first connection, **Connected**, **Reconnecting…** once the socket has been down for 2 seconds,
-and **Offline** after 10 seconds. A drop that recovers within 2 seconds keeps showing
-**Connected**, so brief reconnects do not flicker. While writes are waiting on a dropped socket,
-the dot turns into a warning icon whose tooltip gives the count, and reloading or closing the tab
-asks for confirmation first.
+The admin top bar shows a pill with the Convex client's connection state:
+
+- **Connecting…** — until the first connection.
+- **Connected**.
+- **Reconnecting…** — once the socket has been down for 2 seconds.
+- **Offline** — after 10 seconds.
+
+A drop that recovers within 2 seconds keeps showing **Connected**, so brief reconnects do not
+flicker. While writes are waiting on a dropped socket, the dot turns into a warning icon whose
+tooltip gives the count, and reloading or closing the tab asks for confirmation first.
 
 The pill is in the server-rendered HTML as **Connecting…** and keeps the width of its longest
 label, so nothing in the bar moves when it changes.
@@ -256,13 +264,21 @@ returning `null` hides the pill:
 
 ```tsx
 import { defineConfig } from "@vexcms/core"
-import type { AdminConnectionStatusProps, ReactHKT, SlotOverrideProps } from "@vexcms/react/admin"
+import type {
+  AdminConnectionStatusProps,
+  ReactHKT,
+  SlotOverrideProps,
+} from "@vexcms/react/admin"
 
-function ConnectionStatusWithHelp(props: SlotOverrideProps<ReactHKT, AdminConnectionStatusProps>) {
+function ConnectionStatusWithHelp(
+  props: SlotOverrideProps<ReactHKT, AdminConnectionStatusProps>,
+) {
   return (
     <span className="inline-flex items-center gap-2">
       <props.renderDefault {...props} />
-      {props.status.state === "offline" ? <a href="/help/offline">Why?</a> : null}
+      {props.status.state === "offline" ? (
+        <a href="/help/offline">Why?</a>
+      ) : null}
     </span>
   )
 }
@@ -270,7 +286,12 @@ function ConnectionStatusWithHelp(props: SlotOverrideProps<ReactHKT, AdminConnec
 export default defineConfig({
   admin: {
     components: {
-      connectionStatus: [{ id: "acme.connectionStatusHelp", component: ConnectionStatusWithHelp }],
+      connectionStatus: [
+        {
+          id: "acme.connectionStatusHelp",
+          component: ConnectionStatusWithHelp,
+        },
+      ],
     },
   },
 })
@@ -328,13 +349,13 @@ as `vex.*` contributions, under `BUILTIN_CONTRIBUTION_IDS.edit`. Header order
 (left to right, after the ⋯ menu and status badge): Preview, Save (Draft),
 Publish or Unpublish, Cancel, Delete.
 
-Save (Draft)/Publish-or-Unpublish/Cancel (and, for a non-versioned resource,
-Save/Cancel) are ALWAYS rendered — greyed out (disabled) when not applicable
-(no permission, no unsaved changes, viewing a read-only version), never hidden
-by state. Hiding any of these by state would shift every button after it on
-every edit; a project that wants one gone uses a `hidden` directive
-(below) instead, an explicit opt-in rather than a side effect of document
-state.
+Save (Draft)/Publish-or-Unpublish/Cancel — and, for a non-versioned resource, Save/Cancel —
+are always rendered. They're greyed out when not applicable (no permission, no unsaved
+changes, viewing a read-only version), never hidden by state.
+
+Hiding any of these by state would shift every button after it on every edit. A project that
+wants one gone uses a `hidden` directive (below) instead — an explicit opt-in, rather than a
+side effect of document state.
 
 Publish and Unpublish share one spot — both ids (`vex.publish`/`vex.unpublish`)
 are adjacent in header order, but exactly one ever renders: Unpublish when the
@@ -361,24 +382,23 @@ BUILTIN_CONTRIBUTION_IDS.edit.duplicate       // "vex.duplicate"
 item, and the confirmation dialog's own Delete button — all three share the
 same `Trash2` icon.
 
-`vex.versionHistory` ("History", versioned resources only), `vex.revalidate`
-(a manual ISR purge) and `vex.duplicate` ("Duplicate", collection documents
-only — not media or globals) render through `edit.actionsMenu` instead of
-`edit.header.actions`: a ⋯ menu to the left of the status badge
-(`DocumentEditActionsMenu`), for actions used rarely enough that a standalone
-header button isn't worth the width. Resolved order: Preview (only when the
-responsive collapse below has moved it in — otherwise Preview stays inline
-and History is the menu's first item), History, Revalidate, Duplicate, then
-Delete (only once collapsed in, always last). The menu renders no trigger at
-all when its resolved, access-filtered contribution list is empty — a global
-with nothing contributed to `edit.actionsMenu` and nothing responsively
-collapsed into it (see below) gets no empty ⋯ button. This depends on EVERY
-item gating its own visibility through `access` (checked by `useResolvedEditSlot`
-before anything mounts) rather than returning `null` from render — a
-`null`-rendering item still counts as present in the resolved list, so a
-collection-only item like `vex.revalidate` declares
-`access: (ctx) => ctx.resource?.kind === "collection"` on its contribution
-entry instead of bailing out inside the component.
+`vex.versionHistory` ("History", versioned resources only), `vex.revalidate` (a manual ISR
+purge), and `vex.duplicate` ("Duplicate", collection documents only — not media or globals)
+render through `edit.actionsMenu` instead: a ⋯ menu to the left of the status badge
+(`DocumentEditActionsMenu`), for actions used rarely enough that a standalone header button
+isn't worth the width.
+
+Resolved order: Cancel, then Preview (each only once the responsive collapse below has moved
+it in — with neither collapsed, History is the menu's first item), History, Revalidate,
+Duplicate, then Delete (only once collapsed in, always last).
+
+The menu renders no trigger at all once its resolved, access-filtered contribution list is
+empty — a global with nothing contributed to `edit.actionsMenu`, and nothing responsively
+collapsed into it, gets no empty ⋯ button. That depends on every item gating its own
+visibility through `access` rather than returning `null` from render, since a
+`null`-rendering item still counts as present in the resolved list. A collection-only item
+like `vex.revalidate` declares `access: (ctx) => ctx.resource?.kind === "collection"` on its
+contribution entry, instead of bailing out inside the component.
 
 Selecting History opens a dialog listing every version (newest first) — the
 same content `VersionHistoryDropdown` renders standalone, reused through
@@ -459,21 +479,23 @@ function ExportCsvMenuItem() {
 
 ### `useEditActionsMenuDialog`
 
-Selecting any item in the ⋯ menu closes it — base-ui unmounts
-`DropdownMenuContent` and every item inside it the instant a
-`DropdownMenuItem`'s `onSelect` runs. A contribution that wants to open a
-dialog, or do anything after a promise that resolves once the menu is
-already gone (the built-in Duplicate's conflict dialog, which opens only
-after its create request rejects), cannot render that dialog inline from
-its own JSX — by the time the promise settles, the item is already
-unmounted and its state is gone.
+Selecting any item in the ⋯ menu closes it: base-ui unmounts `DropdownMenuContent` and every
+item inside it the instant a `DropdownMenuItem`'s `onSelect` runs.
+
+That breaks a contribution that wants to open a dialog after a promise settles — the
+built-in Duplicate's conflict dialog, for example, which opens only after its create request
+rejects. By the time the promise settles, the item is already unmounted and its state is
+gone, so the dialog can't render inline from its own JSX.
 
 `useEditActionsMenuDialog()` (`@vexcms/react`) opens content through the
 menu's host instead — rendered by `DocumentEditActionsMenu` itself, as a
 sibling of the dropdown, so it survives the dropdown closing:
 
 ```tsx
-import { EditActionsMenuItem, useEditActionsMenuDialog } from "@vexcms/react/admin"
+import {
+  EditActionsMenuItem,
+  useEditActionsMenuDialog,
+} from "@vexcms/react/admin"
 
 function ArchiveMenuItem() {
   const dialog = useEditActionsMenuDialog()
@@ -481,9 +503,15 @@ function ArchiveMenuItem() {
     <EditActionsMenuItem
       onSelect={() =>
         archiveDocument().catch((error) => {
-          // The menu has already closed by the time this runs — `dialog.open`
-          // still renders, because the host lives outside DropdownMenuContent.
-          dialog.open(<ArchiveConflictDialog error={error} onClose={dialog.close} />)
+          // The menu has already closed by the time this runs —
+          // `dialog.open` still renders, because the host lives
+          // outside DropdownMenuContent.
+          dialog.open(
+            <ArchiveConflictDialog
+              error={error}
+              onClose={dialog.close}
+            />,
+          )
         })
       }
     >
@@ -499,30 +527,32 @@ the same pattern as `useVexDocument`/`useDocumentEditRuntime`.
 
 ### Responsive header collapse
 
-`CollectionEditView`/`GlobalEditView` keep the header on one row at every
-width instead of wrapping: as the row narrows, the title truncates first
-(plain CSS — no hard minimum, so it can truncate all the way to empty), and
-only once it's narrower than a conceptual floor
-(`HEADER_TITLE_VALUE_MIN_WIDTH_PX` in `useHeaderActionsCollapse`) does
-`vex.livePreview` move into `edit.actionsMenu` (right after `vex.versionHistory`,
-which already lives there permanently for a versioned resource), then
-`vex.delete` (last item) — collection documents only, since globals have no
-delete. `vex.save`/`vex.cancel` and, for versioned resources, Publish/Unpublish
-never collapse; on a narrow-enough viewport with
-many of those always-inline actions (e.g. a versioned collection's full
-button row on a phone), the title can legitimately truncate to nothing once
-both collapsible actions are already in the menu and there is still no room
-left.
+`CollectionEditView`/`GlobalEditView` keep the header on one row at every width instead of
+wrapping. As the row narrows, the title truncates first (plain CSS — no hard minimum, so it
+can truncate all the way to empty).
 
-`useHeaderActionsCollapse` (`@vexcms/react`) drives this by measuring, not by
-a fixed breakpoint: it compares the header row's available width against the
-title's floor plus the actions group's current natural width (both
-`shrink-0`, so their rendered width is always exact, collapsed or not), via
-`ResizeObserver`. Each collapse's freed width is remembered and used as the
-threshold to restore it, so a resize that lands exactly on the boundary
-doesn't thrash between the two states. A project's own `edit.header.actions`/
-`edit.actionsMenu` contributions are unaffected — only the two built-ins
-above ever move between the two slots.
+Only once the row is narrower than a conceptual floor (`HEADER_TITLE_VALUE_MIN_WIDTH_PX` in
+`useHeaderActionsCollapse`) does collapsing start, one built-in at a time, in this order:
+`vex.delete` first (collection documents only — globals have none to collapse), then
+`vex.livePreview`, then — only once both of those still don't free enough width —
+`vex.cancel` last. Inside the ⋯ menu a collapsed item lands at the position
+[resolved order](#built-in-edit-actions) gives it, not its collapse order: Cancel first,
+then Preview, then the always-present History (for a versioned resource), Revalidate and
+Duplicate, then Delete, always last.
+
+`vex.save` and, for versioned resources, Publish/Unpublish never collapse. On a
+narrow-enough viewport with many of those always-inline actions (e.g. a versioned
+collection's full button row on a phone), the title can legitimately truncate to nothing once
+every collapsible action is already in the menu and there is still no room left.
+
+`useHeaderActionsCollapse` (`@vexcms/react`) drives this by measuring, not by a fixed
+breakpoint. It compares the header row's available width against the title's floor plus the
+actions group's current natural width, via `ResizeObserver`.
+
+Each collapse's freed width is remembered and used as the threshold to restore it, so a
+resize that lands exactly on the boundary doesn't thrash between the two states. A
+project's own `edit.header.actions`/`edit.actionsMenu` contributions are unaffected — only
+the three built-ins above ever move between the two slots.
 
 ## `useVexDocument`
 
@@ -544,7 +574,8 @@ type VexDocumentState = {
   kind: "collection" | "global"
   slug: string
   id?: string          // absent on a new, unsaved document
-  saved: Record<string, unknown> | undefined // last saved values, not live form state
+  // last saved values, not live form state
+  saved: Record<string, unknown> | undefined
   isDirty: boolean
   status?: "draft" | "published" // versioned resources only
   canEdit: boolean
@@ -560,60 +591,54 @@ both edit views mount.
 
 A contribution that navigates after its own mutation — not a click, which `VexLink` already
 covers — calls `useVexNavigate()` (`@vexcms/react`) instead of its framework's own
-`useRouter().push`: it returns `(href) => void` guarded by the same unsaved-changes check as
-an in-app link click, falling back to a full page navigation when the current adapter has no
-`useNavigate` capability. A raw framework `router.push` bypasses that guard entirely.
+`useRouter().push`. It returns `(href) => void`, guarded by the same unsaved-changes check
+as an in-app link click, and falls back to a full page navigation when the current adapter
+has no `useNavigate` capability. A raw framework `router.push` bypasses that guard entirely.
 
 ```tsx
 import { useVexNavigate } from "@vexcms/react"
 
 function ArchiveAndLeave() {
   const navigate = useVexNavigate()
-  return <button onClick={() => navigate("/admin/collections/posts")}>Archive</button>
+  return (
+    <button onClick={() => navigate("/admin/collections/posts")}>
+      Archive
+    </button>
+  )
 }
 ```
 
-## Rendering, in `@vexcms/react`
+## Rendering
 
-Slots render through `SlotOutlet` (`packages/react/src/slots/SlotOutlet.tsx`),
-which merges a call site's built-in contributions with the project/field's own
-list, re-resolves order over the merged array (so a project's `before`/`after`
-can target a built-in id), evaluates `access`/`condition`, and wraps each
-surviving contribution in `ComponentErrorBoundary`. Override chains resolve
-through `resolveFieldComponent`/`resolveFieldCellComponent`
-(`packages/react/src/slots`), with `Input` overrides applied per field by
-`useFieldControlOverride` (`packages/react/src/fields`), composing field → project-type →
-built-in into one `renderDefault` chain.
+Each slot merges a call site's built-in contributions with the project's or field's own
+list, re-resolves order over the merged array — so a project's `before`/`after` can target a
+built-in id — evaluates `access`/`condition`, and wraps each surviving contribution in its
+own error boundary.
 
-A duplicate id within one resolved list — two real contributions sharing an
-id, not a hide directive naming one — throws `VexComponentConfigError`.
+Override chains compose the same way, outward: field-level, then project-type-level, then
+the built-in, into one `renderDefault` chain.
 
-Edit-view slots render through the same `SlotOutlet` via
-`DocumentEditSlotOutlet` (`packages/react/src/documents/DocumentEditSlotOutlet.tsx`), which also
-resolves each slot's `overrides` map and wraps every override layer — like
-every other override chain in this guide — in its own `ComponentErrorBoundary`
-keyed by the override id. `edit.actionsMenu` resolves through the same
-`useResolvedEditSlot`/`EditSlotContribution` machinery, shared with
-`DocumentEditSlotOutlet` and reused by `DocumentEditActionsMenu`
-(`packages/react/src/documents/DocumentEditActionsMenu.tsx`), the ⋯ menu's
-own component.
+A duplicate id within one resolved list — two real contributions sharing an id, not a hide
+directive naming one — throws `VexComponentConfigError`.
+
+Edit-view slots resolve through the same mechanism, including each slot's `overrides` map.
+`edit.actionsMenu` reuses it too, for both the ⋯ menu and the responsive collapse above.
 
 ## Gotchas
 
-Every module reachable from a registered `admin.components` entry — the
-component itself, and anything it imports at module scope — is bundled into
-the Convex deployment: `convex/vex.ts` imports the project's `vex.config.ts`,
-which imports every collection/global/root `admin.components` reference, so
-Convex evaluates those modules too, not just Next. A component (or something
-it imports) that does server-only work at import time — reading
-`NEXT_PUBLIC_*` env vars through a strict schema, touching `window`,
-calling a Next-only API — breaks every `vex dev`/`vex deploy` push, not just
-the admin panel, because `NEXT_PUBLIC_*` is never set during a Convex push.
-The template's `src/env.mjs` guards against the schema case by skipping
-validation when `CONVEX_CLOUD_URL` is set (a Convex-only variable, never set
-by Next); a registered component doing anything else server-only at import
-time needs the same kind of guard, or to move that work out of module scope.
-Lazy component references (config holding a module path instead of the
-component itself) would avoid this class of bug entirely and are tracked as
-a follow-up, not yet shipped.
+Every module reachable from a registered `admin.components` entry — the component itself,
+and anything it imports at module scope — is bundled into the Convex deployment:
+`convex/vex.ts` imports the project's `vex.config.ts`, which imports every
+collection/global/root `admin.components` reference, so Convex evaluates those modules too,
+not just Next.
+
+A component (or something it imports) that does server-only work at import time — reading
+`NEXT_PUBLIC_*` env vars through a strict schema, touching `window`, calling a Next-only
+API — breaks every `vex dev`/`vex deploy` push, not just the admin panel, because
+`NEXT_PUBLIC_*` is never set during a Convex push.
+
+The template's `src/env.mjs` guards against the schema case by skipping validation when
+`CONVEX_CLOUD_URL` is set, a Convex-only variable Next never sets. A registered component
+doing anything else server-only at import time needs the same kind of guard, or needs that
+work moved out of module scope.
 

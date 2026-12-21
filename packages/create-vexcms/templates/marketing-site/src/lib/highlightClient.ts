@@ -5,12 +5,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 
 import type { CodeLanguage } from "./highlight"
 
-import {
-  CODE_COLOR_REPLACEMENTS,
-  CODE_LANGUAGES,
-  CODE_THEME,
-  CODE_TOKENIZE_TIME_LIMIT_MS,
-} from "./highlight"
+import { CODE_LANGUAGES, CODE_THEME_INPUTS, codeToInnerHtml } from "./highlight"
 
 let browserHighlighterPromise: null | Promise<Highlighter> = null
 
@@ -37,16 +32,8 @@ export async function highlightCodeInBrowser(props: {
 }): Promise<string> {
   browserHighlighterPromise ??= createHighlighter({
     langs: [...CODE_LANGUAGES],
-    themes: [CODE_THEME],
+    themes: [...CODE_THEME_INPUTS],
     engine: createJavaScriptRegexEngine(),
   })
-  const highlighter = await browserHighlighterPromise
-  const html = highlighter.codeToHtml(props.code, {
-    colorReplacements: CODE_COLOR_REPLACEMENTS,
-    lang: props.language,
-    theme: CODE_THEME,
-    tokenizeTimeLimit: CODE_TOKENIZE_TIME_LIMIT_MS,
-  })
-  const match = /<code[^>]*>([\s\S]*)<\/code>/.exec(html)
-  return match?.[1] ?? html
+  return codeToInnerHtml(await browserHighlighterPromise, props)
 }

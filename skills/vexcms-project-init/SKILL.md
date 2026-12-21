@@ -87,12 +87,12 @@ and run it again if either is missing.
 ## 5. Create a Convex dev deployment
 
 ```bash
-npx convex dev --once --configure new --project <name> --dev-deployment cloud
+npx vex dev --once --configure new --project <name> --dev-deployment cloud
 ```
 
 This creates a Convex project with a cloud dev deployment, writes `CONVEX_DEPLOYMENT`,
 `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL` into `.env.local` in place of the
-placeholders, and pushes the functions. Pass the flags: a bare `npx convex dev --once` in a shell
+placeholders, and pushes the functions. Pass the flags: a bare `npx vex dev --once` in a shell
 that can't answer prompts silently creates a local anonymous deployment instead.
 
 - The user wants an existing Convex project → **Ask** for its slug and use
@@ -128,12 +128,12 @@ Two long-running processes. Start each one in the background (or in its own term
 both running:
 
 ```bash
-pnpm vex:dev    # generates the Convex schema and types from src/vex.config.ts, runs convex dev, watches
+npx vex dev    # generates the Convex schema and types from src/vex.config.ts, runs convex dev, watches
 pnpm dev        # Next.js on <port>
 ```
 
-Wait until `vex:dev` prints `Convex functions ready!` and Next.js prints `Ready`. On the
-marketing starter, seed the starter content once while `vex:dev` is running:
+Wait until `vex dev` prints `Convex functions ready!` and Next.js prints `Ready`. On the
+marketing starter, seed the starter content once while `vex dev` is running:
 
 ```bash
 pnpm seed
@@ -160,7 +160,7 @@ Wait until they confirm, then check: `npx convex data user` shows their account 
 Tell the user:
 
 - the project folder, `http://localhost:<port>` and `http://localhost:<port>/admin`;
-- the two running processes (`pnpm vex:dev`, `pnpm dev`) and how to stop them;
+- the two running processes (`npx vex dev`, `pnpm dev`) and how to stop them;
 - `.env.local` holds secrets and is gitignored; keep it out of commits and chat;
 - next reading: https://docs.vexcms.dev/guides/quickstart/ (what each step did) and
   https://docs.vexcms.dev/guides/deployment/ (going to production).
@@ -176,4 +176,4 @@ first collections and globals." Yes → follow `references/content-model.md`. No
 | `403` on the first sign-in                                   | Step 6 was skipped, or `SITE_URL` on the deployment has the wrong port. Rerun step 6.                                    |
 | The app calls `placeholder.convex.cloud` or `127.0.0.1:3210` | Step 5 didn't create a cloud dev deployment. Rerun step 5, then restart `pnpm dev`.                                      |
 | `pnpm seed` fails on a bare project                          | Only the marketing starter has a seed. Skip it.                                                                          |
-| Type errors in `convex/vex.schema.ts` or `src/vex.types.ts`  | Both are generated from `src/vex.config.ts`. Fix the config, never these files; `pnpm vex:dev` regenerates them on save. |
+| Type errors in `convex/vex.schema.ts` or `src/vex.types.ts`  | Both are generated from `src/vex.config.ts`. Fix the config, never these files; `vex dev` regenerates them on save. |

@@ -1,6 +1,7 @@
-import { createHighlighter, type Highlighter } from "shiki"
+import { createHighlighter, type Highlighter, type ThemeRegistration } from "shiki"
 
 import { codeHighlightKey } from "./codeHighlightKey"
+import tokyoNightLight from "../code-themes/tokyo-night-light.json"
 
 /** Languages the `language` select on CodeShowcase and Split can produce. */
 export const CODE_LANGUAGES = ["bash", "json", "ts", "tsx"] as const
@@ -8,23 +9,35 @@ export const CODE_LANGUAGES = ["bash", "json", "ts", "tsx"] as const
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number]
 
 /**
- * Shiki theme for every code pane, server and browser alike.
+ * Shiki themes for every code pane, server and browser alike: `tokyo-night`
+ * in dark mode, enkia's official Tokyo Night Light (vendored in
+ * `src/code-themes/`) in light mode.
  *
- * Tokyo Night supplies the token colours only: `highlightCode` discards
- * shiki's `<pre>` wrapper, which is where a theme's own background and
- * default foreground live, so the pane keeps the Stark Ember surface from
- * `--color-code-bg`/`--color-code-fg` and only the syntax colours change.
+ * Highlighting runs with `defaultColor: false`, so every token carries both
+ * colours as `--shiki-light`/`--shiki-dark` and `globals.css` (`[data-code-
+ * themes]`) picks one by the site's `.dark` class. `highlightCode` discards
+ * shiki's `<pre>` wrapper, where a theme's own background lives, so the pane
+ * takes each theme's background and default text colour from
+ * `--color-codepane-bg`/`-fg` (`globals.css`), set per mode.
  */
-export const CODE_THEME = "tokyo-night"
+export const CODE_THEMES = {
+  dark: "tokyo-night",
+  light: "tokyo-night-light",
+} as const
 
 /**
- * Tokyo Night's comment color (`#51597D`) is 3.00:1 against
- * `--color-code-bg`, below WCAG AA's 4.5:1 minimum for text. Swapped for a
- * lighter shade of the same hue at highlight time, below.
+ * Each theme's comment colour is below WCAG AA's 4.5:1 against its own
+ * background — Tokyo Night's `#51597d` is 2.50:1 on `#1a1b26`, Tokyo Night
+ * Light's `#888b94` 2.76:1 on `#e6e7ed`. Swapped for a shade of the same hue
+ * that clears 4.5:1, per theme, at highlight time.
  */
-export const CODE_COLOR_REPLACEMENTS: Record<string, string> = {
-  "#51597d": "#747a97",
+export const CODE_COLOR_REPLACEMENTS: Record<string, Record<string, string>> = {
+  "tokyo-night": { "#51597d": "#7b84aa" },
+  "tokyo-night-light": { "#888b94": "#64666d" },
 }
+
+/** Theme inputs both highlighters load. */
+export const CODE_THEME_INPUTS = ["tokyo-night", tokyoNightLight as unknown as ThemeRegistration] as const
 
 /**
  * Per-line tokenize budget, in milliseconds, for both highlighters.
@@ -72,11 +85,22 @@ export async function highlightCode(props: {
   code: string
   language: CodeLanguage
 }): Promise<string> {
-  const highlighter = await getHighlighter()
+  return codeToInnerHtml(await getHighlighter(), props)
+}
+
+/**
+ * Shared by the server and browser highlighters so their output can't drift.
+ *
+ * @param highlighter - A highlighter loaded with {@link CODE_THEME_INPUTS}.
+ * @param props - Source and grammar.
+ * @returns Highlighted inner HTML — `<pre>`/`<code>` wrapper stripped.
+ */
+export function codeToInnerHtml(highlighter: Highlighter, props: { code: string; language: CodeLanguage }): string {
   const html = highlighter.codeToHtml(props.code, {
     colorReplacements: CODE_COLOR_REPLACEMENTS,
+    defaultColor: false,
     lang: props.language,
-    theme: CODE_THEME,
+    themes: CODE_THEMES,
     tokenizeTimeLimit: CODE_TOKENIZE_TIME_LIMIT_MS,
   })
   // `codeToHtml` returns `<pre …><code>…</code></pre>`; keep the inner code
@@ -88,17 +112,12 @@ export async function highlightCode(props: {
 /**
  * One process-wide highlighter, created lazily.
  *
- * Loaded with a single theme on purpose: code panes are fixed dark in both
- * light and dark site themes (see the `--color-code-*` tokens in
- * `globals.css`), so there is no second theme to switch between and the
- * client ships no highlighter at all.
- *
  * @returns The shared shiki highlighter.
  */
 function getHighlighter(): Promise<Highlighter> {
   highlighterPromise ??= createHighlighter({
     langs: [...CODE_LANGUAGES],
-    themes: [CODE_THEME],
+    themes: [...CODE_THEME_INPUTS],
   })
   return highlighterPromise
 }

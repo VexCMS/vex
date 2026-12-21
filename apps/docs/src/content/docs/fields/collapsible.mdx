@@ -78,10 +78,10 @@ const pages = defineCollection({
 
 ## Admin UI
 
-Renders a fieldset with a clickable `label` header toggling the collapsed
-state; `admin.defaultCollapsed` controls the initial state. `admin.hidden`/
-`admin.readOnly` on the `collapsible()` field OR into every nested field
-(hidden/read-only everywhere its fields render); `admin.condition` on the
-`collapsible()` field ANDs into every nested field's own condition. A
-`collapsible()` can nest inside a `tabs()` tab, a `row()`, an array item, or
-a block's own fields.
+Renders a fieldset with a clickable `label` header toggling the collapsed state;
+`admin.defaultCollapsed` controls the initial state.
+
+`admin.hidden`/`admin.readOnly` on the `collapsible()` field OR into every nested field —
+hidden/read-only everywhere its fields render. `admin.condition` on the `collapsible()`
+field ANDs into every nested field's own condition. A `collapsible()` can nest inside a
+`tabs()` tab, a `row()`, an array item, or a block's own fields.
