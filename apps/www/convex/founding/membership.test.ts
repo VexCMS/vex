@@ -1,13 +1,12 @@
 // @vitest-environment edge-runtime
-import { TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
-import { ConvexError } from "convex/values"
+import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import "../vex"
 
 import { TABLE_SLUG_USERS, USER_ROLES } from "~/db/constants"
 import { createConvexTest, insertTestUser } from "~/testing/createConvexTest"
-import { create, find, update } from "~/vex/api"
+import { create, find, system, update } from "~/vex/api"
 
 import { api } from "../_generated/api"
 
@@ -171,118 +170,12 @@ describe("founding.listing.removeListing", () => {
       }),
     )
     await t.withIdentity(identity).mutation(api.founding.listing.saveDetails, { displayName: "Ada" })
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
 
     const removed = await t.withIdentity(identity).mutation(api.founding.listing.removeListing, {})
     await t.finishAllScheduledFunctions(vi.runAllTimers)
 
     expect(removed).toBe(1)
     expect(fetchMock).toHaveBeenCalled()
-  })
-})
-
-describe("founding.checkout.claimTransaction", () => {
-  it("creates a claim, and is a no-op for the same user again", async () => {
-    const t = createConvexTest()
-    const { identity } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
-
-    await t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_1" })
-    await t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_1" })
-  })
-
-  it("throws for another user's claimed transaction", async () => {
-    const t = createConvexTest()
-    const { identity: first } = await insertTestUser({ email: "first@test.local", roles: [USER_ROLES.user], t })
-    const { identity: second } = await insertTestUser({ email: "second@test.local", roles: [USER_ROLES.user], t })
-
-    await t.withIdentity(first).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_1" })
-    await expect(t.withIdentity(second).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_1" })).rejects.toThrow(
-      ConvexError,
-    )
-  })
-
-  it("throws for a completed transaction", async () => {
-    const t = createConvexTest()
-    const { identity } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
-    await t.run((ctx) =>
-      create({
-        access: { bypass: true },
-        collection: TABLE_SLUG_FOUNDING_MEMBERS,
-        ctx,
-        data: { lastEventAt: 1, status: "active", transactionId: "txn_1" },
-      }),
-    )
-
-    await expect(t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_1" })).rejects.toThrow(
-      "already complete",
-    )
-  })
-
-  it("throws for a caller who already holds a seat", async () => {
-    const t = createConvexTest()
-    const { identity, userId } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
-    await t.run((ctx) =>
-      create({
-        access: { bypass: true },
-        collection: TABLE_SLUG_FOUNDING_MEMBERS,
-        ctx,
-        data: { lastEventAt: 1, status: "active", transactionId: "txn_existing", userId: String(userId) },
-      }),
-    )
-
-    await expect(t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_2" })).rejects.toThrow(
-      "already a founding member",
-    )
-  })
-
-  it("succeeds for a buyer whose only membership is refunded", async () => {
-    const t = createConvexTest()
-    const { identity, userId } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
-    await t.run((ctx) =>
-      create({
-        access: { bypass: true },
-        collection: TABLE_SLUG_FOUNDING_MEMBERS,
-        ctx,
-        data: { lastEventAt: 1, status: "refunded", transactionId: "txn_old", userId: String(userId) },
-      }),
-    )
-
-    await t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_2" })
-  })
-
-  it("caps unconsumed claims per user, but a claim whose transaction already has a member row doesn't count", async () => {
-    const t = createConvexTest()
-    const { identity, userId } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
-    await t.run((ctx) =>
-      create({
-        access: { bypass: true },
-        collection: TABLE_SLUG_FOUNDING_MEMBERS,
-        ctx,
-        data: { lastEventAt: 1, status: "refunded", transactionId: "txn_consumed", userId: String(userId) },
-      }),
-    )
-    await t.run((ctx) =>
-      create({
-        access: { bypass: true },
-        collection: TABLE_SLUG_FOUNDING_CLAIMS,
-        ctx,
-        data: { transactionId: "txn_consumed", userId: String(userId) },
-      }),
-    )
-    for (const transactionId of ["txn_1", "txn_2", "txn_3", "txn_4", "txn_5"]) {
-      await t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId })
-    }
-
-    await expect(t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId: "txn_6" })).rejects.toThrow(
-      "Too many open checkouts",
-    )
-  })
-
-  it("throws for an ID that isn't a Paddle transaction", async () => {
-    const t = createConvexTest()
-    const { identity } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
-
-    await expect(t.withIdentity(identity).mutation(api.founding.checkout.claimTransaction, { transactionId: "abc" })).rejects.toThrow(
-      "Paddle checkout",
-    )
   })
 })

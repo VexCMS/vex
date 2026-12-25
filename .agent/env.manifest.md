@@ -19,11 +19,8 @@
 | VERCEL_ANALYTICS_PROJECT_DOCS | no | Convex env (www, prod only): the docs Vercel project's name or ID |
 | GITHUB_CLIENT_ID | no | Convex env (www, dev + prod): GitHub OAuth app client ID. Optional: unset hides nothing, GitHub sign-in errors |
 | GITHUB_CLIENT_SECRET | no | Convex env (www, dev + prod): GitHub OAuth app client secret. Optional: unset hides nothing, GitHub sign-in errors |
-| NEXT_PUBLIC_PADDLE_CLIENT_TOKEN | no | www (Vercel + `.env.local`): Paddle client-side token, `test_…` sandbox or `live_…` live. Unset = `/founding` shows its unavailable label |
-| NEXT_PUBLIC_PADDLE_ENV | no | www (Vercel + `.env.local`): `sandbox` or `production`; must match the token |
-| PADDLE_API_KEY | no | Two different keys under one name. `apps/www/.env.local`: the admin key for `scripts/paddle.mjs` (`pdl_sdbx_…`/`pdl_live_…`). Convex env (www, per deployment): the runtime key, `customer.read` + `adjustment.write` only |
-| PADDLE_ENV | no | Convex env (www): `sandbox` or `production`. Picks the API base and the webhook IP allowlist (`GET /ips`); unset = every webhook refused |
-| PADDLE_WEBHOOK_SECRET | no | Convex env (www): the notification destination's `endpoint_secret_key`, piped in by `scripts/paddle.mjs destination` |
-| PADDLE_FOUNDING_PRODUCT_ID | no | Convex env (www): founding `pro_…` ID for `PADDLE_ENV`'s account |
-| PADDLE_FOUNDING_PRICE_ID | no | Convex env (www): active founding `pri_…` ID for `PADDLE_ENV`'s account |
+| STRIPE_SECRET_KEY | no | Convex env (www, per deployment) + `apps/www/.env.local`: restricted runtime key (`rk_test_…`/`rk_live_…` — Checkout Sessions/Customers/Refunds write, Products+Prices read). Unset = `/founding` shows its unavailable label and the webhook refuses radar warnings |
+| STRIPE_CATALOG_KEY | no | `apps/www/.env.local` only, for `scripts/stripe.mjs` (catalog, brand, refund, audit): restricted key with Products/Prices write. Never set on Vercel or Convex |
+| STRIPE_WEBHOOK_SECRET | no | Convex env (www): the webhook endpoint's `whsec_…` — the `stripe listen` CLI secret on dev, the dashboard endpoint's secret on prod |
+| STRIPE_FOUNDING_PRICE_ID | no | Convex env (www): the active founding `price_…` ID for the key's Stripe account (test and live differ) |
 | FOUNDING_SEAT_CAP | no | Convex env (www): founding seat cap, a positive integer (30) |

@@ -28,10 +28,8 @@ import type * as founding_lookup from "../founding/lookup.js";
 import type * as founding_members from "../founding/members.js";
 import type * as founding_membership from "../founding/membership.js";
 import type * as founding_notify from "../founding/notify.js";
-import type * as founding_paddleApi from "../founding/paddleApi.js";
 import type * as founding_seats from "../founding/seats.js";
 import type * as founding_validators from "../founding/validators.js";
-import type * as founding_webhookSource from "../founding/webhookSource.js";
 import type * as headers from "../headers.js";
 import type * as http from "../http.js";
 import type * as images from "../images.js";
@@ -84,10 +82,8 @@ declare const fullApi: ApiFromModules<{
   "founding/members": typeof founding_members;
   "founding/membership": typeof founding_membership;
   "founding/notify": typeof founding_notify;
-  "founding/paddleApi": typeof founding_paddleApi;
   "founding/seats": typeof founding_seats;
   "founding/validators": typeof founding_validators;
-  "founding/webhookSource": typeof founding_webhookSource;
   headers: typeof headers;
   http: typeof http;
   images: typeof images;
@@ -142,4 +138,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  stripe: import("@convex-dev/stripe/_generated/component.js").ComponentApi<"stripe">;
 };

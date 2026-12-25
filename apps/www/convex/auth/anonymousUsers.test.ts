@@ -1,6 +1,6 @@
 // @vitest-environment edge-runtime
 import { internal } from "@convex/_generated/api"
-import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TABLE_SLUG_ACCOUNTS, TABLE_SLUG_API_KEYS, TABLE_SLUG_SESSIONS, TABLE_SLUG_USERS, USER_ROLES } from "~/db/constants"

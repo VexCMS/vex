@@ -4,7 +4,7 @@ import type { Preloaded } from "convex/react"
 
 import type { api } from "@convex/_generated/api"
 
-import { FOUNDING_MEMBER_STATUSES, type FoundingMemberStatus } from "@vexcms/paddle/collections"
+import { FOUNDING_MEMBER_STATUSES, type FoundingMemberStatus } from "@vexcms/stripe/collections"
 import { usePreloadedQuery } from "convex/react"
 import Link from "next/link"
 import { useState } from "react"

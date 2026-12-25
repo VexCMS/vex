@@ -1,33 +1,25 @@
-import type { PaddleEnvironment } from "@vexcms/paddle/server"
-
 /** The founding checkout's Convex env, each value `null` when unset or invalid. */
 export interface FoundingEnv {
-  apiKey: null | string
-  paddleEnvironment: null | PaddleEnvironment
   priceId: null | string
-  productId: null | string
+  secretKey: null | string
   seatCap: null | number
-  webhookSecret: null | string
 }
 
 /**
- * Reads the founding checkout's Convex env vars: `PADDLE_ENV` (`sandbox` |
- * `production`), `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`,
- * `PADDLE_FOUNDING_PRODUCT_ID`, `PADDLE_FOUNDING_PRICE_ID` and
- * `FOUNDING_SEAT_CAP` (a positive integer).
+ * Reads the founding checkout's Convex env vars: `STRIPE_SECRET_KEY`,
+ * `STRIPE_FOUNDING_PRICE_ID` and `FOUNDING_SEAT_CAP` (a positive integer).
+ * Stripe has one API host for both test and live keys, so unlike Paddle's
+ * `PADDLE_ENV` there is no mode to read here — `notify.ts` derives
+ * `"test" | "live"` from `secretKey`'s own prefix where it's needed.
  *
  * @returns Every value, `null` where it is missing or malformed.
  */
 export function readFoundingEnv(): FoundingEnv {
-  const paddleEnv = process.env.PADDLE_ENV
   const seatCap = Number(process.env.FOUNDING_SEAT_CAP)
   return {
-    apiKey: envValue("PADDLE_API_KEY"),
-    paddleEnvironment: paddleEnv === "sandbox" || paddleEnv === "production" ? paddleEnv : null,
-    priceId: envValue("PADDLE_FOUNDING_PRICE_ID"),
-    productId: envValue("PADDLE_FOUNDING_PRODUCT_ID"),
+    priceId: envValue("STRIPE_FOUNDING_PRICE_ID"),
+    secretKey: envValue("STRIPE_SECRET_KEY"),
     seatCap: Number.isInteger(seatCap) && seatCap > 0 ? seatCap : null,
-    webhookSecret: envValue("PADDLE_WEBHOOK_SECRET"),
   }
 }
 

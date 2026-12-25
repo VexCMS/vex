@@ -1,4 +1,4 @@
-import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 
 import { find } from "~/vex/api"
 

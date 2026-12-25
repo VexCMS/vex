@@ -576,24 +576,23 @@ const THEME_PRESETS = [
   },
 ];
 
-/** The legal entity that operates VexCMS. Paddle verifies this name, so the Paddle domain review waits until the state confirms the LLC-2 rename. */
+/** The legal entity that operates VexCMS, published as the seller of record in the terms and privacy notice. */
 const LEGAL_ENTITY_NAME = "VexCMS LLC";
 
 /** The entity's registered agent address, published in the privacy notice. */
 const LEGAL_ENTITY_ADDRESS = "2108 N St, Ste N, Sacramento, CA 95816";
 
 /** "Last updated" on every policy: the date their text last changed. Bump it with any wording change. */
-const POLICIES_LAST_UPDATED = Date.UTC(2026, 11, 12);
+const POLICIES_LAST_UPDATED = Date.UTC(2026, 11, 25);
 
-const PADDLE_BUYER_TERMS_URL = "https://www.paddle.com/legal/checkout-buyer-terms";
-const PADDLE_PRIVACY_URL = "https://www.paddle.com/legal/privacy";
+const STRIPE_PRIVACY_URL = "https://stripe.com/privacy";
 
 /** A `mailto:` link node whose visible text is the address itself. */
 function mailto(address: string) {
   return link({ url: `mailto:${address}`, text: address });
 }
 
-/** The terms of service: Paddle's seller minimums plus founding membership. */
+/** The terms of service: seller minimums plus founding membership. */
 const termsBody: RichTextDocument = [
   heading({ level: 2, text: "Who we are" }),
   paragraph(
@@ -609,14 +608,13 @@ const termsBody: RichTextDocument = [
     link({ url: "https://github.com/VexCMS/vex/blob/master/LICENSE", text: "Apache License 2.0" }),
     ". That licence, not these terms, governs your use of the open-source code. These terms cover this website, the live demo and anything you buy here.",
   ),
-  heading({ level: 2, text: "Purchases and Paddle" }),
+  heading({ level: 2, text: "Purchases and payment" }),
+  // LAWYER REVIEW: seller of record, Stripe as processor
   paragraph(
-    "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the merchant of record for all our orders and provides all customer service inquiries.",
+    `${LEGAL_ENTITY_NAME} sells everything on this site; we're the seller on every order. Stripe processes the payment, including any sales tax the order owes, and your card details go to Stripe, never to us.`,
   ),
   paragraph(
-    "Payment, taxes, cancellations and refunds are handled by Paddle under ",
-    link({ url: PADDLE_BUYER_TERMS_URL, text: "Paddle's buyer terms" }),
-    ". Our ",
+    "Our ",
     link({ url: "/refunds", text: "refund policy" }),
     " explains when you can get your money back.",
   ),
@@ -692,21 +690,18 @@ const termsBody: RichTextDocument = [
   paragraph("Questions about these terms: ", mailto("support@vexcms.dev"), "."),
 ];
 
-/** The refund policy: Paddle's 14-day minimum. */
+/** The refund policy: the 14-day minimum. */
 const refundsBody: RichTextDocument = [
   heading({ level: 2, text: "14 days, no questions asked" }),
   paragraph(
     "You can get a full refund on any purchase within 14 days of buying it, for any reason.",
   ),
   heading({ level: 2, text: "How to ask for a refund" }),
+  // LAWYER REVIEW: refund channel, original payment method
   paragraph(
-    "Paddle, our reseller and merchant of record, processes every refund. Request one at ",
-    link({ url: "https://paddle.net", text: "paddle.net" }),
-    " with the email address you bought with, or email ",
+    "Email ",
     mailto("support@vexcms.dev"),
-    " and we'll arrange it. Refunds go back to the original payment method. Paddle's own refund rights under ",
-    link({ url: PADDLE_BUYER_TERMS_URL, text: "its buyer terms" }),
-    " apply as well.",
+    " with the email address you bought with. We refund you through Stripe, back to the original payment method.",
   ),
   heading({ level: 2, text: "What a refund ends" }),
   paragraph(
@@ -714,7 +709,7 @@ const refundsBody: RichTextDocument = [
   ),
   heading({ level: 2, text: "Services" }),
   paragraph(
-    "Agency services aren't sold through Paddle. Cancellations and refunds for a services project follow the agreement you sign for it.",
+    "This 14-day policy covers founding membership. Cancellations and refunds for a services project follow the agreement you sign for it.",
   ),
   heading({ level: 2, text: "Contact" }),
   paragraph("Questions about refunds: ", mailto("support@vexcms.dev"), "."),
@@ -781,11 +776,12 @@ const privacyBody: RichTextDocument = [
   paragraph(
     "Buying founding membership needs a vexcms.dev account; browsing, the docs and the read-only demo still don't. Your account stores your name and email address, and either a hashed password or, if you sign in with GitHub, your GitHub user id, username, profile picture address and an encrypted GitHub access token used only to sign you in. Each session stores a token, its expiry and your browser's user agent; we don't record your IP address. Legal basis: performing our contract with you. You can delete your account on your account page at any time; deletion is permanent.",
   ),
-  heading({ level: 3, text: "Founding member purchases" }),
+  heading({ level: 3, text: "Founding member and services payments" }),
+  // LAWYER REVIEW: Stripe as payment processor, data received back
   paragraph(
-    "Purchases go through Paddle, our reseller and merchant of record. Paddle collects your payment and billing details as an independent controller under ",
-    link({ url: PADDLE_PRIVACY_URL, text: "its own privacy notice" }),
-    "; we never see your card details. From Paddle we receive your email address, name, country, and Paddle's customer and transaction ids. Your checkout carries your account id to Paddle, and we keep your purchase record tied to your account. If you signed in with GitHub we use that username; otherwise you can enter one before paying. A README display name you choose travels the same way. Deleting your account removes the tie; the purchase record itself stays as long as tax and accounting law requires. We use these to prioritise your bug reports, weight your roadmap votes, honour the free Pro licence, answer support requests and handle refunds. Legal basis: performing our contract with you.",
+    "Founding membership purchases and services invoices go through Stripe, which collects your payment and billing details as an independent controller under ",
+    link({ url: STRIPE_PRIVACY_URL, text: "its own privacy notice" }),
+    "; we never see your card details. From Stripe we receive your email address, name, country, and Stripe's customer and payment ids. Your checkout carries your account id to Stripe, and we keep your purchase record tied to your account. If you signed in with GitHub we use that username; otherwise you can enter one before paying. A README display name you choose travels the same way. Deleting your account removes the tie; the purchase record itself stays as long as tax and accounting law requires. We use these to prioritise your bug reports, weight your roadmap votes, honour the free Pro licence, answer support requests and handle refunds. Legal basis: performing our contract with you.",
   ),
   // LAWYER REVIEW: listing consent
   heading({ level: 3, text: "The Founding members list" }),
@@ -808,20 +804,11 @@ const privacyBody: RichTextDocument = [
     mailto("security@vexcms.dev"),
     " is stored in Google Workspace. We use it to answer you. Legal basis: legitimate interest in replying, or the steps toward a contract you asked for.",
   ),
-  heading({ level: 3, text: "Agency clients" }),
-  paragraph(
-    "Services clients are invoiced through Stripe, which processes the invoice and payment details. Legal basis: performing our contract with you.",
-  ),
   heading({ level: 2, text: "Cookies and local storage" }),
   paragraph(
     "Analytics use no cookies: Vercel Web Analytics and Speed Insights are cookieless. The admin panel keeps two preference cookies scoped to /admin (layout and list-view settings; see ",
     link({ url: "https://docs.vexcms.dev/guides/admin-cookies/", text: "the admin cookies guide" }),
     "), and signing in sets a session cookie. Your light or dark theme choice is kept in your browser's local storage.",
-  ),
-  paragraph(
-    "When you open a checkout, Paddle's checkout script (Paddle.js) loads and may set the cookies Paddle needs to run the checkout and prevent fraud. It doesn't load anywhere else on the site. See ",
-    link({ url: PADDLE_PRIVACY_URL, text: "Paddle's privacy notice" }),
-    ".",
   ),
   heading({ level: 2, text: "Who receives your data" }),
   bulletItem("Vercel: hosting, analytics and the telemetry endpoint's firewall"),
@@ -829,8 +816,7 @@ const privacyBody: RichTextDocument = [
   bulletItem("Buttondown: release emails"),
   bulletItem("Google Workspace: email"),
   bulletItem("GitHub: signing in with GitHub, as an independent controller"),
-  bulletItem("Paddle: purchases, as merchant of record and an independent controller"),
-  bulletItem("Stripe: services invoices"),
+  bulletItem("Stripe: purchases and services invoices, as an independent controller"),
   bulletItem("Professional advisers, and authorities where the law requires it"),
   paragraph("We don't sell personal data."),
   heading({ level: 2, text: "International transfers" }),
@@ -1036,6 +1022,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Docs", href: "https://docs.vexcms.dev" },
             { label: "Quickstart", href: "https://docs.vexcms.dev/guides/quickstart/" },
             { label: "Admin", href: "/admin" },
+            { label: "Services", href: "/services" },
             { label: "Discussions", href: "https://github.com/VexCMS/vex/discussions" },
             { label: "Newsletter", href: "https://buttondown.com/vexcms" },
             { label: "Sponsor", href: "https://github.com/sponsors/ianyimi" },
@@ -1067,6 +1054,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                 { label: "Docs", href: "https://docs.vexcms.dev" },
                 { label: "Quickstart", href: "https://docs.vexcms.dev/guides/quickstart/" },
                 { label: "Admin", href: "/admin" },
+                { label: "Services", href: "/services" },
               ],
             },
             {
@@ -2243,7 +2231,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           priceNote: "one time",
           seatsLabel: "{taken} of {total} founding seats taken",
           buttonLabel: "Back as a founding member — $795",
-          note: "One-time payment. Paddle, our merchant of record, runs the checkout and emails your receipt.",
+          note: "One-time payment. Stripe processes the payment and emails your receipt.",
           soldOutLabel:
             "Every founding seat is taken. Thank you to everyone who backed the project.",
           unavailableLabel: "The founding checkout isn't open yet.",
@@ -2256,7 +2244,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           displayNameLabel: "Display name (not your billing name)",
           successHeading: "Thank you for backing VexCMS",
           successBody:
-            "Paddle has emailed your receipt. You can ask for a refund within 14 days, no questions asked.",
+            "Stripe has emailed your receipt. You can ask for a refund within 14 days, no questions asked.",
           optInHeading: "Your founding details",
           optInBody:
             "Add your GitHub username so your bug reports get priority and your roadmap votes carry extra weight, and choose whether to be listed in the README. Both are optional; opt out of the listing any time by emailing business@vexcms.dev.",
@@ -2266,7 +2254,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
           pendingLabel: "Confirming purchase…",
           listedBody: "You're on the list. Your name appears at the next README update.",
           overCapBody:
-            "The last founding seat sold just before your payment went through, so we've refunded it in full. Paddle emails you when the refund is processed.",
+            "The last founding seat sold just before your payment went through, so we've refunded it in full. Stripe emails you when the refund is processed.",
           signInButtonLabel: "Back the project",
           signInNote:
             "Founding membership belongs to your vexcms.dev account. Sign in or create one.",
@@ -2321,7 +2309,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
                 ),
                 bulletItem("Refund within 14 days of purchase, no questions asked."),
                 bulletItem(
-                  "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the merchant of record for all our orders and provides all customer service inquiries. Paddle's buyer terms (and its own 14-day refund right) apply to your purchase.",
+                  "Stripe processes your payment and collects any sales tax the order owes; your card details go to Stripe, never to us.",
                 ),
                 bulletItem(
                   "This is not an investment. There's no profit share, no equity, no return beyond founding membership itself — you're backing a project you want to see built, the way you'd back a creator's work anywhere else.",
@@ -2428,7 +2416,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             },
             {
               // LAWYER REVIEW: services payment and auto-acceptance
-              text: `Invoices come directly from ${LEGAL_ENTITY_NAME} through Stripe. Services aren't sold through Paddle and Paddle's terms don't apply to them; the agreement we sign governs the project.`,
+              text: `Invoices come directly from ${LEGAL_ENTITY_NAME} through Stripe.`,
             },
           ],
           alsoHeading: "Everything else is quoted after a conversation",
@@ -2486,7 +2474,7 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
       slug: POLICY_SLUGS.terms,
       lastUpdated: POLICIES_LAST_UPDATED,
       description:
-        "The terms for using vexcms.dev and buying founding membership, sold through Paddle as merchant of record.",
+        "The terms for using vexcms.dev and buying founding membership.",
       body: termsBody,
     },
     {

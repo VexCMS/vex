@@ -1,6 +1,6 @@
 import type { Infer } from "convex/values"
 
-import { FOUNDING_MEMBER_STATUSES, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { FOUNDING_MEMBER_STATUSES, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 import { v } from "convex/values"
 import * as z from "zod"
 
@@ -371,7 +371,7 @@ export const postDigest = internalAction({
       },
       {
         inline: true,
-        name: foundingEnv.paddleEnvironment === "sandbox" ? "💰 Founding · 🧪 sandbox" : "💰 Founding",
+        name: foundingEnv.secretKey?.startsWith("sk_test_") || foundingEnv.secretKey?.startsWith("rk_test_") ? "💰 Founding · 🧪 test" : "💰 Founding",
         value: [`${count(founding.sales, "sale")} · ${count(founding.refunds, "refund")} · ${count(founding.disputes, "dispute")}`, seats].join("\n"),
       },
       EMPTY_COLUMN,

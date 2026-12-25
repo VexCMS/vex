@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next"
 
 import { api } from "@convex/_generated/api"
 
-import { AGENCY_PAGE_SLUG } from "~/db/constants/agency"
 import { env } from "~/env.mjs"
 import { vex } from "~/lib/vex"
 
@@ -43,8 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const pageEntries: MetadataRoute.Sitemap = entries
-    // The agency page is served on its own host, not under `baseUrl`.
-    .filter((entry) => entry.slug !== "home" && entry.slug !== AGENCY_PAGE_SLUG)
+    .filter((entry) => entry.slug !== "home")
     .map((entry) => ({
       url: `${baseUrl}/${entry.slug}`,
       ...(entry.updatedAt === undefined ? {} : { lastModified: new Date(entry.updatedAt) }),

@@ -297,7 +297,7 @@ naming the action.
 - **OK:** `commands/dev.ts`, `commands/deploy.ts`
 - **Not OK:** `commands/dev-server.ts`, `commands/StartDev.ts`
 
-### `@vexcms/better-auth`, `@vexcms/telemetry`, `@vexcms/paddle`, `create-vexcms`
+### `@vexcms/better-auth`, `@vexcms/telemetry`, `@vexcms/paddle`, `@vexcms/stripe`, `create-vexcms`
 
 #### better-auth-package-files
 
@@ -326,6 +326,19 @@ with an `index.ts` barrel and camelCase modules named after their main export.
 
 - **OK:** `server/verifyPaddleSignature.ts`, `client/openPaddleCheckout.test.ts`
 - **Not OK:** `server/VerifyPaddleSignature.ts`, `client/open-paddle-checkout.ts`
+
+#### stripe-package-files
+
+`packages/stripe/src/**` has one folder per subpath export: `collections/`
+(definitions, constants, and dependency-free helpers both sides import) and
+`server/` (no Convex or React import), each with an `index.ts` barrel and camelCase
+modules named after their main export. `@convex-dev/stripe` owns webhook signature
+verification and route registration, so `server/` carries only event parsing,
+the founding-member reducer and a plain-fetch API client. There is no `client/`
+folder: hosted Stripe Checkout needs no browser JS.
+
+- **OK:** `server/parseStripeEvent.ts`, `server/createStripeApiClient.test.ts`
+- **Not OK:** `server/ParseStripeEvent.ts`, `client/openStripeCheckout.ts`
 
 #### create-vexcms-src-files
 

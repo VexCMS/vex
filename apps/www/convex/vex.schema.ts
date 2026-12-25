@@ -1103,7 +1103,7 @@ export const foundingClaims = defineTable({
   .index("by_transactionId", ["transactionId"])
   .index("by_userId", ["userId"])
 
-export const paddleEvents = defineTable({
+export const stripeEvents = defineTable({
   eventId: v.string(),
   eventType: v.string(),
   occurredAt: v.number(),

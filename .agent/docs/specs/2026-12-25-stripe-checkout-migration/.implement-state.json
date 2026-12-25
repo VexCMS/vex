@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "slug": "2026-12-25-stripe-checkout-migration",
+  "updated": "2026-12-25T12:16:53.177Z",
+  "groups": {
+    "Step 0": {
+      "attempts": 2,
+      "last_result": "pass",
+      "last_exit_code": 0,
+      "last_output_tail": [
+        "{",
+        "  \"chargesEnabled\": false,",
+        "  \"country\": \"US\",",
+        "  \"id\": \"acct_1UqTwr3Yv2NEcoK9\",",
+        "  \"mode\": \"test\"",
+        "}"
+      ]
+    },
+    "Step 1": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": 0,
+      "last_output_tail": [
+        "@vexcms/next:build: ESM dist/chunk-QM7MHG5R.js.map     9.49 KB",
+        "@vexcms/next:build: ESM dist/chunk-IW5G5UJ6.js.map     14.51 KB",
+        "@vexcms/next:build: ESM dist/chunk-NRHXQT4M.js.map     3.33 KB",
+        "@vexcms/next:build: ESM ⚡️ Build success in 29ms",
+        "@vexcms/richtext-plate:build: ESM dist/index.js                         174.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/server.js                        274.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/render/index.js                  199.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/chunk-W4PDDIMC.js                67.37 KB",
+        "@vexcms/richtext-plate:build: ESM dist/editor/index.js                  762.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/PlateEditorField-CCPXBOA2.js     156.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/chunk-JB66JGWS.js                2.62 KB",
+        "@vexcms/richtext-plate:build: ESM dist/chunk-Q6DCTNLG.js                7.72 KB",
+        "@vexcms/richtext-plate:build: ESM dist/RichText-YD2ANJ23.js             118.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/render/index.js.map              71.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/server.js.map                    1.86 KB",
+        "@vexcms/richtext-plate:build: ESM dist/index.js.map                     71.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/chunk-W4PDDIMC.js.map            131.28 KB",
+        "@vexcms/richtext-plate:build: ESM dist/editor/index.js.map              71.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/PlateEditorField-CCPXBOA2.js.map 71.00 B",
+        "@vexcms/richtext-plate:build: ESM dist/chunk-Q6DCTNLG.js.map            15.08 KB",
+        "@vexcms/richtext-plate:build: ESM dist/chunk-JB66JGWS.js.map            7.09 KB",
+        "@vexcms/richtext-plate:build: ESM dist/RichText-YD2ANJ23.js.map         71.00 B",
+        "@vexcms/richtext-plate:build: ESM ⚡️ Build success in 37ms",
+        "test:typecheck: cache miss, executing 26cd0f40920c633c",
+        "www:typecheck: cache miss, executing f9a881d8ef8839e2",
+        "test:typecheck:  WARN  Issue while reading \"/Users/zaye/Developer/vex.git/dev/.npmrc\". Failed to replace env in config: ${NPM_TOKEN}",
+        "www:typecheck:  WARN  Issue while reading \"/Users/zaye/Developer/vex.git/dev/.npmrc\". Failed to replace env in config: ${NPM_TOKEN}",
+        "test:typecheck: ",
+        "test:typecheck: > test@0.1.0 typecheck /Users/zaye/Developer/vex.git/dev/apps/test",
+        "test:typecheck: > tsc --noEmit",
+        "test:typecheck: ",
+        "www:typecheck: ",
+        "www:typecheck: > www@0.1.0-alpha.48 typecheck /Users/zaye/Developer/vex.git/dev/apps/www",
+        "www:typecheck: > tsc --noEmit",
+        "www:typecheck: ",
+        " Tasks:    22 successful, 22 total",
+        "Cached:    1 cached, 22 total",
+        "  Time:    18.423s ",
+        "include: src/**/*.test.ts",
+        "exclude:  **/node_modules/**, **/.git/**"
+      ]
+    },
+    "Step 2": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": null,
+      "last_output_tail": []
+    },
+    "Step 3": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": 0,
+      "last_output_tail": [
+        "> @vexcms/stripe@0.0.1-alpha.0 test /Users/zaye/Developer/vex.git/dev/packages/stripe",
+        "> vitest run",
+        " RUN  v4.1.12 /Users/zaye/Developer/vex.git/dev/packages/stripe",
+        " Test Files  4 passed (4)",
+        "      Tests  29 passed (29)",
+        "   Start at  02:12:16",
+        "   Duration  131ms (transform 111ms, setup 89ms, import 91ms, tests 26ms, environment 0ms)"
+      ]
+    },
+    "Step 4": {
+      "attempts": 2,
+      "last_result": "pass",
+      "last_exit_code": 0,
+      "last_output_tail": [
+        " RUN  v4.1.12 /Users/zaye/Developer/vex.git/dev/apps/www",
+        " Test Files  5 passed (5)",
+        "      Tests  53 passed (53)",
+        "   Start at  02:50:48",
+        "   Duration  3.45s (transform 2.33s, setup 98ms, import 15.82s, tests 430ms, environment 122ms)",
+        "<claude-code-hint v=\"1\" type=\"plugin\" value=\"stripe@claude-plugins-official\" />",
+        "<claude-code-hint v=\"1\" type=\"plugin\" value=\"stripe@claude-plugins-official\" />",
+        "<claude-code-hint v=\"1\" type=\"plugin\" value=\"stripe@claude-plugins-official\" />"
+      ]
+    },
+    "Step 5": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": 0,
+      "last_output_tail": [
+        " RUN  v4.1.12 /Users/zaye/Developer/vex.git/dev/apps/www",
+        " Test Files  1 passed (1)",
+        "      Tests  5 passed (5)",
+        "   Start at  03:03:58",
+        "   Duration  3.52s (transform 974ms, setup 3.01s, import 55ms, tests 68ms, environment 329ms)"
+      ]
+    },
+    "Step 6": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": 0,
+      "last_output_tail": [
+        " RUN  v4.1.12 /Users/zaye/Developer/vex.git/dev/apps/www",
+        " Test Files  8 passed (8)",
+        "      Tests  65 passed (65)",
+        "   Start at  03:09:32",
+        "   Duration  5.43s (transform 4.69s, setup 178ms, import 40.08s, tests 1.01s, environment 213ms)",
+        "<claude-code-hint v=\"1\" type=\"plugin\" value=\"stripe@claude-plugins-official\" />",
+        "<claude-code-hint v=\"1\" type=\"plugin\" value=\"stripe@claude-plugins-official\" />"
+      ]
+    },
+    "Step 7": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": 0,
+      "last_output_tail": [
+        " RUN  v4.1.12 /Users/zaye/Developer/vex.git/dev/apps/www",
+        " Test Files  2 passed (2)",
+        "      Tests  10 passed (10)",
+        "   Start at  03:14:01",
+        "   Duration  3.28s (transform 1.50s, setup 2.99s, import 2.46s, tests 609ms, environment 264ms)"
+      ]
+    },
+    "Step 8": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": null,
+      "last_output_tail": []
+    },
+    "Step 9": {
+      "attempts": 1,
+      "last_result": "pass",
+      "last_exit_code": null,
+      "last_output_tail": []
+    }
+  }
+}

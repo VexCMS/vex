@@ -1,14 +1,14 @@
-import { TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_LISTINGS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { TABLE_SLUG_FOUNDING_LISTINGS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 
 import { find } from "~/vex/api"
 
 import type { QueryCtx } from "../_generated/server"
 
 /**
- * Every listing row for one Paddle transaction (at most one in practice).
+ * Every listing row for one payment (at most one in practice).
  *
  * @param props.ctx - Query or mutation context.
- * @param props.transactionId - The Paddle transaction ID (`txn_…`).
+ * @param props.transactionId - The Stripe PaymentIntent ID (`pi_…`), stored as `transactionId`.
  * @returns The listing rows, possibly empty.
  */
 export async function findListings(props: { ctx: QueryCtx; transactionId: string }) {
@@ -21,13 +21,13 @@ export async function findListings(props: { ctx: QueryCtx; transactionId: string
 }
 
 /**
- * The founding member recorded for one Paddle transaction, or `null`. Reads
+ * The founding member recorded for one payment, or `null`. Reads
  * through the vex server API with access bypassed: these tables are written
  * and read only by the webhook and the founding functions, never on a
  * signed-in user's behalf.
  *
  * @param props.ctx - Query or mutation context.
- * @param props.transactionId - The Paddle transaction ID (`txn_…`).
+ * @param props.transactionId - The Stripe PaymentIntent ID (`pi_…`), stored as `transactionId`.
  * @returns The member row, or `null` when none is recorded yet.
  */
 export async function findMember(props: { ctx: QueryCtx; transactionId: string }) {
@@ -40,19 +40,3 @@ export async function findMember(props: { ctx: QueryCtx; transactionId: string }
   })
 }
 
-/**
- * The payment-link claim recorded for one Paddle transaction, or `null`.
- *
- * @param props.ctx - Query or mutation context.
- * @param props.transactionId - The Paddle transaction ID (`txn_…`).
- * @returns The claim row, or `null` when none was recorded.
- */
-export async function findClaim(props: { ctx: QueryCtx; transactionId: string }) {
-  return await find({
-    access: { bypass: true },
-    collection: TABLE_SLUG_FOUNDING_CLAIMS,
-    ctx: props.ctx,
-    unique: true,
-    withIndex: { name: "by_transactionId", range: (q) => q.eq("transactionId", props.transactionId) },
-  })
-}

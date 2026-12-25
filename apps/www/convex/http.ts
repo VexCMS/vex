@@ -1,15 +1,15 @@
+import { registerRoutes } from "@convex-dev/stripe"
+import { createStripeApiClient, parseStripeEvent } from "@vexcms/stripe/server"
 import { httpRouter } from "convex/server"
-import { handlePaddleWebhook } from "@vexcms/paddle/server"
 
 import { TELEMETRY_MAX_BODY_BYTES, TELEMETRY_RUNTIME_EVENTS, TELEMETRY_SCHEMA_VERSION } from "~/db/constants"
 
-import { internal } from "./_generated/api"
+import { components, internal } from "./_generated/api"
 import { httpAction } from "./_generated/server"
 import { createAuth } from "./auth"
 import { limitAuthRequest } from "./auth/rateLimits"
-import { limitTelemetryRequest } from "./telemetry/rateLimits"
 import { readFoundingEnv } from "./founding/env"
-import { isPaddleWebhookSource } from "./founding/webhookSource"
+import { limitTelemetryRequest } from "./telemetry/rateLimits"
 
 const http = httpRouter()
 
@@ -95,22 +95,40 @@ http.route({
   path: "/telemetry/events",
 })
 
-const paddleWebhookHandler = httpAction(async (ctx, request) => {
-  const { paddleEnvironment, webhookSecret } = readFoundingEnv()
-  return handlePaddleWebhook({
-    isAllowedSource: () => isPaddleWebhookSource({ environment: paddleEnvironment, meta: ctx.meta }),
-    onEvent: async (event) => {
-      await ctx.runMutation(internal.founding.ingest.applyPaddleEvent, { event })
+registerRoutes(http, components.stripe, {
+  events: {
+    "charge.dispute.closed": async (ctx, event) => {
+      await ctx.runMutation(internal.founding.ingest.applyStripeEvent, { event: parseStripeEvent(event) })
     },
-    request,
-    secret: webhookSecret ?? undefined,
-  })
-})
-
-http.route({
-  handler: paddleWebhookHandler,
-  method: "POST",
-  path: "/paddle/webhook",
+    "charge.dispute.created": async (ctx, event) => {
+      await ctx.runMutation(internal.founding.ingest.applyStripeEvent, { event: parseStripeEvent(event) })
+    },
+    "charge.refunded": async (ctx, event) => {
+      await ctx.runMutation(internal.founding.ingest.applyStripeEvent, { event: parseStripeEvent(event) })
+    },
+    "checkout.session.completed": async (ctx, event) => {
+      await ctx.runMutation(internal.founding.ingest.applyStripeEvent, { event: parseStripeEvent(event) })
+    },
+    "radar.early_fraud_warning.created": async (ctx, event) => {
+      const env = readFoundingEnv()
+      if (!env.secretKey) {
+        // Throw so the component answers 500 and Stripe redelivers once the
+        // deployment is configured — dropping would lose the fraud warning.
+        throw new Error("stripe webhook: STRIPE_SECRET_KEY is not set; cannot resolve the warning's payment intent")
+      }
+      // The radar event's own payload carries only `charge`, never `payment_intent`
+      // (Stripe never auto-populates expandable fields on a webhook payload) — resolve
+      // it once, then hand `parseStripeEvent` an event enriched with it. `charge` is
+      // typed `string | Charge` only because the field is expandable; a webhook
+      // delivery never expands it.
+      const chargeId = typeof event.data.object.charge === "string" ? event.data.object.charge : event.data.object.charge.id
+      const paymentIntentId = await createStripeApiClient({ secretKey: env.secretKey }).getChargePaymentIntentId(chargeId)
+      await ctx.runMutation(internal.founding.ingest.applyStripeEvent, {
+        event: parseStripeEvent({ ...event, data: { ...event.data, object: { ...event.data.object, payment_intent: paymentIntentId } } }),
+      })
+    },
+  },
+  webhookPath: "/stripe/webhook",
 })
 
 export default http

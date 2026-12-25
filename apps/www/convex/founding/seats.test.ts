@@ -1,5 +1,5 @@
 // @vitest-environment edge-runtime
-import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import "../vex"
@@ -11,8 +11,7 @@ import { api } from "../_generated/api"
 
 describe("founding.checkout.offerStatus", () => {
   beforeEach(() => {
-    vi.stubEnv("PADDLE_FOUNDING_PRODUCT_ID", "pro_founding")
-    vi.stubEnv("PADDLE_FOUNDING_PRICE_ID", "pri_founding")
+    vi.stubEnv("STRIPE_FOUNDING_PRICE_ID", "price_founding")
     vi.stubEnv("FOUNDING_SEAT_CAP", "30")
   })
 
