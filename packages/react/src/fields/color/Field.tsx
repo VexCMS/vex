@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { type ComponentOverrideInput, type ColorField as ColorFieldDef } from "@vexcms/core";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { ColorField } from "../../forms";
@@ -44,7 +45,7 @@ export function ColorFieldAdmin(props: FieldComponentProps<{}, ColorFieldDef> & 
   return (
     <AdminFieldBinding name={props.name} field={props.field}>
       <ColorField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={props.readOnly || props.fieldDef.admin.readOnly}

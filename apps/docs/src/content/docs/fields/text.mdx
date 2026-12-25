@@ -3,6 +3,10 @@ title: text field
 description: Stores short single-line string values — titles, slugs, URLs, email addresses, and status labels.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import textLight from '../../../assets/fields/text-light.png';
+import textDark from '../../../assets/fields/text-dark.png';
+
 A `text()` field stores short, single-line string values. It is the most common
 field type in Vex — used for titles, names, slugs, URLs, email addresses,
 and any other short text value.
@@ -11,7 +15,7 @@ and any other short text value.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema and the form allows leaving it empty. |
 | `defaultValue` | `string` | `""` | Pre-filled value shown in the admin form when creating a new document. |
 | `min` | `number \| [number, string]` | — | Minimum character length constraint. Bare number, or a `[value, customError]` tuple for a custom error message. |
@@ -92,9 +96,9 @@ and [Draft, publish, unpublish](/guides/versioning-and-drafts/#draft-publish-unp
 
 ## Usage
 
-Four examples: `title` has a minimal config, label inferred from the key ("Title"); `slug`
-is required with length validation and a database index; `authorName` has a placeholder
-hint; `canonicalUrl` has a pre-filled default.
+Four examples: `title` has no explicit label, so it renders under its raw key ("title");
+`slug` is required with length validation and a database index; `authorName` has a
+placeholder hint; `canonicalUrl` has a pre-filled default.
 
 ```ts
 import { defineCollection, text } from "@vexcms/core";
@@ -116,9 +120,8 @@ const posts = defineCollection({
 });
 ```
 
-## Admin UI
-
-The text field renders as a single-line `<input type="text">` in the edit form.
-`placeholder` and `description` are displayed inline. In the list-view table, the
-raw string value is shown (left-aligned by default). When a field is designated
-as `useAsTitle`, its cell renders as a clickable link to the document edit page.
+<ThemedImage
+  light={textLight}
+  dark={textDark}
+  alt="The text() field's admin form, showing a minimal title input, a required slug input with a character counter, a half-width author name input with a placeholder, and a canonical URL input with a pre-filled default."
+/>

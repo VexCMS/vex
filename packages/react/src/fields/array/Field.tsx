@@ -1,4 +1,5 @@
 "use client";
+import { fieldLabel } from "../fieldLabel";
 import { useStore, type AnyFieldApi } from "@tanstack/react-form";
 import { useContext } from "react";
 import type { ArrayField as ArrayFieldDef, ArrayType } from "@vexcms/core";
@@ -203,7 +204,7 @@ function ArrayFieldAdminInner(props: FieldComponentProps<{}, ArrayFieldDef<any, 
       aria-disabled={readOnly}
     >
       <ArrayField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         index={props.index}
@@ -270,7 +271,7 @@ function ArrayFieldAdminInner(props: FieldComponentProps<{}, ArrayFieldDef<any, 
                 itemCount,
                 readOnly,
                 atMax,
-                itemLabel: props.fieldDef.label || props.name,
+                itemLabel: fieldLabel({ label: props.fieldDef.label, name: props.name }),
                 placement,
                 onDuplicate,
                 onMoveUp,

@@ -12,12 +12,41 @@ There's no HTTP hop and no REST or GraphQL layer in between: these are the same 
 the admin panel calls, bound once around your project's config and auth resolver. When
 `config.access` is set, they check your access rules on every call.
 
+## A thin wrapper over `ctx.db`
+
+Every Local API function compiles down to a plain [Convex query or
+mutation](https://docs.convex.dev/functions) over `ctx.db` — nothing here replaces
+[Reading Data](https://docs.convex.dev/database/reading-data) or [Writing
+Data](https://docs.convex.dev/database/writing-data), it just adds access control, lifecycle
+hooks, the versions/drafts model, population, and Vex's generated types on top of the same
+calls you'd write by hand.
+
+| Local API | Convex primitive it drives |
+| --- | --- |
+| `find`, `findIterator` | `ctx.db.query(table)` with [`.withIndex()`](https://docs.convex.dev/database/reading-data/indexes), [`.filter()`](https://docs.convex.dev/database/reading-data/filters), `.order()`, `.take()`, or [`.paginate()`](https://docs.convex.dev/database/pagination) |
+| `get` | `ctx.db.get(id)` |
+| `search` | `ctx.db.query(table).withSearchIndex(name, (q) => q.search(field, query))` — [Full Text Search](https://docs.convex.dev/search/text-search) |
+| `create` | `ctx.db.insert(table, data)` |
+| `update` | `ctx.db.patch(table, id, data)` |
+| `replace` | `ctx.db.replace(table, id, data)` |
+| `remove` | `ctx.db.delete(table, id)`, or `ctx.db.patch(table, id, { [field]: true })` for a soft delete |
+| `normalizeId` | `ctx.db.normalizeId(table, id)` |
+| `publishedSlugs` | `find`, narrowed to each document's `slug`/`_creationTime` |
+| `globals.get`, `globals.find` | `ctx.db.query("vex_globals")` |
+| `globals.upsert` | `ctx.db.insert`/`ctx.db.patch` on `"vex_globals"` |
+| `system.get` | `ctx.db.system.get(table, id)` — [System Tables](https://docs.convex.dev/database/advanced/system-tables) |
+| `system.find` | `ctx.db.system.query(table)` with `.withIndex()`, `.order()`, `.take()`/`.first()`/`.unique()` |
+
+Each function's arguments section below names exactly which of these primitives (and which
+Convex option) each argument maps to.
+
 ## How it works
 
 - `vexServerApi()` binds your resolved `VexConfig` and an auth resolver once, returning a
   project-wide `{ get, find, findIterator, search, create, update, replace, remove,
-  normalizeId, globals, system }` surface. Every bound function still takes `ctx` (a Convex
-  query or mutation context) — it just no longer needs `config`/`auth` passed per call.
+  normalizeId, publishedSlugs, globals, system }` surface. Every bound function still takes
+  `ctx` (a Convex query or mutation context) — it just no longer needs `config`/`auth`
+  passed per call.
 - When `config.access` is set, every call runs through `hasPermission` before it reads or
   writes anything — RBAC is enforced **inside** the Local API, not layered on top by your
   handler.
@@ -52,6 +81,7 @@ export const {
   replace,
   remove,
   normalizeId,
+  publishedSlugs,
   globals,
   system,
 } = vexServerApi<DataModel>({ config, getAuth });
@@ -59,7 +89,8 @@ export const {
 
 `getAuth` resolves `{ user, organization? }` from `ctx` on every call — it's required
 whenever `config.access` is set. Everything below imports from this one file, not from
-`@vexcms/core/server` directly, so `config`/`auth` are only ever supplied here.
+`@vexcms/core/server` directly, so `config`/`auth` are only ever supplied here — that's why
+no argument table below lists `config` or `auth`: they're bound once, not passed per call.
 
 ## Reading many documents: `find`
 
@@ -97,6 +128,23 @@ export const paginatedPosts = query({
     }),
 });
 ```
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx` | required | The query context every call below runs against. |
+| `collection` | `CollectionSlug` | required | Resolves to the collection's underlying table name for `ctx.db.query(table)`. |
+| `limit` | `number` | every match (`.collect()`) | Terminal [`.take(n)`](https://docs.convex.dev/database/reading-data). `0` behaves like omitted. Ignored with `paginationOpts`. |
+| `unique` | `true` | `false` | Convex's own [`.unique()`](https://docs.convex.dev/api/interfaces/server.OrderedQuery#unique) — see [below](#expecting-exactly-one-document-unique). |
+| `order` | `"asc" \| "desc"` | `"asc"` | [`.order(dir)`](https://docs.convex.dev/database/reading-data#ordering). |
+| `where` | callback or plain node (`VexWhere`) | — | Compiled to [`.filter()`](https://docs.convex.dev/database/reading-data/filters), unless it's a top-level equality the chosen index can absorb. |
+| `filter` | Convex `FilterBuilder` callback | — | A raw, server-only `.filter()` — see [below](#raw-predicates-filter). |
+| `withIndex` | `{ name, range? }` | — | [`.withIndex(name, range)`](https://docs.convex.dev/database/reading-data/indexes). |
+| `sort` | `{ field, order }` | — | Resolved to an index and merged into the same `.withIndex()`/`.order()` call — never name an index directly when you use this. |
+| `paginationOpts` | Convex `PaginationOptions` + `totalDocs` | — | [`.paginate(opts)`](https://docs.convex.dev/database/pagination). |
+| `populate` | populate shape | — | Resolves `relationship()`/`upload()` ids into their target documents after the query returns — not a `ctx.db` call. |
+| `depth` | `number` | `0` | Same as `populate`, computed automatically to N levels. Mutually exclusive with `populate`. |
+| `drafts` | `boolean` | `false` | Adds or removes the published-only status constraint Vex folds into the query for a versioned collection — not a `ctx.db` option. |
+| `access` | `{ bypass?, action? }` | — | Per-call access override — see [Per-call access overrides](#per-call-access-overrides-accessaction--accessbypass). |
 
 Query-chain options apply in order: `withIndex` → `order` → `where` → `take`/pagination.
 Prefer `withIndex` over `where` for anything performance-sensitive — `where` scans every
@@ -173,8 +221,9 @@ replacing them, and it's never exposed on the network (`api.vex.find`/`api.vex.s
 
 ### Pagination: every Convex option, and no short pages from access alone
 
-`paginationOpts` accepts every field Convex's own `PaginationOptions` does —
-`endCursor`, `maximumRowsRead`, `maximumBytesRead` — alongside `totalDocs`, and the
+`paginationOpts` accepts every field Convex's own
+[`PaginationOptions`](https://docs.convex.dev/api/interfaces/server.PaginationOptions)
+does — `endCursor`, `maximumRowsRead`, `maximumBytesRead` — alongside `totalDocs`, and the
 returned page carries Convex's own `splitCursor`/`pageStatus` whenever Convex itself
 returns them, on top of `totalDocs`/`totalDocsCapped`/`viewerId`.
 
@@ -209,6 +258,13 @@ export const exportAllPosts = internalAction({
 });
 ```
 
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx` | required | The query context `for await` iterates over. |
+| `collection` | `CollectionSlug` | required | The table `ctx.db.query(table)` reads. |
+| `where`, `filter`, `withIndex` | same as `find` | — | Same compiled query as `find`'s. |
+| `populate`, `depth`, `drafts`, `access` | same as `find` | — | Applied per document as it's yielded. |
+
 `findIterator` is `find`'s async-iterable form — same args, minus `limit`, `paginationOpts`,
 `unique`, and `sort`. All four are meaningless for an unbounded, one-row-at-a-time read; pass
 `withIndex` for an ordered stream.
@@ -232,6 +288,16 @@ export const post = query({
     get({ ctx, id: args.id, collection: "posts", populate: { author: true } }),
 });
 ```
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx` | required | — |
+| `collection` | `CollectionSlug` | required | Resolves `id`'s table for `ctx.db.get(id)`. |
+| `id` | `Id<TCollectionSlug>` | required | `ctx.db.get(id)` — [Reading Data](https://docs.convex.dev/database/reading-data). |
+| `populate` | populate shape | — | Resolves `relationship()`/`upload()` fields into their target documents. |
+| `depth` | `number` | `0` | Auto-populate to N levels instead of listing field keys. Mutually exclusive with `populate`. |
+| `drafts` | `boolean` | `false` | On a versioned collection, returns a published document's draft when one exists and the caller may read drafts. |
+| `access` | `{ bypass?, action? }` | — | Per-call access override. |
 
 `populate` resolves `relationship()`/`upload()` fields into their target documents — pass
 the field keys you need; omit it and those fields stay raw `Id`s.
@@ -282,11 +348,20 @@ export const postById = query({
 });
 ```
 
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx \| GenericMutationCtx` | required | — |
+| `collection` | `CollectionSlug` | required | The table `id` must belong to. |
+| `id` | `string` | required | `ctx.db.normalizeId(table, id)` — no document fetch. |
+
 Use `normalizeId` to turn an untrusted string argument — one that isn't already typed as
 `v.id("posts")` at the Convex args boundary — into a branded `Id<"posts">` before passing it
 to `get`/`update`/`remove`. It returns `null` when the string isn't a valid id for that
 collection's table, including a well-formed id from a different table, without a document
 fetch.
+
+There's no `access` argument here, and no RBAC check runs — `normalizeId` never reads a
+document, only validates an id's shape against a table name.
 
 ## Full-text search: `search`
 
@@ -308,6 +383,23 @@ export const searchPosts = query({
     }),
 });
 ```
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx` | required | — |
+| `collection` | `CollectionSlug` | required | The table `ctx.db.query(table)` searches. |
+| `query` | `string` | required | The text passed to [`q.search(field, query)`](https://docs.convex.dev/search/text-search). `""` falls back to a plain `.take()` listing. |
+| `searchIndexName` | `string` | required | The `.searchIndex()` name declared in the Convex schema that `.withSearchIndex()` reads through. |
+| `searchField` | `string` | the field declaring `searchIndexName` | Which field `q.search(field, query)` matches against. |
+| `limit` | `number` | every match (`.collect()`) | Terminal `.take(n)`. Ignored with `paginationOpts`. |
+| `paginationOpts` | Convex `PaginationOptions` + `totalDocs` | — | `.paginate(opts)` — same guarantees as `find`'s. |
+| `unique` | `true` | `false` | Convex's own `.unique()` — same two-row probe as `find`'s. |
+| `where` | callback or plain node | — | A top-level, AND-ed equality on a declared `filterFields` field compiles into the search filter (`.eq(filterField, value)` inside `.withSearchIndex()`); everything else is a post-`.filter()`. |
+| `filter` | Convex `FilterBuilder` callback | — | Raw, server-only `.filter()` — same contract as `find`'s. |
+| `populate`, `depth` | same as `find` | — | Applied to the results after the search query runs. |
+| `drafts` | `boolean` | `false` | Same published-only constraint as `find`'s. |
+| `sort` | `never` | — | Always omitted — search results are relevance-ordered; `find`'s `sort` is the only route to a sorted read. |
+| `access` | `{ bypass?, action? }` | — | Per-call access override. |
 
 `searchIndexName` must match a `.searchIndex()` declared in the generated Convex schema.
 Pass `query: ""` to fall back to a plain `.take()` listing.
@@ -350,6 +442,39 @@ its own `filterFields` (`text()`'s `searchIndex: { name, filterFields }` option 
 Everything else in `where` — an `or`, a `not`, a nested `and`, a non-`eq` comparison, or an
 equality on a field the index doesn't declare — stays a post-filter.
 
+## Slugs for sitemaps: `publishedSlugs`
+
+```ts title="convex/sitemap.ts"
+import { query } from "./_generated/server";
+import { publishedSlugs } from "./vexApi";
+
+export const postSlugs = query({
+  handler: (ctx) =>
+    publishedSlugs({
+      ctx,
+      collection: "posts",
+      access: { bypass: true },
+    }),
+});
+```
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx` | required | — |
+| `collection` | `CollectionSlug` | required | The table `find` reads under the hood. |
+| `limit` | `number` | `5000` | Forwarded to `find`'s own `limit` (`.take(n)`). |
+| `access` | `{ bypass?, action? }` | — | Forwarded to `find`. Sitemaps and `generateStaticParams` are usually public — pass `{ bypass: true }` explicitly. |
+
+`publishedSlugs` is `find` narrowed for `sitemap.xml` generation and
+`generateStaticParams`: it calls `find` with your `limit` (or `5000`), then keeps only
+documents with a string `slug` field, returning `{ slug, createdAt, updatedAt? }` for each —
+`createdAt` from `_creationTime`, `updatedAt` only when the row was last written through the
+Local API (a dashboard edit or `npx convex import` leaves it `undefined`; emit `<lastmod>`
+only when it's defined).
+
+A document with no string `slug` is skipped rather than failing the whole call, so a
+collection with mixed field shapes degrades to a partial sitemap instead of an error.
+
 ## Writing: `create`, `update`, `remove`
 
 ```ts
@@ -384,6 +509,39 @@ export const archivePost = mutation({
     }),
 });
 ```
+
+### `create`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericMutationCtx` | required | — |
+| `collection` | `CollectionSlug` | required | The table `ctx.db.insert(table, data)` targets. |
+| `data` | the document, minus `_id`/`_creationTime` | required | `ctx.db.insert(table, data)` — [Writing Data](https://docs.convex.dev/database/writing-data). Passed through `v.any()` at the network boundary; CLI codegen validates the shape at build time. |
+| `status` | `VexVersionStatus` | `collection.versions.defaultStatus` | Overrides the draft/published status stamped on the new row. Ignored without `versions.drafts`. |
+| `skipValidation` | `boolean` | `false` | Skips every field's `validate()` hook; Convex schema validation (`required`, `min`, `max`) still runs. Server-only — see [below](#skipping-validate-for-seeding-and-fixtures). |
+| `access` | `{ bypass?, action? }` | — | Authorizes against the incoming `data`, since there's no stored row yet. |
+
+### `update`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericMutationCtx` | required | — |
+| `collection` | `CollectionSlug` | required | The table `ctx.db.patch(table, id, data)` targets. |
+| `id` | `Id<TCollectionSlug>` | required | Which document to patch. |
+| `data` | partial document, minus `_id`/`_creationTime` | required | `ctx.db.patch(table, id, data)` — a merge patch; an omitted key is left untouched. |
+| `base` | `VexWriteBase` | — | Fingerprints the edit started from. Rejects the write if a field changed since you read it — see [Concurrent edits](/guides/versioning-and-drafts/#concurrent-edits). |
+| `skipValidation` | `boolean` | `false` | Same as `create`'s. |
+| `access` | `{ bypass?, action? }` | — | Authorizes against the stored document. |
+
+### `remove`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericMutationCtx` | required | — |
+| `collection` | `CollectionSlug` | required | The table `ctx.db.delete(table, id)` targets. |
+| `ids` | `Id<TCollectionSlug>[]` | required | One `ctx.db.delete(table, id)` per id — pass a single-element array for one document. |
+| `softDelete` | `string` | — | Sets `{ [softDelete]: true }` via `ctx.db.patch(table, id, ...)` instead of deleting the row. |
+| `access` | `{ bypass?, action? }` | — | Authorizes against each stored document before it's deleted. |
 
 `data` is passed through `v.any()` at the network boundary — the CLI's generated types
 validate the shape against your Convex schema at build time, not at the network layer.
@@ -426,6 +584,15 @@ export const restorePost = mutation({
     replace({ ctx, collection: "posts", id: args.id, data: args.data }),
 });
 ```
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericMutationCtx` | required | — |
+| `collection` | `CollectionSlug` | required | The table `ctx.db.replace(table, id, data)` targets. |
+| `id` | `Id<TCollectionSlug>` | required | Which document to overwrite. |
+| `data` | the document's full next content | required | `ctx.db.replace(table, id, data)` — a key `data` omits is unset, same as Convex's own `.replace()`. |
+| `skipValidation` | `boolean` | `false` | Same as `create`'s. |
+| `access` | `{ bypass?, action? }` | — | Authorizes against the stored document, same action as `update`. |
 
 `replace` runs through the same permission action, field validation, `beforeChange` hook,
 and `commitTs` stamping as `update` — the one difference is `data` itself. `update`'s
@@ -497,6 +664,37 @@ export const saveSiteSettings = mutation({
 });
 ```
 
+### `globals.get`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx` | required | — |
+| `slug` | `GlobalSlug` | required | Looked up as `_slug` on `ctx.db.query("vex_globals")`. |
+| `populate` | populate shape | — | Resolves relationship/upload fields into their target documents. |
+| `depth` | `number` | `0` | Auto-populate to N levels. Mutually exclusive with `populate`. |
+| `drafts` | `boolean` | `false` | Prefers the global's active draft row over its published one. |
+| `access` | `{ bypass?, action? }` | — | Per-call access override. |
+
+### `globals.find`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx` | required | — |
+| `access` | `{ bypass?, action? }` | — | Per-call access override, applied per row. |
+
+`ctx.db.query("vex_globals").collect()`, ordered by `_creationTime` ascending — every row
+your project has saved at least once, across every global slug.
+
+### `globals.upsert`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericMutationCtx` | required | — |
+| `slug` | `GlobalSlug` | required | Which `vex_globals` row to create or patch. |
+| `data` | flat field values | required | `ctx.db.insert("vex_globals", ...)` when the global has never been saved, else `ctx.db.patch("vex_globals", id, ...)` — merged into the stored row either way. |
+| `base` | `VexWriteBase` | — | Same stale-write check as `update`'s `base`. |
+| `access` | `{ bypass?, action? }` | — | Authorizes as `create` or `update`, whichever the global's current state calls for — never `read`. |
+
 See the [Globals guide](/guides/globals/) for the config side (`defineGlobal`) — the
 `globals.*` functions here are the server-side counterpart to that guide's client-side
 `getGlobal`/`findGlobals`/`updateGlobal`, called from inside a Convex handler instead of a
@@ -537,15 +735,30 @@ export const recentUploads = query({
 });
 ```
 
+### `system.get`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx \| GenericMutationCtx` | required | — |
+| `table` | `"_storage" \| "_scheduled_functions"` | required | Which [system table](https://docs.convex.dev/database/advanced/system-tables) to read. |
+| `id` | `Id<Table>` | required | `ctx.db.system.get(table, id)`. |
+
+### `system.find`
+
+| Argument | Type | Default | Convex primitive |
+| --- | --- | --- | --- |
+| `ctx` | `GenericQueryCtx \| GenericMutationCtx` | required | — |
+| `table` | `"_storage" \| "_scheduled_functions"` | required | Which system table `ctx.db.system.query(table)` reads. |
+| `withIndex` | `{ name, range? }` | — | `.withIndex()` over one of the two automatic indexes every table gets (`by_creation_time`, `by_id`) — neither system table declares a custom one. |
+| `order` | `"asc" \| "desc"` | `"asc"` | `.order(dir)`. |
+| `limit` | `number` | every row (`.collect()`) | `.take(n)`. `0` means "return everything", same convention as collection `find`. Ignored with `first`/`unique`. |
+| `first` | `boolean` | `false` | `.first()` — the first matching row, or `null`. |
+| `unique` | `boolean` | `false` | `.unique()` — the single matching row, or `null`; throws if more than one matches. |
+
 `system.get`/`system.find` are a thin, read-only wrapper around Convex's own
 `ctx.db.system` — `_storage` (file metadata: `sha256`, `size`, `contentType`) and
 `_scheduled_functions` (scheduled function state), typed straight from Convex's own
 `SystemDataModel`.
-
-`system.find` takes the same cheap query terminators every other Local API read does —
-`withIndex` (over the system indexes Convex itself declares on the table), `order`, `limit`
-(`limit: 0` means "return everything", same as collection `find`), `first`, `unique` — but
-no `where`, `populate`, or pagination.
 
 **There is no access layer for a system table** — there's no `VexConfig` resource to check
 a permission against, since `_storage`/`_scheduled_functions` aren't collections your
@@ -590,11 +803,11 @@ action like `readDrafts`) in place of the function's default verb.
 ## Gotchas
 
 - **Bind once, per project — not per file.** Import `get`/`find`/`findIterator`/`search`/
-  `create`/`update`/`replace`/`remove`/`globals`/`system` from your own `convex/vexApi.ts`,
-  never straight from `@vexcms/core/server`, so `config`/`auth` are supplied in exactly one
-  place. A raw call takes `config` as a required argument, so omitting it is a type error —
-  but `auth` stays optional, and a raw call without it runs as `anonRole`, denying every
-  rule that isn't `"*": true` for that role.
+  `create`/`update`/`replace`/`remove`/`normalizeId`/`publishedSlugs`/`globals`/`system`
+  from your own `convex/vexApi.ts`, never straight from `@vexcms/core/server`, so
+  `config`/`auth` are supplied in exactly one place. A raw call takes `config` as a required
+  argument, so omitting it is a type error — but `auth` stays optional, and a raw call
+  without it runs as `anonRole`, denying every rule that isn't `"*": true` for that role.
 - **`access.action`/`access.bypass` are for server code you trust, not client input.**
   Accepting either from a Convex `args` validator lets a caller pick an action no role
   declared — see the [Access Control guide](/guides/access-control/) for why that's a deny

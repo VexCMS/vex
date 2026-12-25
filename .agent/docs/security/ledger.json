@@ -135,6 +135,42 @@
       "report": ".agent/docs/security/reviews/2026-12-17.md",
       "package": "vite",
       "ghsa": "GHSA-p4f5-76q4-ffq7"
+    },
+    "alert#326": {
+      "kind": "alert",
+      "number": 326,
+      "verdict": "fix",
+      "reviewedAt": "2026-12-25T03:07:12.684Z",
+      "report": ".agent/docs/security/reviews/2026-12-24.md",
+      "package": "postcss-selector-parser",
+      "ghsa": "GHSA-67xj-gfww-g738"
+    },
+    "alert#325": {
+      "kind": "alert",
+      "number": 325,
+      "verdict": "fix",
+      "reviewedAt": "2026-12-25T03:07:13.492Z",
+      "report": ".agent/docs/security/reviews/2026-12-24.md",
+      "package": "hono",
+      "ghsa": "GHSA-fchq-xxfc-3c5m"
+    },
+    "alert#324": {
+      "kind": "alert",
+      "number": 324,
+      "verdict": "blocked",
+      "reviewedAt": "2026-12-25T03:07:14.250Z",
+      "report": ".agent/docs/security/reviews/2026-12-24.md",
+      "package": "parse5",
+      "ghsa": "GHSA-wp8c-jm64-5g84"
+    },
+    "alert#327": {
+      "kind": "alert",
+      "number": 327,
+      "verdict": "blocked",
+      "reviewedAt": "2026-12-25T03:07:15.063Z",
+      "report": ".agent/docs/security/reviews/2026-12-24.md",
+      "package": "domutils",
+      "ghsa": "GHSA-qx47-vpjg-465w"
     }
   }
 }

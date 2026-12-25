@@ -1,134 +1,484 @@
 ---
 title: Write an auth adapter
-description: The contract the VexCMS admin panel and Convex API expect from an auth provider, shown through the Better Auth integration that ships with VexCMS — for apps on Clerk, Convex Auth or anything else.
+description: The VexAuthAdapter contract from packages/core, read next to how @vexcms/better-auth actually implements it — collections, the Convex getAuth resolver, and the client-safe split — as a reference for building one for another provider.
 ---
 
-import ScaffoldFile from '../../../components/ScaffoldFile.astro';
+`@vexcms/better-auth` is the one auth integration Vex ships, and also the only existing
+implementation of a small contract any provider can fill: a `VexAuthAdapter` object, a
+Convex `getAuth` resolver, and a client-safe collections builder. This page reads that
+contract from `packages/core/src/auth/types.ts`, then walks through how
+`@vexcms/better-auth` fills each piece, in code trimmed from its real source under
+`packages/better-auth/src`. For how to use the adapter Vex ships, see the
+[Authentication guide](/guides/auth/).
 
-Vex ships one auth integration, `@vexcms/better-auth`. An app that signs people in with
-something else, such as Clerk or Convex Auth, connects it by providing the same seven pieces
-`@vexcms/better-auth` provides. This page lists each piece, what it has to do, and how the Better
-Auth integration does it. The examples are the files a new project gets from `create-vexcms`,
-rendered from the installer when these docs were built.
+## The contract
 
-No adapter for another provider has been written or tested yet. Treat this page as the contract
-to build against, not a recipe. If you build one, please [open a discussion](https://github.com/VexCMS/vex/discussions)
-about it.
+`defineServerConfig({ server: { auth: { adapter } } })` takes a `VexAuthAdapter`:
 
-## The checklist
+```ts title="packages/core/src/auth/types.ts"
+export interface VexAuthAdapter {
+  readonly name: string;
+  readonly collections: AuthCollectionConfig[];
+  readonly userCollection: CollectionSlug;
+  readonly clientWritableUserFields?: readonly string[];
+}
+```
 
-1. [A server auth adapter](#1-server-auth-adapter) registered on `vex.config.server.ts`.
-2. [Matching client auth collections](#2-client-auth-collections) on `vex.config.ts`.
-3. [A user document carrying roles](#3-roles-on-the-user-document).
-4. [A Convex `getAuth`](#4-convex-getauth) that resolves the caller in every query and mutation.
-5. [A Convex client that sends the user's token](#5-a-convex-client-that-sends-the-token).
-6. [Admin route session and sign-in/out](#6-admin-route-session-and-sign-inout).
-7. [A first-admin bootstrap](#7-first-admin-bootstrap).
+- `name` — a provider id, used in error messages.
+- `collections` — the provider's tables as `AuthCollectionConfig[]`, which is an
+  ordinary `CollectionConfig[]` parameterized with two extra metadata shapes:
 
-## 1. Server auth adapter
+  ```ts title="packages/core/src/auth/types.ts"
+  export interface AuthFieldMeta {
+    locked: boolean;
+  }
 
-`defineServerConfig({ server: { auth: { adapter } } })` takes a
-[`VexAuthAdapter`](/api/core/src/interfaces/vexauthadapter/):
+  export type AuthCollectionMeta = {
+    protected?: boolean;
+  };
+  ```
 
-- `name` — a provider id, used in errors and telemetry.
-- `collections` — the auth provider's tables as Vex collections (`AuthCollectionConfig[]`).
-  Vex generates their schema, lists them in the admin, and merges them with your own
-  collections. Mark fields the provider owns `locked`, and set `protected` on tables users must
-  not redefine (see [Authentication](/guides/auth/)).
+  `meta.locked` on a field means a project collection sharing the slug cannot
+  override that field; `meta.protected` on a collection means the slug cannot be
+  reused by a project collection at all. A custom adapter's collections are typed
+  against these exact two shapes — not a shape of its own — because
+  `mergeAuthCollections` (below) reads them by name.
 - `userCollection` — the slug of the collection holding user documents.
-- `clientWritableUserFields` — fields a person can set through the provider's own public
-  endpoints, such as sign-up. `defineServerConfig` throws when the roles field is in this list.
-  Leave it unset only if you can't tell.
+- `clientWritableUserFields` — field names an end user can set through the
+  provider's own public endpoints (sign-up, update-profile). `defineServerConfig`
+  throws when the roles field is in this list. Leave it `undefined` when the
+  provider gives no way to tell.
 
-Better Auth builds all four from its options with
-[`betterAuthAdapter`](/api/better-auth/src/functions/betterauthadapter/):
+`getAuth` is not part of `VexAuthAdapter` — it is a separate callback passed straight
+to `collectionsApi`/`globalsApi` — but it returns the other half of the contract:
 
-<ScaffoldFile path="src/vex.config.server.ts" />
+```ts title="packages/core/src/db/types.ts"
+export type VexApiAuth = {
+  user: Record<string, unknown> | null;
+  organization?: Record<string, unknown>;
+};
+```
 
-## 2. Client auth collections
+`user` is passed as `hasPermission`'s `user` argument, so it must carry whatever
+field `access.userRolesField` names — a user object missing that field resolves to
+no roles, and every check denies.
 
-The admin also runs in the browser, where the server adapter — with its secrets and plugin
-code — must not go. `vex.config.ts` gets the same collections from a client-safe description
-instead, through `defineConfig({ authCollections })`, and `defineServerConfig` throws when the
-two disagree.
+## 1. Building `collections` from the provider's own schema
 
-Better Auth builds them with `betterAuthCollections`, imported from `@vexcms/better-auth/client`.
-It reads from `convex/auth/schema.ts`, a module with no server imports:
+`betterAuthAdapter()` calls Better Auth's own `getAuthTables()` — which merges the
+four core tables with whatever plugins and `additionalFields` add — and turns each
+table into a `CollectionConfig`:
 
-<ScaffoldFile path="src/vex.config.ts" />
+```ts title="packages/better-auth/src/adapter.ts"
+export function betterAuthAdapter(
+  props?: BetterAuthAdapterOptions,
+): VexAuthAdapter {
+  const tables = getAuthTables(props?.config ?? {});
+  const collections: AuthCollectionConfig[] = [];
 
-<ScaffoldFile path="convex/auth/schema.ts" />
+  for (const [tableKey, tableDef] of Object.entries(tables)) {
+    const slug = tableDef.modelName ?? tableKey;
+    const fields: AuthCollectionConfig["fields"] = {};
 
-Your adapter needs the same split: one function that both the server adapter and the client
-config call, so the collections match by construction.
+    addAuthCollectionFields({
+      attributes: tableDef.fields,
+      slug,
+      fields,
+      config: props?.config,
+      extractId: true,
+      tables,
+    });
+    // ... additionalFields for the user/session/account/
+    // verification tables are added the same way
 
-## 3. Roles on the user document
+    collections.push(
+      defineCollection<AuthFieldMeta, AuthCollectionMeta>({
+        slug: slug as CollectionSlug,
+        fields,
+        disableCreate: true,
+        admin: { icon: "Lock" },
+        meta: slug !== "user" ? { protected: true } : undefined,
+      }),
+    );
+  }
 
-Every permission check reads the caller's roles from the user document, from the field
-`access.userRolesField` names (a string or a string array). A user without that field gets no
-roles, and every check denies. Only trusted server code may write it. Better Auth declares it as
-an additional field with `input: false`, so sign-up can't set it, and the template's
-`anonRoleDatabaseHook` gives anonymous users the anonymous role. See
-[Access control](/guides/access-control/).
+  const userSlug = tables.user?.modelName ?? "user";
+  return {
+    name: "better-auth",
+    collections,
+    userCollection: userSlug as CollectionSlug,
+    clientWritableUserFields: tables.user
+      ? getClientWritableUserFields({ fields: tables.user.fields })
+      : undefined,
+  };
+}
+```
 
-<ScaffoldFile path="src/auth/access.ts" />
+`disableCreate: true` and `meta.protected` go on every table except `user` — those
+rows only ever arrive from the provider's own endpoints (sign-up, session
+creation, OAuth linking), never an admin-authored create form, and a project's own
+collection is never allowed to reuse their slugs. The user table stays
+unprotected so a project's own `users.ts` can extend it.
 
-## 4. Convex `getAuth`
+## 2. Mapping one field: Better Auth attribute to Vex field
 
-Every Convex function Vex builds (`collectionsApi`, globals, media, versions, `vexServerApi`)
-takes a `getAuth(ctx)` that returns `{ user, organization? }` ([`VexApiAuth`](/api/core/src/type-aliases/vexapiauth/)).
-`user` is the caller's user document, or `null` when signed out; `organization` is needed only
-when `access` has an `orgCollectionSlug`.
+`addAuthCollectionFields` loops `tableDef.fields` and calls
+`betterAuthAttrToVexField` once per field — the function that actually
+understands Better Auth's `DBFieldAttribute` shape:
 
-Better Auth's [`createGetAuth`](/api/better-auth/src/functions/creategetauth/) reads
-`ctx.auth.getUserIdentity()`, loads the user document by `identity.subject`, and, with
-organizations on, follows `identity.sessionId` to the session's active organization. It reads the
-documents on every call and uses token claims only as ids, so role changes apply at once. A
-Clerk or Convex Auth adapter does the same from its own identity: find the user document for the
-token's subject and return it.
+```ts title="packages/better-auth/src/adapter.ts"
+function betterAuthAttrToVexField(
+  fieldName: string,
+  attr: DBFieldAttribute,
+  tableSlug: string,
+  tables: ReturnType<typeof getAuthTables>,
+  authOptions?: BetterAuthOptions,
+) {
+  if (fieldName === "id") return null;
 
-<ScaffoldFile path="convex/vex.ts" />
+  const isUserTable =
+    tableSlug === authOptions?.user?.modelName ||
+    tableSlug === "user" || tableSlug === "users";
+  const isEditable = isUserTable && EDITABLE_FIELDS.has(fieldName);
 
-## 5. A Convex client that sends the token
+  const admin: FieldAdminConfigInput = {};
+  if (!isEditable) admin.readOnly = true;
+  if (HIDDEN_FIELDS.has(fieldName)) admin.hidden = true;
 
-`getAuth` only sees a caller when the Convex client sends their token. Better Auth uses
-`ConvexBetterAuthProvider` from `@convex-dev/better-auth/react`. Other providers have their own
-(`ConvexProviderWithClerk`, `ConvexAuthProvider`), or you call
-`ConvexReactClient.setAuth`. The same file wraps the tree in Vex's `AuthTransitionProvider`,
-which keeps lists from flashing another identity's data while a sign-in or sign-out settles:
+  const baseOptions: { defaultValue: unknown } = {
+    defaultValue: undefined,
+  };
+  if (Object.keys(admin).length > 0) baseOptions.admin = admin;
+  if (!isEditable) baseOptions.meta = { locked: true };
+  if (attr.required) baseOptions.required = attr.required;
+  // ... defaultValue and unique/index map over the same way
 
-<ScaffoldFile path="src/components/providers/convex.tsx" />
+  if (attr.references) {
+    const targetSlug =
+      tables[attr.references.model]?.modelName ??
+      attr.references.model;
+    return relationship({
+      ...baseOptions,
+      collection: { slug: targetSlug as CollectionSlug },
+      schema: { validator: "string" },
+    });
+  }
 
-## 6. Admin route session and sign-in/out
+  switch (attr.type) {
+    case "string":
+      return text(baseOptions);
+    case "boolean":
+      return checkbox(baseOptions);
+    case "number":
+      return number(baseOptions);
+    case "date":
+      return date(baseOptions);
+    // ... string[]/number[] become array(), enum arrays become select()
+    default:
+      return null;
+  }
+}
+```
 
-Three things connect the Next.js side:
+A field the admin panel can edit directly — `EDITABLE_FIELDS`, which on the
+`user` table alone is `name`, `email`, `image`, `role`, `roles`, `banned`,
+`banReason`, `banExpires` — gets no `admin.readOnly` and no `meta.locked`.
+Every other field, including every column on `session`/`account`/`verification`,
+gets both: `mergeAuthCollections` (below) refuses to let a project collection
+override a locked field. `references` resolves its target through the same
+`tables` map, so a renamed `modelName` still points at the right collection
+slug.
 
-- **The admin route resolves the caller on the server** and passes it to `NextAdminPage` and
-  `NextAdminLayout` as `authPromise` (a `VexApiAuth`), along with the Convex token as
-  `tokenPromise`. It checks `canAccessAdminPanel` before rendering and redirects signed-out
-  callers to sign-in.
-- **`VexAdminAuthAdapterProvider`** from `@vexcms/next/auth` gives the admin's top bar
-  `signInHref(redirectTo)` and `signOut()`. `signOut` must finish with
-  `window.location.reload()`, never a client-side navigation. The
-  [framework adapters guide](/guides/framework-adapters/) explains why.
-- **`VexSessionAdapterProvider`** from `@vexcms/react` gives public pages a
-  `useSession()` returning `{ user, organization?, isPending }`, so `useCanAccessAdminPanel`
-  can show an "Admin" link outside `/admin`, and `useVexAuth()` inside `/admin` follows
-  sign-ins and sign-outs that happen after the page loaded.
+`getClientWritableUserFields` answers the one remaining question, over the raw
+Better Auth field attributes rather than the Vex fields just built:
 
-<ScaffoldFile path="src/app/(vexcms)/admin/[[...path]]/page.tsx" />
+```ts title="packages/better-auth/src/adapter.ts"
+function getClientWritableUserFields(props: {
+  fields: Record<string, DBFieldAttribute>;
+}): readonly string[] {
+  return Object.entries(props.fields)
+    .filter(([, attr]) => attr.input !== false)
+    .map(([name]) => name);
+}
+```
 
-<ScaffoldFile path="src/app/(vexcms)/admin/layout.tsx" />
+Better Auth's `input: false` blocks `/sign-up/email` and `/update-user`, its own
+client endpoints — a different question from whether the admin panel's
+RBAC-gated `vex:update` mutation can write the field, which `EDITABLE_FIELDS`
+answers instead.
 
-<ScaffoldFile path="src/auth/client.tsx" />
+## 3. The client-safe half: same collections, no plugin factories
 
-<ScaffoldFile path="src/components/providers/client.tsx" />
+`vex.config.ts` runs in the browser, so it cannot hold the real plugin
+instances — secrets, mailers, OAuth clients — `betterAuthAdapter`'s `config`
+takes. `betterAuthCollections` instead builds a `{ id, schema }` stub for each
+named plugin and feeds those stubs through the exact same pipeline:
 
-## 7. First-admin bootstrap
+```ts title="packages/better-auth/src/collections.ts"
+export function betterAuthCollections(
+  schema: BetterAuthSchemaInput = {},
+): AuthCollectionConfig[] {
+  const { plugins, extraSchema, ...coreTables } = schema;
+  const config: BetterAuthOptions = {
+    ...coreTables,
+    plugins: resolvePluginStubs({ plugins, extraSchema }) as never,
+  };
+  return betterAuthAdapter({ config }).collections;
+}
+```
 
-A new deployment has no admin, so nobody can open `/admin` to grant the role. The template
-promotes the first account that signs up, inside one Convex mutation so two sign-ups can't both
-win. It finds the caller by `identity.email`; an adapter whose tokens carry no email looks the user
-up by `identity.subject` instead.
+`resolvePluginStubs` reads a schema snapshot committed at build time, so the
+result is the same `AuthCollectionConfig[]` the live server adapter would
+produce, without ever constructing a real plugin. `client.ts` is the module
+boundary that enforces the split: it re-exports `betterAuthCollections` and its
+types only — never `betterAuthAdapter`, and nothing that imports
+`convex/server`.
 
-<ScaffoldFile path="convex/vex/firstUser.ts" />
+A from-scratch adapter needs the same split, for the same reason: one pure
+function both `vex.config.ts` and the server adapter call, built from a plain
+description of the provider's schema rather than its live runtime options.
+
+## 4. Resolving the caller: `VexApiAuth` from a Convex `getAuth`
+
+`createGetAuth` is the resolver `collectionsApi`, `globalsApi`, and every other
+Convex entry point Vex builds call once per request:
+
+```ts title="packages/better-auth/src/convex/getAuth.ts"
+export function createGetAuth<
+  TCollectionSlug extends CollectionSlug = CollectionSlug,
+>(props: {
+  userCollectionSlug: TCollectionSlug;
+  orgCollectionSlug?: TCollectionSlug;
+  sessionCollectionSlug: TCollectionSlug;
+  resolveOrgs?: boolean;
+}) {
+  return async <DataModel extends GenericDataModel>(
+    ctx: GenericQueryCtx<DataModel> | GenericMutationCtx<DataModel>,
+  ): Promise<VexApiAuth> => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (identity === null) return { user: null };
+
+    const user = await ctx.db.get(
+      props.userCollectionSlug,
+      identity.subject as GenericId<TCollectionSlug>,
+    );
+    if (user === null) return { user };
+
+    if (!props.resolveOrgs || !props.orgCollectionSlug) {
+      return { user };
+    }
+    const sessionId = identity.sessionId as
+      | GenericId<TCollectionSlug>
+      | undefined;
+    const session = sessionId
+      ? await ctx.db.get(props.sessionCollectionSlug, sessionId)
+      : null;
+    const orgId = session?.activeOrganizationId as
+      | GenericId<TCollectionSlug>
+      | undefined;
+    const organization = orgId
+      ? (await ctx.db.get(props.orgCollectionSlug, orgId)) ?? undefined
+      : undefined;
+
+    return { user, organization };
+  };
+}
+```
+
+`ctx.auth.getUserIdentity()` reads the validated JWT the Better Auth `convex()`
+plugin mints; `identity.subject` is the user document's id, and
+`identity.sessionId` — a claim that plugin adds — is the session document's
+id. Every call re-reads both documents from the database, so claims are only
+ever used as ids, never as the role or org data a permission check trusts: a
+role change or an org switch applies on the very next request, with no token
+refresh. A `getAuth` for another provider repeats this exact shape — read
+whatever identity its own Convex JWT template exposes, look the user document
+up by that subject claim, and return `{ user, organization? }`.
+
+## How core consumes what the adapter returns
+
+**`collections` → `defineConfig()`.** `mergeAuthCollections` runs the auth
+collections and the project's own collections together into one array:
+
+```ts title="packages/core/src/auth/mergeCollections.ts"
+export function mergeAuthCollections(props: {
+  authCollections: AuthCollectionConfig[];
+  userCollections: CollectionConfig[];
+}): CollectionConfig[] {
+  const { authCollections, userCollections } = props;
+  const protectedSlugs = new Set(
+    authCollections.filter((c) => c.meta?.protected).map((c) => c.slug),
+  );
+  for (const userCol of userCollections) {
+    if (protectedSlugs.has(userCol.slug)) {
+      throw new VexAuthConfigError(/* ... */);
+    }
+  }
+
+  const authBySlug = new Map(authCollections.map((c) => [c.slug, c]));
+  const merged: CollectionConfig[] = [];
+  const consumedAuthSlugs = new Set<string>();
+
+  for (const userCol of userCollections) {
+    const authCol = authBySlug.get(userCol.slug);
+    if (authCol) {
+      merged.push(mergeSingleCollection(authCol, userCol));
+      consumedAuthSlugs.add(userCol.slug);
+    } else {
+      merged.push(userCol);
+    }
+  }
+  for (const authCol of authCollections) {
+    if (!consumedAuthSlugs.has(authCol.slug)) merged.push(authCol);
+  }
+  return merged;
+}
+```
+
+A project collection sharing an auth collection's slug is deep-merged with it
+field by field, in `mergeSingleCollection`: a field whose `meta.locked` is
+`true` on the auth side is kept no matter what the project redeclares for that
+key — the entire reason `AuthFieldMeta` exists.
+
+**`collections` and `userCollection` → `defineServerConfig()`.** Once
+`server.auth` is set, two checks run: `diffAuthCollections` compares
+`config.authCollections` — the client-safe builder's output — against
+`server.auth.adapter.collections` by slug and then by field, and throws
+`VexAuthConfigError` naming the first missing collection, extra collection, or
+divergent field. `assertRolesFieldNotClientWritable` reads
+`adapter.clientWritableUserFields` and throws when it contains
+`access.userRolesField`, so a role field an end user can set through the
+provider's sign-up endpoint can never also be the field `hasPermission` trusts.
+
+**`getAuth` → `collectionsApi()`/`globalsApi()`.** Every query and mutation
+calls `getAuth(ctx)` once, and forwards the result straight to `hasPermission`
+as `{ user, organization }`:
+
+```ts title="packages/core/src/collections/api/collectionsApi.ts"
+export function collectionsApi<DataModel extends GenericDataModel>({
+  config,
+  query,
+  mutation,
+  getAuth,
+}: {
+  config: VexConfig;
+  query: QueryBuilder<DataModel, "public">;
+  mutation: MutationBuilder<DataModel, "public">;
+  getAuth?: (
+    ctx: GenericQueryCtx<DataModel> | GenericMutationCtx<DataModel>,
+  ) => Promise<VexApiAuth | undefined>;
+}) {
+  // ...
+}
+```
+
+There is no `auth` argument on any endpoint's validator — identity never
+crosses the wire as a client-supplied value, only as whatever `getAuth` reads
+off the authenticated Convex connection itself.
+
+## A skeleton for another provider
+
+Given the four pieces above, here is what a from-scratch adapter looks like
+end to end: plain data, one Convex function, and nothing provider-specific
+inside Vex itself.
+
+```ts title="src/auth/schema.ts"
+import {
+  array,
+  checkbox,
+  defineCollection,
+  text,
+} from "@vexcms/core";
+import type { AuthCollectionConfig } from "@vexcms/core";
+
+export function otherAuthCollections(): AuthCollectionConfig[] {
+  return [
+    defineCollection({
+      slug: "user",
+      disableCreate: true,
+      fields: {
+        externalId: text({
+          required: true,
+          index: "by_externalId",
+          admin: { readOnly: true },
+          meta: { locked: true },
+        }),
+        email: text({ required: true }),
+        name: text(),
+        roles: array({
+          items: text(),
+          defaultValue: ["user"],
+          admin: { readOnly: true },
+          meta: { locked: true },
+        }),
+        banned: checkbox({ defaultValue: false }),
+      },
+    }),
+  ];
+}
+```
+
+```ts title="src/auth/adapter.ts"
+import type { VexAuthAdapter } from "@vexcms/core";
+import { otherAuthCollections } from "./schema";
+
+export function otherAuthAdapter(): VexAuthAdapter {
+  return {
+    name: "other-provider",
+    collections: otherAuthCollections(),
+    userCollection: "user",
+    clientWritableUserFields: ["email", "name"],
+  };
+}
+```
+
+```ts title="vex.config.ts"
+import { defineConfig } from "@vexcms/core";
+import { otherAuthCollections } from "./auth/schema";
+
+export default defineConfig({
+  authCollections: otherAuthCollections(),
+});
+```
+
+```ts title="vex.config.server.ts"
+import { defineServerConfig } from "@vexcms/core";
+import { otherAuthAdapter } from "./auth/adapter";
+import vexConfig from "./vex.config";
+
+export default defineServerConfig({
+  config: vexConfig,
+  server: {
+    auth: { adapter: otherAuthAdapter() },
+  },
+});
+```
+
+```ts title="convex/vex.ts"
+import type { VexApiAuth } from "@vexcms/core";
+import { collectionsApi } from "@vexcms/core/server";
+import { mutation, query } from "./_generated/server";
+import config from "~/vex.config";
+
+async function getAuth(ctx): Promise<VexApiAuth> {
+  const identity = await ctx.auth.getUserIdentity();
+  if (identity === null) return { user: null };
+  const user = await ctx.db
+    .query("user")
+    .withIndex("by_externalId", (q) =>
+      q.eq("externalId", identity.subject),
+    )
+    .unique();
+  return { user };
+}
+
+export const { find, get, search, create, update, remove } =
+  collectionsApi({ config, query, mutation, getAuth });
+```
+
+`schema.ts` has no provider SDK import, so it is safe in both `vex.config.ts`
+and the server adapter; `adapter.ts` is where a real provider's live options —
+secrets, API clients — would come in, exactly like `BetterAuthAdapterOptions`.
+`getAuth` resolves the caller from whatever identity the provider's own Convex
+JWT template exposes — here a plain `externalId` claim looked up by index —
+and returns it unchanged as `VexApiAuth`.

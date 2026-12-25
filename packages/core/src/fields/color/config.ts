@@ -35,7 +35,7 @@ import type { ColorFieldInput, ColorField } from "./types";
  *
  * themes: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Brand Color"), stored as hex
+ *     // Minimal — no label, so it renders under its raw key, stored as hex
  *     brandColor: color(),
  *
  *     // Stored as oklch so the front end can interpolate it directly

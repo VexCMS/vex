@@ -179,7 +179,7 @@ export interface FieldComponentProps<
   TFieldMeta extends BaseFieldMeta = BaseFieldMeta,
   TField extends AdminField<TFieldMeta> = AdminField<TFieldMeta>,
 > {
-  /** The field key name from the collection config, e.g. `"title"`. Used as the form field name. */
+  /** The field's form path, e.g. `"title"`, or `"teamMembers[0].name"` when nested. */
   name: string;
   /** The resolved field definition — narrows to the specific field type via `TField`. */
   fieldDef: TField;

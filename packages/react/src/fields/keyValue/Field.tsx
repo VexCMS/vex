@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useContext, useMemo, useState, type ComponentType } from "react";
 import { useForm, type AnyFieldApi } from "@tanstack/react-form";
 import {
@@ -240,7 +241,7 @@ function KeyValueFieldAdminInner(props: FieldComponentProps<{}, KeyValueFieldDef
   return (
     <div role="group" aria-labelledby={`${props.name}-label`} aria-disabled={readOnly}>
       <KeyValueField<unknown>
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         keyLabel={keyLabel}
         description={props.fieldDef.description}
         required={props.fieldDef.required}

@@ -32,7 +32,7 @@ import type { EmailFieldInput, EmailField } from "./types";
  *
  * authors: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Contact Email")
+ *     // Minimal — no label, so it renders under its raw key
  *     contactEmail: email(),
  *
  *     // Required with a length cap and a database index

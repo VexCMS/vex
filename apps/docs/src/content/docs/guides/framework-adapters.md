@@ -826,14 +826,4 @@ The collection slug in `vex.config.ts` must match the Convex table
 name in your schema. Vex enforces this convention instead of keeping
 a separate mapping.
 
----
 
-## What's not implemented yet
-
-Only the React adapter (`@vexcms/react`/`@vexcms/next`) exists today
-— see the status note at the top of this guide. Writing a second
-framework adapter means implementing every piece this guide
-describes — field and cell components for every field type, the
-admin views, the layout shell, navigation blocking, auth, and the
-covering-route capabilities — from scratch; none of it is shared
-across frameworks yet.

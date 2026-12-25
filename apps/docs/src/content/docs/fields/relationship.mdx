@@ -3,6 +3,10 @@ title: relationship field
 description: Stores Convex Id references pointing to documents in another registered collection, with a searchable picker in the admin panel.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import relationshipLight from '../../../assets/fields/relationship-light.png';
+import relationshipDark from '../../../assets/fields/relationship-dark.png';
+
 A `relationship()` field stores one or more Convex `Id` references pointing to documents in
 another registered collection. The generated Convex schema always emits
 `v.array(v.id("slug"))` — `hasMany` is a UI-only hint that controls whether the admin picker
@@ -22,7 +26,7 @@ compile-time error.
 | `collection.slug` | `CollectionSlug` | *(required)* | Slug of the target collection. Must be a registered collection in `defineConfig`. |
 | `hasMany` | `boolean` | `false` | UI hint — `false` shows a single-selection picker, `true` shows a multi-selection picker. Does not change the Convex schema type. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema and the form allows leaving it empty. |
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `admin.hidden` | `boolean` | `false` | Hides the field from the admin edit form entirely. |
 | `admin.readOnly` | `boolean` | `false` | Renders the picker as non-interactive — value is visible but cannot be changed. |
 | `admin.position` | `"main" \| "sidebar"` | `"main"` | Column in the admin edit layout where this field appears. |
@@ -76,6 +80,12 @@ const articles = defineCollection({
 });
 ```
 
+<ThemedImage
+  light={relationshipLight}
+  dark={relationshipDark}
+  alt="The relationship() field's admin form, showing a single-selection author picker and an empty multi-selection posts picker with Select/Create buttons."
+/>
+
 ## Custom preview component
 
 By default the picker and list table show the target document's `useAsTitle`
@@ -98,19 +108,6 @@ const posts = defineCollection({
   },
 });
 ```
-
-## Admin UI
-
-The relationship field renders as a searchable combobox picker in the edit form, with a
-button labeled "Select `<label>`" (the field's own label) that opens a picker dialog on its
-Select tab. Typing into the picker searches the target collection's `useAsTitle` field via
-the auto-generated search index. The picker finds existing relationships by field, so
-re-opening the picker on an already-filled field shows the current selection.
-
-When `hasMany: false`, selecting a result replaces the current value; when `hasMany: true`,
-results are added to the selection list and can be removed individually. In the list-view
-table, each referenced document row shows the target collection's `admin.icon` beside its
-preview component (or title field as a fallback).
 
 ## Populate
 

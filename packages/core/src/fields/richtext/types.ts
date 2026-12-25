@@ -70,7 +70,7 @@ export type RichTextDocument = RichTextElement[];
  *
  * @example
  * ```ts
- * // Minimal — label inferred from the key ("Body")
+ * // Minimal — no label, so it renders under its raw key
  * body: richtext()
  *
  * // Required — at least one node's plain-text excerpt must be non-empty

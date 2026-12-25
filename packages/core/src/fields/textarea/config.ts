@@ -31,7 +31,7 @@ import type { TextareaFieldInput, TextareaField } from "./types";
  *
  * authors: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Bio")
+ *     // Minimal — no label, so it renders under its raw key
  *     bio: textarea(),
  *
  *     // Required, length-limited, taller textarea

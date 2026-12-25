@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useContext } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import type { BlocksField as BlocksFieldDef, GenericBlock } from "@vexcms/core";
@@ -154,7 +155,7 @@ function BlocksFieldAdminInner(props: FieldComponentProps<{}, BlocksFieldDef>) {
   return (
     <div role="group" aria-labelledby={`${field.name}-label`} aria-disabled={readOnly}>
       <BlocksField<GenericBlock>
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         index={props.index}

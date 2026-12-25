@@ -3,6 +3,10 @@ title: textarea field
 description: Stores multi-line string values — bios, descriptions, internal notes.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import textareaLight from '../../../assets/fields/textarea-light.png';
+import textareaDark from '../../../assets/fields/textarea-dark.png';
+
 A `textarea()` field stores multi-line string values — anything longer than a
 single-line `text()` field is comfortable holding. It shares `text()`'s
 `min`/`max` length semantics and adds a `rows` option controlling the
@@ -12,7 +16,7 @@ rendered height.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema and the form allows leaving it empty. |
 | `defaultValue` | `string` | `""` | Pre-filled value shown in the admin form when creating a new document. |
 | `min` | `number \| [value: number, error: string]` | — | Minimum character length constraint. |
@@ -39,9 +43,9 @@ rendered height.
 
 ## Usage
 
-Three examples: the first `bio` has a minimal config, label inferred from the key ("Bio");
-the second `bio` is required, length-limited, with a taller textarea; `notes` has a
-min/max with a custom error message via the `[value, error]` tuple.
+Three examples: `bio` has no explicit label, so it renders under its raw key ("bio");
+`bioRequired` is required, length-limited, with a taller textarea; `notes` has a min/max
+with a custom error message via the `[value, error]` tuple.
 
 ```ts
 import { defineCollection, textarea } from "@vexcms/core";
@@ -51,17 +55,15 @@ const authors = defineCollection({
   fields: {
     bio: textarea(),
 
-    bio: textarea({ required: true, min: 10, max: 500, rows: 8 }),
+    bioRequired: textarea({ required: true, min: 10, max: 500, rows: 8 }),
 
     notes: textarea({ max: [280, "Keep it under 280 characters."] }),
   },
 });
 ```
 
-## Admin UI
-
-The textarea field renders a `<Textarea>` sized by `rows` (default `4`).
-A right-aligned character counter below the textarea updates as the user
-types: `n/max` when `max` is configured, the bare count `n` otherwise.
-`placeholder` and `description` display inline. In the list-view
-table, the value is truncated to one line.
+<ThemedImage
+  light={textareaLight}
+  dark={textareaDark}
+  alt="The textarea() field's admin form, showing a minimal textarea, a required taller textarea with a character counter, and a textarea with a custom-message max length."
+/>

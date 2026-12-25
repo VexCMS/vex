@@ -4,6 +4,9 @@ description: Stores an ordered, heterogeneous list of typed content blocks — h
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import ThemedImage from '../../../components/ThemedImage.astro';
+import blocksLight from '../../../assets/fields/blocks-light.png';
+import blocksDark from '../../../assets/fields/blocks-dark.png';
 
 A `blocks()` field stores an ordered, heterogeneous list of typed block objects.
 Each block carries a `blockType` discriminant (e.g. `"heading"`, `"image"`,
@@ -60,7 +63,7 @@ appear in the `fields` object: `blockType`, `blockName`, and `id`.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `blocks` | `BlockConfig[]` | — | **Required.** Array of block definitions created via `defineBlock()`. |
 | `interfaceName` | `string` | — | Optional TypeScript union alias name. When set, emits a named union type (e.g. `PageBlock[]`) instead of an inline union. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
@@ -80,7 +83,9 @@ appear in the `fields` object: `blockType`, `blockName`, and `id`.
 ## Schema output
 
 - Optional blocks array, default (`required: false`): `body: v.optional(v.array(v.union(...)))`
-- Required blocks array with `min`/`max`: `body: v.array(v.union(...)).min(1).max(10)`
+- `min`/`max` are Zod-enforced in the admin form only — they don't reach the generated
+  Convex schema, with or without `required`: `sections: blocks({ blocks: [...], min: 1, max: 10 })`
+  still produces `sections: v.optional(v.array(v.union(...)))`
 - Single block type, no union (simpler schema): `hero: v.array(v.object({ blockType: v.literal("hero"), ... }))`
 
 ## Usage
@@ -140,31 +145,11 @@ const pages = defineCollection({
 });
 ```
 
-## Admin UI
-
-The blocks field renders as a dynamic collapsible list. An empty state shows
-a placeholder icon with "No [plural] yet." text. Each block item displays a
-drag handle, order number, type badge, and an inline `blockName` input for
-renaming. Sub-fields for the block are rendered when the item is expanded,
-using the same input components as standalone fields.
-
-`admin.icon` (here and on collections, globals, and live-preview breakpoints) takes a
-canonical PascalCase [Lucide](https://lucide.dev/icons) name, typed as `IconName`. The name
-set comes from `vex generate`; before the types are generated, any string is accepted.
-
-A searchable dialog handles block-type selection when multiple block types
-are configured; a single block type skips the dialog and adds directly.
-The "Add [singular]" button is disabled when the `max` constraint is reached.
-Validation errors from `min`/`max` appear below the field after a submission
-attempt or when the form is touched.
-
-Header-level actions — Copy all, Paste, Replace all, Collapse all, Expand all — sit above
-the list once it holds at least one block. Each block item carries its own action menu:
-Duplicate, Move up/down, Insert above/below, Copy, Paste above/below, and Remove.
-
-A copied block (or the whole list via Copy all) goes onto a shared block clipboard that
-works across different blocks fields, documents, and collections — pasting coerces the
-clipboard data to the target block definition's fields and drops any unknown keys.
+<ThemedImage
+  light={blocksLight}
+  dark={blocksDark}
+  alt="The blocks() field's admin form, showing three ordered block items — a Heading, a Paragraph, and a Spacer — each with their own sub-fields."
+/>
 
 ## TypeScript output
 

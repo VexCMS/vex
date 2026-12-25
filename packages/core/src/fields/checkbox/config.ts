@@ -31,7 +31,7 @@ import type { CheckboxFieldInput, CheckboxField } from "./types";
  *
  * posts: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Published")
+ *     // Minimal — no label, so it renders under its raw key
  *     published: checkbox(),
  *
  *     // Required field, checked by default when creating a new document

@@ -3,6 +3,10 @@ title: url field
 description: Stores absolute URLs or site-relative paths as strings and renders them as clickable links in the admin data table.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import urlLight from '../../../assets/fields/url-light.png';
+import urlDark from '../../../assets/fields/url-dark.png';
+
 A `url()` field stores a link as a string. The value must be either an absolute URL
 (starting with a scheme such as `http://` or `https://`) or a site-relative path starting
 with exactly one `/` (e.g. `/brand/logo.svg`). A protocol-relative path (`//host/...`) is
@@ -16,7 +20,7 @@ static assets served by the same site.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `string` | — | Pre-filled value shown in the admin form when creating a new document. |
 | `min` | `number \| [number, string]` | — | Minimum character length constraint. Bare number, or a `[value, customError]` tuple for a custom error message. |
@@ -40,9 +44,9 @@ static assets served by the same site.
 
 ## Usage
 
-Four examples: `canonicalUrl` has a minimal config, label inferred from the key ("Canonical
-Url"); `website` is required with a length cap and a database index; `twitterUrl` has a
-placeholder hint; `homepageUrl` has a pre-filled default.
+Four examples: `canonicalUrl` has no explicit label, so it renders under its raw key
+("canonicalUrl"); `website` is required with a length cap and a database index;
+`twitterUrl` has a placeholder hint; `homepageUrl` has a pre-filled default.
 
 ```ts
 import { defineCollection, url, text } from "@vexcms/core";
@@ -64,10 +68,8 @@ const pages = defineCollection({
 });
 ```
 
-## Admin UI
-
-The URL field renders as a single-line `<input type="url">` in the edit form.
-The browser validates that the value is a well-formed URL. In the list-view
-table, the value is rendered as a clickable `<a>` link that opens in a new tab.
-URL fields are commonly placed in the sidebar (e.g. social links) or used as
-half-width fields alongside text fields.
+<ThemedImage
+  light={urlLight}
+  dark={urlDark}
+  alt="The url() field's admin form, showing a minimal canonical URL input, a required website input, a half-width Twitter URL input with a placeholder, and a homepage URL input with a pre-filled default."
+/>

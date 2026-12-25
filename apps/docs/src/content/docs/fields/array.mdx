@@ -3,7 +3,9 @@ title: array field
 description: Stores ordered lists of strings, numbers, booleans, or nested objects — tags, ratings, nested blocks, and more.
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+import ThemedImage from '../../../components/ThemedImage.astro';
+import arrayLight from '../../../assets/fields/array-light.png';
+import arrayDark from '../../../assets/fields/array-dark.png';
 
 An `array()` field stores an ordered list of values. Items can be strings,
 numbers, booleans, or nested Vex fields — including other arrays for
@@ -20,7 +22,7 @@ rendered as sub-fields using the `items` field type's input component.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label, used as the plural form in the field header and empty state. Inferred from the field key when left empty. |
+| `label` | `string` | `""` | Display label, used as the plural form in the field header and empty state. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `items.label` | `string` | `"Item"` | Singular label for a single item, used in add/remove controls (e.g. "Add Tag"). Set on the `items` field builder, not on `array()` itself. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `TArrayType[]` | `[]` | Pre-filled array shown in the admin form when creating a new document. |
@@ -40,19 +42,24 @@ rendered as sub-fields using the `items` field type's input component.
 
 - Optional array of strings, default (`items` defaults to `text()`): `tags: v.optional(v.array(v.string()))`
 - Required array of numbers: `scores: v.array(v.number())`
-- Required with min/max item count: `links: v.array(v.string()).min(1).max(10)`
+- `min`/`max` are Zod-enforced in the admin form only — they don't reach the generated
+  Convex schema: `links: array({ items: text(), min: 1, max: 10 })` still produces
+  `links: v.optional(v.array(v.string()))`
 - Nested array — array of arrays of numbers: `matrix: v.array(v.array(v.number()))`
-- Array of objects, via a nested `group()` item: `authors: v.array(v.any())`
+- Array of objects, via a nested `group()` item — each item gets an injected `id`:
+  `teamMembers: v.array(v.object({ id: v.optional(v.string()), name: v.string(), role: v.optional(v.string()) }))`
 
 ## Usage
 
-Five examples: `tags` is a string array with its label inferred from the key ("Tags");
-`scores` is a required number array; `highlights` has a minimum of 1 and a maximum of 10
-items; `matrix` is a nested 2D array of arrays of numbers; `skills` has a custom plural
-label, with the `items` field's own label as the singular.
+Six examples: `tags` is a string array with no explicit label, so it renders under its
+raw key ("tags"); `scores` is a required number array; `highlights` has a minimum of 1
+and a maximum of 10 items; `matrix` is a nested 2D array of arrays of numbers; `skills`
+has a custom plural label, with the `items` field's own label as the singular;
+`teamMembers` is an array of groups — each item is an object with its own `name`/`role`
+sub-fields.
 
 ```ts
-import { defineCollection, array, text, number } from "@vexcms/core";
+import { defineCollection, array, text, number, group } from "@vexcms/core";
 
 const posts = defineCollection({
   slug: "posts",
@@ -80,20 +87,23 @@ const posts = defineCollection({
       label: "Skills",
       items: text({ label: "Skill" }),
     }),
+
+    teamMembers: array({
+      label: "Team Members",
+      items: group({
+        label: "Member",
+        fields: {
+          name: text({ required: true }),
+          role: text(),
+        },
+      }),
+    }),
   },
 });
 ```
 
-## Admin UI
-
-The array field renders a dynamic list with an "Add [Singular]" button below the items,
-where "Singular" comes from the `items` field's own `label` (defaults to "Item"; the
-array's own `label` is the plural form, defaulting to "Items"). Each item appears as a
-sub-field using the `items` field type's input component (e.g. a `text()` field renders as
-a text input, `number()` as a number input); object-shaped (`group()`) items get a stored
-`id`.
-
-Per-item actions — duplicate, move up/down, remove — render as inline icons on wide forms
-and collapse into a single ⋯ menu on narrow ones. The header carries "Collapse all" /
-"Expand all" toggles once there is more than one item. Controls are disabled when
-`admin.readOnly` is `true`. The list view table cell shows the item count (e.g. "3 items.").
+<ThemedImage
+  light={arrayLight}
+  dark={arrayDark}
+  alt="The array() field's admin form, showing a string tag list, a required number array, a min/max-limited list, a nested array of arrays, a custom-label list, and an array of groups with name/role sub-fields per item."
+/>

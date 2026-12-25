@@ -51,7 +51,7 @@ compiles them into `context-rules.yaml`. Agents query it with
 - Standards domains: frontend, backend, core, testing, tooling, docs
 - Modules on: specs, tasks, session_log, roadmap, design, decisions, research, env_manifest, naming_conventions
 - Modules off: (none)
-- Budgets: `manifest.json#doctor.budgets`
+- Budgets: `manifest.json#doctor.budgets`; skills exempt from the SKILL.md line budget: `doctor.budget_exempt_skills`
 
 ## Editing rules
 

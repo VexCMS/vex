@@ -3,6 +3,10 @@ title: select field
 description: Stores an array of chosen option values — categories, tiers, tags, and any enumerable choice set.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import selectLight from '../../../assets/fields/select-light.png';
+import selectDark from '../../../assets/fields/select-dark.png';
+
 A `select()` field stores one or more chosen values from a predefined set of
 options. It is used for categories, tiers, tags, and any field where the value must come
 from a known list.
@@ -14,7 +18,7 @@ Set `hasMany: true` for a multi-select tag/badge picker.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `string[]` | `[]` | Pre-filled selection shown in the admin form when creating a new document. |
 | `options` | `{ label: string, value: string, badgeColor?: string }[]` | `[]` | The set of choices available for this field. |
@@ -32,9 +36,9 @@ Set `hasMany: true` for a multi-select tag/badge picker.
 
 ## Schema output
 
-- Optional single-select, default (`hasMany: false`): `tier: v.optional(v.array(v.string()))`
-- Required single-select: `tier: v.array(v.string())`
-- Multi-select: `tags: v.optional(v.array(v.string()))`
+- Optional single-select, default (`hasMany: false`): `tier: v.optional(v.array(v.union(v.literal("free"), v.literal("pro"), v.literal("enterprise"))))`
+- Required single-select: `tier: v.array(v.union(v.literal("free"), v.literal("pro"), v.literal("enterprise")))`
+- Multi-select: `tags: v.optional(v.array(v.union(v.literal("news"), v.literal("tutorial"), v.literal("release"))))`
 
 ## Usage
 
@@ -76,19 +80,18 @@ const posts = defineCollection({
 });
 ```
 
-## Admin UI
-
-With `hasMany: false`, the select field renders as a dropdown combobox in the
-edit form. With `hasMany: true`, it renders as a tag/badge picker where options
-can be added and removed individually. `badgeColor` is used for the tag background
-color in multi-select mode. In the list-view table, selected values are shown as
-comma-separated labels or coloured badges depending on the admin cell renderer.
+<ThemedImage
+  light={selectLight}
+  dark={selectDark}
+  alt="The select() field's admin form, showing a required single-select dropdown, a multi-select badge picker with coloured tags, and a single-select with a default option."
+/>
 
 ## Stored values are always a list
 
-`select()` stores `v.array(v.string())` whether `hasMany` is `true` or `false` — a
-single-select field holds a one-element array, not a bare string. Read it accordingly
-anywhere you compare the stored value:
+`select()` stores an array of `v.literal(...)` unions over the configured `options` —
+`v.array(v.union(v.literal("a"), v.literal("b"), …))` — whether `hasMany` is `true` or
+`false` — a single-select field holds a one-element array, not a bare string. Read it
+accordingly anywhere you compare the stored value:
 
 - A single-select's current choice is `siblingData.tier?.[0]`, not `siblingData.tier`.
 - Checking whether a multi-select contains a given value uses
@@ -111,7 +114,7 @@ only applies to single-value selects.
 may hold a value off the configured `options` list; `options` still drives the admin
 dropdown and the Zod enforcement, just not the Convex validator.
 
-- Default storage, always an array even with `hasMany: false`: `tier: v.optional(v.array(v.string()))`
+- Default storage, always an array of option literals even with `hasMany: false`: `tier: v.optional(v.array(v.union(v.literal("free"), v.literal("pro"), v.literal("enterprise"))))`
 - `schema: { validator: "literal" }`, `hasMany: false` resolves to a scalar literal union: `literalStatus: select({ schema: { validator: "literal" }, options: [{ label: "Draft", value: "draft" }, { label: "Live", value: "live" }] })` produces `literalStatus: v.optional(v.union(v.literal("draft"), v.literal("live")))`
 - `schema: { validator: "string" }`, `hasMany: false` resolves to a scalar string, open-ended storage: `stringStatus: select({ schema: { validator: "string" }, options: [...] })` produces `stringStatus: v.optional(v.string())`
 

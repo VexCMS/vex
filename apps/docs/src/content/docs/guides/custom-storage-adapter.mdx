@@ -7,20 +7,24 @@ Vex ships one storage adapter out of the box — `@vexcms/file-storage-convex`, 
 built-in file storage. Build a custom adapter to plug in S3, Cloudinary, R2, or any other backend
 instead.
 
-An adapter is a small class plus a factory function. Vex calls into it from the admin panel for
-every upload, delete, and URL lookup, and from your Convex functions when a document references a
-media file.
+An adapter is a small class plus a factory function, plus a plain client-safe upload function.
+Vex calls into it from the admin panel for every upload, delete, and URL lookup, and from your
+Convex functions when a document references a media file.
 
 ## What an adapter provides
 
-Two pieces, declared in two different places:
+Three pieces, declared in two different places:
 
 - **A media collection** — declared on the client config (`vex.config.ts`) via
   `defineConfig({ mediaCollections: [...] })`. It's a regular Convex collection that stores each
   uploaded file's metadata: filename, size, and whatever storage reference your backend needs.
+- **A client-safe upload function** — also registered on the client config, via
+  `defineConfig({ storage: { clientUploads: { ... } } })`. The admin panel calls this directly in
+  the browser to PUT or POST the file's bytes to your backend; it never goes through Convex
+  compute.
 - **A storage adapter instance** — registered on the server config (`vex.config.server.ts`) via
-  `defineServerConfig({ server: { storage: { adapters: [...] } } })`. It moves the actual bytes in
-  and out of your backend.
+  `defineServerConfig({ server: { storage: { adapters: [...] } } })`. It issues presigned URLs,
+  writes the media document, and deletes files server-side.
 
 Every adapter today implements the presigned-URL protocol: the browser uploads straight to your
 storage, bypassing Convex compute, then tells Vex the resulting storage ID.
@@ -28,40 +32,99 @@ storage, bypassing Convex compute, then tells Vex the resulting storage ID.
 `STORAGE_ADAPTER_PROTOCOLS` currently exports only one value, `"presigned-url"` — build against
 the `StorageAdapterPresignedUrl` base class below.
 
-## 1. Declare a media collection for it
+The example below mirrors how `@vexcms/file-storage-convex` is split, keeping client-safe code
+(the upload function, the media collection helper) and server-only code (the adapter class, the
+real storage credentials) in separate files from the start:
 
-Media collections are plain collections — there's no special `defineMediaCollection()` required
-unless you're packaging the adapter for reuse across projects (see the last section). Tag it with
-`meta.storageAdapter` set to the name your adapter instance will use:
+| File | Side | Role |
+|---|---|---|
+| `storage/s3Adapter.client.ts` | client | the pure `uploadFile()` PUT helper and a `defineMediaCollection()` helper |
+| `vex/collections/images.ts` | client | the media collection, declared with that helper |
+| `vex.config.ts` | client | registers the collection and the upload function |
+| `storage/s3Adapter.ts` | server | the `S3StorageAdapter` class and its `s3Storage()` factory |
+| `vex.config.server.ts` | server | registers the adapter instance |
 
-```ts title="vex.config.ts (client)"
-import { defineCollection, text, number } from "@vexcms/core";
+## 1. Write the client-safe module
 
-export const images = defineCollection({
-  slug: "images",
-  meta: { storageAdapter: "s3" },
-  admin: { useAsTitle: "filename" },
-  fields: {
-    filename: text({ label: "Filename", required: true }),
-    mimeType: text({ label: "MIME type", required: true }),
-    size: number({ label: "Size", required: true }),
-    storageId: text({ label: "Storage key", required: true }),
-    url: text({ label: "URL", required: true }),
-    alt: text({ label: "Alt text", required: true }),
+This file never imports the AWS SDK or any credentials — it has to run in the browser. It exports
+two things: the function that actually PUTs bytes to S3, and a `defineMediaCollection()` helper
+that wraps `defineCollection()`, injects the fields every media document needs, and tags the
+collection with `meta.storageAdapter: "s3"` automatically:
+
+```ts title="storage/s3Adapter.client.ts (client-safe)"
+import {
+  defineCollection,
+  text,
+  number,
+  checkbox,
+  type MediaCollectionConfigInput,
+  type MediaCollectionConfig,
+  type AdminField,
+  type BaseFieldMeta,
+} from "@vexcms/core";
+
+export async function uploadFile(file: File, uploadUrl: string) {
+  const res = await fetch(uploadUrl, { method: "PUT", body: file });
+  if (!res.ok) {
+    throw new Error(`Upload failed: ${res.status} ${res.statusText}`);
+  }
+  const storageId = new URL(uploadUrl).pathname
+    .split("/")
+    .pop()!;
+  return { storageId };
+}
+
+export function defineMediaCollection(
+  config: MediaCollectionConfigInput & {
+    fields?: Record<string, AdminField<BaseFieldMeta>>;
   },
+): MediaCollectionConfig {
+  const { fields: userFields, ...rest } = config;
+  return defineCollection({
+    ...rest,
+    meta: { ...config.meta, storageAdapter: "s3" },
+    admin: { useAsTitle: "filename", ...config.admin },
+    fields: {
+      filename: text({ label: "Filename", required: true }),
+      alt: text({ label: "Alt text", required: true }),
+      mimeType: text({ label: "MIME type", required: true }),
+      size: number({ label: "Size", required: true }),
+      storageId: text({ label: "Storage key", required: true }),
+      url: text({ label: "URL", required: true }),
+      deleted: checkbox({ label: "Deleted", defaultValue: false }),
+      ...userFields,
+    },
+  });
+}
+```
+
+`filename`, `alt`, `mimeType`, `size`, `storageId`, `url`, and `deleted` are reserved — the
+`fields` object only needs collection-specific additions, or an override of `alt`'s label. The
+`deleted` field is what makes the adapter's soft-delete branch (step 3) work: without a matching
+schema field, patching `{ deleted: true }` onto a document has nothing to write to.
+
+## 2. Declare the media collection
+
+Same shape as `apps/www`'s `images` collection, just pointed at the S3 helper instead of
+`@vexcms/file-storage-convex/client`:
+
+```ts title="vex/collections/images.ts"
+import { defineMediaCollection } from "~/storage/s3Adapter.client";
+
+export const images = defineMediaCollection({
+  slug: "images",
+  admin: { icon: "Image" },
+  labels: { singular: "Image", plural: "Images" },
+  interfaceName: "Image",
 });
 ```
 
-`defineConfig()` validates every `upload({ to })` and `richtext()` field against this collection
-list at build time. Registering the adapter is a separate check: `defineServerConfig()` throws
-`VexStorageConfigError` if a collection's `meta.storageAdapter` names an adapter that isn't
-registered there (step 4 below). Field names beyond that are entirely up to you — design them
-to match whatever your adapter's methods read and write below.
-
-## 2. Implement the adapter class
+## 3. Implement the server adapter
 
 Extend `StorageAdapterPresignedUrl` from `@vexcms/core` and implement its five members. `ctx` is
-the real Convex mutation or query context, so `ctx.db` is available for every method:
+the real Convex mutation or query context, so `ctx.db` is available for every method. `uploadFile`
+delegates to the client-safe function from step 1 instead of duplicating it, so there's one copy
+of the PUT logic:
 
 ```ts title="storage/s3Adapter.ts (server-only)"
 import type {
@@ -79,6 +142,7 @@ import {
 } from "@vexcms/core";
 
 import { s3Client } from "./s3Client";
+import { uploadFile } from "./s3Adapter.client";
 
 export interface S3StorageAdapterOptions {
   bucket: string;
@@ -177,35 +241,46 @@ export class S3StorageAdapter extends StorageAdapterPresignedUrl {
   }
 
   async uploadFile(file: File, uploadUrl: string): Promise<UploadFileReturn> {
-    const res = await fetch(uploadUrl, { method: "PUT", body: file });
-    if (!res.ok) {
-      throw new Error(
-        `Upload failed: ${res.status} ${res.statusText}`,
-      );
-    }
-    const storageId = new URL(uploadUrl).pathname.split("/").pop()!;
-    return { storageId };
+    return await uploadFile(file, uploadUrl);
   }
 }
-```
 
-`mediaCollections` stays empty — nothing reads it at runtime; media collections are
-declared on the client config directly, not flattened from the adapter.
-
-## 3. Export a factory function
-
-Wrap the class in a factory so your adapter reads the same as the built-in one:
-
-```ts title="storage/s3Adapter.ts (continued)"
 export function s3Storage(options: S3StorageAdapterOptions): S3StorageAdapter {
   return new S3StorageAdapter(options);
 }
 ```
 
-## 4. Register the adapter
+`mediaCollections` stays empty — nothing reads it at runtime; media collections are declared on
+the client config directly, not flattened from the adapter. The class's own `uploadFile` method
+exists only to satisfy `StorageAdapterPresignedUrlInterface`; the admin panel never calls it (see
+the runtime flow below) — it calls the step 1 function directly.
 
-Add it to `server.storage.adapters` on the server config, alongside any other adapters the project
-uses:
+`s3Client` is your own thin wrapper around the AWS SDK (`getPresignedPutUrl`, `deleteObject`) —
+not shown here, since it's ordinary S3 code with no Vex-specific shape.
+
+## 4. Register everything
+
+On the **client** config, register the media collection and point the adapter's name at the
+upload function from step 1:
+
+```ts title="vex.config.ts (client)"
+import { defineConfig } from "@vexcms/core";
+
+import { uploadFile } from "./storage/s3Adapter.client";
+import { images } from "./vex/collections/images";
+
+export default defineConfig({
+  mediaCollections: [images],
+  storage: {
+    clientUploads: { s3: uploadFile },
+  },
+  collections: [
+    // ...other collections
+  ],
+});
+```
+
+On the **server** config, register the adapter instance:
 
 ```ts title="vex.config.server.ts (server)"
 import { defineServerConfig } from "@vexcms/core";
@@ -223,8 +298,11 @@ export default defineServerConfig({
 });
 ```
 
-`defineServerConfig()` checks every media collection's `meta.storageAdapter` against this list and
-throws `VexStorageConfigError` naming the missing adapter if one isn't registered.
+`defineServerConfig()` throws `VexStorageConfigError` if a media collection's
+`meta.storageAdapter` names an adapter that isn't in `server.storage.adapters`. There's no
+equivalent check for `storage.clientUploads` — an adapter name missing from that map just fails
+at upload time in the browser, so keep the two names (`"s3"` in both places above) in sync by
+hand.
 
 ## The upload flow at runtime
 
@@ -235,22 +313,26 @@ edit in that file.
 
 At upload time the admin panel, in order:
 
-1. Calls `generateUploadUrl` with the target collection — your adapter returns a short-lived URL.
-2. Calls `uploadFile(file, url)` in the browser to POST or PUT the file straight to your storage.
+1. Calls `generateUploadUrl` (a Convex mutation) with the target collection — your adapter
+   returns a short-lived URL.
+2. Reads `useStorageAdapterMap()` — `storage.clientUploads` from the client config — and calls
+   the function keyed by the collection's `meta.storageAdapter` with `(file, url)`, PUTing the
+   file straight to your storage from the browser.
 3. Calls `createMediaDocument` with the returned `storageId` to save the document.
 
 Deleting a media document calls `deleteMedia`; rendering it anywhere calls `getUrl`.
 
 ## Packaging an adapter for reuse
 
-A reusable storage package splits across two entry points, the way `@vexcms/file-storage-convex`
-does:
+The example above already keeps client-safe code (`s3Adapter.client.ts`) and server-only code
+(`s3Adapter.ts`) in separate files — publishing it as a real npm package is just moving that
+boundary to a package's export map instead of a project folder, the way
+`@vexcms/file-storage-convex` does:
 
-- The **main entry** exports the adapter class and its factory function — server-only code, safe
-  to import from `vex.config.server.ts`.
-- A **`/client` entry** exports a `defineMediaCollection()` helper that wraps `defineCollection()`,
-  injects your adapter's required fields, and sets `meta.storageAdapter` automatically — safe to
-  import from the client `vex.config.ts` and bundled into the browser.
+- The **main entry** (`.`) exports `S3StorageAdapter` and `s3Storage()` — server-only, safe to
+  import from `vex.config.server.ts`.
+- The **`/client` entry** exports `uploadFile` and `defineMediaCollection()` — safe to import from
+  the client `vex.config.ts` and bundled into the browser.
 
 Keeping the split means a project using your package only ever imports server code on the server,
 the same guarantee `upload()` fields rely on. See the

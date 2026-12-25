@@ -1,17 +1,17 @@
 ---
-verified_at: 262fedb2a66c6f3ffaaa91633e496d5d3aa6147f
+verified_at: c1f10f813cb2543ec1163f5ed665a0b5045ef76b
 ---
 
 # Tech Stack
 
 ## Language + Runtime
-- Language: TypeScript 6.0 (strict; catalog `^6.0.0`, installed 6.0.3)
+- Language: TypeScript 6.0 (strict; catalog 6.0.3, exact)
 - Runtime: Node.js >= 22
 - Package manager: pnpm 10.30.2 (`packageManager` field)
 
 ## Repo Structure
 - Type: monorepo (Turborepo + pnpm workspaces, catalog-pinned deps in pnpm-workspace.yaml)
-- Worktree layout: bare git repo at vex.git/, working branch rebuild checked out at dev/
+- Worktree layout: bare git repo at vex.git/, working branch dev checked out at dev/
 
 ### Workspace Packages
 
@@ -20,7 +20,8 @@ dependencies — left unbackticked so they read as repo paths, not literal root 
 
 | Name | Path | Purpose |
 |------|------|---------|
-| test | apps/test | Next.js 16 dogfood + admin host app (primary dev target, port **3020**; the www name is reserved for WP-3's scaffolded marketing site) |
+| test | apps/test | Next.js 16 dogfood + admin host app (primary dev target, port **3020**) |
+| www | apps/www | Next.js 16 marketing site + live demo admin (port **3030**); source of truth for the marketing-site template |
 | docs | apps/docs | Astro 7 + Starlight docs site (port 4321) |
 | @vexcms/core | packages/core | Framework-agnostic schema, field system, hooks, config, RBAC (`defineCollection`, `defineConfig`, `defineGlobal`, `defineAccess`) |
 | @vexcms/cli | packages/cli | `vex dev` / codegen / Convex schema generation |
@@ -32,6 +33,8 @@ dependencies — left unbackticked so they read as repo paths, not literal root 
 | create-vexcms | packages/create-vexcms | `pnpm create vexcms` scaffolder |
 | @vexcms/tsconfig | packages/tsconfig | Shared tsconfig base |
 | @vexcms/paddle (private) | packages/paddle | www's founding checkout on Paddle Billing: collections (`foundingMembers`, `foundingListings`, `paddleEvents`), webhook verification/parsing/reducer (`./server`), lazy overlay checkout (`./client`). Generalizing it is in the product backlog |
+| @vexcms/telemetry (private) | packages/telemetry | Anonymous build-time telemetry (settings, anonymization, event sender) shared by vex and create-vexcms |
+| @vexcms/test-utils (private) | packages/test-utils | Repo-only test infrastructure: the console guard every workspace's vitest loads, jsdom helpers |
 
 Root tooling lives in `package.json` / `turbo.json` / `eslint.config.mjs`.
 
@@ -52,10 +55,10 @@ left unbackticked for the same reason as the workspace table above.
 | Tailwind CSS 4 | Styling |
 | Base UI (@base-ui/react) + shadcn CLI + lucide-react | Component primitives |
 | nuqs | URL query state |
-| Plate 52 (@vexcms/richtext-plate) | Richtext editor |
+| Plate 53 (@vexcms/richtext-plate) | Richtext editor |
 | Zod 4 | Input validation / field input schemas |
 | Astro 7 + Starlight (+ starlight-typedoc) | Docs site (apps/docs) |
-| @convex-dev/rate-limiter 0.3.2 | Convex component, www auth rate limits (pinned; 0.4.x is now resolvable with `convex` 1.49.0, upgrade owned by the launch-infrastructure spec) |
+| @convex-dev/rate-limiter 0.3.2 | Convex component, www auth rate limits (pinned; 0.4.x is now resolvable with Convex 1.49.0, upgrade owned by the launch-infrastructure spec) |
 | @vercel/speed-insights 2.0.0 | www, sampled Core Web Vitals from real visitors |
 | @paddle/paddle-js 1.6.6 (catalog) | www founding checkout overlay; loaded only when a buyer opens a checkout. Account tooling: scripts/paddle.mjs (REST, no SDK) |
 

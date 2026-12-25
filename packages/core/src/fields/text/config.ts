@@ -31,7 +31,7 @@ import type { TextFieldInput, TextField } from "./types";
  *
  * posts: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Title")
+ *     // Minimal — no label, so it renders under its raw key
  *     title: text(),
  *
  *     // Required slug with length validation and a database index

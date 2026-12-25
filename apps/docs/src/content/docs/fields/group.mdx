@@ -3,6 +3,10 @@ title: group field
 description: Stores a named set of sub-fields as a single nested Convex object — for grouping related fields like SEO metadata, addresses, or settings panels without flattening the schema.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import groupLight from '../../../assets/fields/group-light.png';
+import groupDark from '../../../assets/fields/group-dark.png';
+
 A `group()` field stores a named set of sub-fields as a single nested Convex
 `v.object({...})`. Each sub-field respects its own `required` setting —
 required sub-fields emit bare validators (e.g. `v.string()`), optional ones
@@ -19,7 +23,7 @@ for sub-structure inside `blocks()` block definitions and `array()` items.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `fields` | `Record<string, AdminField>` | — | **Required.** Sub-fields that form the object's shape. Accepts any Vex field builder, including nested `group()` or `array()`. |
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `Record<string, unknown>` | `{}` | Pre-filled object shown in the admin form when creating a new document. |
 | `interfaceName` | `string` | — | Optional TypeScript type alias name. When set, `generateVexTypes` emits a named `export type <interfaceName> = { ... }` instead of inlining the object shape wherever this group is referenced. |
@@ -84,6 +88,12 @@ const posts = defineCollection({
 });
 ```
 
+<ThemedImage
+  light={groupLight}
+  dark={groupDark}
+  alt="The group() field's admin form, showing an expanded SEO accordion, a collapsed Advanced accordion, and an expanded Shipping Address accordion."
+/>
+
 ## Nesting inside blocks
 
 Sub-fields are ordinary Vex fields, so a `group()` nests inside a
@@ -131,16 +141,3 @@ export interface PostsDocument extends VexDocument {
 }
 ```
 
-## Admin UI
-
-The group field renders as a collapsible accordion fieldset in the edit form,
-starting expanded unless `admin.defaultCollapsed` is `true`. Each sub-field is
-rendered with the same input component it would use standalone, addressed via
-TanStack Form dot-notation (e.g. `"seo.title"`); `readOnly` propagates to every
-sub-field. Expanding and collapsing is navigation rather than editing, so a
-caller with read access but no write access can still open the group to see its
-values while every sub-field stays non-interactive.
-
-Sorting is disabled in the list-view table — the cell renders a compact
-`{ n keys }` badge instead of a full object preview, since nested object data
-isn't meaningfully summarized in a table cell.

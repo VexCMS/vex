@@ -3,56 +3,272 @@ title: Lifecycle hooks
 description: beforeChange/beforeDelete/afterChange/afterDelete collection hooks, async field validate(), and the two-tier (client+server Zod, server-only validate()) validation model.
 ---
 
-VexCMS collections can run code around a write: a `beforeChange`/`beforeDelete` hook that
-can inspect — or reject — the write before it commits, and an `afterChange`/`afterDelete`
-hook that runs once the write has committed. Fields can also declare an async, server-only
-`validate()` that runs after the generated Zod schema passes, useful for checks that need a
-database read (a uniqueness constraint, for example).
+VexCMS collections and globals can run code around a write. A collection
+has four lifecycle hooks — `beforeChange`/`beforeDelete`, which can
+inspect or reject the write before it commits, and `afterChange`/
+`afterDelete`, which run once the write has committed. A global has only
+`beforeChange`/`afterChange` — there's no delete hook, since the Vex API
+never deletes a global's row. Fields can also declare an async,
+server-only `validate()` that runs after the generated Zod schema
+passes, useful for checks that need a database read (a uniqueness
+constraint, for example) — see [Server-side field
+validation](#server-side-field-validation) below.
 
-## The four hooks
+Every hook also receives `ctx` (the mutation's own Convex context), `vex`
+(a read-only Vex API, bound to this write, for reading another
+collection or global without touching `ctx.db` directly), and
+`commitTs` (this write's unresolved `commitTs` placeholder — only useful
+to stamp a RELATED document's own `commitTs()` field; reading it as a
+number here throws, since Convex only resolves it once the mutation
+commits).
 
-```ts title="vex.config.ts"
-import { defineCollection, text } from "@vexcms/core";
+## `beforeChange`
 
-export const posts = defineCollection({
-  slug: "posts",
-  fields: {
-    title: text({ required: true }),
-    slug: text({ required: true, index: "by_slug" }),
+Runs inline inside `prepareEdit`, the merge/validate pipeline every
+field-mutating write shares: `create()`, `update()`, and — on a
+`versions.drafts: true` collection — `saveDraft()`/`publish()`, draft row
+bootstrap insert included. It runs after `changes` merges onto the
+stored document, but before the generated Zod schema and before any
+field's `validate()` — so it can transform the document before either
+checks it — and before the row is written (`ctx.db.insert`/
+`ctx.db.patch`), inside the same mutation.
+
+It does not run for `unpublish()` (a direct status-flip patch that
+bypasses `prepareEdit`) or for a soft delete (`remove({ softDelete })`,
+also direct).
+
+`operation` reflects which write path called in, not the row's own
+insert vs. patch: it's `"create"` only for an actual `create()` call;
+`update()` and every `saveDraft()`/`publish()` call — the draft row's
+own bootstrap insert included — report `"update"`.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `operation` | `"create" \| "update"` | Which write path called in — see above. |
+| `doc` | `DocumentByCollectionSlug<Slug>` | The merged document about to be validated and written. |
+| `collection` | `CollectionConfig` | The resolved config of the collection this write is running on. |
+| `ctx` | `GenericMutationCtx<DataModel>` | The mutation's own Convex context. |
+| `vex` | `VexCallbackApi` | Read-only Vex API bound to this write. |
+| `commitTs` | `unknown` | This write's unresolved `commitTs` placeholder. |
+
+**Returns:** the document to persist —
+`Promise<DocumentByCollectionSlug<Slug>>` or the value directly —
+whatever it returns is what the Zod schema and `validate()` check next.
+Throw to reject the write: the error propagates out of the `create`/
+`update`/`saveDraft`/`publish` call, and nothing is written.
+
+```ts
+hooks: {
+  beforeChange: async ({ doc, operation }) => {
+    if (operation === "create") {
+      return { ...doc, slug: doc.title.toLowerCase() };
+    }
+    return doc;
   },
-  hooks: {
-    beforeChange: async ({ doc, operation, vex }) => {
-      return { ...doc, slug: doc.slug.toLowerCase() };
-    },
-    beforeDelete: async ({ doc, vex }) => {
-      if (doc.pinned) throw new Error("Cannot delete a pinned post.");
-    },
-    afterChange: async ({ operation, oldDoc, newDoc, vex }) => {
-    },
-    afterDelete: async ({ oldDoc, vex }) => {
-    },
-  },
-});
+},
 ```
 
-| Hook | Runs | Can reject the write | Receives |
-| --- | --- | --- | --- |
-| `beforeChange` | Inline, before `create`/`update` commits | Yes (throw) | `{ operation, doc, ctx, vex, collection, commitTs }` — return the doc to persist |
-| `beforeDelete` | Inline, before a hard `remove()` commits | Yes (throw) | `{ id, doc, ctx, vex, collection, commitTs }` |
-| `afterChange` | After `create`/`update` commits | No | `{ operation, id, oldDoc, newDoc, ctx, vex, collection, commitTs }` |
-| `afterDelete` | After a hard `remove()` commits | No | `{ id, oldDoc, ctx, vex, collection, commitTs }` |
+## `beforeDelete`
 
-`vex` is the same read-only API a field's `validate()` receives — use it to read another
-collection/global instead of `ctx.db` directly.
+Runs inline inside `remove()`, once per document id, right before that
+row's own `ctx.db.delete` call — after permission checks and, on a
+`versions.drafts: true` collection with `versions.cascadeDelete` (the
+default), after the paired draft/published row and its `vex_versions`
+history are already queued for deletion in the same mutation.
 
-`beforeChange`/`beforeDelete` run for every `create`/`update`/`remove` call, with no extra
-setup. `afterChange`/`afterDelete` additionally require wrapping your app's `mutation`/
-`internalMutation` builders — see [Wiring `afterChange`/`afterDelete`](#wiring-afterchangeafterdelete)
-below.
+Skipped when the id doesn't resolve to a document (already gone, or
+never existed) and for a soft delete (`remove({ softDelete })`) — a soft
+delete only patches the given field and never calls `beforeDelete`.
 
-Author a hook inline, with full contextual typing against your real collection and
-`DataModel` (as above), or via the `beforeChangeHook`/`beforeDeleteHook`/`afterChangeHook`/
-`afterDeleteHook` factories when you want to define a hook in its own file:
+| Prop | Type | Description |
+| --- | --- | --- |
+| `id` | `GenericId<Slug>` | The document id being deleted. |
+| `doc` | `DocumentByCollectionSlug<Slug>` | The document about to be deleted. |
+| `collection` | `CollectionConfig` | The resolved config of the collection this delete is running on. |
+| `ctx` | `GenericMutationCtx<DataModel>` | The mutation's own Convex context. |
+| `vex` | `VexCallbackApi` | Read-only Vex API bound to this delete. |
+| `commitTs` | `unknown` | This delete's unresolved `commitTs` placeholder. |
+
+**Returns:** nothing, `Promise<void>` or `void`. Throw to reject the
+delete: the error propagates out of `remove()`, and since `remove()`
+processes every id of a bulk call in one mutation, it rolls back the
+whole mutation — every row that call already deleted, cascade deletes
+included.
+
+```ts
+hooks: {
+  beforeDelete: async ({ doc }) => {
+    if (doc.pinned) {
+      throw new Error("Cannot delete a pinned post.");
+    }
+  },
+},
+```
+
+## `afterChange`
+
+Fires through a `convex-helpers` `Triggers` callback that
+`createVexMutations` registers for this collection — only for an
+insert/patch/replace made through a mutation built on its wrapped
+`mutation`/`internalMutation` builders (see
+[Wiring](#wiring-afterchangeafterdelete) below). It runs synchronously,
+right after the row write that caused it — still inside the same
+mutation, before that write call's own `await` resolves back to its
+caller. A write a hook itself makes doesn't fire its own triggers
+inline; see [Trigger recursion is BFS, not
+immediate](#trigger-recursion-is-bfs-not-immediate).
+
+Fires for `create()`/`update()`, and — on a `versions.drafts: true`
+collection — every row write `saveDraft()`/`publish()`/`unpublish()`
+makes, draft rows included. Also fires for a soft delete
+(`remove({ softDelete })`), since that's really just a field patch —
+`operation` arrives as `"update"`, not as a delete.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `operation` | `"create" \| "update"` | The row's own write kind — an insert or a patch/replace — independent of `beforeChange`'s CRUD-based `operation`. |
+| `id` | `GenericId<Slug>` | The written document's id. |
+| `oldDoc` | `DocumentByCollectionSlug<Slug> \| null` | The row before this write, or `null` on insert. |
+| `newDoc` | `DocumentByCollectionSlug<Slug>` | The row after this write. |
+| `collection` | `CollectionConfig` | The resolved config of the collection this write ran on. |
+| `ctx` | `GenericMutationCtx<DataModel>` | The mutation's own Convex context. |
+| `vex` | `VexCallbackApi` | Read-only Vex API bound to this write. |
+| `commitTs` | `unknown` | This write's `commitTs`, when the trigger-wrapped `ctx.db` still exposes it. |
+
+**Returns:** nothing, `Promise<void>` or `void` — it can't reject the
+write, which already happened. It can still throw: the error rolls back
+the whole mutation, the row write included, same as any other error
+inside a Convex mutation.
+
+```ts
+hooks: {
+  afterChange: async ({ operation, oldDoc, newDoc }) => {
+    if (operation === "update" && oldDoc?.status !== newDoc.status) {
+      console.log(`Status changed to ${newDoc.status}`);
+    }
+  },
+},
+```
+
+## `afterDelete`
+
+Fires through the same `Triggers` mechanism as `afterChange`, for a hard
+delete (`ctx.db.delete`) of a row — never for a soft delete, which is a
+patch and fires `afterChange` instead. Runs synchronously right after
+the underlying `ctx.db.delete` call, inside the same mutation.
+
+On a `versions.drafts: true` collection, a cascade delete's own row
+deletes (the paired draft/published row) also fire `afterDelete`, since
+they're real deletes on this collection's own table — `publish` deleting
+the now-promoted draft row fires `afterDelete` with that row as
+`oldDoc`; check `oldDoc.vex_status === "draft"` to ignore it if you only
+care about published-row deletes. The deleted document's own
+`vex_versions` history rows live in a different table and don't fire it.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `id` | `GenericId<Slug>` | The deleted document's id. |
+| `oldDoc` | `DocumentByCollectionSlug<Slug>` | The document as it was right before this delete. |
+| `collection` | `CollectionConfig` | The resolved config of the collection this delete ran on. |
+| `ctx` | `GenericMutationCtx<DataModel>` | The mutation's own Convex context. |
+| `vex` | `VexCallbackApi` | Read-only Vex API bound to this delete. |
+| `commitTs` | `unknown` | This delete's `commitTs`, when the trigger-wrapped `ctx.db` still exposes it. |
+
+**Returns:** nothing, `Promise<void>` or `void` — it can't reject the
+delete. A throw still rolls back the whole mutation.
+
+```ts
+hooks: {
+  afterDelete: async ({ oldDoc }) => {
+    console.log(`Deleted post "${oldDoc.title}"`);
+  },
+},
+```
+
+## Global hooks
+
+Globals support `beforeChange`/`afterChange` only — no delete hook,
+since a global is a singleton row in `vex_globals` that the Vex API
+never deletes.
+
+### `beforeChange`
+
+Runs inline inside `upsertGlobal()`'s write, and — on a
+`versions.drafts: true` global — inside its own `saveDraft()`, with the
+same timing as a collection's `beforeChange`: before the generated Zod
+schema, before any field's `validate()`, and before the row is written.
+
+`operation` is `"create"` only for the global's very first save with no
+published row yet — an unversioned global's first `upsertGlobal()`
+call, or a versioned global's first publish. A `saveDraft()` call always
+reports `"update"`, even for the global's very first draft, the same
+nuance as a collection's `beforeChange`.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `operation` | `"create" \| "update"` | See above. |
+| `doc` | `DocumentByGlobalSlug<Slug>` | The merged document about to be validated and written. |
+| `global` | `GlobalConfig` | The resolved config of the global this write is running on. |
+| `ctx` | `GenericMutationCtx<DataModel>` | The mutation's own Convex context. |
+| `vex` | `VexCallbackApi` | Read-only Vex API bound to this write. |
+| `commitTs` | `unknown` | This write's unresolved `commitTs` placeholder. |
+
+**Returns:** the document to persist, same contract as a collection's
+`beforeChange`.
+
+```ts
+hooks: {
+  beforeChange: async ({ doc }) => {
+    return { ...doc, siteName: doc.siteName.trim() };
+  },
+},
+```
+
+### `afterChange`
+
+Fires through one shared trigger on `vex_globals`, registered once
+`createVexMutations` sees at least one global declare `afterChange`,
+and dispatched to the matching global by `newDoc.slug`. Same timing,
+BFS recursion, and throw/rollback behavior as a collection's
+`afterChange`.
+
+Fires for every `vex_globals` row write to this global's slug, draft
+rows included on a `versions.drafts: true` global. `id` is the written
+`vex_globals` row's own `_id`, as a plain `string` rather than a typed
+`GenericId` — it's a shared internal table, not the global's own.
+`oldDoc`/`newDoc` are already flattened to the global's field shape
+(the same shape a read returns), not the raw `vex_globals` row.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `operation` | `"create" \| "update"` | The row's own write kind. |
+| `id` | `string` | The written `vex_globals` row's `_id`. |
+| `oldDoc` | `DocumentByGlobalSlug<Slug> \| null` | The flattened document before this write, or `null` on insert. |
+| `newDoc` | `DocumentByGlobalSlug<Slug>` | The flattened document after this write. |
+| `global` | `GlobalConfig` | The resolved config of the global this write ran on. |
+| `ctx` | `GenericMutationCtx<DataModel>` | The mutation's own Convex context. |
+| `vex` | `VexCallbackApi` | Read-only Vex API bound to this write. |
+| `commitTs` | `unknown` | This write's `commitTs`, when the trigger-wrapped `ctx.db` still exposes it. |
+
+**Returns:** nothing, `Promise<void>` or `void`.
+
+```ts
+hooks: {
+  afterChange: async ({ oldDoc, newDoc }) => {
+    if (oldDoc?.maintenanceMode !== newDoc.maintenanceMode) {
+      console.log(`Maintenance mode: ${newDoc.maintenanceMode}`);
+    }
+  },
+},
+```
+
+## Authoring a hook
+
+Author a hook inline, with full contextual typing against your real
+collection/global and `DataModel` (as every example above), or via the
+`beforeChangeHook`/`beforeDeleteHook`/`afterChangeHook`/`afterDeleteHook`
+(collection) and `globalBeforeChangeHook`/`globalAfterChangeHook`
+(global) factories when you want to define a hook in its own file:
 
 ```ts
 import { beforeChangeHook } from "@vexcms/core";
@@ -67,24 +283,11 @@ export const slugifyOnChange = beforeChangeHook(
 );
 ```
 
-An extracted function that only *claims* to match the hook's shape (annotated by hand with
-`BeforeChangeProps<...>` instead of going through the factory) won't type-check against a
-specific collection's `DataModel` — the factory is what makes `ctx`/`doc` infer against the
+An extracted function that only *claims* to match the hook's shape
+(annotated by hand with `BeforeChangeProps<...>` instead of going
+through the factory) won't type-check against a specific collection's
+`DataModel` — the factory is what makes `ctx`/`doc` infer against the
 real schema.
-
-### On a versioned collection
-
-With `versions.drafts: true`, `afterChange`/`afterDelete` fire for every row write —
-**including draft rows**: `saveDraft`'s bootstrap insert and patches, `publish`'s promotion,
-`unpublish`'s status flip.
-
-- `newDoc.vex_status` tells a draft row from a published one; the hook decides what it cares
-  about.
-- `operation` describes the row being written, so a bootstrapped draft row is reported as
-  `"create"`.
-- `publish` deleting the now-promoted draft row fires `afterDelete` with that row as
-  `oldDoc` — check `oldDoc.vex_status === "draft"` to ignore it if you only care about
-  published-row deletes.
 
 ## Wiring `afterChange`/`afterDelete`
 
@@ -170,9 +373,11 @@ Every field already goes through its generated Zod schema — `required`, `min`/
 `create`/`update` call that violates a field's own constraints throws, even when it comes
 from your own code rather than the admin UI.
 
-A field's `validate()` is the second, server-only tier: it runs after the generated Zod
-schema passes, is async, and receives `ctx`, so it can do a real database read — a
-uniqueness check, for example:
+A field's `validate()` is the second, server-only tier. It runs inside
+`prepareEdit`'s `validateFields` step — after `beforeChange` and the
+generated Zod schema both pass, inside the same mutation, before the
+row is written. It's async and receives `ctx`, so it can do a real
+database read — a uniqueness check, for example:
 
 ```ts
 import { textValidator, VexError } from "@vexcms/core";
@@ -197,6 +402,18 @@ text({
 }),
 ```
 
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value` | `TValue` | This field's own new value — already parsed by the generated Zod schema. |
+| `doc` | `DocumentByResourceSlug<Slug>` | The full document being written, merged with `beforeChange`'s result. |
+| `fieldKey` | `string` | This field's own key, attached to a thrown error so the admin panel can point at the right input. |
+| `field` | `TField` | This field's own resolved config. |
+| `ctx` | `VexMutationCtx` | The project's own augmented mutation context. |
+| `vex` | `VexCallbackApi` | Read-only Vex API — flat globals, populated relationships, access-aware reads. |
+
+**Returns:** nothing, `Promise<void>` or `void`. Throw to reject the
+value; return normally to accept it.
+
 Each field type exports its own typed wrapper — `textValidator`, `numberValidator`,
 `arrayValidator`, and so on — so `value`, `doc`, and `field` are typed against the real field
 and collection, with no manual cast.
@@ -207,7 +424,10 @@ skipped entirely for a field whose `admin.condition` evaluates false on the curr
 **Reject by throwing** — a plain `Error`, a project-specific subclass, or a `ConvexError`
 with structured `data` (an error code, a conflicting document id, etc.). Whatever is thrown
 is re-thrown as one `ConvexError` carrying the failing field's key, so the admin panel can
-attribute the failure to the right input. Returning normally accepts the value.
+attribute the failure to the right input. The error then propagates out of the
+`create`/`update`/`saveDraft`/`publish` call and rolls back the whole
+mutation, same as `beforeChange`/`beforeDelete` rejecting. Returning
+normally accepts the value.
 
 ### Re-running `validate()` when another field changes
 

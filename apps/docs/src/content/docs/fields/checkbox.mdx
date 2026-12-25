@@ -3,6 +3,10 @@ title: checkbox field
 description: Stores boolean values — feature flags, opt-in toggles, published states, and on/off settings.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import checkboxLight from '../../../assets/fields/checkbox-light.png';
+import checkboxDark from '../../../assets/fields/checkbox-dark.png';
+
 A `checkbox()` field stores a boolean `true`/`false` value. Use it for
 feature flags, published states, opt-in toggles, visibility flags, and any
 setting that has exactly two states.
@@ -11,7 +15,7 @@ setting that has exactly two states.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `boolean` | `false` | Pre-filled value shown in the admin form when creating a new document. |
 | `index` | `string \| { name, additionalFields?, draftStatus? }` | — | Convex index name, or the object form for a [compound index](/fields/text/#compound-indexes). |
@@ -33,8 +37,8 @@ setting that has exactly two states.
 
 ## Usage
 
-Three examples: `published` has a minimal config, label inferred from the key
-("Published"); `featured` is checked by default and shown in the sidebar; `archived` is
+Three examples: `published` has no explicit label, so it renders under its raw key
+("published"); `featured` is checked by default and shown at half width; `archived` is
 indexed for fast admin queries.
 
 ```ts
@@ -52,9 +56,8 @@ const posts = defineCollection({
 });
 ```
 
-## Admin UI
-
-The checkbox field renders as a toggle switch (or native checkbox) in the edit
-form. In the list-view table, the value is displayed as a checked/unchecked
-indicator. Checkboxes are commonly placed in the sidebar with `width: "50%"` so
-two flags can sit side-by-side.
+<ThemedImage
+  light={checkboxLight}
+  dark={checkboxDark}
+  alt="The checkbox() field's admin form, showing a minimal published toggle, a checked-by-default featured toggle, and an unchecked archived toggle."
+/>

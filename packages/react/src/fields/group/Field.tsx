@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import type { GroupField as GroupFieldDef } from "@vexcms/core";
 import type { FieldComponentProps } from "@vexcms/core";
@@ -35,7 +36,7 @@ function GroupFieldAdminInner(props: FieldComponentProps<{}, GroupFieldDef>) {
   return (
     <div role="group" aria-labelledby={`${props.name}-label`} aria-disabled={readOnly}>
       <GroupField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         index={props.index}

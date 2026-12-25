@@ -30,7 +30,7 @@ import { BaseFieldMeta } from "../types";
  *
  * @example
  * ```ts
- * // Minimal — label inferred from the key ("Settings")
+ * // Minimal — no label, so it renders under its raw key
  * settings: json()
  *
  * // Required, with a seeded default shown in the admin form

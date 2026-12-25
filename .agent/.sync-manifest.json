@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generated_at_sha": "46fd2e21c8085a62b46afac1d14ef8b2a8faee5d",
+  "generated_at_sha": "c1f10f813cb2543ec1163f5ed665a0b5045ef76b",
   "entries": [
     {
       "path": ".agent/context-rules.yaml",
       "kind": "generated",
-      "target_or_hash": "09e9a27c0f966dbf967ca923631c104aa98853906180bb67bb996aea5fcaa505",
+      "target_or_hash": "7450f2147f8afa8cc1f6c1f23711b2f35d7d75bf47a1d09c585ff8ff4748b4d9",
       "platform": "core"
     },
     {
@@ -47,7 +47,7 @@
     {
       "path": ".omp/agents/commit.md",
       "kind": "generated",
-      "target_or_hash": "295c043d8a9d8976869344f88dae2ae339bcb1ffc089f34f621e97123d19ab54",
+      "target_or_hash": "9cb3bae1a1e817b2f41fe7ac9d5ce4b915d4969ce92c6d9e8f32c822d0ce84c1",
       "platform": "omp"
     },
     {
@@ -203,13 +203,13 @@
     {
       "path": ".omp/instructions/naming-18.instructions.md",
       "kind": "generated",
-      "target_or_hash": "f4123cdf34cc24529d379c9cc43f7f3752f96b67378fb5688217e1ead7688f86",
+      "target_or_hash": "d53e89fddb5701045ea2543faea7e417f3bf560f8f25e9c95ad43a20141890f9",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-19.instructions.md",
       "kind": "generated",
-      "target_or_hash": "ea616037a9bfcdba72e571f8d446e8035a52b1f96b2563af8c98a905857827e3",
+      "target_or_hash": "7dc8abe4e0ee5725234cb66480942dad7f9dee9f894bcd0958c948ecb6e27f88",
       "platform": "omp"
     },
     {
@@ -257,25 +257,25 @@
     {
       "path": ".omp/instructions/naming-26.instructions.md",
       "kind": "generated",
-      "target_or_hash": "276553b4a391fd9e7921239785cfc793ee23d79ef78215e51ebd4b0c6bb9b16a",
+      "target_or_hash": "1d9bbc2ba0192d54d6186285101bf30a99057b451646ce6d66559ca005bc3d66",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-27.instructions.md",
       "kind": "generated",
-      "target_or_hash": "c9e88e6c035bfc237d6f2d0373db3a8e7b86bc8cdd06b73b84fe144b9586fbfb",
+      "target_or_hash": "276553b4a391fd9e7921239785cfc793ee23d79ef78215e51ebd4b0c6bb9b16a",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-28.instructions.md",
       "kind": "generated",
-      "target_or_hash": "d7f5a98d230875339dd18bf647cc4749a0a7cdeab4bf696baa1bba5d21c2a95f",
+      "target_or_hash": "c9e88e6c035bfc237d6f2d0373db3a8e7b86bc8cdd06b73b84fe144b9586fbfb",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-29.instructions.md",
       "kind": "generated",
-      "target_or_hash": "be23400fdc2288e198ca51b23142d6cc04c9d5e911bfffd19897f0a309a385b0",
+      "target_or_hash": "d7f5a98d230875339dd18bf647cc4749a0a7cdeab4bf696baa1bba5d21c2a95f",
       "platform": "omp"
     },
     {
@@ -287,61 +287,61 @@
     {
       "path": ".omp/instructions/naming-30.instructions.md",
       "kind": "generated",
-      "target_or_hash": "03b2b2b6a4b300b67c5bd586ba864c572b17146d50ed4e2da20af05c3929cb15",
+      "target_or_hash": "be23400fdc2288e198ca51b23142d6cc04c9d5e911bfffd19897f0a309a385b0",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-31.instructions.md",
       "kind": "generated",
-      "target_or_hash": "d5c77bd5612e38a75316d7ebddbfa900c12138b9cd6f7eff7095b9c74ce7e679",
+      "target_or_hash": "ddce3a5860b382e115471c6deef16a962f56ff8ff5dc75f8f792cf07bd48eaad",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-32.instructions.md",
       "kind": "generated",
-      "target_or_hash": "8b78f5f8b8cf1734fc7a340e2c57cb2a093c267d1cb2c16454baefe137ff0c8b",
+      "target_or_hash": "fb476e4e6346eebce4cedc4447dae7c7b5179ceafd4e719f5946eeaeb40f1956",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-33.instructions.md",
       "kind": "generated",
-      "target_or_hash": "a52375e7bcf1e2c71a2cc99e08a1c4ce89ce7cd75f6cc8f8d574cf66f1a90439",
+      "target_or_hash": "d5c77bd5612e38a75316d7ebddbfa900c12138b9cd6f7eff7095b9c74ce7e679",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-34.instructions.md",
       "kind": "generated",
-      "target_or_hash": "a11bbfedcbbbf9a67aff276587f07a3e057c5a498d425ddb6ab7b010f5ca987f",
+      "target_or_hash": "8b78f5f8b8cf1734fc7a340e2c57cb2a093c267d1cb2c16454baefe137ff0c8b",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-35.instructions.md",
       "kind": "generated",
-      "target_or_hash": "481ac872ebbfde863e5aca605cfe7687dd2532f082050f482de297c91ac99fd2",
+      "target_or_hash": "a52375e7bcf1e2c71a2cc99e08a1c4ce89ce7cd75f6cc8f8d574cf66f1a90439",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-36.instructions.md",
       "kind": "generated",
-      "target_or_hash": "ca07b14e0f68b5c800d42d61e40ba143a7ee4333e0e247af2f4105d29ab3b7e7",
+      "target_or_hash": "a11bbfedcbbbf9a67aff276587f07a3e057c5a498d425ddb6ab7b010f5ca987f",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-37.instructions.md",
       "kind": "generated",
-      "target_or_hash": "e9727a9fe1c26523a1f7fb04f73e342f424c1655ade602b607dea7b9f4cfa03d",
+      "target_or_hash": "481ac872ebbfde863e5aca605cfe7687dd2532f082050f482de297c91ac99fd2",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-38.instructions.md",
       "kind": "generated",
-      "target_or_hash": "13d888ad42a2d3c16f228360482868f2701d2e2aad7ec13fb3a3d7c224973b72",
+      "target_or_hash": "ca07b14e0f68b5c800d42d61e40ba143a7ee4333e0e247af2f4105d29ab3b7e7",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-39.instructions.md",
       "kind": "generated",
-      "target_or_hash": "6e0a1e9206a4ea08f3af2fe3034ff0bf56ba5fb3295a368964b4e4fc0b6cffb0",
+      "target_or_hash": "e9727a9fe1c26523a1f7fb04f73e342f424c1655ade602b607dea7b9f4cfa03d",
       "platform": "omp"
     },
     {
@@ -353,61 +353,61 @@
     {
       "path": ".omp/instructions/naming-40.instructions.md",
       "kind": "generated",
-      "target_or_hash": "16df22e77fbe6427d140cf7d16dd5c7d4380bf85dd2e9f7de0a72bc8c967a972",
+      "target_or_hash": "13d888ad42a2d3c16f228360482868f2701d2e2aad7ec13fb3a3d7c224973b72",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-41.instructions.md",
       "kind": "generated",
-      "target_or_hash": "51822c36ec5096e55f4c39a80c4be8ad9af5c847a72f5f85cf9a390c577b6782",
+      "target_or_hash": "6e0a1e9206a4ea08f3af2fe3034ff0bf56ba5fb3295a368964b4e4fc0b6cffb0",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-42.instructions.md",
       "kind": "generated",
-      "target_or_hash": "fbd396ea32e20c25da790e3334b5605c64cae3eb568905040cafb6e9e2a5e35c",
+      "target_or_hash": "16df22e77fbe6427d140cf7d16dd5c7d4380bf85dd2e9f7de0a72bc8c967a972",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-43.instructions.md",
       "kind": "generated",
-      "target_or_hash": "7681f4f77b7eec71b88784cf887715dd49361bb318e46fef1a0ea91b5996e869",
+      "target_or_hash": "51822c36ec5096e55f4c39a80c4be8ad9af5c847a72f5f85cf9a390c577b6782",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-44.instructions.md",
       "kind": "generated",
-      "target_or_hash": "25a2bcc8e545ef6ebe2d02f8790b90e23272dc9f1b83ff50dfe047033fb90fe0",
+      "target_or_hash": "fbd396ea32e20c25da790e3334b5605c64cae3eb568905040cafb6e9e2a5e35c",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-45.instructions.md",
       "kind": "generated",
-      "target_or_hash": "c29c843eab1a88918b45c46b85343613013746df2e23491d380390bebc59963f",
+      "target_or_hash": "7681f4f77b7eec71b88784cf887715dd49361bb318e46fef1a0ea91b5996e869",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-46.instructions.md",
       "kind": "generated",
-      "target_or_hash": "90314241eea3da2f929cba408221dc1f6e603b3a38aef69e3ca7c605a9bad84f",
+      "target_or_hash": "25a2bcc8e545ef6ebe2d02f8790b90e23272dc9f1b83ff50dfe047033fb90fe0",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-47.instructions.md",
       "kind": "generated",
-      "target_or_hash": "b165f903c2078953052dc0248b3ad2b79feb5740bb3e63d5d2bb99cd1a88619b",
+      "target_or_hash": "c29c843eab1a88918b45c46b85343613013746df2e23491d380390bebc59963f",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-48.instructions.md",
       "kind": "generated",
-      "target_or_hash": "1e86cd6f105f2d9393c7f816c46de2751d0f7b849eb442e704e838660385f5bc",
+      "target_or_hash": "90314241eea3da2f929cba408221dc1f6e603b3a38aef69e3ca7c605a9bad84f",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-49.instructions.md",
       "kind": "generated",
-      "target_or_hash": "9a013c3fb0a3460132c7af92760c113c99aad27ca959f9a9a7af47558afdc01a",
+      "target_or_hash": "b165f903c2078953052dc0248b3ad2b79feb5740bb3e63d5d2bb99cd1a88619b",
       "platform": "omp"
     },
     {
@@ -419,61 +419,61 @@
     {
       "path": ".omp/instructions/naming-50.instructions.md",
       "kind": "generated",
-      "target_or_hash": "81570cec9592cb690c549858bdd999ca5ed881c8d20dc8df870bc35862cc0f58",
+      "target_or_hash": "1e86cd6f105f2d9393c7f816c46de2751d0f7b849eb442e704e838660385f5bc",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-51.instructions.md",
       "kind": "generated",
-      "target_or_hash": "de5f895b41093757529d1eabeba211e7c6ef263a3ec69622c152d604134a6b56",
+      "target_or_hash": "9a013c3fb0a3460132c7af92760c113c99aad27ca959f9a9a7af47558afdc01a",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-52.instructions.md",
       "kind": "generated",
-      "target_or_hash": "0272688bdf925f7ce8ea48224bc1c37879225ada77cc4dd797fcad61dc73d4fe",
+      "target_or_hash": "81570cec9592cb690c549858bdd999ca5ed881c8d20dc8df870bc35862cc0f58",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-53.instructions.md",
       "kind": "generated",
-      "target_or_hash": "817136ee86014091be04f25eefa562e9dd708887cdfd6084b2bfb9413cc0eaa9",
+      "target_or_hash": "de5f895b41093757529d1eabeba211e7c6ef263a3ec69622c152d604134a6b56",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-54.instructions.md",
       "kind": "generated",
-      "target_or_hash": "5d05d7f42e019fc6ed17995b0662091fab3819c37a76562fa745d704d1c076c4",
+      "target_or_hash": "0272688bdf925f7ce8ea48224bc1c37879225ada77cc4dd797fcad61dc73d4fe",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-55.instructions.md",
       "kind": "generated",
-      "target_or_hash": "b0556c9521566a1047cea93d4cc79547e962bcdf7b048994e9edcafe1c18bc5d",
+      "target_or_hash": "817136ee86014091be04f25eefa562e9dd708887cdfd6084b2bfb9413cc0eaa9",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-56.instructions.md",
       "kind": "generated",
-      "target_or_hash": "85372bb6de32e7cb1ad75d7944fd963932ab5e874ba9519cf0f1b119c4b1775d",
+      "target_or_hash": "5d05d7f42e019fc6ed17995b0662091fab3819c37a76562fa745d704d1c076c4",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-57.instructions.md",
       "kind": "generated",
-      "target_or_hash": "6f1a8ec8a21cbc9e53164a0c887838f42a42867f1f6a25053ef647637e6a9957",
+      "target_or_hash": "b0556c9521566a1047cea93d4cc79547e962bcdf7b048994e9edcafe1c18bc5d",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-58.instructions.md",
       "kind": "generated",
-      "target_or_hash": "e178d1f9a47403f3e6abbc60d0f82bb34b558edf5514b12207eeda92bbd315bd",
+      "target_or_hash": "85372bb6de32e7cb1ad75d7944fd963932ab5e874ba9519cf0f1b119c4b1775d",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-59.instructions.md",
       "kind": "generated",
-      "target_or_hash": "5b5cf5aae50a840404062ef7c60590c9d6c1809fbca10704c21f4b84faa9b3d8",
+      "target_or_hash": "6f1a8ec8a21cbc9e53164a0c887838f42a42867f1f6a25053ef647637e6a9957",
       "platform": "omp"
     },
     {
@@ -485,11 +485,23 @@
     {
       "path": ".omp/instructions/naming-60.instructions.md",
       "kind": "generated",
-      "target_or_hash": "653b685259d43cc4c69328ccecc5b608d228bc93515e7ba58c06657b892441f1",
+      "target_or_hash": "e178d1f9a47403f3e6abbc60d0f82bb34b558edf5514b12207eeda92bbd315bd",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-61.instructions.md",
+      "kind": "generated",
+      "target_or_hash": "5b5cf5aae50a840404062ef7c60590c9d6c1809fbca10704c21f4b84faa9b3d8",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/instructions/naming-62.instructions.md",
+      "kind": "generated",
+      "target_or_hash": "653b685259d43cc4c69328ccecc5b608d228bc93515e7ba58c06657b892441f1",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/instructions/naming-63.instructions.md",
       "kind": "generated",
       "target_or_hash": "09f6482a0d51e46c14f44bf3a39d97d75f30bc96cb7352d7ce6a674b85017fb7",
       "platform": "omp"
@@ -641,7 +653,7 @@
     {
       "path": ".omp/instructions/std-docs-11.instructions.md",
       "kind": "generated",
-      "target_or_hash": "aecc2a1c600598c09ccba04d2e07648f9f22e9fd6adfce5f658303955d66ed82",
+      "target_or_hash": "2bec0436aa6827a9a20ec7f01244ac708879075eafd073ec359ded7213a44a0f",
       "platform": "omp"
     },
     {
@@ -1007,7 +1019,7 @@
     {
       "path": ".omp/prompts/commit.md",
       "kind": "generated",
-      "target_or_hash": "c1386571e824d2aea991a300ee1813c6e4e0434eb4dfde190048f2c909898898",
+      "target_or_hash": "c1c073dea05b8a41c3c76cdcc70ab2cf1486172cc1dca0a0dd6fc537586ce8cf",
       "platform": "omp"
     },
     {
@@ -1020,6 +1032,12 @@
       "path": ".omp/prompts/debug.md",
       "kind": "generated",
       "target_or_hash": "1c0025373be6ff61e1545220701c726db908664e0d72df9a65facbd723ebd92b",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/prompts/design-to-code.md",
+      "kind": "generated",
+      "target_or_hash": "fdf93dee75562403db8865579010ffb3bbc253b12966d9af395306f31da5d569",
       "platform": "omp"
     },
     {
@@ -1056,6 +1074,12 @@
       "path": ".omp/prompts/harness-pull.md",
       "kind": "generated",
       "target_or_hash": "db9d26de0bfd05f1c7c1b4b0174dc9b87c887b2119060823d96af5895ff0781d",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/prompts/humanizer.md",
+      "kind": "generated",
+      "target_or_hash": "16546a00e9529f4fc9083104b45851ef5aa60dc9711a597a52fb34d18915ca47",
       "platform": "omp"
     },
     {

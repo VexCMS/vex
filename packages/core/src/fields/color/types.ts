@@ -31,7 +31,7 @@ import type { ColorFormat } from "./formats";
  *
  * @example
  * ```ts
- * // Minimal — label inferred from the key ("Brand Color"), stored as hex
+ * // Minimal — no label, so it renders under its raw key, stored as hex
  * brandColor: color()
  *
  * // Stored as oklch, ready to interpolate straight into a CSS custom property

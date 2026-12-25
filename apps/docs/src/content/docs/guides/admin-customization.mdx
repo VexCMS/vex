@@ -15,9 +15,11 @@ directly under `admin.components` in `defineConfig()` or a field's own
 `admin.components`.
 :::
 
-Vex's admin panel exposes a small set of **extension points (slots)** a project can hook
+Vex's admin panel exposes a small set of **extension points** a project can hook
 into without forking a component: per-field/per-type component overrides, and additive
-action-menu contributions on `blocks()` and `array()` fields.
+action-menu contributions on `blocks()` and `array()` fields. Each extension point is
+called a **slot** — a named spot in the admin UI where a project can register its own
+component in place of, or alongside, the built-in one.
 
 The built-in UI — duplicate/move/remove buttons, block copy/paste, and so on — is itself
 registered through this same mechanism, under `vex.`-prefixed ids. There's no private

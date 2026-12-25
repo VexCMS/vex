@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { type ComponentOverrideInput, type CheckboxField as CheckboxFieldDef } from "@vexcms/core";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { CheckboxField, useFieldContext } from "../../forms";
@@ -51,7 +52,7 @@ function CheckboxFieldAdminInner(props: FieldComponentProps<{}, CheckboxFieldDef
   });
   return (
     <CheckboxField
-      label={props.fieldDef.label || props.name}
+      label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
       description={props.fieldDef.description}
       required={props.fieldDef.required}
       readOnly={props.readOnly || props.fieldDef.admin.readOnly}

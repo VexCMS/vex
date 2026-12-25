@@ -370,6 +370,9 @@ why is there a src/vexcms/api.ts file exporting the vexServerApi and then later 
 
 ### Feedback
 
+'Two slot variants' the word slot also needs to be mentioned in the paragpraphs before it shows up in this header
+remove the not covered yet section entirely
+
 ## 44/180 · https://docs.vexcms.dev/guides/adopt-existing-tables/
 
 - [ ] reviewed
@@ -383,6 +386,8 @@ why is there a src/vexcms/api.ts file exporting the vexServerApi and then later 
 - https://docs.vexcms.dev/guides/agent-skills/
 
 ### Feedback
+
+can we include a link to the project init skill on this page so people can read the full contents from here? what about all the other skills? i expected the skills to be all listed on this page
 
 ## 46/180 · https://docs.vexcms.dev/guides/auth/
 
@@ -412,12 +417,16 @@ why is there a src/vexcms/api.ts file exporting the vexServerApi and then later 
 
 ### Feedback
 
+im confused by this page. its showing examples in the code of how the auth adapter is being used, but not showing the contents of hte actual functions being called so i dont get how this is showing the internals of the better auth package so users can figure out how to build their own auth adapters
+
 ## 50/180 · https://docs.vexcms.dev/guides/custom-storage-adapter/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/custom-storage-adapter/
 
 ### Feedback
+
+this should show an example copy/paste client file that exports a defineMediaCollection file that will work with the storage adatper so that files will upload to s3 properly if it was fully set up like the convex file storage adapter was setup
 
 ## 51/180 · https://docs.vexcms.dev/guides/framework-adapters/
 
@@ -440,12 +449,17 @@ why is there a src/vexcms/api.ts file exporting the vexServerApi and then later 
 
 ### Feedback
 
+this page needs sections for each hook that gives a table of all props that that function gets and the section should also explain when the function runs
+
 ## 54/180 · https://docs.vexcms.dev/guides/list-views/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/list-views/
 
 ### Feedback
+
+the examples for the access config for the testimonials resource for the contributor role the createView function is redundant since this code could only be run for contributor role users so it can be a boolean like the rest of them.
+remove hte part about hte keyboard shortcuts not being shipped. i want to remove all notes on individual pages about things not being shipped since all of that is in the roadmap and it wastes context for agents reading the docs sites and wastes time for the user to read telling them useless information
 
 ## 55/180 · https://docs.vexcms.dev/guides/live-preview/
 
@@ -461,6 +475,8 @@ why is there a src/vexcms/api.ts file exporting the vexServerApi and then later 
 
 ### Feedback
 
+this page also needs sections for each function with explanations for each possible prop, they can link to the convex page about these things if necessary, or they can just explain how each param controls each convex primitive when it comes to ctx.db.* operations. the relationship between this localapi and hte convex api should be very clear so users understand that it is a light wrapper with some additional TS work to make things work with vex better
+
 ## 57/180 · https://docs.vexcms.dev/guides/migrate-convex-better-auth/
 
 - [ ] reviewed
@@ -475,12 +491,16 @@ why is there a src/vexcms/api.ts file exporting the vexServerApi and then later 
 
 ### Feedback
 
+why is there a vexConvexApi constant here in the examples? this wouldnt be used in the users project, they would call something from their own convex folder like normal, which uses the local api in the convex query. this needs to be removed or updated. i thought we went through and made sure all docs pages were up to date with the code in the repo?
+
 ## 59/180 · https://docs.vexcms.dev/guides/telemetry/
 
 - [ ] reviewed
 - https://docs.vexcms.dev/guides/telemetry/
 
 ### Feedback
+
+config payload should be within a dropdown or accordion component or something so users can open it to see it since the rest of the content has to be scrolled very far to be seen with it all visible
 
 ## 60/180 · https://docs.vexcms.dev/guides/testing/
 
@@ -509,6 +529,8 @@ why is there a src/vexcms/api.ts file exporting the vexServerApi and then later 
 - https://docs.vexcms.dev/fields/array/
 
 ### Feedback
+
+there is not example code with an array of groups. also each admin ui section needs pictures taken from the browser showing some of the example code options rendered out. you can make the options in the www app temporarily and then screenshot them in the ardia browser. the image should appear under the usage section page for each field that shows the example code then we should be able to remove the admin ui section. there is no point having a paraphraph section describing what it looks like. we need to remove completely useless nad pointless information from these docs since they waste time and context for agents reading the docs
 
 ## 64/180 · https://docs.vexcms.dev/fields/blocks/
 

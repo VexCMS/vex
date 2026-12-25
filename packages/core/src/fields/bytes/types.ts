@@ -34,7 +34,7 @@ export const BYTES_FIELD_DEFAULT_MAX_SIZE = 524_288;
  *
  * @example
  * ```ts
- * // Minimal — label inferred from the key ("Payload")
+ * // Minimal — no label, so it renders under its raw key
  * payload: bytes()
  *
  * // A smaller limit and a file-type restriction

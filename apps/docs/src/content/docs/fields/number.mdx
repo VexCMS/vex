@@ -3,6 +3,10 @@ title: number field
 description: Stores numeric values — prices, quantities, ratings, ages, counts, and any numeric data.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import numberLight from '../../../assets/fields/number-light.png';
+import numberDark from '../../../assets/fields/number-dark.png';
+
 A `number()` field stores a numeric value. It is used for prices, quantities,
 ratings, ages, counts, percentages, and any data that is naturally a number.
 
@@ -10,7 +14,7 @@ ratings, ages, counts, percentages, and any data that is naturally a number.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `number` | — | Pre-filled value shown in the admin form when creating a new document. Left `undefined` when omitted — no silent `0` pre-fill. |
 | `min` | `number \| [number, string]` | — | Minimum allowed numeric value. Bare number, or a `[value, customError]` tuple for a custom error message. |
@@ -59,7 +63,7 @@ Vex performs no automatic migration of a field's storage shape.
 
 ## Usage
 
-Four examples: `price` has a minimal config, label inferred from the key ("Price");
+Four examples: `price` has no explicit label, so it renders under its raw key ("price");
 `quantity` is required with a minimum of 1 and a database index; `rating` is capped
 between 0 and 5 with custom error messages; `score` has a pre-filled default.
 
@@ -84,10 +88,8 @@ const products = defineCollection({
 });
 ```
 
-## Admin UI
-
-The number field renders as a single-line `<input type="number">` in the edit
-form. `min` and `max` constraints are validated both in the form UI and at the
-Convex schema level. In the list-view table, the raw numeric value is displayed.
-Numbers that represent currency or quantities are commonly right-aligned via
-`admin.cellAlignment: "right"`.
+<ThemedImage
+  light={numberLight}
+  dark={numberDark}
+  alt="The number() field's admin form, showing a minimal price input, a required quantity input, a half-width rating input, and a score input with a pre-filled default."
+/>

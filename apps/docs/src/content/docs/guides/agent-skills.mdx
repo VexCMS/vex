@@ -22,11 +22,9 @@ Read https://docs.vexcms.dev/agent-setup.md and set up a VexCMS project here.
 
 ## Available skills
 
-| #   | Skill                 | What it does                                                                                                                        |
-| --- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 01  | `vexcms-project-init` | Scaffolds a new Vex project, or adds Vex to an existing Next.js + Convex app checked with `vex doctor`, and runs it locally up to a signed-in admin, then offers to model the first collections and globals. |
-
-More skills follow after 0.1.0.
+| #   | Skill                                                                                                              | What it does                                                                                                                        | When an agent uses it                                                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 01  | [`vexcms-project-init`](https://github.com/VexCMS/vex/blob/master/skills/vexcms-project-init/SKILL.md) | Scaffolds a new Vex project, or adds Vex to an existing Next.js + Convex app checked with `vex doctor`, and runs it locally up to a signed-in admin, then offers to model the first collections and globals. | You ask to start, create, set up or initialize a Vex project, add Vex to an existing app, or want a CMS on Convex. |
 
 ## Install
 
@@ -67,7 +65,9 @@ a new VexCMS project". To start one by name:
 
 ## What `vexcms-project-init` does
 
-The agent runs the [quickstart](/guides/quickstart/) for you:
+The agent runs the [quickstart](/guides/quickstart/) for you. Read the full steps in
+[`SKILL.md`](https://github.com/VexCMS/vex/blob/master/skills/vexcms-project-init/SKILL.md)
+on GitHub:
 
 1. Checks Node.js 22+ and pnpm, and picks the target folder (an empty folder, or a new subfolder).
 2. Asks you for the project name, the starter (marketing site or `--bare`), organizations, and
