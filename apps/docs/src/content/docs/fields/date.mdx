@@ -3,6 +3,10 @@ title: date field
 description: Stores a Unix timestamp in milliseconds — publish dates, expiry dates, event times, and timestamps.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import dateLight from '../../../assets/fields/date-light.png';
+import dateDark from '../../../assets/fields/date-dark.png';
+
 A `date()` field stores a Unix timestamp in milliseconds. It renders as a
 calendar date picker with an optional time-of-day selector in the admin panel.
 Common uses include published dates, expiry dates, event start times, and
@@ -16,7 +20,7 @@ hour, minute, and second selectors.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `number` | — | Pre-filled Unix timestamp (ms) shown in the admin form when creating a new document. |
 | `min` | `number` | — | Minimum allowed Unix timestamp (ms). |
@@ -45,10 +49,9 @@ hour, minute, and second selectors.
 
 ## Usage
 
-Four examples: `remindAt` has a minimal config, label inferred from the key ("Remind At");
-`eventDate` is required with a database index; `expiresOn` is a date-only picker, hiding
-the time UI entirely; `appointmentAt` uses 24-hour time and is positioned in the sidebar
-at half width.
+Four examples: `remindAt` has no explicit label, so it renders under its raw key
+("remindAt"); `eventDate` is required with a database index; `expiresOn` is a date-only
+picker, hiding the time UI entirely; `appointmentAt` uses 24-hour time at half width.
 
 ```ts
 import { defineCollection, date, text } from "@vexcms/core";
@@ -71,10 +74,8 @@ const events = defineCollection({
 });
 ```
 
-## Admin UI
-
-The date field renders as a calendar popover with an attached time picker in
-the edit form. When `time.hidden` is `true`, only the calendar appears. The
-time picker respects `use12HourFormat` and shows/hides hour, minute, and second
-selectors according to `timePicker`. In the list-view table, the timestamp is
-formatted as a human-readable date string.
+<ThemedImage
+  light={dateLight}
+  dark={dateDark}
+  alt="The date() field's admin form, showing a minimal reminder picker, a required event date picker, a date-only expiry picker, and a 24-hour appointment picker."
+/>

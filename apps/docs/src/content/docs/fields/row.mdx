@@ -3,6 +3,10 @@ title: row field
 description: Lays fields out side by side on one admin-form row — a UI-only layout field with no stored value of its own.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import rowLight from '../../../assets/fields/row-light.png';
+import rowDark from '../../../assets/fields/row-dark.png';
+
 A `row()` field lays its fields out side by side on one admin-form row
 instead of each taking a full row. It is a UI-only field — it stores no
 value of its own; its fields hoist to the parent level once `getDataFields`
@@ -89,10 +93,9 @@ const people = defineCollection({
 });
 ```
 
-## Admin UI
+<ThemedImage
+  light={rowLight}
+  dark={rowDark}
+  alt="The row() field's admin form, showing a 50/50 name row, a fallback row with equal-width fields, and a conditional advanced-options row."
+/>
 
-Renders its fields side by side using each child's resolved `admin.width`.
-`admin.hidden`/`admin.readOnly` on the `row()` field OR into every nested
-field (hidden/read-only everywhere); `admin.condition` on the `row()` field
-ANDs into every nested field's own condition. A `row()` can nest inside a
-`tabs()` tab, a `collapsible()`, an array item, or a block's own fields.

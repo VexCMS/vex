@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useState, type ReactNode } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { GenericId } from "convex/values";
@@ -95,7 +96,7 @@ function UploadFieldAdminInner(props: FieldComponentProps<{}, UploadFieldDef>): 
   return (
     <>
       <UploadField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={isReadOnly}

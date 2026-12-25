@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useState, type ReactNode } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { GenericId } from "convex/values";
@@ -115,7 +116,7 @@ function RelationshipFieldAdminInner(
     return (
       <div className="flex flex-col gap-1.5" role="group" aria-labelledby={`${props.name}-label`}>
         <span id={`${props.name}-label`} className="text-sm font-medium">
-          {props.fieldDef.label || props.name}
+          {fieldLabel({ label: props.fieldDef.label, name: props.name })}
         </span>
         <p className="text-xs text-destructive">
           Unknown collection: <code>{props.fieldDef.collection.slug}</code>
@@ -153,7 +154,7 @@ function RelationshipFieldAdminInner(
   return (
     <>
       <RelationshipField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={isReadOnly}

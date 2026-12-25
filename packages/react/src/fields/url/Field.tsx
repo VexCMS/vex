@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useContext } from "react";
 import { resolveFieldMask, type ComponentOverrideInput, type UrlField as UrlFieldDef } from "@vexcms/core";
 import type { AnyFieldApi } from "@tanstack/react-form";
@@ -71,7 +72,7 @@ export function UrlFieldAdmin(props: FieldComponentProps<{}, UrlFieldDef> & { fi
   return (
     <AdminFieldBinding name={props.name} field={props.field}>
       <UrlField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={props.readOnly || props.fieldDef.admin.readOnly}

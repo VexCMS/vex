@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useState, type ComponentType } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useStore } from "@tanstack/react-form";
@@ -183,14 +184,14 @@ function RichTextFieldAdminInner(props: FieldComponentProps<{}, RichTextField>) 
       className="relative flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]/field:opacity-50"
     >
       {props.index !== undefined ? `[${props.index + 1}] - ` : ""}
-      {props.fieldDef.label || props.name}
+      {fieldLabel({ label: props.fieldDef.label, name: props.name })}
       {props.fieldDef.required && <span className="text-red-500">*</span>}
     </span>
   );
   const labelRow = onIsNullChange ? (
     <div className="flex items-center justify-between gap-2">
       {label}
-      <NullFieldToggle isNull={isNull} onIsNullChange={onIsNullChange} label={props.fieldDef.label || props.name} />
+      <NullFieldToggle isNull={isNull} onIsNullChange={onIsNullChange} label={fieldLabel({ label: props.fieldDef.label, name: props.name })} />
     </div>
   ) : (
     label

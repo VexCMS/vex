@@ -28,7 +28,7 @@ import type { VexResourceSlug } from "../../types/generated";
  *
  * @example
  * ```ts
- * // Minimal — label inferred from the key ("Published")
+ * // Minimal — no label, so it renders under its raw key
  * published: checkbox()
  *
  * // Checked by default when creating a new document

@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { type ComponentOverrideInput, type TextareaField as TextareaFieldDef } from "@vexcms/core";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { TextareaField } from "../../forms";
@@ -43,7 +44,7 @@ export function TextareaFieldAdmin(props: FieldComponentProps<{}, TextareaFieldD
   return (
     <AdminFieldBinding name={props.name} field={props.field}>
       <TextareaField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={props.readOnly || props.fieldDef.admin.readOnly}

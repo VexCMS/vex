@@ -203,21 +203,45 @@ is in error, instead of clearing them.
 ## Seeding the first render from the server
 
 Pass a server-fetched first page as `initialData` so the client hook renders immediately,
-with no loading state on mount. This mirrors what the Next.js admin route does before
-handing off to the client component:
+with no loading state on mount. Write a query in your own `convex/` folder that calls
+`find` with `paginationOpts` — the same [Local API](/guides/local-api/) pattern as any
+other Convex function — then fetch it from a server component:
+
+```ts title="convex/posts.ts"
+import { query } from "./_generated/server";
+import { v } from "convex/values";
+import { find } from "~/vex/api";
+
+export const paginatedPosts = query({
+  args: { cursor: v.union(v.string(), v.null()) },
+  handler: (ctx, args) =>
+    find({
+      ctx,
+      collection: "posts",
+      paginationOpts: {
+        numItems: 20,
+        cursor: args.cursor,
+        totalDocs: true,
+      },
+    }),
+});
+```
 
 ```ts title="app/posts/page.tsx (server component)"
 import { fetchQuery } from "convex/nextjs";
-import { vexConvexApi } from "@vexcms/core";
+import { api } from "@convex/_generated/api";
 
-const initialData = await fetchQuery(vexConvexApi.findPaginated, {
-  collection: "posts",
-  paginationOpts: { numItems: 20, totalDocs: true, cursor: null },
+const initialData = await fetchQuery(api.posts.paginatedPosts, {
+  cursor: null,
 });
 ```
 
 Pass `initialData` straight into `usePaginatedQuery({ initialData, query, clientPageSize })`
-on the client — it's only consulted on the very first render (`cursor === null`).
+on the client — it's only consulted on the very first render (`cursor === null`). `query`
+still targets the collection directly (`{ collection: "posts", paginationOpts: { numItems:
+20, cursor: null } }`, as in the basic usage example above) — the hook's own live
+subscription and this seed only need to agree on shape, not on which Convex function
+produced it.
 
 ## Gotchas
 

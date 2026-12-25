@@ -501,7 +501,7 @@ Checklist for any project embedding a preview surface:
 
 - **Same browser only.** `postMessage` and `BroadcastChannel` are both same-machine,
   same-browser-process constructs. A preview opened on your phone while you type on your
-  laptop will not update — that needs a persisted network channel, which is out of scope.
+  laptop will not update; both tabs need to share a browser process.
 - **`postMessage` needs a window reference**, which the admin only has for surfaces it
   opened itself. `BroadcastChannel` covers the rest (duplicated tab, reopened from
   history, second monitor, pasted URL) as long as it is the same origin.

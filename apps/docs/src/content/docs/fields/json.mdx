@@ -3,6 +3,10 @@ title: json field
 description: Stores arbitrary JSON-serializable values with no fixed shape — settings blobs, feature flags, raw API payloads.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import jsonLight from '../../../assets/fields/json-light.png';
+import jsonDark from '../../../assets/fields/json-dark.png';
+
 A `json()` field stores arbitrary JSON-serializable values with no fixed
 shape. There is no shape/schema option on the field itself — shape checks go
 through the field's own server `validate()`. The admin form renders a
@@ -13,7 +17,7 @@ diagnostics.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema and the form allows leaving it empty. |
 | `defaultValue` | `unknown` | `undefined` | Pre-filled value shown in the admin form when creating a new document. Does not apply to database values. |
 | `index` | `string \| { name, additionalFields?, draftStatus? }` | — | Convex index name, or the object form for a [compound index](/fields/text/#compound-indexes). |
@@ -67,14 +71,9 @@ const siteSettings = defineCollection({
 });
 ```
 
-## Admin UI
+<ThemedImage
+  light={jsonLight}
+  dark={jsonDark}
+  alt="The json() field's admin form, showing three CodeMirror JSON editors with a metadata blob, a seeded theme default, and a config object."
+/>
 
-The field renders a CodeMirror 6 JSON editor with syntax highlighting, line numbers,
-fold/lint gutters, and inline lint diagnostics. The CodeMirror view is code-split behind
-`React.lazy`/`Suspense` so `@codemirror/*` never lands in the main bundle — while the chunk
-loads, a plain `<Textarea>` renders in its place.
-
-Edits are parsed on change. An invalid document shows a local parse-error state without
-discarding the typed text, plus a Format button that re-serializes valid JSON.
-`admin.readOnly` renders a read-only `JsonEditor`. In the list-view table, the cell shows a
-truncated `JSON.stringify` preview.

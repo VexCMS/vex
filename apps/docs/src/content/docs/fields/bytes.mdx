@@ -3,6 +3,10 @@ title: bytes field
 description: Stores raw binary data as an ArrayBuffer — checksums, small binary blobs, and any field mapping an existing v.bytes() column.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import bytesLight from '../../../assets/fields/bytes-light.png';
+import bytesDark from '../../../assets/fields/bytes-dark.png';
+
 A `bytes()` field stores a raw binary value as Convex's native `v.bytes()`
 (`ArrayBuffer`). It is used for checksums, small binary blobs, and any column
 whose existing Convex schema already stores `v.bytes()`. There is no
@@ -13,7 +17,7 @@ enforced before the value reaches the server.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema and the form allows leaving it empty. |
 | `nullable` | `boolean` | `false` | Stores `v.nullable(v.bytes())` (wrapped in `v.optional(…)` too when `required` is `false`); the generated type is `ArrayBuffer \| null`. Clearing the input writes `null` instead of emptying the value. See [Nullable values](/fields/text/#nullable-values). |
 | `maxSize` | `number` | `524_288` (512 KiB) | Maximum accepted byte size. Enforced by the Zod input schema and the admin UI before the value is submitted. |
@@ -57,18 +61,11 @@ const attachments = defineCollection({
 });
 ```
 
-## Admin UI
-
-The field renders two tabs, mirroring `upload()`'s file/library split:
-
-- **File** — a drag-and-drop/picker input that replaces the whole value on selection.
-- **Hex** — a monospace textarea showing the current value as a hex dump, editable in place
-  and re-parsed on blur.
-
-Both tabs show the current size, a download button, and a clear button. `maxSize` is
-enforced on both — a file over the cap, or a hex edit that decodes to more bytes than the
-cap, is rejected with an inline error. In the list-view table, the cell shows the byte size
-(e.g. `"2.4 KB"`), not the raw bytes.
+<ThemedImage
+  light={bytesLight}
+  dark={bytesDark}
+  alt="The bytes() field's admin form, showing a required payload file input, a smaller-cap thumbnail input, and a nullable checksum input."
+/>
 
 ## Filtering
 

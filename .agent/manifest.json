@@ -90,7 +90,11 @@
       "skill_lines": 150,
       "agents_md_directives_lines": 20
     },
-    "stale_spec_days": 14
+    "stale_spec_days": 14,
+    "budget_exempt_skills": [
+      "commit",
+      "humanizer"
+    ]
   },
   "repo": {
     "type": "bare-git-worktrees"

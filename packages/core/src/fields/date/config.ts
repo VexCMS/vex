@@ -35,7 +35,7 @@ import type { DateFieldInput, DateField } from "./types";
  *
  * posts: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Published At")
+ *     // Minimal — no label, so it renders under its raw key
  *     publishedAt: date(),
  *
  *     // Required event date with a database index

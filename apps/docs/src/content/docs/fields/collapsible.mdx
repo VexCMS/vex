@@ -3,6 +3,10 @@ title: collapsible field
 description: Wraps fields in a collapsible admin-form fieldset — a UI-only layout field with no stored value of its own.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import collapsibleLight from '../../../assets/fields/collapsible-light.png';
+import collapsibleDark from '../../../assets/fields/collapsible-dark.png';
+
 A `collapsible()` field wraps fields in a collapsible admin-form fieldset. It
 is a UI-only field — it stores no value of its own; its fields hoist to the
 parent level once `getDataFields` flattens the field. Legal in any `fields`
@@ -76,12 +80,9 @@ const pages = defineCollection({
 });
 ```
 
-## Admin UI
+<ThemedImage
+  light={collapsibleLight}
+  dark={collapsibleDark}
+  alt="The collapsible() field's admin form, showing a collapsed SEO fieldset and a collapsed read-only section fieldset."
+/>
 
-Renders a fieldset with a clickable `label` header toggling the collapsed state;
-`admin.defaultCollapsed` controls the initial state.
-
-`admin.hidden`/`admin.readOnly` on the `collapsible()` field OR into every nested field —
-hidden/read-only everywhere its fields render. `admin.condition` on the `collapsible()`
-field ANDs into every nested field's own condition. A `collapsible()` can nest inside a
-`tabs()` tab, a `row()`, an array item, or a block's own fields.

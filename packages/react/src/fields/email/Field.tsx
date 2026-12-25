@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useContext } from "react";
 import { resolveFieldMask, type ComponentOverrideInput, type EmailField as EmailFieldDef } from "@vexcms/core";
 import type { AnyFieldApi } from "@tanstack/react-form";
@@ -73,7 +74,7 @@ export function EmailFieldAdmin(props: FieldComponentProps<{}, EmailFieldDef> & 
   return (
     <AdminFieldBinding name={props.name} field={props.field}>
       <EmailField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={props.readOnly || props.fieldDef.admin.readOnly}

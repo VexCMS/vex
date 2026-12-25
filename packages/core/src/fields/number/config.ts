@@ -48,7 +48,7 @@ function isInt64NumberFieldInput<
  *
  * products: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Price")
+ *     // Minimal — no label, so it renders under its raw key
  *     price: number(),
  *
  *     // Required quantity with a minimum of 1 and a database index

@@ -50,3 +50,29 @@
 	--sl-color-accent: oklch(54% 0.175 42);
 	--sl-color-accent-high: oklch(40% 0.1 42);
 }
+
+/*
+ * `ThemedImage.astro` — a light/dark screenshot pair stacked in one grid
+ * cell (same dimensions, no reserved-space jump), with only the image
+ * matching the active theme shown.
+ */
+.themed-image {
+	display: grid;
+}
+
+.themed-image > img {
+	grid-area: 1 / 1;
+	margin: 0;
+}
+
+.themed-image-dark {
+	display: none;
+}
+
+:root[data-theme='dark'] .themed-image-light {
+	display: none;
+}
+
+:root[data-theme='dark'] .themed-image-dark {
+	display: block;
+}

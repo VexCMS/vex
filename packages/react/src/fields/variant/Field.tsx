@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useStore } from "@tanstack/react-form";
 import { useEffect, useRef, useState } from "react";
@@ -189,7 +190,7 @@ function VariantFieldAdminInner(props: FieldComponentProps<{}, VariantFieldDef>)
   return (
     <div role="group" aria-labelledby={`${props.name}-label`} aria-disabled={readOnly}>
       <VariantField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         index={props.index}

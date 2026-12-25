@@ -3,6 +3,10 @@ title: ui field
 description: Renders a fully custom admin-form field with no data representation.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import uiLight from '../../../assets/fields/ui-light.png';
+import uiDark from '../../../assets/fields/ui-dark.png';
+
 A `ui()` field renders a fully custom admin-form field component with no
 stored value. It is dropped by `getDataFields` — it never reaches schema,
 validation, type-gen, RBAC, indexing, or default-value resolution. Legal in
@@ -81,12 +85,9 @@ const posts = defineCollection({
 });
 ```
 
-## Admin UI
+<ThemedImage
+  light={uiLight}
+  dark={uiDark}
+  alt="The ui() field's admin form, showing the custom word-count Field component."
+/>
 
-The `Field` component renders at the field's position (`admin.position` places it in the
-main column or the sidebar) and receives the live `data`/`siblingData` as the form changes,
-plus `readOnly`. When `admin.components.Cell` is supplied, the list view shows an extra
-column rendering it for each row; omitting `Cell` shows no column for this field.
-
-Because `ui()` carries no data, it is excluded from every data-oriented admin concern
-(search, sort, filtering, RBAC) — it is purely a form/list presentation hook.

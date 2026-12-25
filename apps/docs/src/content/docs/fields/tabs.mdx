@@ -3,6 +3,10 @@ title: tabs field
 description: Groups fields under admin-form tabs — a UI-only layout field with no stored value of its own.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import tabsLight from '../../../assets/fields/tabs-light.png';
+import tabsDark from '../../../assets/fields/tabs-dark.png';
+
 A `tabs()` field groups fields under tabs in the admin form. It is a
 UI-only field — it stores no value of its own. Legal in any `fields` record:
 a collection/global's own, a `group()`'s, a group-shaped `array()`'s items,
@@ -120,14 +124,9 @@ const pages = defineCollection({
 });
 ```
 
-## Admin UI
+<ThemedImage
+  light={tabsLight}
+  dark={tabsDark}
+  alt="The tabs() field's admin form, showing the tab strip with General, SEO, Advanced, and Composed tabs, Advanced selected showing its text input."
+/>
 
-Tabs render as a tab strip above the grouped fields. The top-level `tabs()` field's
-selected tab is reflected in a `?<fieldKey>=` URL param so it survives a refresh/share; a
-nested `tabs()` field (inside a group, array item, or block) keeps local component state
-instead, since it isn't addressable by a top-level URL param.
-
-`admin.hidden`/`admin.readOnly` on the `tabs()` field OR into every nested field
-(hidden/read-only everywhere); `admin.condition` on the `tabs()` field ANDs into every
-nested field's own condition. A per-tab `admin.condition` only affects that tab's own
-fields.

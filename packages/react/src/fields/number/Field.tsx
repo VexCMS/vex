@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useContext } from "react";
 import {
   isInt64NumberField,
@@ -40,7 +41,7 @@ function Int64NumberFieldAdmin(props: FieldComponentProps<{}, Int64NumberField> 
     <AdminFieldBinding name={props.name} field={props.field}>
       <NumberField
         bigint
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={props.readOnly || props.fieldDef.admin.readOnly}
@@ -118,7 +119,7 @@ function Float64NumberFieldAdmin(props: FieldComponentProps<{}, Float64NumberFie
   return (
     <AdminFieldBinding name={props.name} field={props.field}>
       <NumberField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={props.readOnly || props.fieldDef.admin.readOnly}

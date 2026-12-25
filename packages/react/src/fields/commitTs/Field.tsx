@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import type { ReactNode } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { type CommitTsField as CommitTsFieldDef, type FieldComponentProps } from "@vexcms/core";
@@ -20,7 +21,7 @@ export function CommitTsFieldAdmin(
 ): ReactNode {
   return (
     <AdminFieldBinding name={props.name} field={props.field}>
-      <CommitTsField label={props.fieldDef.label || props.name} format={props.fieldDef.admin.format} />
+      <CommitTsField label={fieldLabel({ label: props.fieldDef.label, name: props.name })} format={props.fieldDef.admin.format} />
     </AdminFieldBinding>
   );
 }

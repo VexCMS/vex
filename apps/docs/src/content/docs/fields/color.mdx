@@ -3,6 +3,10 @@ title: color field
 description: Stores a CSS colour string — hex, rgb, hsl, or oklch — with a swatch picker in the admin panel, and optional theme-token references for values that follow the site's palette.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import colorLight from '../../../assets/fields/color-light.png';
+import colorDark from '../../../assets/fields/color-dark.png';
+
 A `color()` field stores a CSS colour string. `format` decides which notation
 the picker writes — `"hex"` (default), `"rgb"`, `"hsl"`, or `"oklch"` — and
 with `themeColors` enabled the field may instead store a CSS custom-property
@@ -17,7 +21,7 @@ database-driven theme system built on this field.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `defaultValue` | `string` | `""` | Pre-filled colour shown in the admin form when creating a new document. Does not affect existing database values. |
 | `format` | `"hex" \| "rgb" \| "hsl" \| "oklch"` | `"hex"` | The notation the picker **writes**. Validation is deliberately wider: every supported notation is accepted on save, so changing `format` never invalidates existing documents — it governs new writes, not stored history. |
@@ -46,10 +50,10 @@ brandColor: v.string()
 
 ## Usage
 
-Three examples: `brandColor` has a minimal config, label inferred from the key ("Brand
-Color"), stored as hex; `primaryLight` is stored as oklch so the front end can interpolate
-it directly; `overlayTint` is half-width, offering the host app's design tokens as a second
-picker tab.
+Three examples: `brandColor` has no explicit label, so it renders under its raw key
+("brandColor"), stored as hex; `primaryLight` is stored as oklch so the front end can
+interpolate it directly; `overlayTint` is half-width, offering the host app's design
+tokens as a second picker tab.
 
 ```ts
 import { color, defineCollection } from "@vexcms/core";
@@ -70,6 +74,12 @@ export const themes = defineCollection({
 });
 ```
 
+<ThemedImage
+  light={colorLight}
+  dark={colorDark}
+  alt="The color() field's admin form, showing a minimal hex swatch picker, a required oklch swatch picker, and a half-width swatch picker with a theme tokens tab."
+/>
+
 Pick the notation the front end consumes. A theme collection feeding CSS
 custom properties should use `"oklch"` so stored values interpolate directly
 into custom properties with no conversion step.
@@ -84,11 +94,3 @@ site's real tokens.
 **Leave `themeColors` off on the fields that *define* the tokens.** A field
 whose value is written back out as `--primary: var(--primary)` is a
 custom-property cycle, which CSS discards at computed-value time.
-
-## Admin UI
-
-The field renders a swatch button that opens a Sketch-style picker
-(`@uiw/react-color-sketch`) alongside a free-text input, so any valid notation
-can also be typed or pasted directly. With `themeColors` enabled the picker
-carries a second **Theme** tab listing the host app's custom properties. In
-the list-view table the cell shows a colour swatch beside the stored value.

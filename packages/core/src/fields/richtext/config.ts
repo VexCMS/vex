@@ -35,7 +35,7 @@ import type { RichTextFieldInput, RichTextField } from "./types";
  *
  * posts: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Body")
+ *     // Minimal — no label, so it renders under its raw key
  *     body: richtext(),
  *
  *     // Required field, e.g. an article summary

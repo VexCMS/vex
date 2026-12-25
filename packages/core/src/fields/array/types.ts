@@ -52,7 +52,7 @@ export type ArrayType = string | number | boolean | object;
  *
  * @example
  * ```ts
- * // String tags — label inferred from key ("Tags")
+ * // String tags — no label, so it renders under its raw key
  * tags: array({ items: text() })
  *
  * // Required number array with max length

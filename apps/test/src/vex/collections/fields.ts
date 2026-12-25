@@ -65,7 +65,9 @@ const statGroupBlock = defineBlock({
         label: "Stat",
         fields: {
           value: text({ label: "Value" }),
-          caption: text({ label: "Caption" }),
+          // No `label`: the admin falls back to the field's own key, so this
+          // renders as "caption", not its nested form path.
+          caption: text(),
           icon: upload({
             label: "Icon",
             to: TABLE_SLUG_IMAGES,

@@ -33,7 +33,7 @@ import type { UrlFieldInput, UrlField } from "./types";
  *
  * pages: defineCollection({
  *   fields: {
- *     // Minimal — label inferred from key ("Canonical Url")
+ *     // Minimal — no label, so it renders under its raw key
  *     canonicalUrl: url(),
  *
  *     // Required website URL with a length cap and database index

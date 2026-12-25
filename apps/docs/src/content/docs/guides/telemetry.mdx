@@ -364,6 +364,9 @@ resource ids below are real values for that secret; `machineId` is zeroed and `i
 definitions and 24 field entries, to keep the example readable — the top-level counts
 (`collectionCount`, `blockCount`, `fieldCount`, and so on) are the real, untrimmed totals.
 
+<details>
+<summary>Full example payload</summary>
+
 ```json
 {
   "schemaVersion": 2,
@@ -1299,6 +1302,8 @@ only `server-init` does, with positional ids.
 This example has no `timings` key. `vex telemetry status --json` shows what the anonymized
 config payload would look like — not measured timings from an actual run — so `timings`
 only appears on a real `dev` event sent from a live `vex dev` process.
+
+</details>
 
 ## What is never sent
 

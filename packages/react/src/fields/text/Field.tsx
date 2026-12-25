@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldLabel } from "../fieldLabel";
 import { useContext } from "react";
 import { resolveFieldMask, type ComponentOverrideInput, type TextField as TextFieldDef } from "@vexcms/core";
 import type { AnyFieldApi } from "@tanstack/react-form";
@@ -71,7 +72,7 @@ export function TextFieldAdmin(props: FieldComponentProps<{}, TextFieldDef> & { 
   return (
     <AdminFieldBinding name={props.name} field={props.field}>
       <TextField
-        label={props.fieldDef.label || props.name}
+        label={fieldLabel({ label: props.fieldDef.label, name: props.name })}
         description={props.fieldDef.description}
         required={props.fieldDef.required}
         readOnly={props.readOnly || props.fieldDef.admin.readOnly}

@@ -260,8 +260,7 @@ testimonials: {
   read: () => ({ "*": true, internalScore: false }),
   update: true,
   readViews: true,
-  createView: ({ user }) =>
-    user.roles?.includes(USER_ROLES.contributor) === true,
+  createView: true,
   updateView: false,
   deleteView: false,
 },
@@ -455,13 +454,3 @@ read never appears, even reached directly by URL.
 Both pages are generated from one shared section component, so all three index pages
 (dashboard, collections, globals) render identical markup. Both also show an empty state when
 the caller can read nothing, rather than silently rendering a blank section.
-
-## Keyboard shortcuts — specced, not shipped
-
-A core keyboard-shortcut set is planned but not implemented: `/` to focus search, `Esc` to
-close or clear, arrow keys to move row focus, `Enter` to open, `Space` to toggle the peek,
-`X`/`Shift+X` to select. It's deferred in favor of a later cross-view pass that covers the
-list and edit views together with consistent input-focus/dialog guards.
-
-Nothing in the shipped list view currently binds these keys — don't document or rely on any
-shortcut as live.

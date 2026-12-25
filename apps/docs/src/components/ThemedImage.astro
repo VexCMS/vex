@@ -1,0 +1,24 @@
+---
+/**
+ * Renders a light/dark screenshot pair, showing only the one matching
+ * Starlight's active theme (`<html data-theme="light"|"dark">`, set by
+ * `ThemeProvider.astro` before first paint). Both images share the same
+ * dimensions and are stacked in one grid cell, so swapping between them
+ * on a theme change causes no layout shift.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	light: ImageMetadata;
+	dark: ImageMetadata;
+	alt: string;
+}
+
+const { light, dark, alt } = Astro.props;
+---
+
+<span class="themed-image">
+	<Image src={light} alt={alt} class="themed-image-light" />
+	<Image src={dark} alt={alt} class="themed-image-dark" />
+</span>

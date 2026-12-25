@@ -3,6 +3,10 @@ title: upload field
 description: Stores references to uploaded files in a media collection — hero images, galleries, and file attachments — with a drag-and-drop uploader and library picker in the admin panel.
 ---
 
+import ThemedImage from '../../../components/ThemedImage.astro';
+import uploadLight from '../../../assets/fields/upload-light.png';
+import uploadDark from '../../../assets/fields/upload-dark.png';
+
 An `upload()` field stores one or more Convex `Id` references pointing to documents in a
 **media collection** — a collection created via a storage package's
 `defineMediaCollection()` (e.g. `@vexcms/file-storage-convex/client`) and declared directly
@@ -26,7 +30,7 @@ of storing raw string data.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `to` | `MediaCollectionSlug` | *(required)* | Slug of the target media collection, defined via a storage adapter's `defineMediaCollection()`. Validated against `VexConfig.mediaCollections` at `defineConfig()` time. |
-| `label` | `string` | `""` | Display label in the admin panel. Inferred from the field key by `defineCollection` when left empty. |
+| `label` | `string` | `""` | Display label in the admin panel. Falls back to the field's own key when left empty (`title`, also when nested as `seo.title` or `items[0].title`) — not a humanized label. |
 | `required` | `boolean` | `false` | When `false`, the field is wrapped in `v.optional(…)` in the schema. |
 | `hasMany` | `boolean` | `false` | UI hint — `false` shows a single-file picker, `true` shows a multi-file picker. Does not change the Convex schema type, which is always `v.array(v.id(...))`. |
 | `min` | `number` | `0` | Minimum number of files. Accepted by the config but not currently enforced by the Zod schema, the Convex validator, or the admin UI. |
@@ -81,6 +85,12 @@ const posts = defineCollection({
   },
 });
 ```
+
+<ThemedImage
+  light={uploadLight}
+  dark={uploadDark}
+  alt="The upload() field's admin form, showing a required single-image picker and a multi-file gallery picker, both with an attached thumbnail."
+/>
 
 ## Media collections and storage adapters
 
@@ -141,23 +151,6 @@ locked at the type level — the `fields` object can only add new keys or
 override `alt`. Multiple storage adapters (and multiple media collections per
 adapter) can be registered simultaneously; `upload({ to })` is validated
 against the client config's whole `mediaCollections` array, not tied to any one adapter.
-
-## Admin UI
-
-The upload field renders a two-part control.
-
-- **Empty state** — a dropzone ("Drop files here or click to browse") plus a "Browse media
-  library" button that opens a media-library picker modal scoped to the target collection;
-  `accept` is applied to the file input.
-- **Filled state** — each attached file via a thumbnail preview with drag-to-reorder and
-  per-file removal, plus a "Select `<plural>`" button (labeled with the target media
-  collection's plural label) that reopens the picker, and a `count/max` indicator once `max`
-  is set.
-
-`hasMany: false` allows only a single selection; `hasMany: true` allows selecting or
-uploading multiple files. In the list-view table, the cell shows the first file's thumbnail
-and filename with a `+N` badge when more than one file is attached; sorting is disabled
-since file references aren't meaningfully sortable.
 
 ## Populating
 
