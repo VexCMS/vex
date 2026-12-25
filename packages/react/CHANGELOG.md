@@ -1,5 +1,16 @@
 # @vexcms/ui
 
+## 0.1.0-alpha.49
+
+### Patch Changes
+
+- cbdb4bc: Fields without a `label` now render under their own key instead of their full form path: a `name` field inside an array item shows "name", not "teamMembers[0].name". `FieldComponentProps.name` and the field-builder JSDoc examples now describe the label fallback accurately.
+- Updated dependencies [f1f8e5f]
+- Updated dependencies [f1f8e5f]
+- Updated dependencies [cbdb4bc]
+  - @vexcms/core@0.1.0-alpha.49
+  - @vexcms/better-auth@0.1.0-alpha.49
+
 ## 0.1.0-alpha.48
 
 ### Patch Changes
