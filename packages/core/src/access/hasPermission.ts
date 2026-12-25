@@ -1,6 +1,7 @@
 import type { GenericDocument } from "convex/server";
 import {
   CRUD_ACTIONS,
+  PAYLOADLESS_WRITE_ACTIONS,
   PERMISSION_MODES,
   PERMISSION_SCOPES,
   PermissionScope,
@@ -14,7 +15,7 @@ import {
   QUERY_INDEX_CONSTRAINT_COMPARATORS,
 } from "./compileQueryConstraints";
 import { createUserReadSentinel } from "./userReadSentinel";
-import { SYSTEM_FIELD_KEYS } from "./resolveFieldPermissions";
+import { ALWAYS_READABLE_FIELD_KEYS, SYSTEM_FIELD_KEYS } from "./resolveFieldPermissions";
 import { VexAccessError } from "./types";
 import type {
   CustomActionsInput,
@@ -134,23 +135,28 @@ export function hasPermission<
   const allPermissions = rolePermissions.some((rolePermission) => {
     if (typeof rolePermission === "boolean") return rolePermission;
 
-    if (props.action === CRUD_ACTIONS.delete) {
+    // A payload-less write (delete/unpublish/deleteVersions) has no `changes`
+    // for a map to gate and no document for it to project, so a map here is a
+    // config mistake. It is a compile error on the action itself
+    // (`PayloadlessWritePermissionCheck`), but an action-level `"*"` wildcard
+    // map, an untyped/JS config, or an `as` cast still reaches this. It FAILS
+    // CLOSED: a map written to deny (e.g. `{ "*": false }`) must never become
+    // an allow just because it is not a boolean.
+    if ((Object.values(PAYLOADLESS_WRITE_ACTIONS) as string[]).includes(props.action)) {
       if (process.env.NODE_ENV !== "production") {
         console.warn(
-          `[vexcms] "${props.resource}.delete" resolved to a field map, but delete has no ` +
-            `payload to gate — the map is ignored. Return a boolean from this rule instead.`,
+          `[vexcms] "${props.resource}.${props.action}" resolved to a field map, but ` +
+            `${props.action} has no payload to gate — denying. Return a boolean from this ` +
+            `rule instead.`,
         );
       }
-      return true;
+      return false;
     }
 
-    // Developer-reported fix: a view action (readViews/createView/updateView/
-    // deleteView) is collection-level — never per-document or per-field — so a
-    // rule resolving to a field map here is always a config mistake (now also a
-    // compile error, `ViewPermissionCheck`), reachable only through an
-    // untyped/JS config or an `as` cast. Unlike `delete` above, this FAILS
-    // CLOSED: a map that was meant to deny (e.g. `{ "*": false }`) must never
-    // read as an implicit allow just because it's non-boolean.
+    // A view action (readViews/createView/updateView/deleteView) is
+    // collection-level, never per-document or per-field, so a map here is a
+    // config mistake too (a compile error via `ViewPermissionCheck`). It fails
+    // closed for the same reason.
     if ((Object.values(VIEW_ACTIONS) as string[]).includes(props.action)) {
       if (process.env.NODE_ENV !== "production") {
         console.warn(
@@ -188,12 +194,13 @@ export function hasPermission<
             `are writable.`,
         });
       }
-      // A read, or an advisory probe, projects rather than denies.
-      return true;
+      // A read, or an advisory probe, projects rather than denies — unless the
+      // map grants no field at all (e.g. `{ "*": false }`), which is a deny.
+      return mapGrantsAnyField(rolePermission);
     }
 
     if (scope === PERMISSION_SCOPES.all) return false;
-    if (scope === PERMISSION_SCOPES.any) return true;
+    if (scope === PERMISSION_SCOPES.any) return mapGrantsAnyField(rolePermission);
     throw new VexAccessError({
       resource: props.resource,
       action: props.action,
@@ -298,8 +305,8 @@ export function resolveRolePermissions<TData, TOrg>(props: {
  * `access.customActions[resource].mutation` — the same lookup
  * `resolveAccessCall` already performs for its undeclared-action warning.
  *
- * `delete` is deliberately excluded: a delete has no payload, so a map
- * resolving on it can never be "missing changes".
+ * Payload-less writes (`delete`/`unpublish`/`deleteVersions`) never reach
+ * this: `hasPermission` denies a map on them before it asks.
  *
  * @param props - The resolved config plus the subject and action being checked.
  * @returns `true` when the action carries a payload a field map must gate.
@@ -362,6 +369,28 @@ function deniedFieldIn<TData extends Record<string, unknown>>(props: {
   }
 
   return undefined;
+}
+
+/**
+ * True when `map` grants at least one gateable field — either the wildcard
+ * key is `true`, or some key other than the always-readable `_id`/`_slug` is
+ * `true` (`_creationTime` is gateable, so granting it alone counts).
+ *
+ * A map that grants nothing (e.g. `{ "*": false }`, or `{}` under a
+ * deny-by-default resource) answers a data-less question as a DENY rather
+ * than the historical "projects rather than denies": there is nothing left
+ * to project, so returning `true` here would leak row existence (`find`
+ * returning `_id`/`_slug` skeletons) or falsely pass an advisory probe.
+ *
+ * @param map - The resolved field map for one role.
+ * @returns `true` when the map grants at least one field.
+ * @internal
+ */
+function mapGrantsAnyField(map: FieldPermissionMap): boolean {
+  if (map[WILDCARD_KEY] === true) return true;
+  return Object.entries(map).some(
+    ([key, value]) => key !== WILDCARD_KEY && !ALWAYS_READABLE_FIELD_KEYS.has(key) && value === true,
+  );
 }
 
 const CAPABILITY_PROBE = Symbol("vex.capabilityProbe");

@@ -7,7 +7,7 @@ import type { PopulateShape } from "./types";
 import type { DocumentBySlug } from "../types/generated";
 import type { VexConfig } from "../config";
 import { defineAccess } from "../access/config";
-import { defineCollection, text } from "../index";
+import { defineCollection, relationship, text } from "../index";
 import * as _generatedApi from "./test/convex/_generated/api";
 
 /** Explicit modules map for convex-test (replaces import.meta.glob which requires Vite). */
@@ -410,6 +410,12 @@ const rbacConfig: VexConfig = {
   }),
 } as unknown as VexConfig;
 
+/** The `posts` field map an enforced caller passes, declaring `author` as a relationship to `authors`. */
+const rbacPostsFields = defineCollection({
+  slug: "posts",
+  fields: { title: text(), slug: text(), author: relationship({ collection: authorsResource }) },
+}).fields;
+
 const restrictedAuth = { user: { _id: "u1", roles: ["restricted"] } };
 const adminAuth = { user: { _id: "u2", roles: ["admin"] } };
 const fieldRestrictedAuth = { user: { _id: "u3", roles: ["fieldRestricted"] } };
@@ -433,6 +439,7 @@ describe("populateDocs — RBAC enforcement", () => {
         rbacConfig,
         rbacConfig.access,
         restrictedAuth,
+        rbacPostsFields,
       );
     });
 
@@ -460,6 +467,7 @@ describe("populateDocs — RBAC enforcement", () => {
         rbacConfig,
         rbacConfig.access,
         fieldRestrictedAuth,
+        rbacPostsFields,
       );
     });
 
@@ -488,11 +496,23 @@ describe("populateDocs — RBAC enforcement", () => {
         rbacConfig,
         rbacConfig.access,
         adminAuth,
+        rbacPostsFields,
       );
     });
 
     const populated = (result as unknown as Record<string, unknown>[])[0].author as DocumentBySlug["authors"][];
     expect(populated[0].name).toBe("Lena Park");
+  });
+
+  test("an enforced call with no declared field map populates nothing rather than guessing targets from ids", async () => {
+    const t = convexTest(schema, modules);
+    const result = await t.run(async (ctx) => {
+      const authorId = await ctx.db.insert("authors", { name: "Lena Park" });
+      const postId = await ctx.db.insert("posts", { title: "Hello", slug: "hello", author: [authorId] });
+      const post = await ctx.db.get(postId);
+      return { authorId, docs: await populateDocs(ctx, [post!], { author: true } as PopulateShape, undefined, rbacConfig, rbacConfig.access, adminAuth) };
+    });
+    expect((result.docs as unknown as Record<string, unknown>[])[0].author).toEqual([result.authorId]);
   });
 
   test("access: undefined (the shape a bypassed/unconfigured top-level call forwards) returns full docs regardless of a restrictive config", async () => {
@@ -664,5 +684,170 @@ describe("populateDocs — unresolvable scalar reference", () => {
     );
 
     expect((result[0] as unknown as Record<string, unknown>).ownerRef).toBe("not-a-real-id");
+  });
+});
+
+/**
+ * `fields` (`populateDocs`'s last param) names the top-level docs' own
+ * declared field map — once supplied, only keys declared as a
+ * `relationship()`/`upload()` field are ever followed, the target always
+ * comes from the field's OWN declaration, and every id (scalar or array) is
+ * validated against it. These regression tests all FAIL against the
+ * pre-fix behavior: a bare string/array-of-strings value under any key
+ * named in `populate` was followed regardless of the field's declared
+ * type, and a target id was resolved from the id's OWN table rather than
+ * the field's declared target, so a foreign-table id riding in the same
+ * array as a legitimate one was fetched and returned too.
+ */
+describe("populateDocs — declared field map (fields param)", () => {
+  test("a text field named in populate is left untouched, not followed as an id", async () => {
+    const t = convexTest(schema, modules);
+    const { result, authorId } = await t.run(async (ctx) => {
+      const authorId = await ctx.db.insert("authors", { name: "Lena Park" });
+      // `title` is a `text()` field — its value is set to a REAL author id
+      // string so the pre-fix bug (any string-valued key followed as a
+      // scalar reference) is actually exercised: the old code would fetch
+      // and attach the author doc in `title`'s place.
+      const postId = await ctx.db.insert("posts", {
+        title: authorId,
+        slug: "hi",
+      });
+      const post = await ctx.db.get(postId);
+      const result = await populateDocs(
+        ctx,
+        [post!],
+        { title: true } as unknown as PopulateShape,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { title: text(), author: relationship({ collection: { slug: "authors" }, hasMany: true }) },
+      );
+      return { result, authorId };
+    });
+
+    expect((result[0] as unknown as Record<string, unknown>).title).toBe(authorId);
+  });
+
+  test("drops a foreign-table id riding in a relationship array alongside a valid one", async () => {
+    const t = convexTest(schema, modules);
+    const result = await t.run(async (ctx) => {
+      const authorId = await ctx.db.insert("authors", { name: "Lena Park" });
+      const orgId = await ctx.db.insert("organizations", { name: "Vex Inc" });
+      // `category` is a plain `v.array(v.string())` column (no per-table id
+      // validator), so it can hold a MIXED-table array the schema itself
+      // would reject on a real `v.id("authors")`-typed field — declaring it
+      // as a relationship targeting `authors` here exercises exactly the
+      // "ids from several tables under one key" shape the fix validates
+      // against.
+      const postId = await ctx.db.insert("posts", {
+        title: "Hi",
+        slug: "hi",
+        category: [authorId, orgId],
+      });
+      const post = await ctx.db.get(postId);
+      return populateDocs(
+        ctx,
+        [post!],
+        { category: true } as unknown as PopulateShape,
+        undefined,
+        fixtureConfig,
+        undefined,
+        undefined,
+        { category: relationship({ collection: { slug: "authors" }, hasMany: true }) },
+      );
+    });
+
+    const populated = (result as unknown as Record<string, unknown>[])[0].category as Record<
+      string,
+      unknown
+    >[];
+    expect(populated).toHaveLength(1);
+    expect(populated[0]?.name).toBe("Lena Park");
+  });
+
+  // `organizations` is never declared in `rbacConfig.resources`/`collections`
+  // — a legitimate stand-in for a declared relationship target that isn't a
+  // registered Vex collection, without touching a `vex_`-prefixed table
+  // (which `defineAccess` refuses to allow-list outright, covered below).
+  const unregisteredFields = {
+    ownerRef: relationship({
+      collection: { slug: "organizations" },
+      hasMany: false,
+      schema: { validator: "string" },
+    }),
+  };
+
+  test("a declared field whose target isn't a registered Vex collection is hidden by default", async () => {
+    const t = convexTest(schema, modules);
+    const result = await t.run(async (ctx) => {
+      const orgId = await ctx.db.insert("organizations", { name: "Vex Inc" });
+      const postId = await ctx.db.insert("posts", {
+        title: "Hi",
+        slug: "hi",
+        ownerRef: orgId,
+      });
+      const post = await ctx.db.get(postId);
+      return populateDocs(
+        ctx,
+        [post!],
+        { ownerRef: true } as unknown as PopulateShape,
+        undefined,
+        rbacConfig,
+        rbacConfig.access,
+        adminAuth,
+        unregisteredFields,
+      );
+    });
+
+    const ownerRef = (result[0] as unknown as Record<string, unknown>).ownerRef as Record<string, unknown>;
+    expect(ownerRef).toMatchObject({ code: "ACCESS_DENIED", resource: "organizations", action: "read" });
+  });
+
+  test("a declared field whose target isn't registered is returned unfiltered when listed in populateUnregisteredTables", async () => {
+    const allowListedAccess = defineAccess({
+      ...rbacConfig.access,
+      populateUnregisteredTables: ["organizations"],
+    } as never);
+
+    const t = convexTest(schema, modules);
+    const result = await t.run(async (ctx) => {
+      const orgId = await ctx.db.insert("organizations", { name: "Vex Inc" });
+      const postId = await ctx.db.insert("posts", {
+        title: "Hi",
+        slug: "hi",
+        ownerRef: orgId,
+      });
+      const post = await ctx.db.get(postId);
+      return populateDocs(
+        ctx,
+        [post!],
+        { ownerRef: true } as unknown as PopulateShape,
+        undefined,
+        { ...rbacConfig, access: allowListedAccess } as unknown as VexConfig,
+        allowListedAccess,
+        adminAuth,
+        unregisteredFields,
+      );
+    });
+
+    const ownerRef = (result[0] as unknown as Record<string, unknown>).ownerRef as Record<string, unknown>;
+    expect(ownerRef.code).toBeUndefined();
+    expect(ownerRef.name).toBe("Vex Inc");
+  });
+});
+
+describe("defineAccess — populateUnregisteredTables", () => {
+  test("throws when an entry names a vex_-internal table", () => {
+    expect(() =>
+      defineAccess({
+        roles: ["admin"] as const,
+        resources: [],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        populateUnregisteredTables: ["vex_versions"],
+        permissions: { admin: {} },
+      } as never),
+    ).toThrow(/vex_/);
   });
 });

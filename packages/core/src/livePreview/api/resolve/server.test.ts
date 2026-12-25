@@ -150,4 +150,123 @@ describe("resolveLivePreviewUrlOnServer", () => {
     expect(result ?? null).toBeNull();
     expect(resolverCalls).toBe(0);
   });
+
+  test("does not authorize a caller-supplied documentId using attacker-controlled values", async () => {
+    const t = convexTest(schema, modules);
+    // Row-scoped rule: readable only when `body` (standing in for `orgId`)
+    // matches the caller's own org. `body` is a real field on the fixture
+    // schema so convexTest will accept it.
+    const access = defineAccess({
+      roles: ["member"] as const,
+      resources: [{ slug: "posts" }] as never,
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        member: {
+          posts: {
+            read: ({ data }: { data?: Record<string, unknown> }) => data?.body === "org-a",
+          },
+        },
+      } as never,
+    });
+    let resolverCalls = 0;
+    const result = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      // Victim document belongs to "org-b".
+      const id = await ctx.db.insert("posts", { title: "Secret", slug: "secret", body: "org-b" });
+      return resolveLivePreviewUrlServer({
+        ctx,
+        config: makeConfig({
+          access: access as never,
+          url: {
+            server: ({ doc }: { doc: Record<string, unknown> }) => {
+              resolverCalls += 1;
+              return `/${String(doc.slug)}`;
+            },
+          },
+        }),
+        auth: { user: { _id: "u1", roles: "member" } } as never,
+        kind: "collection",
+        slug: "posts",
+        documentId: id,
+        // Attacker-controlled `values` claims membership in "org-a" to try to
+        // pass the row-scoped rule for a document it does not own.
+        values: { body: "org-a" },
+      });
+    });
+    expect(result ?? null).toBeNull();
+    expect(resolverCalls).toBe(0);
+  });
+
+  test("authorizes a same-org documentId and runs the resolver", async () => {
+    const t = convexTest(schema, modules);
+    const access = defineAccess({
+      roles: ["member"] as const,
+      resources: [{ slug: "posts" }] as never,
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        member: {
+          posts: {
+            read: ({ data }: { data?: Record<string, unknown> }) => data?.body === "org-a",
+          },
+        },
+      } as never,
+    });
+    const url = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      const id = await ctx.db.insert("posts", { title: "Saved", slug: "saved", body: "org-a" });
+      return resolveLivePreviewUrlServer({
+        ctx,
+        config: makeConfig({
+          access: access as never,
+          url: { server: ({ doc }: { doc: Record<string, unknown> }) => `/${String(doc.slug)}` },
+        }),
+        auth: { user: { _id: "u1", roles: "member" } } as never,
+        kind: "collection",
+        slug: "posts",
+        documentId: id,
+        values: { body: "org-a" },
+      });
+    });
+    expect(url).toBe("/saved");
+  });
+
+  test("strips a field-permission-denied stored field before the resolver sees it", async () => {
+    const t = convexTest(schema, modules);
+    // `title` is denied by field map; `slug` stays readable.
+    const access = defineAccess({
+      roles: ["member"] as const,
+      resources: [{ slug: "posts" }] as never,
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        member: {
+          posts: {
+            read: { title: false, slug: true },
+          },
+        },
+      } as never,
+    });
+    const seenTitle: unknown[] = [];
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      const id = await ctx.db.insert("posts", { title: "Secret Title", slug: "ok" });
+      return resolveLivePreviewUrlServer({
+        ctx,
+        config: makeConfig({
+          access: access as never,
+          url: {
+            server: ({ doc }: { doc: Record<string, unknown> }) => {
+              seenTitle.push(doc.title);
+              return `/${String(doc.slug)}`;
+            },
+          },
+        }),
+        auth: { user: { _id: "u1", roles: "member" } } as never,
+        kind: "collection",
+        slug: "posts",
+        documentId: id,
+        values: {},
+      });
+    });
+    expect(seenTitle).toEqual([undefined]);
+  });
 });

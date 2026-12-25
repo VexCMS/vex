@@ -171,6 +171,51 @@
       "report": ".agent/docs/security/reviews/2026-12-24.md",
       "package": "domutils",
       "ghsa": "GHSA-qx47-vpjg-465w"
+    },
+    "alert#328": {
+      "kind": "alert",
+      "number": 328,
+      "verdict": "blocked",
+      "reviewedAt": "2026-12-25T03:51:17.870Z",
+      "report": ".agent/docs/security/reviews/2026-12-24-2.md",
+      "package": "domutils",
+      "ghsa": "GHSA-pvqx-4ghw-x6gp"
+    },
+    "alert#329": {
+      "kind": "alert",
+      "number": 329,
+      "verdict": "blocked",
+      "reviewedAt": "2026-12-25T03:51:18.644Z",
+      "report": ".agent/docs/security/reviews/2026-12-24-2.md",
+      "package": "domutils",
+      "ghsa": "GHSA-5pwf-qwq7-cwxj"
+    },
+    "alert#330": {
+      "kind": "alert",
+      "number": 330,
+      "verdict": "blocked",
+      "reviewedAt": "2026-12-25T03:51:19.377Z",
+      "report": ".agent/docs/security/reviews/2026-12-24-2.md",
+      "package": "domutils",
+      "ghsa": "GHSA-f3vc-4w2g-4762"
+    },
+    "alert#331": {
+      "kind": "alert",
+      "number": 331,
+      "verdict": "blocked",
+      "reviewedAt": "2026-12-25T03:51:20.120Z",
+      "report": ".agent/docs/security/reviews/2026-12-24-2.md",
+      "package": "domutils",
+      "ghsa": "GHSA-42h4-gpjh-8xhf"
+    },
+    "alert#332": {
+      "kind": "alert",
+      "number": 332,
+      "verdict": "blocked",
+      "reviewedAt": "2026-12-25T03:51:21.247Z",
+      "report": ".agent/docs/security/reviews/2026-12-24-2.md",
+      "package": "domutils",
+      "ghsa": "GHSA-67qx-9g9r-35qr"
     }
   }
 }

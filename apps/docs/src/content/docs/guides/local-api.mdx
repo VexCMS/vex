@@ -55,7 +55,9 @@ Convex option) each argument maps to.
   `.withIndex(...)`, an unindexed one becomes `.filter(...)` on the same query. See the
   [Access Control guide](/guides/access-control/) for the constraint forms.
 - `create`/`update`/`delete` authorize against the stored document — or, for `create`, the
-  incoming payload, since there's no stored row yet — before the write executes.
+  incoming payload, since there's no stored row yet — before the write executes. `update`
+  and `replace` also check the document the write produces; see
+  [What a write checks](/guides/access-control/#what-a-write-checks).
 
 ## Setup
 
@@ -540,7 +542,7 @@ export const archivePost = mutation({
 | `ctx` | `GenericMutationCtx` | required | — |
 | `collection` | `CollectionSlug` | required | The table `ctx.db.delete(table, id)` targets. |
 | `ids` | `Id<TCollectionSlug>[]` | required | One `ctx.db.delete(table, id)` per id — pass a single-element array for one document. |
-| `softDelete` | `string` | — | Sets `{ [softDelete]: true }` via `ctx.db.patch(table, id, ...)` instead of deleting the row. |
+| `softDelete` | `string` | — | Sets `{ [softDelete]: true }` via `ctx.db.patch(table, id, ...)` instead of deleting the row. Must name a declared `checkbox()` field; with access control on, also requires `update` permission on that field. |
 | `access` | `{ bypass?, action? }` | — | Authorizes against each stored document before it's deleted. |
 
 `data` is passed through `v.any()` at the network boundary — the CLI's generated types

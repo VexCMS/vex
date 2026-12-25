@@ -521,6 +521,7 @@ export async function find<
           args.config,
           access,
           args.auth,
+          collectionConfig?.fields,
         )) as unknown as FindReturn<TCollectionSlug, TPopulate, D>);
 
   if (args.unique) {
@@ -756,7 +757,7 @@ export async function* findIterator<
 
     const [finalDoc] = !hasPopulate
       ? [merged]
-      : await populateDocs(args.ctx, [merged], effectivePopulate as TPopulate, wantsDrafts, args.config, access, args.auth);
+      : await populateDocs(args.ctx, [merged], effectivePopulate as TPopulate, wantsDrafts, args.config, access, args.auth, collectionConfig?.fields);
     if (finalDoc === undefined) continue;
     yield finalDoc as unknown as DocReturnItem<TCollectionSlug, TPopulate, D>;
   }

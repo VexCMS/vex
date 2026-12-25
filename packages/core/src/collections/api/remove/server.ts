@@ -9,6 +9,7 @@ import { findDraftRow, listVersions } from "../../../versions/model";
 import { findCollectionConfig } from "../../../db/documents";
 import { createVexCallbackApi } from "../../../server";
 import { toVexMutationCtx } from "../../../db/context";
+import { ADMIN_FIELDS } from "../../../fields";
 import type { CollectionConfig } from "../../types";
 
 /**
@@ -29,8 +30,11 @@ export interface RemoveServerArgs<
    */
   ids: GenericId<TCollectionSlug>[];
   /**
-   * Optional soft delete field name.
-   * If provided, sets this field to `true` instead of permanently deleting.
+   * Optional soft delete field name. Must name a declared `checkbox` field
+   * on the collection — throws otherwise. If provided, sets this field to
+   * `true` instead of permanently deleting, and requires `update`
+   * permission on `{ [softDelete]: true }` (in addition to `delete`
+   * permission) when access control is configured.
    * @example "deleted" — sets { deleted: true } on the document(s)
    */
   softDelete?: string;
@@ -113,10 +117,6 @@ export async function remove<
       });
     }
 
-    if (args.softDelete) {
-      return await args.ctx.db.patch(args.collection, id, { [args.softDelete as never]: true });
-    }
-
     // `findCollectionConfig` searches media collections too: the admin media
     // list's bulk delete calls `vex:remove`.
     // A media collection is a `CollectionConfig` with media `meta`; widening to
@@ -126,6 +126,39 @@ export async function remove<
       | undefined;
     if (!collection) {
       throw new ConvexError(`No collection registered with slug "${args.collection}"`);
+    }
+
+    if (args.softDelete) {
+      const softDeleteField = collection.fields[args.softDelete];
+      if (!softDeleteField || softDeleteField.type !== ADMIN_FIELDS.checkbox.type) {
+        throw new ConvexError(
+          `softDelete field "${args.softDelete}" on collection "${args.collection}" must be a declared checkbox field`,
+        );
+      }
+
+      if (args.config.access !== undefined) {
+        if (doc === undefined) {
+          doc = await args.ctx.db.get(id);
+        }
+        const { access, action, resource } = resolveAccessCall({
+          config: args.config,
+          access: args.access,
+          defaultAction: CRUD_ACTIONS.update,
+          resource: args.collection,
+        });
+        hasPermission({
+          throwOnDenied: true,
+          access,
+          user: args.auth?.user ?? null,
+          organization: args.auth?.organization,
+          resource,
+          action,
+          data: doc ?? undefined,
+          changes: { [args.softDelete]: true } as never,
+        });
+      }
+
+      return await args.ctx.db.patch(args.collection, id, { [args.softDelete as never]: true });
     }
 
     if (collection.versions.drafts && collection.versions.cascadeDelete) {

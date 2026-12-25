@@ -7,6 +7,7 @@ import * as _generatedApi from "../../../db/test/convex/_generated/api";
 import schema from "../../../db/test/convex/schema";
 import type { VexConfig } from "../../../config";
 import { replace } from "./server";
+import { defineAccess } from "../../../access/config";
 import type { AdminField } from "../../../fields";
 import { checkbox, commitTs, defineCollection, text } from "../../../index";
 import { VexAccessError } from "../../../access";
@@ -334,6 +335,79 @@ describe("replace (server) — versioned collection", () => {
         }),
       ).rejects.toThrow(/versions\.saveDraft/);
       expect((await ctx.db.get(draftId))?.title).toBe("Live draft");
+    });
+  });
+});
+describe("replace (server) — publish permission on a published row (versioned collection)", () => {
+  const versionedPosts = defineCollection({
+    slug: "posts",
+    fields: { title: text(), slug: text() },
+    versions: { drafts: true },
+  });
+
+  test("replacing a published row without publish permission is denied, row unchanged", async () => {
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [versionedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [versionedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { update: true, publish: false } } },
+      }),
+    } as unknown as VexConfig;
+
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      const id = await ctx.db.insert("posts", {
+        title: "Old",
+        slug: "old",
+        vex_status: "published",
+      });
+      await expect(
+        replace({
+          ctx,
+          id,
+          collection: "posts",
+          config,
+          auth: { user: { roles: ["editor"] } },
+          data: { title: "New", slug: "old" },
+        }),
+      ).rejects.toThrow(VexAccessError);
+      const doc = await ctx.db.get(id);
+      expect(doc?.title).toBe("Old");
+    });
+  });
+
+  test("replacing a published row with publish permission succeeds", async () => {
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [versionedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [versionedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { update: true, publish: true } } },
+      }),
+    } as unknown as VexConfig;
+
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      const id = await ctx.db.insert("posts", {
+        title: "Old",
+        slug: "old",
+        vex_status: "published",
+      });
+      await replace({
+        ctx,
+        id,
+        collection: "posts",
+        config,
+        auth: { user: { roles: ["editor"] } },
+        data: { title: "New", slug: "old" },
+      });
+      const doc = await ctx.db.get(id);
+      expect(doc?.title).toBe("New");
     });
   });
 });

@@ -935,6 +935,79 @@ describe("update (server) — versioned collection", () => {
     });
   });
 });
+describe("update (server) — publish permission on a published row (versioned collection)", () => {
+  const versionedPosts = defineCollection({
+    slug: "posts",
+    fields: { title: text(), slug: text() },
+    versions: { drafts: true },
+  });
+
+  test("patching a published row without publish permission is denied, row unchanged", async () => {
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [versionedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [versionedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { update: true, publish: false } } },
+      }),
+    } as unknown as VexConfig;
+
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      const id = await ctx.db.insert("posts", {
+        title: "Old",
+        slug: "old",
+        vex_status: "published",
+      });
+      await expect(
+        update({
+          ctx,
+          id,
+          collection: "posts",
+          config,
+          auth: { user: { roles: ["editor"] } },
+          data: { title: "New" },
+        }),
+      ).rejects.toThrow(VexAccessError);
+      const doc = await ctx.db.get(id);
+      expect(doc?.title).toBe("Old");
+    });
+  });
+
+  test("patching a published row with publish permission succeeds", async () => {
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [versionedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [versionedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { update: true, publish: true } } },
+      }),
+    } as unknown as VexConfig;
+
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      const id = await ctx.db.insert("posts", {
+        title: "Old",
+        slug: "old",
+        vex_status: "published",
+      });
+      await update({
+        ctx,
+        id,
+        collection: "posts",
+        config,
+        auth: { user: { roles: ["editor"] } },
+        data: { title: "New" },
+      });
+      const doc = await ctx.db.get(id);
+      expect(doc?.title).toBe("New");
+    });
+  });
+});
 
 describe("update (server) — null unsets an optional, non-nullable field", () => {
   test("patching a v.optional(v.bytes()) field with null removes the stored value", async () => {

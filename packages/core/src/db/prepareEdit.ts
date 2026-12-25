@@ -240,6 +240,39 @@ export async function prepareEdit<DataModel extends GenericDataModel>(
     })) as unknown as TDocument;
   }
 
+  if (props.config.access !== undefined && props.action !== CRUD_ACTIONS.create) {
+    // The first check above authorizes the STORED doc (pre-write state) —
+    // correct for a `where` rule scoping the caller to docs they can see,
+    // but a constrained or callback rule (`update: { where: ... }`, or
+    // `({ data }) => ... `) only ever inspects what it's given. Checking
+    // only the stored doc lets `changes` move the doc OUT of that scope
+    // (e.g. `where: eq(orgId, user.orgId)` doesn't stop `changes.orgId`
+    // from pointing the doc at a different org). Re-run the same rule
+    // against the RESULT of this write — `transformedFields` merged onto
+    // `storedDoc` so untouched fields (`_id`, `_creationTime`, any field
+    // `beforeChange` didn't touch) still read correctly — and deny if the
+    // caller couldn't have made this write starting from that end state.
+    // This does not cover every transfer path: a custom mutation that
+    // writes via `ctx.db.patch`/`replace` directly, or an admin bypass,
+    // skips `prepareEdit` entirely and must enforce its own scope check.
+    const { access, action, resource } = resolveAccessCall({
+      config: props.config,
+      access: props.access,
+      defaultAction: props.action,
+      resource: props.target.config.slug,
+    });
+    hasPermission({
+      throwOnDenied: true,
+      access,
+      user: props.auth?.user ?? null,
+      organization: props.auth?.organization,
+      resource,
+      action,
+      data: { ...props.storedDoc, ...transformedFields } as TDocument,
+      changes: props.changes,
+    });
+  }
+
   const changedKeys = new Set(Object.keys(props.changes));
   for (const key of Object.keys(transformedFields)) {
     if (!valuesEqual(transformedFields[key], mergedFields[key])) changedKeys.add(key);

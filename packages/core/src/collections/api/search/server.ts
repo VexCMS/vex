@@ -454,6 +454,7 @@ export async function search<
           args.config,
           access,
           args.auth,
+          collectionConfig?.fields,
         )) as unknown as DocReturnItem<TCollectionSlug, TPopulate, D>[]);
 
   if (args.unique) {

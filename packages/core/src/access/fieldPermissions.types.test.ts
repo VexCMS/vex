@@ -49,7 +49,7 @@ describe("field maps — type level", () => {
           posts: {
             create: true,
             update: () => ({ "*": false, title: true }),
-            delete: () => ({ "*": true, body: false }),
+            read: () => ({ "*": true, body: false }),
           },
         },
       },
@@ -439,6 +439,92 @@ describe("view actions — type level", () => {
           posts: {
             // @ts-expect-error — `data` does not exist on a view action's callback props
             updateView: ({ data }) => data?.title === "x",
+          },
+        },
+      },
+    });
+  });
+});
+
+// `delete`/`unpublish`/`deleteVersions` write no payload and return no document,
+// so a field map has nothing to gate or project. A map there used to compile and
+// was read as an allow at runtime; it is now a compile error on the action and
+// on a `{ where, filter }` object's `filter`.
+describe("payload-less write actions — type level", () => {
+  const draftPosts = defineCollection({
+    slug: "draftPosts",
+    fields: { title: text({ required: true }) },
+    versions: { drafts: true },
+  });
+
+  it("rejects a field map on delete, including a deny-all map", () => {
+    defineAccess({
+      roles: ["editor"] as const,
+      resources: [posts, users],
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        editor: {
+          posts: {
+            // @ts-expect-error — a field map is not assignable to PayloadlessWritePermissionCheck
+            delete: () => ({ "*": false }),
+          },
+        },
+      },
+    });
+  });
+
+  it("rejects a field map returned from a delete rule's filter", () => {
+    defineAccess({
+      roles: ["editor"] as const,
+      resources: [posts, users],
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        editor: {
+          posts: {
+            delete: {
+              where: ({ q }) => q.eq("title", "x"),
+              // @ts-expect-error — a filter on a payload-less write cannot return a field map
+              filter: () => ({ "*": false }),
+            },
+          },
+        },
+      },
+    });
+  });
+
+  it("rejects a field map on unpublish and deleteVersions", () => {
+    defineAccess({
+      roles: ["editor"] as const,
+      resources: [draftPosts, users],
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        editor: {
+          draftPosts: {
+            // @ts-expect-error — a field map is not assignable to PayloadlessWritePermissionCheck
+            unpublish: () => ({ "*": false }),
+            // @ts-expect-error — a field map is not assignable to PayloadlessWritePermissionCheck
+            deleteVersions: () => ({ title: false }),
+          },
+        },
+      },
+    });
+  });
+
+  it("still accepts a boolean, a boolean callback, and a { where, filter } object", () => {
+    defineAccess({
+      roles: ["editor"] as const,
+      resources: [draftPosts, users],
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        editor: {
+          draftPosts: {
+            delete: { where: ({ q }) => q.eq("title", "x"), filter: ({ user }) => user.name !== "" },
+            unpublish: ({ user }) => user.roles === "editor",
+            deleteVersions: false,
           },
         },
       },

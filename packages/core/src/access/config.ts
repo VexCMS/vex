@@ -141,6 +141,13 @@ export function defineAccess<
           : [props.userCollectionSlug],
       ),
   );
+  for (const tableName of props.populateUnregisteredTables ?? []) {
+    if (tableName.startsWith("vex_")) {
+      throw new VexAccessConfigError(
+        `populateUnregisteredTables "${tableName}" must not name a VexCMS-internal table (vex_*) — those already have their own RBAC handling`,
+      );
+    }
+  }
   for (const [key, customResource] of Object.entries(props.customResources ?? {})) {
     if (resourceSlugs.has(key)) {
       throw new VexAccessConfigError(`customResources "${key}" collides with a resource slug`);
@@ -196,6 +203,7 @@ export function defineAccess<
     userRolesField: props.userRolesField,
     orgCollectionSlug: props.orgCollectionSlug,
     organizations: props.organizations ?? false,
+    populateUnregisteredTables: props.populateUnregisteredTables ?? [],
     permissions: props.permissions,
   });
 }

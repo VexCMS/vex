@@ -9,7 +9,8 @@ import { ConvexError, type GenericId } from "convex/values";
 
 import type { CollectionSlug } from "../../../types/generated";
 import type { GenericMutationServerParams } from "../types";
-import { CRUD_ACTIONS } from "../../../access";
+import { CRUD_ACTIONS, DRAFT_ACTIONS, hasPermission } from "../../../access";
+import { resolveAccessCall } from "../../../access/resolveAccessCall";
 import { ADMIN_FIELDS } from "../../../fields";
 import { prepareEdit } from "../../../db/prepareEdit";
 import { findCollectionConfig, stampCommitTsFields } from "../../../db/documents";
@@ -68,10 +69,12 @@ export interface ReplaceServerArgs<
  * A versioned collection's (`versions.drafts`) draft row cannot be replaced
  * directly — same rule `update` enforces — and a successful replace of a
  * published row records a new published history version, exactly like
- * `update`. There is no network (`api.vex.*`) twin: a whole-document
- * overwrite from an untrusted client is unsafe to expose generically
- * (every field the client happens to omit silently unsets it), unlike
- * `update`'s intentionally partial patch.
+ * `update`. Replacing an already-published row also checks `publish` —
+ * `update` permission alone is not enough to overwrite and re-record live,
+ * published content. There is no network (`api.vex.*`) twin: a
+ * whole-document overwrite from an untrusted client is unsafe to expose
+ * generically (every field the client happens to omit silently unsets it),
+ * unlike `update`'s intentionally partial patch.
  *
  * @typeParam DataModel - Convex data model (inferred from `args.ctx`).
  * @typeParam TCollectionSlug - Collection slug.
@@ -121,6 +124,30 @@ export async function replace<
     }
   }
   const changes = { ...clearedFields, ...incomingData } as Partial<TDocument>;
+
+  if (
+    collection.versions.drafts &&
+    (doc as TDocument).vex_status === VERSION_STATUSES.published.key
+  ) {
+    const { access, action, resource } = resolveAccessCall({
+      config: args.config,
+      access: args.access,
+      defaultAction: DRAFT_ACTIONS.publish,
+      resource: collection.slug,
+    });
+    if (access !== undefined) {
+      hasPermission({
+        access,
+        user: args.auth?.user ?? null,
+        organization: args.auth?.organization,
+        resource,
+        action,
+        data: doc as TDocument,
+        changes,
+        throwOnDenied: true,
+      });
+    }
+  }
 
   const versionFieldSlugs: readonly string[] = Object.values(VERSION_SYSTEM_FIELDS).map((field) => field.slug);
   const storedVexFields: Record<string, unknown> = {};

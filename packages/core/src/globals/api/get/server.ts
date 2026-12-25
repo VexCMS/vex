@@ -247,6 +247,7 @@ export async function getGlobal<
           props.config,
           access,
           props.auth,
+          globalConfig.fields,
         );
         flat = populated as Record<string, unknown>;
       }
@@ -270,6 +271,7 @@ export async function getGlobal<
       props.config,
       access,
       props.auth,
+      globalConfig?.fields,
     );
     flat = populated as Record<string, unknown>;
   }

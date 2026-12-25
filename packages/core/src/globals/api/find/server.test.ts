@@ -95,7 +95,7 @@ describe("findGlobals (server) — field-level read shaping", () => {
     expect(result[0]?.siteName).toBe("A");
   });
 
-  it("never strips _id or _slug, but strips _creationTime under a fully-restrictive wildcard (\"access-system-fields\")", async () => {
+  it("omits a global whose read map grants no field rather than returning an _id/_slug skeleton", async () => {
     const config = buildConfig({ editor: { siteSettings: { read: () => ({ "*": false }) } } });
     const t = convexTest(schema, modules);
     await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
@@ -104,9 +104,7 @@ describe("findGlobals (server) — field-level read shaping", () => {
     const result = await t.run((ctx: GenericMutationCtx<GenericDataModel>) =>
       findGlobals({ ctx, config, auth: editorAuth }),
     );
-    expect(result[0]?._id).toBeDefined();
-    expect(result[0]?._slug).toBe("siteSettings");
-    expect(result[0]?._creationTime).toBeUndefined();
+    expect(result).toEqual([]);
   });
 
   it("keeps _creationTime when the map explicitly allows it, same as any other gateable field", async () => {

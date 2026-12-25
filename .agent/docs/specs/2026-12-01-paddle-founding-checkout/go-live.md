@@ -65,7 +65,9 @@ Production runs on the sandbox through the review, then switches to live by env 
 
 - [ ] **Admin key** (local only, `apps/www/.env.local` or a shell var; never committed). Permissions:
       write on `product`, `price`, `adjustment`, `notification_setting`, `notification`,
-      `checkout_settings`; read on the rest. Prefix `pdl_live_`.
+      `notification_simulation`, `checkout_settings`, `tax_settings`, `balance_currency` and
+      `client_token`; read on the rest (`account`, `checkout_domain`, `verification`, `customer`,
+      `transaction`, `discount`). Prefix `pdl_live_`.
 - [ ] **Runtime key**: `customer.read` + `adjustment.write` only.
       `pnpm --filter www exec convex env set PADDLE_API_KEY --prod` (paste when prompted).
 - [ ] **Client-side token** (`live_…`): set `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` and
@@ -74,13 +76,28 @@ Production runs on the sandbox through the review, then switches to live by env 
 
 ## 3. Catalog, recreated on live
 
-- [ ] Run `PADDLE_API_KEY=<live admin key> node scripts/paddle.mjs catalog --env live`. It reads the
-      same git-ignored `.agent/docs/business/paddle-catalog.json`, and IDs differ from sandbox.
-- [ ] Run `… catalog --env live --check`. Expected output: "no drift". Note the founding product ID and the founding-1 price ID.
-- [ ] `pnpm --filter www exec convex env set --prod`:
+- [x] `catalog --env live` (2026-12-24): the live account was empty; everything created, then
+      `--check` reports "no drift". Live IDs (sandbox → live):
+
+      | Key | Sandbox | Live | Status |
+      | --- | --- | --- | --- |
+      | founding | `pro_01m8t5n1enc7qbepteea5jdeq4` | `pro_01mans8rb70vf5h0y9tz33fnt0` | active |
+      | founding-1 | `pri_01m8t5n1jfs3xz417n5f7e7w54` | `pri_01mans8reytvz2917z2p49224q` | active |
+      | founding-2 | `pri_01m8t5n1x21ed2bqkyt4azycd7` | `pri_01mans8rjegjye5v4qqag18pha` | archived |
+      | founding-3 | `pri_01m8t5n289t3v16pgftb3rc1cv` | `pri_01mans8rsg86me3g7ycv4tj6mf` | archived |
+      | pro | `pro_01m8t5n2hrv6cw1y4vz04dzkjn` | `pro_01mans8s42myz0fkk3h932xve2` | archived |
+      | pro-monthly / pro-yearly | `pri_01m8t5n2n81dxshxr3y0vry2jg` / `pri_01m8t5n2ws2m2erpx563aa08nr` | `pri_01mans8s8cxw2tf500x2r9f3wv` / `pri_01mans8sfxyyznq6yheshbcrp3` | archived |
+      | agency-hub | `pro_01m8t5n3avqfwfs1dqd8p7hgwm` | `pro_01mans8t05f10ddpbkjnfjffe3` | archived |
+      | agency-hub-monthly / -yearly | `pri_01m8t5n3eb4y2ftg0a9a76q7pj` / `pri_01m8t5n3nv9c01tn7r89966dbp` | `pri_01mans8t3n504e331g4xebkcnd` / `pri_01mans8tc0yfpvhxd378mj7byd` | archived |
+      | client-site-licence / -volume | `pri_01m8t5n481mhft6drc4cx1kzz6` / `pri_01m8t5n4ggn0m4729g6yht8yp6` | `pri_01mans8v1625wzkhwn9hp62hb5` / `pri_01mans8v8gv64bqtz4a7mgbyq2` | archived |
+
+      No discounts exist in either account. Live settings already matched sandbox: card, PayPal,
+      Apple Pay and Bancontact enabled; tax mode `location`; balance currency USD. Client token
+      `ctkn_01mansatcq63edvk5wtrw9aq2x` ("vexcms.dev production") created.
+- [ ] At Release, `pnpm --filter www exec convex env set --prod`:
   - `PADDLE_ENV production`
-  - `PADDLE_FOUNDING_PRODUCT_ID <live pro_…>`
-  - `PADDLE_FOUNDING_PRICE_ID <live founding-1 pri_…>`
+  - `PADDLE_FOUNDING_PRODUCT_ID pro_01mans8rb70vf5h0y9tz33fnt0`
+  - `PADDLE_FOUNDING_PRICE_ID pri_01mans8reytvz2917z2p49224q`
   - `FOUNDING_SEAT_CAP 30` (D13-1)
 
 ## 4. Default payment link
@@ -107,6 +124,10 @@ fails.
    This creates the live destination with traffic `platform` and pipes the secret into
    `convex env set PADDLE_WEBHOOK_SECRET --prod`. The secret is never printed.
 4. [ ] Deploy www to Vercel production with the new env.
+
+The webhook accepts only Paddle's source addresses for `PADDLE_ENV` (fetched from
+`GET https://api.paddle.com/ips` or the sandbox API's, never hard-coded) and answers `403` to any
+other source, so `PADDLE_ENV production` has to be set before the destination is created.
 
 Until step 4, the page shows `unavailableLabel` wherever the client token is missing, and no checkout can open.
 

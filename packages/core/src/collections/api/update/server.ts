@@ -9,7 +9,8 @@ import { ConvexError, type GenericId } from "convex/values";
 
 import type { CollectionSlug } from "../../../types/generated";
 import type { GenericMutationServerParams } from "../types";
-import { CRUD_ACTIONS } from "../../../access";
+import { CRUD_ACTIONS, DRAFT_ACTIONS, hasPermission } from "../../../access";
+import { resolveAccessCall } from "../../../access/resolveAccessCall";
 import { prepareEdit } from "../../../db/prepareEdit";
 import { findCollectionConfig, stampCommitTsFields } from "../../../db/documents";
 import { TDocument } from "../../../documents/types";
@@ -84,6 +85,10 @@ export interface UpdateServerArgs<
  * `update`, which threads `config` for you — a raw call omitting it is a
  * type error.
  *
+ * On a versioned collection (`versions.drafts`), patching an already-
+ * published row also checks `publish` — `update` permission alone is not
+ * enough to edit and re-record live, published content.
+ *
  * @typeParam DataModel - Convex data model (inferred from `args.ctx`).
  * @typeParam TCollectionSlug - Collection slug.
  * @param args - `{ ctx, config, id, data, base? }`. `ctx` must be a mutation context.
@@ -123,6 +128,30 @@ export async function update<
     throw new ConvexError(
       `Document "${args.id}" in collection "${args.collection}" is a draft row — use versions.saveDraft to edit it`,
     );
+  }
+
+  if (
+    collection.versions.drafts &&
+    (doc as TDocument).vex_status === VERSION_STATUSES.published.key
+  ) {
+    const { access, action, resource } = resolveAccessCall({
+      config: args.config,
+      access: args.access,
+      defaultAction: DRAFT_ACTIONS.publish,
+      resource: collection.slug,
+    });
+    if (access !== undefined) {
+      hasPermission({
+        access,
+        user: args.auth?.user ?? null,
+        organization: args.auth?.organization,
+        resource,
+        action,
+        data: doc as TDocument,
+        changes: args.data as Partial<TDocument>,
+        throwOnDenied: true,
+      });
+    }
   }
 
   const { patch, transformedFields } = await prepareEdit({

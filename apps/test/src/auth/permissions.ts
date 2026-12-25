@@ -3,7 +3,7 @@ import type {
   AccessDocFieldFor,
   AccessIndexedFieldFor,
   AccessIndexedFieldWithValue,
-  AccessMutationCheck,
+  AccessPayloadlessWriteCheck,
   AccessResourceRef,
   CollectionSlug,
 } from "@vexcms/core";
@@ -50,12 +50,12 @@ import { CONTENT_STATUS } from "~/db/constants";
  * @typeParam F - Owner field on `S`.
  * @param resource - The collection this check is for.
  * @param field - The owner field, e.g. `"authorId"`.
- * @returns A check assignable to a non-query action on `S`.
+ * @returns A boolean check, assignable to every non-query action on `S`, `delete` included.
  */
 export function ownOnly<S extends CollectionSlug, F extends AccessDocFieldFor<S>>(
   resource: AccessResourceRef<S>,
   field: F,
-): AccessMutationCheck<S> {
+): AccessPayloadlessWriteCheck<S> {
   return ownerPredicateCheck({ field, resource });
 }
 

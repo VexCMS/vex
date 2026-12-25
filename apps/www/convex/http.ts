@@ -9,6 +9,7 @@ import { createAuth } from "./auth"
 import { limitAuthRequest } from "./auth/rateLimits"
 import { limitTelemetryRequest } from "./telemetry/rateLimits"
 import { readFoundingEnv } from "./founding/env"
+import { isPaddleWebhookSource } from "./founding/webhookSource"
 
 const http = httpRouter()
 
@@ -94,15 +95,17 @@ http.route({
   path: "/telemetry/events",
 })
 
-const paddleWebhookHandler = httpAction(async (ctx, request) =>
-  handlePaddleWebhook({
+const paddleWebhookHandler = httpAction(async (ctx, request) => {
+  const { paddleEnvironment, webhookSecret } = readFoundingEnv()
+  return handlePaddleWebhook({
+    isAllowedSource: () => isPaddleWebhookSource({ environment: paddleEnvironment, meta: ctx.meta }),
     onEvent: async (event) => {
       await ctx.runMutation(internal.founding.ingest.applyPaddleEvent, { event })
     },
     request,
-    secret: readFoundingEnv().webhookSecret ?? undefined,
-  }),
-)
+    secret: webhookSecret ?? undefined,
+  })
+})
 
 http.route({
   handler: paddleWebhookHandler,

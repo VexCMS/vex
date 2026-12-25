@@ -3580,3 +3580,42 @@ describe("find (server) — limit/pagination keep reading past unreadable rows",
   });
 });
 
+// ── Regression: a `read` rule resolving to a field map that grants NO field
+// (no key `true`, wildcard not `true`) is a DENY, not a projection — `find`
+// must hide the row entirely instead of returning an `_id`/`_slug` skeleton.
+const denyAllFieldMapResource = defineCollection({
+  slug: "posts",
+  fields: { title: text(), slug: text() },
+});
+const denyAllFieldMapAccess = {
+  collections: [denyAllFieldMapResource],
+  access: defineAccess({
+    roles: ["blocked"] as const,
+    resources: [denyAllFieldMapResource],
+    userCollectionSlug: "users",
+    userRolesField: "roles",
+    permissions: {
+      blocked: {
+        posts: { read: () => ({ "*": false }) },
+      },
+    },
+  }),
+} as unknown as VexConfig;
+const denyAllFieldMapAuth = { user: { _id: "u1", roles: "blocked" } };
+
+describe("find (server) — a read field map granting no field denies, it does not project", () => {
+  test("returns no rows when every role's read map grants no field", async () => {
+    const t = convexTest(schema, modules);
+    const docs: any = await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      await ctx.db.insert("posts", { title: "Hidden", slug: "hidden" });
+      return find({
+        ctx,
+        collection: "posts",
+        config: denyAllFieldMapAccess,
+        auth: denyAllFieldMapAuth,
+      });
+    });
+    expect(docs).toEqual([]);
+  });
+});
+

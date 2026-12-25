@@ -16,6 +16,7 @@ import {
   type CrudAction,
   type DraftAction,
   type ViewAction,
+  type PayloadlessWriteAction,
   type AdminCustomSubjectSlug,
   QueryAction,
 } from "./constants";
@@ -318,6 +319,42 @@ export type ConstrainedPermissionCheck<
 };
 
 /**
+ * A boolean, or a callback resolving to one. `undefined` still denies.
+ * Unlike {@link BasePermissionCheck}, the callback cannot return a field map.
+ * @internal
+ */
+type BooleanPermissionCheck<TData, TUser, TOrg> =
+  | boolean
+  | ((props: PermissionCallbackProps<TData, TUser, TOrg>) => boolean | undefined);
+
+/**
+ * Permission check shape for a {@link PayloadlessWriteAction} (`delete`/
+ * `unpublish`/`deleteVersions`). These actions accept the same shapes as
+ * {@link AnyActionPermissionCheck}: a boolean, a callback, or the
+ * `{ where, filter }` object. The difference is that nothing can resolve to a
+ * {@link FieldPermissionMap}, neither the callback nor `filter`. These actions
+ * write no payload a map could gate and return no document a map could
+ * project, so a map has no meaning here and is a compile error at the action.
+ *
+ * Runtime counterpart: `hasPermission` fails closed (with a dev warning) if a
+ * rule for one of these actions returns a map anyway. That can still happen
+ * through an action-level `"*"` wildcard map, an untyped/JS config, or an `as`
+ * cast.
+ */
+export type PayloadlessWritePermissionCheck<
+  TData = unknown,
+  TUser = Record<string, unknown>,
+  TOrg = Record<string, unknown>,
+> =
+  | BooleanPermissionCheck<TData, TUser, TOrg>
+  | {
+      withIndex?: WithIndexOnMutationError;
+      where: AccessWhere<TData, TUser, TOrg>;
+      /** Optional per-document check augmenting `where`. Never a substitute. */
+      filter?: BooleanPermissionCheck<TData, TUser, TOrg>;
+    };
+
+/**
  * Every check shape valid on **any** action, query-shaped or not: the plain leaf
  * shapes plus the narrowing object form.
  *
@@ -592,6 +629,20 @@ export type AccessMutationCheck<S extends string> = AnyActionPermissionCheck<
 >;
 
 /**
+ * The check type a payload-less write (`delete`/`unpublish`/`deleteVersions`)
+ * accepts, with user and organization resolved from the registry. Same as
+ * {@link AccessMutationCheck} minus the field-map return, so a value of this
+ * type is also assignable to every other non-query action.
+ *
+ * @typeParam S - Resource slug.
+ */
+export type AccessPayloadlessWriteCheck<S extends string> = PayloadlessWritePermissionCheck<
+  AccessDocFor<S>,
+  AuthUserDocument,
+  AuthOrgDocument
+>;
+
+/**
  * Index-name union for a resource config via its slug literal, from the
  * generated {@link IndexNameFor} registry (wide `string` fallback
  * pre-generation). @internal
@@ -838,11 +889,13 @@ export type RolePermissions<
           ? ViewPermissionCheck<TUser, TOrg>
           : A extends QueryAction
             ? PermissionCheck<TSubjects[S]["data"], TUser, TOrg, TSubjects[S]["indexFields"]>
-            : A extends Exclude<CrudAction | DraftAction, QueryAction> | typeof WILDCARD_KEY
-              ? AnyActionPermissionCheck<TSubjects[S]["data"], TUser, TOrg>
-              : A extends TSubjects[S]["queryAction"]
-                ? PermissionCheck<TSubjects[S]["data"], TUser, TOrg, TSubjects[S]["indexFields"]>
-                : AnyActionPermissionCheck<TSubjects[S]["data"], TUser, TOrg>;
+            : A extends PayloadlessWriteAction
+              ? PayloadlessWritePermissionCheck<TSubjects[S]["data"], TUser, TOrg>
+              : A extends Exclude<CrudAction | DraftAction, QueryAction> | typeof WILDCARD_KEY
+                ? AnyActionPermissionCheck<TSubjects[S]["data"], TUser, TOrg>
+                : A extends TSubjects[S]["queryAction"]
+                  ? PermissionCheck<TSubjects[S]["data"], TUser, TOrg, TSubjects[S]["indexFields"]>
+                  : AnyActionPermissionCheck<TSubjects[S]["data"], TUser, TOrg>;
       } & {
         [W in typeof WILDCARD_KEY]?: AnyActionPermissionCheck<TSubjects[S]["data"], TUser, TOrg>;
       });
@@ -1029,6 +1082,25 @@ export interface VexAccessConfigInput<
   organizations?: boolean;
 
   /**
+   * Table names `populateDocs` may follow a declared `relationship()`/
+   * `upload()` field INTO even though the target isn't a registered Vex
+   * collection (no `defineCollection`/`defineGlobal` resource — e.g. a
+   * table an auth adapter owns directly, or one side of a partial
+   * migration that hasn't registered its own collection config yet). No
+   * RBAC rule can exist for a subject nothing declared, so by default such
+   * a target resolves to a `HiddenDocument` placeholder, same as an
+   * explicit deny — this is the opt-in allow-list, not a boolean, because
+   * flipping access open/shut for EVERY unregistered table at once is
+   * exactly the fail-open shape this option exists to avoid: a project
+   * adding one legitimately-unregistered relationship target should never
+   * also silently un-gate every other one it hasn't audited. Listed tables
+   * are returned UNFILTERED (no field stripping either — there is no field
+   * map to strip against). Entries may not start with `vex_` (VexCMS's own
+   * internal tables, e.g. `vex_versions`) — `defineAccess` throws if one
+   * does. Default: `[]`.
+   */
+  populateUnregisteredTables?: readonly string[];
+  /**
    * Permission matrix: role → subject → check. See {@link RolePermissions}
    * for shapes and wildcard semantics.
    *
@@ -1131,6 +1203,13 @@ export interface VexAccessConfig<
 
   /** Default: `false`. Whether organizations are an enforced tenancy boundary — see `VexAccessConfigInput.organizations`. */
   organizations: boolean;
+
+  /**
+   * Table names `populateDocs` may follow a declared `relationship()`/
+   * `upload()` field into despite not being a registered Vex collection.
+   * See `VexAccessConfigInput.populateUnregisteredTables`. Default: `[]`.
+   */
+  populateUnregisteredTables?: readonly string[];
 
   /**
    * The permission matrix as authored (checks may be booleans, field-mode
