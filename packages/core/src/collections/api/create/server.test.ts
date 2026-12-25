@@ -839,6 +839,128 @@ describe("create (server) — draft-status bypass", () => {
     ).rejects.toThrow(VexAccessError);
   });
 });
+describe("create (server) — publish permission on versioned create", () => {
+  const versionedPosts = defineCollection({
+    slug: "posts",
+    fields: { title: text(), slug: text() },
+    versions: { drafts: true },
+  });
+
+  test("status: 'published' without publish permission is denied, document not created", async () => {
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [versionedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [versionedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { create: true, publish: false } } },
+      }),
+    } as unknown as VexConfig;
+
+    await expect(
+      t.run((ctx: GenericMutationCtx<GenericDataModel>) =>
+        create({
+          ctx,
+          config,
+          collection: "posts",
+          auth: { user: { roles: ["editor"] } },
+          data: { title: "Live", slug: "live" },
+          status: "published",
+        }),
+      ),
+    ).rejects.toThrow(VexAccessError);
+
+    const rows = await t.run((ctx: GenericMutationCtx<GenericDataModel>) => ctx.db.query("posts").collect());
+    expect(rows).toHaveLength(0);
+  });
+
+  test("status: 'published' with publish permission succeeds", async () => {
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [versionedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [versionedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { create: true, publish: true } } },
+      }),
+    } as unknown as VexConfig;
+
+    const id = await t.run((ctx: GenericMutationCtx<GenericDataModel>) =>
+      create({
+        ctx,
+        config,
+        collection: "posts",
+        auth: { user: { roles: ["editor"] } },
+        data: { title: "Live", slug: "live" },
+        status: "published",
+      }),
+    );
+    const doc = await t.run((ctx: GenericMutationCtx<GenericDataModel>) => ctx.db.get(id as never));
+    expect(doc?.vex_status).toBe("published");
+  });
+
+  test("defaultStatus: 'published' without publish permission is denied", async () => {
+    const publishedPosts = defineCollection({
+      slug: "posts",
+      fields: { title: text(), slug: text() },
+      versions: { drafts: true, defaultStatus: "published" },
+    });
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [publishedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [publishedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { create: true, publish: false } } },
+      }),
+    } as unknown as VexConfig;
+
+    await expect(
+      t.run((ctx: GenericMutationCtx<GenericDataModel>) =>
+        create({
+          ctx,
+          config,
+          collection: "posts",
+          auth: { user: { roles: ["editor"] } },
+          data: { title: "Live", slug: "live" },
+        }),
+      ),
+    ).rejects.toThrow(VexAccessError);
+  });
+
+  test("status: 'draft' is unaffected by a denied publish permission", async () => {
+    const t = convexTest(schema, modules);
+    const config = {
+      collections: [versionedPosts],
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [versionedPosts],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: { editor: { posts: { create: true, saveDraft: true, publish: false } } },
+      }),
+    } as unknown as VexConfig;
+
+    const id = await t.run((ctx: GenericMutationCtx<GenericDataModel>) =>
+      create({
+        ctx,
+        config,
+        collection: "posts",
+        auth: { user: { roles: ["editor"] } },
+        data: { title: "Draft", slug: "draft" },
+        status: "draft",
+      }),
+    );
+    const doc = await t.run((ctx: GenericMutationCtx<GenericDataModel>) => ctx.db.get(id as never));
+    expect(doc?.vex_status).toBe("draft");
+  });
+});
 
 describe("create (server) — skipValidation", () => {
   test("skipValidation: true lets a duplicate-slug insert through a validator that would otherwise reject it", async () => {

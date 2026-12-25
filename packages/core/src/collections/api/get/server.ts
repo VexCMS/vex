@@ -192,6 +192,7 @@ export async function get<
     args.config,
     access,
     args.auth,
+    collection?.fields,
   );
 
   return (populated ?? null) as unknown as GetReturn<TCollectionSlug, TPopulate, D>;

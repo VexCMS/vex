@@ -363,10 +363,12 @@ describe("upsertGlobal (server) — access", () => {
   });
 
   it("evaluates an update rule against the STORED flat document, not the payload", async () => {
-    // The rule allows the write only while the stored name is "Old". A payload
+    // The rule allows the write only while the name is "Old". A payload
     // that sets `siteName: "Old"` must NOT satisfy it — `data` is the stored
     // document. `data.siteName` (not `data.data.siteName`) is the flat shape
-    // every global rule is written against.
+    // every global rule is written against. The rule is also re-checked
+    // against the resulting document, so the caller cannot rename it away from
+    // "Old" themselves; the rename runs as trusted server code instead.
     const config = buildConfig({
       reader: {
         siteSettings: {
@@ -384,7 +386,7 @@ describe("upsertGlobal (server) — access", () => {
         config,
         slug: "siteSettings",
         data: { siteName: "Renamed" },
-        auth: { user: { roles: ["reader"] } },
+        access: { bypass: true },
       });
     });
     expect(await storedName(t)).toBe("Renamed");

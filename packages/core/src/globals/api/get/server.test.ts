@@ -9,6 +9,7 @@ import type { VexConfig } from "../../../config";
 import { text } from "../../../fields";
 import { defineGlobal } from "../../../globals/config";
 import { getGlobal } from "./server";
+import { VexAccessError } from "../../../access";
 
 const modules: Record<string, () => Promise<unknown>> = {
   "./test/convex/_generated/api": () => Promise.resolve(generatedApi),
@@ -131,19 +132,17 @@ describe("getGlobal (server) — field-level read shaping", () => {
     expect(result?.siteName).toBe("My Site");
   });
 
-  it("never strips _id or _slug, but strips _creationTime under a fully-restrictive wildcard (\"access-system-fields\")", async () => {
+  it("denies the global outright when the read map grants no field (a deny-all map hides, never projects a skeleton)", async () => {
     const config = buildConfig({ editor: { siteSettings: { read: () => ({ "*": false }) } } });
     const t = convexTest(schema, modules);
     await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       await ctx.db.insert("vex_globals", { slug: "siteSettings", data: { siteName: "My Site" } });
     });
-    const result = (await t.run((ctx: GenericMutationCtx<GenericDataModel>) =>
-      getGlobal({ ctx, slug: "siteSettings", config, auth: editorAuth }),
-    )) as VexDocumentGlobal | null;
-    expect(result?._id).toBeDefined();
-    expect(result?._slug).toBe("siteSettings");
-    expect(result?._creationTime).toBeUndefined();
-    expect(result?.siteName).toBeUndefined();
+    await expect(
+      t.run((ctx: GenericMutationCtx<GenericDataModel>) =>
+        getGlobal({ ctx, slug: "siteSettings", config, auth: editorAuth }),
+      ),
+    ).rejects.toThrow(VexAccessError);
   });
 
   it("keeps _creationTime when the map explicitly allows it, same as any other gateable field", async () => {

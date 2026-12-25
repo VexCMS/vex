@@ -409,6 +409,127 @@ describe("prepareEdit", () => {
     expect(beforeChangeCalled).toBe(false);
   });
 
+  test("a where-scoped update rule denies when changes move the doc OUT of scope (orgId transfer)", async () => {
+    const orgArticles = defineCollection({
+      slug: "articles",
+      fields: { title: text({ required: true }), orgId: text({ required: true }) },
+    });
+    const config = {
+      collections: [orgArticles],
+      access: defineAccess({
+        roles: ["member"] as const,
+        resources: [orgArticles],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: {
+          member: {
+            articles: {
+              update: {
+                where: ({ q, user }) => q.eq("orgId" as never, (user as { orgId?: string }).orgId),
+              },
+            },
+          },
+        },
+      }),
+    } as unknown as VexConfig;
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      await expect(
+        prepareEdit({
+          ctx,
+          config,
+          target: { kind: "collection", config: orgArticles },
+          action: CRUD_ACTIONS.update,
+          auth: { user: { roles: ["member"], orgId: "org-a" } as never },
+          storedDoc: { title: "Old", orgId: "org-a" } as never,
+          changes: { orgId: "org-b" },
+          partial: true,
+          validateKeys: "changed",
+        }),
+      ).rejects.toThrow(VexAccessError);
+    });
+  });
+
+  test("a where-scoped update rule allows an ordinary edit that leaves the scoped field untouched", async () => {
+    const orgArticles = defineCollection({
+      slug: "articles",
+      fields: { title: text({ required: true }), orgId: text({ required: true }) },
+    });
+    const config = {
+      collections: [orgArticles],
+      access: defineAccess({
+        roles: ["member"] as const,
+        resources: [orgArticles],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: {
+          member: {
+            articles: {
+              update: {
+                where: ({ q, user }) => q.eq("orgId" as never, (user as { orgId?: string }).orgId),
+              },
+            },
+          },
+        },
+      }),
+    } as unknown as VexConfig;
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      const result = await prepareEdit({
+        ctx,
+        config,
+        target: { kind: "collection", config: orgArticles },
+        action: CRUD_ACTIONS.update,
+        auth: { user: { roles: ["member"], orgId: "org-a" } as never },
+        storedDoc: { title: "Old", orgId: "org-a" } as never,
+        changes: { title: "New" },
+        partial: true,
+        validateKeys: "changed",
+      });
+      expect(result.transformedFields.title).toBe("New");
+    });
+  });
+
+  test("a callback rule denies when changes move the doc out of the caller's own scope (ownerId transfer)", async () => {
+    const ownedArticles = defineCollection({
+      slug: "articles",
+      fields: { title: text({ required: true }), ownerId: text({ required: true }) },
+    });
+    const config = {
+      collections: [ownedArticles],
+      access: defineAccess({
+        roles: ["member"] as const,
+        resources: [ownedArticles],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: {
+          member: {
+            articles: {
+              update: ({ data, user }) =>
+                (data as { ownerId?: string }).ownerId === (user as { _id?: string })._id,
+            },
+          },
+        },
+      }),
+    } as unknown as VexConfig;
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
+      await expect(
+        prepareEdit({
+          ctx,
+          config,
+          target: { kind: "collection", config: ownedArticles },
+          action: CRUD_ACTIONS.update,
+          auth: { user: { roles: ["member"], _id: "u1" } as never },
+          storedDoc: { title: "Old", ownerId: "u1" } as never,
+          changes: { ownerId: "u2" },
+          partial: true,
+          validateKeys: "changed",
+        }),
+      ).rejects.toThrow(VexAccessError);
+    });
+  });
+
   test("create succeeds when a required field is hidden by its own condition", async () => {
     const conditionalPosts = defineCollection({
       slug: "posts",

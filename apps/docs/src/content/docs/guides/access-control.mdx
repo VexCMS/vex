@@ -279,6 +279,19 @@ export const access = defineAccess({
 });
 ```
 
+## What a write checks
+
+A write is authorized more than once, so a rule can't be stepped around:
+
+- **`update`, `replace`, `saveDraft`, `publish`** run the rule against the stored document
+  AND against the document the write would produce. A `where: eq(orgId, user.orgId)` rule
+  therefore also stops a write that changes `orgId` to another org. Transferring ownership
+  belongs in trusted server code (`access: { bypass: true }`).
+- **Published content** on a collection with `versions.drafts`: a `create` that lands as
+  published, and an `update`/`replace` of a published row, also require `publish`.
+- **Soft delete**: `remove({ softDelete })` must name a declared `checkbox()` field, and
+  needs `update` permission on that field on top of `delete`.
+
 ## Field-level permissions
 
 Every check shape above resolves a whole document: a role can read or write `posts`, full
@@ -393,8 +406,8 @@ One function, three cases, and no new call for the common path:
 | Call shape | What it means | How a map answers |
 | --- | --- | --- |
 | `changes` present | A write — these are the keys actually being set | Denies on the first changed key the map forbids; resending a field unchanged is not a write to it |
-| `data` present, no `changes` | A read, or an advisory client-side probe | Projects instead of denying — the caller strips denied keys rather than being refused outright |
-| Neither | A quantified check (nav/list gating) | Falls back to `scope`: the default `"all"` denies, since a map means not every field is permitted; `"any"` allows |
+| `data` present, no `changes` | A read, or an advisory client-side probe | Projects instead of denying — the caller strips denied keys rather than being refused outright. A map that grants no field (`{ "*": false }`) denies: a read hides the row instead of returning an `_id`/`_slug` stub |
+| Neither | A quantified check (nav/list gating) | Falls back to `scope`: the default `"all"` denies, since a map means not every field is permitted; `"any"` allows when the map grants at least one field |
 
 ```ts
 hasPermission({
@@ -446,6 +459,12 @@ hasPermission({
 | Read, no `changes` | `true` — the map projects instead of denying; the caller strips the rest |
 | Quantified, no `data`/`changes` | `false` — `scope` defaults to `"all"` |
 | Quantified, `scope: "any"` | `true` |
+
+`delete`, `unpublish` and `deleteVersions` take no field map: they have no payload to gate
+and no document to project. Their rules are boolean-only, so a map there is a compile error,
+and a map that still reaches them at runtime (an action-level `"*"` callback, an untyped
+config) is denied with a dev warning. A wildcard map never grants a delete; write
+`delete: true` or a boolean callback.
 
 A role with no field map anywhere takes the same code paths as before field maps — every existing call
 site that never passes `changes` is unaffected. Denial is reported as a `VexAccessError`
@@ -712,6 +731,13 @@ document's own data:
   `stripDeniedFields` treatment a direct read gets.
 - **`access: { bypass: true }`** on the top-level call skips RBAC for every target it
   resolves too — bypass is never re-decided per target collection.
+- **Declared fields only** — `populate` follows only fields declared as `relationship()` or
+  `upload()`, and each id must belong to the field's declared target collection. Naming any
+  other field does nothing.
+- **Tables outside Vex** — a relationship that targets a Convex table not registered with
+  Vex has no `read` rule to apply, so its rows come back as a `HiddenDocument`. List the
+  table in `defineAccess({ populateUnregisteredTables: ["legacyAuthors"] })` to return its
+  rows unfiltered; `vex_*` tables can't be listed.
 
 ```ts
 const post = await get({

@@ -1,5 +1,6 @@
 import { type Doc, type Id } from "@convex/_generated/dataModel"
 
+export * from "./agency"
 export * from "./auth"
 export * from "./telemetry"
 

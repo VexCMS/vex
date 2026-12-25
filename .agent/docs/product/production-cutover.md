@@ -161,6 +161,11 @@ You start at `none`, read the reports for a few weeks to confirm that only Googl
 7. [ ] **Telemetry:** add the domain `telemetry.vexcms.dev` to the www Vercel project (routed to
        `/api/telemetry`), add the Vercel Firewall rate-limit rule on `/api/telemetry`, then send
        one event and confirm it lands.
+   - **Agency:** add `agency.vexcms.dev` to the same www project as a plain production domain
+     (no Vercel redirect; Namecheap CNAME `agency` → `cname.vercel-dns.com`). `next.config.ts`
+     serves the `services` page at its root and redirects `vexcms.dev/services` there, so
+     `vexcms.dev` (the domain Paddle reviews) carries no services offer. Run `seed:reinit` after
+     the deploy to drop the footer's Services link. Never submit `agency.vexcms.dev` to Paddle.
 8. [ ] **Agent access (LI-8):** make `npx convex run … --prod` / `npx convex data … --prod` work for
        the agent's read-only checks.
 9. [ ] **PAY on the sandbox** (`go-live.md` § 0b):

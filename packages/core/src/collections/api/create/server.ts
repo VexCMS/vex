@@ -67,6 +67,12 @@ export interface CreateServerArgs<
  * `create`, which threads `config` for you — a raw call omitting it is a
  * type error.
  *
+ * On a versioned collection (`versions.drafts`), inserting with `status:
+ * "draft"` checks `saveDraft`; inserting with `status: "published"` (or
+ * omitting `status` when `versions.defaultStatus` resolves to published)
+ * checks `publish` instead — a client cannot create a live, published
+ * document on `create` permission alone.
+ *
  * @typeParam DataModel - Convex data model (inferred from `args.ctx`).
  * @typeParam TCollectionSlug - Collection slug.
  * @param args - `{ ctx, config, collection, data }`. `ctx` must be a mutation context.
@@ -123,6 +129,25 @@ export async function create<
         config: args.config,
         access: args.access,
         defaultAction: DRAFT_ACTIONS.saveDraft,
+        resource: collection.slug,
+      });
+      if (access !== undefined) {
+        hasPermission({
+          access,
+          user: args.auth?.user ?? null,
+          organization: args.auth?.organization,
+          resource,
+          action,
+          data: insertData,
+          changes: args.data,
+          throwOnDenied: true,
+        });
+      }
+    } else if (status === VERSION_STATUSES.published.key) {
+      const { access, action, resource } = resolveAccessCall({
+        config: args.config,
+        access: args.access,
+        defaultAction: DRAFT_ACTIONS.publish,
         resource: collection.slug,
       });
       if (access !== undefined) {

@@ -1,6 +1,8 @@
 import { convexTest } from "convex-test";
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
+import { ConvexError } from "convex/values";
 import { describe, expect, test } from "vitest";
+import { expectConsole } from "@vexcms/test-utils/consoleGuard";
 
 import * as _generatedApi from "../../../db/test/convex/_generated/api";
 import schema from "../../../db/test/convex/schema";
@@ -12,7 +14,7 @@ import { VexAccessError, WILDCARD_KEY } from "../../../access";
 
 const postsResource = defineCollection({
   slug: "posts",
-  fields: { title: text(), slug: text(), featured: checkbox() },
+  fields: { title: text(), slug: text(), featured: checkbox(), deleted: checkbox() },
 });
 
 // Minimal resolved-config fixture: registers `posts` so the "collection must
@@ -239,6 +241,43 @@ describe("remove (server) — access enforcement", () => {
 
       await remove({ ctx, ids: [openId], collection: "posts", config, auth });
       expect(await ctx.db.get(openId)).toBeNull();
+    });
+  });
+
+  test("denies a bulk delete when the delete rule resolves to a deny-all field map", async () => {
+    // `delete: () => ({ "*": false })` is a compile error now
+    // (`PayloadlessWritePermissionCheck`); the cast stands in for an untyped/JS
+    // config. It used to be ignored and read as an allow.
+    const config = {
+      ...fixtureConfig,
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [postsResource],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: {
+          editor: {
+            posts: { read: true, delete: (() => ({ "*": false })) as unknown as boolean },
+          },
+        },
+      }),
+    } as unknown as VexConfig;
+
+    await withTransaction(async (ctx) => {
+      expectConsole("warn", "delete has no payload to gate — denying");
+      const first = await ctx.db.insert("posts", { title: "Kept", slug: "a" });
+      const second = await ctx.db.insert("posts", { title: "Also kept", slug: "b" });
+      await expect(
+        remove({
+          ctx,
+          ids: [first, second],
+          collection: "posts",
+          config,
+          auth: { user: { roles: ["editor"] } },
+        }),
+      ).rejects.toThrow(VexAccessError);
+      expect(await ctx.db.get(first)).not.toBeNull();
+      expect(await ctx.db.get(second)).not.toBeNull();
     });
   });
 
@@ -520,6 +559,92 @@ describe("remove (server) — access enforcement", () => {
     await t.run(async (ctx: GenericMutationCtx<GenericDataModel>) => {
       expect(await ctx.db.get(openId)).not.toBeNull();
       expect(await ctx.db.get(protectedId)).not.toBeNull();
+    });
+  });
+
+  test("soft delete requires update permission on the softDelete field, not just delete", async () => {
+    const config = {
+      ...fixtureConfig,
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [postsResource],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: {
+          editor: { posts: { delete: true, update: false } },
+        },
+      }),
+    } as unknown as VexConfig;
+
+    await withTransaction(async (ctx) => {
+      const id = await ctx.db.insert("posts", { title: "Kept", slug: "k" });
+      await expect(
+        remove({
+          ctx,
+          ids: [id],
+          softDelete: "deleted",
+          collection: "posts",
+          config,
+          auth: { user: { roles: ["editor"] } },
+        }),
+      ).rejects.toThrow(VexAccessError);
+      const doc = await ctx.db.get(id);
+      expect((doc as any).deleted).not.toBe(true);
+    });
+  });
+
+  test("soft delete allowed when both delete and update permission are granted", async () => {
+    const config = {
+      ...fixtureConfig,
+      access: defineAccess({
+        roles: ["editor"] as const,
+        resources: [postsResource],
+        userCollectionSlug: "users",
+        userRolesField: "roles",
+        permissions: {
+          editor: { posts: { delete: true, update: true } },
+        },
+      }),
+    } as unknown as VexConfig;
+
+    await withTransaction(async (ctx) => {
+      const id = await ctx.db.insert("posts", { title: "Gone soon", slug: "g" });
+      await remove({
+        ctx,
+        ids: [id],
+        softDelete: "deleted",
+        collection: "posts",
+        config,
+        auth: { user: { roles: ["editor"] } },
+      });
+      const doc = await ctx.db.get(id);
+      expect((doc as any).deleted).toBe(true);
+    });
+  });
+
+  test("soft delete naming an unknown or non-checkbox field throws, even without access configured", async () => {
+    await withTransaction(async (ctx) => {
+      const id = await ctx.db.insert("posts", { title: "Doc", slug: "d" });
+      await expect(
+        remove({
+          ctx,
+          ids: [id],
+          softDelete: "notAField",
+          collection: "posts",
+          config: fixtureConfig,
+        }),
+      ).rejects.toThrow(ConvexError);
+      await expect(
+        remove({
+          ctx,
+          ids: [id],
+          softDelete: "title",
+          collection: "posts",
+          config: fixtureConfig,
+        }),
+      ).rejects.toThrow(ConvexError);
+      const doc = await ctx.db.get(id);
+      expect(doc).not.toBeNull();
     });
   });
 });

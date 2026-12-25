@@ -1040,7 +1040,6 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             { label: "Newsletter", href: "https://buttondown.com/vexcms" },
             { label: "Sponsor", href: "https://github.com/sponsors/ianyimi" },
             { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/zaye" },
-            { label: "Services", href: "/services" },
             { label: "Founding", href: "/founding" },
             { label: "Brand", href: "/brand" },
             { label: "npm", href: "https://www.npmjs.com/package/@vexcms/core" },
@@ -1082,7 +1081,6 @@ async function runSeed(ctx: MutationCtx, mode: SeedMode): Promise<SeedReport> {
             {
               title: "Project",
               links: [
-                { label: "Services", href: "/services" },
                 { label: "Founding", href: "/founding" },
                 { label: "Brand", href: "/brand" },
                 { label: "npm", href: "https://www.npmjs.com/package/@vexcms/core" },

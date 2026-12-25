@@ -1,7 +1,12 @@
 import type { GenericDataModel, GenericQueryCtx } from "convex/server";
 import type { GenericId } from "convex/values";
 
-import { CRUD_ACTIONS, hasPermission } from "../../../access";
+import {
+  CRUD_ACTIONS,
+  hasPermission,
+  resolveFieldPermissions,
+  stripDeniedFields,
+} from "../../../access";
 import { createVexCallbackApi } from "../../../server";
 import { toVexQueryCtx } from "../../../db/context";
 import type { VexApiAuth } from "../../../db/types";
@@ -63,8 +68,15 @@ export async function resolveLivePreviewUrlServer<DataModel extends GenericDataM
   const savedDocument = props.documentId
     ? await props.ctx.db.get(props.documentId as GenericId<CollectionSlug>)
     : null;
-  const previewDocument = { ...(savedDocument ?? {}), ...props.values };
+  if (props.documentId && !savedDocument) return undefined;
 
+  // Authorize against the STORED document, never against caller-supplied
+  // `values`: a caller who controls `values` could otherwise satisfy a
+  // row-scoped rule (e.g. `orgId === caller.orgId`) for another org's
+  // `documentId` and have the resolver read the victim's stored fields back
+  // out through the returned URL. With no `documentId` there is no stored
+  // row to check against — only the caller's own unsaved draft.
+  const authDoc = savedDocument ?? props.values;
   if (
     props.config.access !== undefined &&
     !hasPermission({
@@ -73,11 +85,30 @@ export async function resolveLivePreviewUrlServer<DataModel extends GenericDataM
       organization: props.auth?.organization,
       resource: props.slug,
       action: CRUD_ACTIONS.read,
-      data: previewDocument,
+      data: authDoc,
     })
   ) {
     return undefined;
   }
+
+  // Strip fields the caller may not read off the stored document BEFORE
+  // merging `values` over it, so the resolver (and thus the returned URL)
+  // never sees a denied field even transiently.
+  const readableSavedDocument =
+    savedDocument && props.config.access !== undefined
+      ? stripDeniedFields(
+          savedDocument as unknown as Record<string, unknown>,
+          resolveFieldPermissions({
+            access: props.config.access,
+            user: props.auth?.user ?? null,
+            organization: props.auth?.organization,
+            resource: props.slug,
+            action: CRUD_ACTIONS.read,
+            data: savedDocument,
+          }),
+        )
+      : savedDocument;
+  const previewDocument = { ...(readableSavedDocument ?? {}), ...props.values };
 
   // The resolver is declared against the project's own data model, which this
   // generic function cannot name. @see {@link toVexQueryCtx}

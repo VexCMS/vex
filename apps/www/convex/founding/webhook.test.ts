@@ -12,6 +12,9 @@ import { create, find, update } from "~/vex/api"
 
 import { api, internal } from "../_generated/api"
 
+// convex-test has no request metadata (`ctx.meta`); the allowlist itself is tested in @vexcms/paddle.
+vi.mock("./webhookSource", () => ({ isPaddleWebhookSource: async () => true }))
+
 const SECRET = "pdl_ntfset_test_secret"
 const PRODUCT = "pro_founding"
 const SALES_WEBHOOK = "https://discord.test/api/webhooks/1/sales-token"

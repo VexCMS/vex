@@ -1853,7 +1853,6 @@ const fieldMapAccess = defineAccess({
       articles: {
         read: () => ({ "*": false, adminTheme: true }),
         update: () => ({ adminTheme: true }),
-        delete: () => ({ "*": false, adminTheme: true }),
         publish: () => ({ "*": false, adminTheme: true }),
         listFeatured: () => ({ "*": false, adminTheme: true }),
       },
@@ -2073,19 +2072,6 @@ describe("hasPermission — field maps", () => {
     ).toBe(true);
   });
 
-  it("ignores a map on `delete` and warns in dev", () => {
-    expectConsole("warn", "delete has no");
-    expect(
-      hasPermission({
-        access: fieldMapAccess,
-        user: asUser("editor"),
-        resource: "articles",
-        action: "delete",
-        data: storedDoc,
-      }),
-    ).toBe(true);
-  });
-
   it("ignores `changes` entirely when no field map resolves", () => {
     // Proves the existing call sites, none of which declare a map, are
     // unaffected.
@@ -2131,6 +2117,105 @@ describe("hasPermission — field maps", () => {
     const error = caught as VexAccessError;
     expect(error.data.field).toBe("name");
     expect(() => convexToJson(error.data)).not.toThrow();
+  });
+});
+
+/**
+ * Fixture isolating the "map grants no field" DENY: distinct from a
+ * PARTIAL map (some field true), which must keep projecting/passing.
+ */
+const denyAllMapAccess = defineAccess({
+  roles: ["blocked"] as const,
+  resources: [articles],
+  userCollectionSlug: "users",
+  userRolesField: "roles",
+  permissions: {
+    blocked: {
+      articles: {
+        read: () => ({ "*": false }),
+        update: () => ({ "*": false }),
+      },
+    },
+  },
+});
+
+// Regression (fail-open #5/#6): a field map that grants NO field at all
+// (no key `true`, wildcard not `true`) used to "project rather than deny"
+// for a read with data, an advisory probe without `changes`, and scope
+// "any" — all three silently behaved as an ALLOW. A map that grants at
+// least one field (partial map) must still pass, since `stripDeniedFields`
+// handles the projection.
+describe("hasPermission — deny-all field maps grant no field", () => {
+  it("denies a read with data when the map grants no field", () => {
+    expect(
+      hasPermission({
+        access: denyAllMapAccess,
+        user: asUser("blocked"),
+        resource: "articles",
+        action: "read",
+        data: storedDoc,
+      }),
+    ).toBe(false);
+  });
+
+  it("still permits a read with data when the map grants a partial field", () => {
+    expect(
+      hasPermission({
+        access: fieldMapAccess,
+        user: asUser("editor"),
+        resource: "articles",
+        action: "read",
+        data: storedDoc,
+      }),
+    ).toBe(true);
+  });
+
+  it("denies an advisory update probe (no changes, no throwOnDenied) when the map grants no field", () => {
+    expect(
+      hasPermission({
+        access: denyAllMapAccess,
+        user: asUser("blocked"),
+        resource: "articles",
+        action: "update",
+        data: storedDoc,
+      }),
+    ).toBe(false);
+  });
+
+  it("still permits an advisory update probe when the map grants a partial field", () => {
+    expect(
+      hasPermission({
+        access: fieldMapAccess,
+        user: asUser("editor"),
+        resource: "articles",
+        action: "update",
+        data: storedDoc,
+      }),
+    ).toBe(true);
+  });
+
+  it("denies under scope 'any' with no data/changes when the map grants no field", () => {
+    expect(
+      hasPermission({
+        access: denyAllMapAccess,
+        user: asUser("blocked"),
+        resource: "articles",
+        action: "update",
+        scope: PERMISSION_SCOPES.any,
+      }),
+    ).toBe(false);
+  });
+
+  it("still permits under scope 'any' with no data/changes when the map grants a partial field", () => {
+    expect(
+      hasPermission({
+        access: fieldMapAccess,
+        user: asUser("editor"),
+        resource: "articles",
+        action: "update",
+        scope: PERMISSION_SCOPES.any,
+      }),
+    ).toBe(true);
   });
 });
 
@@ -2320,5 +2405,116 @@ describe("hasPermission — view action resolves to a field map", () => {
       action: "readViews",
       scope: PERMISSION_SCOPES.any,
     });
+  });
+});
+
+// The reported fail-open: a delete rule resolving to `{ "*": false }` used to be
+// ignored with a warning and read as an ALLOW, so `remove` deleted documents the
+// rule meant to protect. A map on a payload-less write (delete/unpublish/
+// deleteVersions) is now a compile error on the action itself
+// (`PayloadlessWritePermissionCheck`); the cast below simulates the untyped/JS
+// config escape hatch, and the wildcard case reaches it with no cast at all.
+describe("hasPermission — payload-less write resolves to a field map", () => {
+  const payloadlessMapAccess = (map: Record<string, boolean>) =>
+    ({
+      roles: ["editor"],
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      enabled: true,
+      defaultPermissionMode: PERMISSION_MODES.deny,
+      resources: [articles],
+      permissions: {
+        editor: {
+          articles: {
+            delete: (() => map) as unknown as boolean,
+            unpublish: (() => map) as unknown as boolean,
+            deleteVersions: (() => map) as unknown as boolean,
+          },
+        },
+      },
+    }) as never;
+  const storedArticle = { _id: "a1", title: "Kept", slug: "kept" };
+
+  it("denies a delete whose rule returns a deny-all map, throwing under throwOnDenied", () => {
+    expectConsole("warn", "delete has no payload to gate — denying");
+    expect(() =>
+      hasPermission({
+        access: payloadlessMapAccess({ "*": false }),
+        user: asUser("editor"),
+        resource: "articles",
+        action: "delete",
+        data: storedArticle,
+        throwOnDenied: true,
+      }),
+    ).toThrow(VexAccessError);
+  });
+
+  it.each([
+    ["every field false", { title: false, slug: false }],
+    ["a mixed map", { "*": false, title: true }],
+    ["an allow-all map", { "*": true }],
+  ])("denies a delete whose rule returns %s: the whole map is invalid here", (_label, map) => {
+    expectConsole("warn", "delete has no payload to gate — denying");
+    expect(
+      hasPermission({
+        access: payloadlessMapAccess(map),
+        user: asUser("editor"),
+        resource: "articles",
+        action: "delete",
+        data: storedArticle,
+      }),
+    ).toBe(false);
+  });
+
+  it("denies a deny-all delete map with no document under scope: \"any\" (nav/bulk gating)", () => {
+    expectConsole("warn", "delete has no payload to gate — denying");
+    expect(
+      hasPermission({
+        access: payloadlessMapAccess({ "*": false }),
+        user: asUser("editor"),
+        resource: "articles",
+        action: "delete",
+        scope: PERMISSION_SCOPES.any,
+      }),
+    ).toBe(false);
+  });
+
+  it.each(["unpublish", "deleteVersions"])(
+    "denies %s when its rule returns a deny-all map, where it used to project as an allow",
+    (action) => {
+      expectConsole("warn", `${action} has no payload to gate — denying`);
+      expect(() =>
+        hasPermission({
+          access: payloadlessMapAccess({ "*": false }),
+          user: asUser("editor"),
+          resource: "articles",
+          action: action as "delete",
+          data: storedArticle,
+          throwOnDenied: true,
+        }),
+      ).toThrow(VexAccessError);
+    },
+  );
+
+  it("does not let an action-level wildcard map grant delete in a typed config", () => {
+    expectConsole("warn", "delete has no payload to gate — denying");
+    const wildcardMapAccess = defineAccess({
+      roles: ["editor"] as const,
+      resources: [articles, users],
+      userCollectionSlug: "users",
+      userRolesField: "roles",
+      permissions: {
+        editor: { articles: { [WILDCARD_KEY]: () => ({ "*": false, title: true }) } },
+      },
+    });
+    expect(
+      hasPermission({
+        access: wildcardMapAccess,
+        user: asUser("editor"),
+        resource: "articles",
+        action: "delete",
+        data: storedArticle,
+      }),
+    ).toBe(false);
   });
 });

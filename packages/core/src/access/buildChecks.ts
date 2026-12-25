@@ -5,7 +5,7 @@ import type {
   AccessFieldValueFor,
   AccessIndexedFieldFor,
   AccessIndexNameFor,
-  AccessMutationCheck,
+  AccessPayloadlessWriteCheck,
   AccessResourceRef,
 } from "./types";
 import type { AuthUserDocument } from "../types/generated";
@@ -161,14 +161,15 @@ export function indexedOwnerCheck<S extends string, F extends AccessIndexedField
  * @param props - Input props.
  * @param props.resource - The resource this check governs.
  * @param props.field - The owner field, e.g. `"authorId"`.
- * @returns A check assignable to a non-query action on `S`.
+ * @returns A boolean check, assignable to every non-query action on `S`,
+ *   including the payload-less writes that reject a field map.
  */
 export function ownerPredicateCheck<S extends string, F extends AccessDocFieldFor<S>>(props: {
   field: F;
   resource: AccessResourceRef<S>;
-}): AccessMutationCheck<S> {
+}): AccessPayloadlessWriteCheck<S> {
   return ((callbackProps: { data?: AccessDocFor<S>; user: AuthUserDocument }) => {
     const owner = callbackProps.data?.[props.field];
     return ownerMatches(owner, callbackProps.user._id);
-  }) as AccessMutationCheck<S>;
+  }) as AccessPayloadlessWriteCheck<S>;
 }

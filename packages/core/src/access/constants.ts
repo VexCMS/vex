@@ -81,6 +81,26 @@ export const QUERY_ACTIONS = {
 export type QueryAction = (typeof QUERY_ACTIONS)[keyof typeof QUERY_ACTIONS];
 
 /**
+ * Single-document write actions that carry no payload and return no document:
+ * deleting a document, unpublishing it, and pruning its version history.
+ *
+ * A {@link FieldPermissionMap} has nothing to act on here: no `changes` for it
+ * to gate (contrast `create`/`update`/`saveDraft`/`publish`) and no document
+ * for it to project (contrast the query actions). So a rule for one of these
+ * actions is boolean-only (`PayloadlessWritePermissionCheck`), and
+ * `hasPermission` denies when one resolves to a map anyway: a map written to
+ * deny (`{ "*": false }`) must never become an allow.
+ */
+export const PAYLOADLESS_WRITE_ACTIONS = {
+  delete: CRUD_ACTIONS.delete,
+  unpublish: DRAFT_ACTIONS.unpublish,
+  deleteVersions: DRAFT_ACTIONS.deleteVersions,
+} as const;
+/** Payload-less write action union, derived from {@link PAYLOADLESS_WRITE_ACTIONS}. */
+export type PayloadlessWriteAction =
+  (typeof PAYLOADLESS_WRITE_ACTIONS)[keyof typeof PAYLOADLESS_WRITE_ACTIONS];
+
+/**
  * Field-mode object modes: `allow` = only the listed fields, `deny` = all but
  * the listed fields.
  */
