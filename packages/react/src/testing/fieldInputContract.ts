@@ -294,8 +294,18 @@ async function setControlValue(
   }
   // A contenteditable control (CodeMirror's `json` editor): no `.value`/`<input>`
   // identity, but `@testing-library/user-event` v14 supports `clear()`/`type()`
-  // on contenteditable elements directly.
+  // on contenteditable elements directly. CodeMirror flips the node editable
+  // asynchronously after mount, and `clear()` throws on a not-yet-editable
+  // element — under parallel-suite CPU load the flip can lose the race, so
+  // wait for effective editability before touching it.
   if (isContentEditableControl(control)) {
+    // jsdom never implements `isContentEditable` (always false), so check the
+    // attribute the same way `@testing-library/user-event` does.
+    await waitFor(() => {
+      if (control.getAttribute("contenteditable") !== "true" && control.getAttribute("contenteditable") !== "") {
+        throw new Error("contenteditable control is not editable yet");
+      }
+    });
     await user.clear(control);
     const text = value === undefined || value === null ? "" : String(value);
     if (text) {
@@ -581,6 +591,20 @@ async function renderField<TField extends AdminDataField, TValue>(props: {
 
   const result = render(createElement(Harness));
   await waitForStableRender(result.container);
+  // `json`'s `JsonEditor` code-splits CodeMirror behind a readOnly `<Textarea>`
+  // fallback. A test that asked for an editable field must not grab that
+  // fallback: it is read-only and detaches once the chunk lands, so a captured
+  // reference throws "clear() is only supported on editable elements" under
+  // cold-start or parallel-suite load. Wait until the control with the field's
+  // id is either absent (group-labelled fields) or a real editable surface.
+  if (!props.readOnly && props.fieldDef.admin.readOnly !== true) {
+    await waitFor(() => {
+      const control = result.container.querySelector<HTMLElement>(`#${FIELD_NAME}`);
+      if (control?.tagName === "TEXTAREA" && (control as HTMLTextAreaElement).readOnly) {
+        throw new Error("lazy editor fallback is still mounted");
+      }
+    });
+  }
   return {
     ...result,
     // `render` above mounts `Harness` synchronously, so `form` is always assigned
