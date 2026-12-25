@@ -1,5 +1,21 @@
 # @vexcms/core
 
+## 0.1.0-alpha.49
+
+### Patch Changes
+
+- f1f8e5f: Security fixes for access control:
+
+  - **Populate:** only declared `relationship()`/`upload()` fields are followed, and every id is checked against the field's declared target collection. Before this, a caller could name any string field in `populate` and read rows from any table. If a relationship targets a Convex table that isn't registered with Vex, its rows now come back as a `HiddenDocument` by default. To return them unfiltered, list the table in the new `defineAccess({ populateUnregisteredTables: [...] })` option. `vex_*` tables can't be listed.
+  - **Live preview:** `livePreviewUrl` checks read access against the stored document, not the caller-supplied `values`. Fields the caller can't read are removed before the resolver runs.
+  - **Soft delete:** `remove({ softDelete })` must name a declared `checkbox` field and now also requires `update` permission on that field.
+  - **Publish:** a versioned `create` that lands as published now requires `publish`, and so do `update` and `replace` on a published row.
+  - **Field maps:** a field map that allows no field now denies. Rows are hidden instead of being returned as `_id`/`_slug` stubs, and a permission check with a document but no `changes` returns `false`.
+  - **Writes:** `update`, `replace`, `saveDraft` and `publish` are now also checked against the resulting document, so a write can't move a document outside the caller's rule (for example, changing `orgId` to another org). To transfer ownership, use trusted server code.
+
+- f1f8e5f: Security fix: `delete`, `unpublish`, and `deleteVersions` now deny when their permission rule returns a field map. Before this fix, a rule like `delete: () => ({ "*": false })` was ignored and treated as an allow, so `remove` (including bulk removal by ID array) deleted documents the rule was meant to protect. A field map on these actions is now a compile error. A map that still reaches them at runtime is denied with a dev warning; this covers an action-level `"*"` wildcard that returns a map, as well as untyped configs. If you relied on a wildcard map granting delete, add an explicit `delete: true` or a boolean callback. `ownerPredicateCheck` now returns the new `AccessPayloadlessWriteCheck<S>` type, which is assignable to every non-query action.
+- cbdb4bc: Fields without a `label` now render under their own key instead of their full form path: a `name` field inside an array item shows "name", not "teamMembers[0].name". `FieldComponentProps.name` and the field-builder JSDoc examples now describe the label fallback accurately.
+
 ## 0.1.0-alpha.48
 
 ### Patch Changes

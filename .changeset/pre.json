@@ -16,9 +16,12 @@
     "www": "0.1.0",
     "@vexcms/telemetry": "0.1.0-alpha.27",
     "@vexcms/paddle": "0.0.0",
-    "@vexcms/test-utils": "0.0.0"
+    "@vexcms/test-utils": "0.0.0",
+    "@vexcms/stripe": "0.0.1-alpha.0"
   },
   "changesets": [
+    "access-fail-open-hardening",
+    "access-payloadless-write-field-map-fail-closed",
     "access-relationship-auto-index",
     "access-resources-auth-merged",
     "access-system-and-ui-fields",
@@ -164,12 +167,14 @@
     "media-list-overflow-wrapper",
     "media-storage-id-branded-type",
     "media-upload-error-toast",
+    "nested-field-label-fallback",
     "nested-populate",
     "next-admin-page-auth-searchparams",
     "next-bundle-private-telemetry",
     "next-live-preview-client-entry",
     "next-runtime-telemetry",
     "paddle-webhook-500-and-overcap-no-email",
+    "paddle-webhook-source-allowlist",
     "page-size-options-include-custom",
     "peek-resize-and-panel-collapse",
     "polish-url-replace-cap-system-limit",

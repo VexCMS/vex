@@ -1,5 +1,7 @@
 # @vexcms/better-auth
 
+## 0.1.0-alpha.49
+
 ## 0.1.0-alpha.48
 
 ## 0.1.0-alpha.47
