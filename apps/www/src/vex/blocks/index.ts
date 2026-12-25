@@ -37,7 +37,7 @@ export type AnyBlock = FooterBlock | HeaderBlockType | PageBlock
  * Every entry is `next/dynamic`, not a static import — `blockComponents` is
  * one shared map every page's `SiteHeader`/`SiteFooter`/`PageContent` reads
  * (Contract 1's `RenderBlocks`), so a static import here put EVERY block's
- * client JS (all 18, ~139 KB, including `FoundingCheckout`'s Paddle SDK) in
+ * client JS (all 18) in
  * EVERY page's first-load bundle — measured over the site bundle budget on
  * `/` and `/[slug]`, neither of which renders most of these block types.
  * `ssr: true` (the default, named here so it reads as a deliberate choice)

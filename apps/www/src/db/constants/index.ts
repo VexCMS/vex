@@ -1,6 +1,5 @@
 import { type Doc, type Id } from "@convex/_generated/dataModel"
 
-export * from "./agency"
 export * from "./auth"
 export * from "./telemetry"
 
@@ -26,7 +25,7 @@ export const TABLE_SLUG_PAGES = "pages" as const
 export const TABLE_SLUG_POSTS = "posts" as const
 export const TABLE_SLUG_POLICIES = "policies" as const
 
-/** Slugs of the three legal documents a Paddle seller must publish. Keys and values match: `POLICY_SLUGS.terms` is the stored `slug`. */
+/** Slugs of the three legal documents a seller must publish. Keys and values match: `POLICY_SLUGS.terms` is the stored `slug`. */
 export const POLICY_SLUGS = {
   terms: "terms",
   refunds: "refunds",

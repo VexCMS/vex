@@ -2,7 +2,7 @@ import { authSchema } from "@convex/auth/schema";
 import { betterAuthCollections } from "@vexcms/better-auth/client";
 import { defineConfig } from "@vexcms/core";
 import { uploadFile } from "@vexcms/file-storage-convex/client";
-import { foundingClaims, foundingListings, foundingMembers, paddleEvents } from "@vexcms/paddle/collections";
+import { foundingClaims, foundingListings, foundingMembers, stripeEvents } from "@vexcms/stripe/collections";
 import { plateEditor } from "@vexcms/richtext-plate";
 
 import { access } from "~/auth/access";
@@ -116,7 +116,7 @@ const vexConfig = defineConfig({
     foundingMembers,
     foundingListings,
     foundingClaims,
-    paddleEvents,
+    stripeEvents,
   ],
   mediaCollections: [images],
   globals: [siteSettings],

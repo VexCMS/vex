@@ -1,48 +1,47 @@
-import type { FoundingMemberState, PaddleEvent } from "@vexcms/paddle/server"
+import type { FoundingMemberState, StripeEvent } from "@vexcms/stripe/server"
 
-import {
-  FOUNDING_MEMBER_STATUSES,
-  readFoundingCheckoutData,
-  TABLE_SLUG_FOUNDING_MEMBERS,
-  TABLE_SLUG_PADDLE_EVENTS,
-} from "@vexcms/paddle/collections"
-import { reduceFoundingMember } from "@vexcms/paddle/server"
+import { FOUNDING_MEMBER_STATUSES, readFoundingCheckoutData, TABLE_SLUG_FOUNDING_MEMBERS, TABLE_SLUG_STRIPE_EVENTS } from "@vexcms/stripe/collections"
+import { createStripeApiClient, reduceFoundingMember } from "@vexcms/stripe/server"
 import { v } from "convex/values"
 
 import { create, find, update } from "~/vex/api"
 
 import { internal } from "../_generated/api"
+import { internalAction } from "../_generated/server"
 import { vexInternalMutation } from "../vex"
 import { readFoundingEnv } from "./env"
 import { deleteListings, saveMemberDetails } from "./listing"
-import { findClaim, findMember } from "./lookup"
+import { findMember } from "./lookup"
 import { resolveBuyer } from "./members"
 import { countSeatsTaken } from "./seats"
-import { paddleEventValidator } from "./validators"
+import { stripeEventValidator } from "./validators"
+
+/** Delay before each retry of a failed Stripe refund: 1 min, 10 min, 1 h, 6 h. */
+const RETRY_DELAYS_MS = [60_000, 600_000, 3_600_000, 21_600_000] as const
 
 /**
- * Applies one verified Paddle webhook event, exactly once per `eventId`: the
+ * Applies one verified Stripe webhook event, exactly once per `eventId`: the
  * ledger row is written in this same transaction, so a retried or replayed
- * delivery is a no-op. Founding-member changes come from
- * `reduceFoundingMember`; a completed sale that leaves the member active also
- * stores the GitHub username and listing name the buyer gave before paying
- * (the transaction's `custom_data`, re-validated) and links the row to its
- * buyer (`customData.userId`, else the transaction's `foundingClaims` row),
- * never relinking an already-linked row. The linked user's own GitHub
- * username, when present, wins over a typed one. Its effects (NOTIFY, the
- * email fetch, the over-cap refund) are scheduled, so the webhook answers
- * inside Paddle's 5 s window. Throws — and the webhook answers 500, so
- * Paddle retries — when a completed transaction arrives before the founding
- * product and seat cap are configured.
+ * delivery is a no-op (the component's own claim table covers signature-verified
+ * delivery only, not a crash mid-handler). Founding-member changes come from
+ * `reduceFoundingMember`; a completed checkout that leaves the member active
+ * also stores the GitHub username and listing name the buyer gave before
+ * paying (the session's `metadata`, re-validated) and links the row to its
+ * buyer (`metadata.userId`, stamped by `checkout.ts`'s `createCheckoutSession`
+ * with the authenticated buyer's own id — never relinking an
+ * already-linked row). Its effects (NOTIFY, the over-cap refund) are
+ * scheduled, so the webhook answers fast. Throws — so the component
+ * redelivers the event — when a completed checkout arrives before
+ * `FOUNDING_SEAT_CAP` is configured.
  */
-export const applyPaddleEvent = vexInternalMutation({
-  args: { event: paddleEventValidator },
+export const applyStripeEvent = vexInternalMutation({
+  args: { event: stripeEventValidator },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const event: PaddleEvent = args.event
+    const event: StripeEvent = args.event
     const [seen] = await find({
       access: { bypass: true },
-      collection: TABLE_SLUG_PADDLE_EVENTS,
+      collection: TABLE_SLUG_STRIPE_EVENTS,
       ctx,
       limit: 1,
       withIndex: { name: "by_eventId", range: (q) => q.eq("eventId", event.eventId) },
@@ -52,7 +51,7 @@ export const applyPaddleEvent = vexInternalMutation({
     }
     await create({
       access: { bypass: true },
-      collection: TABLE_SLUG_PADDLE_EVENTS,
+      collection: TABLE_SLUG_STRIPE_EVENTS,
       ctx,
       data: { eventId: event.eventId, eventType: event.eventType, occurredAt: event.occurredAt },
     })
@@ -61,14 +60,15 @@ export const applyPaddleEvent = vexInternalMutation({
     }
 
     const env = readFoundingEnv()
-    if (event.kind === "transactionCompleted" && (!env.productId || env.seatCap === null)) {
-      throw new Error("Founding checkout is not configured: PADDLE_FOUNDING_PRODUCT_ID and FOUNDING_SEAT_CAP are required")
+    if (event.kind === "checkoutCompleted" && env.seatCap === null) {
+      throw new Error("Founding checkout is not configured: FOUNDING_SEAT_CAP is required")
     }
 
-    const row = await findMember({ ctx, transactionId: event.transactionId })
+    const row = await findMember({ ctx, transactionId: event.paymentIntentId })
     const member: FoundingMemberState | null = row
       ? {
           customerId: row.customerId ?? null,
+          email: row.email ?? null,
           lastEventAt: row.lastEventAt,
           purchasedAt: row.purchasedAt ?? null,
           status: row.status,
@@ -78,17 +78,13 @@ export const applyPaddleEvent = vexInternalMutation({
 
     const reduction = reduceFoundingMember({
       event,
-      foundingProductId: env.productId ?? "",
       member,
       seatCap: env.seatCap ?? 0,
-      seatsTaken: await countSeatsTaken({ ctx, excludeTransactionId: event.transactionId }),
+      seatsTaken: await countSeatsTaken({ ctx, excludeTransactionId: event.paymentIntentId }),
     })
 
-    const checkoutData = event.kind === "transactionCompleted" ? readFoundingCheckoutData(event.customData) : null
-    const buyer =
-      checkoutData && !row?.userId
-        ? await resolveBuyer({ ctx, userId: checkoutData.userId ?? (await findClaim({ ctx, transactionId: event.transactionId }))?.userId ?? null })
-        : null
+    const checkoutData = event.kind === "checkoutCompleted" ? readFoundingCheckoutData(event.checkoutData) : null
+    const buyer = checkoutData && !row?.userId ? await resolveBuyer({ ctx, userId: checkoutData.userId }) : null
 
     if (reduction.member) {
       const data = {
@@ -96,6 +92,7 @@ export const applyPaddleEvent = vexInternalMutation({
         status: reduction.member.status,
         transactionId: reduction.member.transactionId,
         ...(reduction.member.customerId === null ? {} : { customerId: reduction.member.customerId }),
+        ...(reduction.member.email === null ? {} : { email: reduction.member.email }),
         ...(reduction.member.purchasedAt === null ? {} : { purchasedAt: reduction.member.purchasedAt }),
         ...(buyer ? { userId: buyer.userId } : {}),
       }
@@ -105,11 +102,11 @@ export const applyPaddleEvent = vexInternalMutation({
         await create({ access: { bypass: true }, collection: TABLE_SLUG_FOUNDING_MEMBERS, ctx, data })
       }
     }
-    if (event.kind === "transactionCompleted" && reduction.member?.status === FOUNDING_MEMBER_STATUSES.active && checkoutData) {
+    if (event.kind === "checkoutCompleted" && reduction.member?.status === FOUNDING_MEMBER_STATUSES.active && checkoutData) {
       await saveMemberDetails({
         ctx,
         details: { ...checkoutData, githubUsername: buyer?.githubUsername ?? checkoutData.githubUsername },
-        transactionId: event.transactionId,
+        transactionId: event.paymentIntentId,
       })
     }
 
@@ -118,14 +115,8 @@ export const applyPaddleEvent = vexInternalMutation({
         case "notify":
           await ctx.scheduler.runAfter(0, internal.founding.notify.notifyFoundingEvent, effect.notification)
           break
-        case "fetchEmail":
-          await ctx.scheduler.runAfter(0, internal.founding.paddleApi.fetchMemberEmail, {
-            customerId: effect.customerId,
-            transactionId: event.transactionId,
-          })
-          break
         case "refund":
-          await ctx.scheduler.runAfter(0, internal.founding.paddleApi.refundOverCap, { transactionId: effect.transactionId })
+          await ctx.scheduler.runAfter(0, internal.founding.ingest.refundOverCap, { paymentIntentId: effect.transactionId })
           break
         case "deleteListing":
           await deleteListings({ ctx, transactionId: effect.transactionId })
@@ -136,19 +127,43 @@ export const applyPaddleEvent = vexInternalMutation({
   },
 })
 
-/** Stores the email `fetchMemberEmail` read from Paddle on the member's row. */
-export const setMemberEmail = vexInternalMutation({
-  args: { email: v.string(), transactionId: v.string() },
+/**
+ * Refunds a sale that came in after the seat cap was reached
+ * (`POST /refunds`, idempotent on the PaymentIntent id — every retry of the
+ * same sale reuses it as the `Idempotency-Key`, so a crash between Stripe
+ * accepting the refund and this action returning never double-refunds). A
+ * failed call is retried on {@link RETRY_DELAYS_MS}; after the last attempt
+ * NOTIFY receives `overCapRefundFailed`, and the refund is done by hand.
+ */
+export const refundOverCap = internalAction({
+  args: { attempt: v.optional(v.number()), paymentIntentId: v.string() },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const row = await findMember({ ctx, transactionId: args.transactionId })
-    if (row) {
-      await update({
-        access: { bypass: true },
-        collection: TABLE_SLUG_FOUNDING_MEMBERS,
-        ctx,
-        data: { email: args.email },
-        id: row._id,
+    const attempt = args.attempt ?? 0
+    const env = readFoundingEnv()
+    if (!env.secretKey) {
+      throw new Error("STRIPE_SECRET_KEY must be set for the founding checkout")
+    }
+    try {
+      await createStripeApiClient({ secretKey: env.secretKey }).refundPaymentIntent({
+        idempotencyKey: args.paymentIntentId,
+        metadata: { note: "Founding member seats sold out" },
+        paymentIntentId: args.paymentIntentId,
+      })
+    } catch (error) {
+      const delay = RETRY_DELAYS_MS[attempt]
+      const message = error instanceof Error ? error.message : String(error)
+      if (delay !== undefined) {
+        console.error(`founding over-cap refund failed for ${args.paymentIntentId} (attempt ${attempt + 1}), retrying in ${delay / 1000}s: ${message}`)
+        await ctx.scheduler.runAfter(delay, internal.founding.ingest.refundOverCap, { ...args, attempt: attempt + 1 })
+        return null
+      }
+      console.error(`founding over-cap refund failed for ${args.paymentIntentId} after ${attempt + 1} attempts: ${message}`)
+      await ctx.scheduler.runAfter(0, internal.founding.notify.notifyFoundingEvent, {
+        amount: null,
+        currency: null,
+        paymentIntentId: args.paymentIntentId,
+        type: "overCapRefundFailed",
       })
     }
     return null

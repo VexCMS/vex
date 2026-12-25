@@ -1,0 +1,53 @@
+{
+  "name": "@vexcms/stripe",
+  "version": "0.0.1-alpha.0",
+  "private": true,
+  "description": "VexCMS founding-member checkout on Stripe: collection definitions, webhook event parsing and fulfillment reducers, and a plain-fetch Stripe API client — no browser JS, hosted Stripe Checkout needs none",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VexCMS/vex.git",
+    "directory": "packages/stripe"
+  },
+  "author": "Isaiah Anyimi",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./collections": {
+      "source": "./src/collections/index.ts",
+      "import": "./dist/collections/index.js",
+      "types": "./dist/collections/index.d.ts"
+    },
+    "./server": {
+      "source": "./src/server/index.ts",
+      "import": "./dist/server/index.js",
+      "types": "./dist/server/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "dev": "tsup --watch src --no-clean",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "vitest run"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@vexcms/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vexcms/core": "workspace:*",
+    "@vexcms/test-utils": "workspace:*",
+    "@vexcms/tsconfig": "workspace:*",
+    "jsdom": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

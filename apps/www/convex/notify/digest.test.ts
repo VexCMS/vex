@@ -1,5 +1,5 @@
 // @vitest-environment edge-runtime
-import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 import { expectConsole } from "@vexcms/test-utils/consoleGuard"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import * as z from "zod"
@@ -92,7 +92,6 @@ describe("postDigest", () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.stubEnv("DISCORD_WEBHOOK_DIGEST", DIGEST_WEBHOOK)
-    vi.stubEnv("PADDLE_ENV", "production")
     vi.stubEnv("FOUNDING_SEAT_CAP", "5")
   })
 
@@ -147,7 +146,7 @@ describe("postDigest", () => {
   it("pages through more projects than one query reads", async () => {
     const fetchMock = vi.fn(async (_url: string | URL, _init?: RequestInit) => new Response("{}", { status: 200 }))
     vi.stubGlobal("fetch", fetchMock)
-    vi.stubEnv("PADDLE_ENV", "sandbox")
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_123")
     vi.stubEnv("FOUNDING_SEAT_CAP", "")
     const t = createConvexTest()
     for (let index = 0; index < 60; index++) {
@@ -159,7 +158,7 @@ describe("postDigest", () => {
 
     expect(digestPosts(fetchMock)[0]?.embeds[0]?.fields).toEqual([
       { inline: true, name: "📦 Telemetry", value: "**60** new projects\n**0** deployments · **0** in production\n**0** admin opens\n\u200b" },
-      { inline: true, name: "💰 Founding · 🧪 sandbox", value: "**0** sales · **0** refunds · **0** disputes\n**0** seats taken" },
+      { inline: true, name: "💰 Founding · 🧪 test", value: "**0** sales · **0** refunds · **0** disputes\n**0** seats taken" },
       { inline: true, name: "\u200b", value: "\u200b" },
     ])
   })

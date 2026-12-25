@@ -1043,8 +1043,8 @@ export interface FoundingClaim extends VexDocumentShape {
   userId: string
 }
 
-export interface PaddleEvent extends VexDocumentShape {
-  _id: Id<"paddleEvents">
+export interface StripeEvent extends VexDocumentShape {
+  _id: Id<"stripeEvents">
   eventId: string
   eventType: string
   occurredAt: number
@@ -1194,7 +1194,7 @@ export type CollectionSlug =
   | "foundingMembers"
   | "foundingListings"
   | "foundingClaims"
-  | "paddleEvents"
+  | "stripeEvents"
   | "session"
   | "account"
   | "verification"
@@ -1226,7 +1226,7 @@ export type DocumentBySlug = {
   foundingMembers: FoundingMember
   foundingListings: FoundingListing
   foundingClaims: FoundingClaim
-  paddleEvents: PaddleEvent
+  stripeEvents: StripeEvent
   session: SessionDocument
   account: AccountDocument
   verification: VerificationDocument
@@ -1259,7 +1259,7 @@ declare module "@vexcms/core" {
       | "foundingMembers"
       | "foundingListings"
       | "foundingClaims"
-      | "paddleEvents"
+      | "stripeEvents"
       | "session"
       | "account"
       | "verification"
@@ -1287,7 +1287,7 @@ declare module "@vexcms/core" {
       foundingMembers: FoundingMember
       foundingListings: FoundingListing
       foundingClaims: FoundingClaim
-      paddleEvents: PaddleEvent
+      stripeEvents: StripeEvent
       session: SessionDocument
       account: AccountDocument
       verification: VerificationDocument
@@ -1454,7 +1454,7 @@ declare module "@vexcms/core" {
       foundingClaims: {
         text: "transactionId" | "userId"
       }
-      paddleEvents: {
+      stripeEvents: {
         text: "eventId" | "eventType"
         date: "occurredAt"
       }
@@ -1541,7 +1541,7 @@ declare module "@vexcms/core" {
       foundingMembers: {}
       foundingListings: {}
       foundingClaims: {}
-      paddleEvents: {}
+      stripeEvents: {}
       session: { userId: { kind: "relationship"; target: "user"; scalar: true } }
       account: { userId: { kind: "relationship"; target: "user"; scalar: true } }
       verification: {}
@@ -1624,7 +1624,7 @@ declare module "@vexcms/core" {
         by_transactionId: readonly ["transactionId"]
         by_userId: readonly ["userId"]
       }
-      paddleEvents: { by_eventId: readonly ["eventId"]; by_occurredAt: readonly ["occurredAt"] }
+      stripeEvents: { by_eventId: readonly ["eventId"]; by_occurredAt: readonly ["occurredAt"] }
       session: {
         by_expiresAt: readonly ["expiresAt"]
         by_userId_expiresAt: readonly ["userId", "expiresAt"]

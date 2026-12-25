@@ -1,6 +1,6 @@
 import type { Id } from "@convex/_generated/dataModel"
 
-import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 import { ConvexError, v } from "convex/values"
 
 import { TABLE_SLUG_USERS } from "~/db/constants"

@@ -71,7 +71,7 @@ export const servicesPackageBlock = defineBlock({
         },
         {
           // LAWYER REVIEW: services payment and auto-acceptance
-          text: "Invoices come directly from VexCMS LLC through Stripe. Services aren't sold through Paddle and Paddle's terms don't apply to them; the agreement we sign governs the project.",
+          text: "Invoices come directly from VexCMS LLC through Stripe. The agreement we sign governs the project.",
         },
       ],
     }),

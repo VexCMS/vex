@@ -26,7 +26,7 @@ export const foundingCheckoutBlock = defineBlock({
       label: "Price",
       required: true,
       defaultValue: "$795",
-      description: "The offer card's price figure. Not read from the products collection — see priceId in the Paddle env instead.",
+      description: "The offer card's price figure. Not read from the products collection — see priceId in the Stripe env instead.",
     }),
     priceNote: text({
       label: "Price Note",
@@ -54,11 +54,11 @@ export const foundingCheckoutBlock = defineBlock({
       label: "Button Label",
       required: true,
       defaultValue: "Back as a founding member",
-      description: "The buy button. Opens Paddle's checkout overlay.",
+      description: "The buy button. Redirects to Stripe Checkout.",
     }),
     note: text({
       label: "Note",
-      defaultValue: "One-time payment. Checkout and receipt by Paddle.",
+      defaultValue: "One-time payment. Checkout and receipt by Stripe.",
       description: "Small print under the button.",
     }),
     soldOutLabel: text({
@@ -70,7 +70,7 @@ export const foundingCheckoutBlock = defineBlock({
       label: "Unavailable Label",
       required: true,
       defaultValue: "Checkout isn't open yet.",
-      description: "Shown when this deployment has no Paddle configuration.",
+      description: "Shown when this deployment has no Stripe configuration.",
     }),
     errorLabel: text({
       label: "Error Label",
@@ -85,7 +85,7 @@ export const foundingCheckoutBlock = defineBlock({
     successBody: textarea({
       label: "Success Body",
       required: true,
-      defaultValue: "Paddle has emailed your receipt.",
+      defaultValue: "Stripe has emailed your receipt.",
     }),
     optInHeading: text({
       label: "Opt-in Heading",
@@ -97,7 +97,7 @@ export const foundingCheckoutBlock = defineBlock({
       required: true,
       defaultValue:
         "Add your GitHub username so your bug reports get priority, and choose whether to be listed in the README. Both are optional.",
-      description: "Shown after paying only when the checkout started from a Paddle payment link, which can't carry these details.",
+      description: "Shown after paying when the checkout didn't collect these optional details.",
     }),
     githubUsernameLabel: text({
       label: "GitHub Username Label",
@@ -153,7 +153,7 @@ export const foundingCheckoutBlock = defineBlock({
     overCapBody: textarea({
       label: "Over-cap Body",
       required: true,
-      defaultValue: "The last founding seat sold just before your payment went through, so we've refunded it in full. Paddle emails you when the refund is processed.",
+      defaultValue: "The last founding seat sold just before your payment went through, so we've refunded it in full. Stripe emails you when the refund is processed.",
     }),
     signInButtonLabel: text({
       label: "Sign-in Button Label",

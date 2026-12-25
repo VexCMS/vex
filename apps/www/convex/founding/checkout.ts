@@ -1,15 +1,14 @@
-import { SEAT_HOLDING_STATUSES, TABLE_SLUG_FOUNDING_CLAIMS } from "@vexcms/paddle/collections"
+import { FOUNDING_CHECKOUT_DATA_KEYS } from "@vexcms/stripe/collections"
+import { StripeSubscriptions } from "@convex-dev/stripe"
 import { ConvexError, v } from "convex/values"
 
-import { create, find } from "~/vex/api"
-
-import { query } from "../_generated/server"
-import { vexMutation } from "../vex"
+import { components, internal } from "../_generated/api"
+import { action, internalQuery, query } from "../_generated/server"
 import { readFoundingEnv } from "./env"
-import { findClaim, findMember } from "./lookup"
 import { requireBuyer } from "./membership"
-import { findMembersForUser, pickMembership } from "./members"
 import { countSeatsTaken } from "./seats"
+
+const stripeClient = new StripeSubscriptions(components.stripe)
 
 /**
  * Whether `/founding` may open a checkout, and for which price. `unavailable`
@@ -25,7 +24,7 @@ export const availability = query({
   }),
   handler: async (ctx) => {
     const env = readFoundingEnv()
-    if (!env.priceId || !env.productId || env.seatCap === null) {
+    if (!env.priceId || env.seatCap === null) {
       return { priceId: null, status: "unavailable" as const }
     }
     const seatsTaken = await countSeatsTaken({ ctx })
@@ -36,7 +35,7 @@ export const availability = query({
 /**
  * The founding offer card's live numbers: whether the offer is open, how
  * many seats are taken and the cap. Mirrors `availability`'s status but
- * never returns the Paddle price ID, which the card never needs.
+ * never returns the Stripe price ID, which the card never needs.
  */
 export const offerStatus = query({
   args: {},
@@ -48,72 +47,119 @@ export const offerStatus = query({
   handler: async (ctx) => {
     const env = readFoundingEnv()
     const seatsTaken = await countSeatsTaken({ ctx })
-    if (!env.priceId || !env.productId || env.seatCap === null) {
+    if (!env.priceId || env.seatCap === null) {
       return { seatCap: null, seatsTaken, status: "unavailable" as const }
     }
     return { seatCap: env.seatCap, seatsTaken, status: seatsTaken >= env.seatCap ? ("soldOut" as const) : ("open" as const) }
   },
 })
 
-/** Open, unconsumed `foundingClaims` rows one user may hold at once. */
-export const FOUNDING_CLAIMS_PER_USER_MAX = 5
+/**
+ * Resolves a returning `?session_id=` to whether the buyer submitted
+ * GitHub/listing details at checkout, so the success panel can show
+ * "pending" before the webhook lands and then read the settled member row
+ * once it has. Reads the component's synced session record: `null`, or not
+ * yet `"complete"`, until `checkout.session.completed` is delivered, which
+ * is the panel's pending state; no live Stripe call. `@convex-dev/stripe`'s
+ * `checkout_sessions` table carries no PaymentIntent id (only its own
+ * `payments` table does, keyed by PaymentIntent, with no back-reference to
+ * the originating session), so this can't name which `foundingMembers` row
+ * the session produced — the caller pairs this with its own
+ * `membership.mine` member row, which is already scoped to the signed-in
+ * buyer.
+ *
+ * @param props.sessionId - The Stripe Checkout Session ID from the return URL.
+ * @returns `{ status: "pending" }` until the session is synced complete,
+ * else `{ status: "resolved", collected }`.
+ */
+export const sessionStatus = query({
+  args: { sessionId: v.string() },
+  returns: v.union(
+    v.object({ status: v.literal("pending") }),
+    v.object({ collected: v.boolean(), status: v.literal("resolved") }),
+  ),
+  handler: async (ctx, args) => {
+    const session = await ctx.runQuery(components.stripe.public.getCheckoutSession, { stripeCheckoutSessionId: args.sessionId })
+    if (session?.status !== "complete") {
+      return { status: "pending" as const }
+    }
+    const metadata = session.metadata as Partial<Record<string, string>> | undefined
+    return {
+      collected: Boolean(metadata?.githubUsername) || Boolean(metadata?.listingName),
+      status: "resolved" as const,
+    }
+  },
+})
 
 /**
- * Records that the signed-in caller is about to pay a Paddle payment-link
- * transaction, so the webhook links the purchase to them. Calling it again
- * as the same user is a no-op and doesn't count against the per-user claim
- * cap.
+ * The signed-in caller's identity and the founding offer's current
+ * availability, read once for `createCheckoutSession` via `ctx.runQuery`
+ * (actions have no direct database access).
  *
- * @throws ConvexError when signed out or a guest, already a member, the ID
- * isn't `txn_…`, the transaction is already complete, another account
- * claimed it, or the caller already holds `FOUNDING_CLAIMS_PER_USER_MAX`
- * unconsumed claims.
+ * @throws ConvexError when signed out or a guest, the offer isn't
+ * configured on this deployment, or the seat cap has been reached.
  */
-export const claimTransaction = vexMutation({
-  args: { transactionId: v.string() },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+export const prepareCheckout = internalQuery({
+  args: {},
+  returns: v.object({ githubUsername: v.union(v.string(), v.null()), userId: v.string() }),
+  handler: async (ctx) => {
     const buyer = await requireBuyer({ ctx })
-    if (!args.transactionId.startsWith("txn_")) {
-      throw new ConvexError("That isn't a Paddle checkout")
+    const env = readFoundingEnv()
+    if (!env.priceId || env.seatCap === null) {
+      throw new ConvexError("The founding offer isn't open right now")
     }
-    const members = await findMembersForUser({ ctx, userId: buyer.userId })
-    const membership = pickMembership({ members })
-    if (membership && (SEAT_HOLDING_STATUSES as readonly string[]).includes(membership.status)) {
-      throw new ConvexError("You're already a founding member")
+    const seatsTaken = await countSeatsTaken({ ctx })
+    if (seatsTaken >= env.seatCap) {
+      throw new ConvexError("Founding seats are sold out")
     }
-    const member = await findMember({ ctx, transactionId: args.transactionId })
-    if (member) {
-      throw new ConvexError("This checkout is already complete")
+    return { githubUsername: buyer.githubUsername, userId: buyer.userId }
+  },
+})
+
+/**
+ * Opens a hosted Stripe Checkout session for the founding offer: gates on
+ * sign-in and a seat-cap pre-check (`prepareCheckout`), links or creates
+ * the buyer's Stripe customer, and returns the session URL to redirect to.
+ * `customData` carries the GitHub username and listing name the buyer typed
+ * (built client-side with `@vexcms/stripe/collections`'s
+ * `buildFoundingCheckoutData`); its `userId` entry is always overwritten
+ * with the server-authenticated buyer's own id, so a forged value can never
+ * attribute the purchase to another account. `applyStripeEvent`
+ * (`founding/ingest.ts`) re-validates this metadata and stores it once the
+ * webhook confirms payment — the seat cap is enforced there too,
+ * authoritatively; this pre-check only keeps an already-sold-out buyer from
+ * reaching Stripe at all.
+ *
+ * @param args.customData - The checkout metadata built client-side.
+ * @returns `{ url }` — the hosted Checkout page to redirect to.
+ * @throws ConvexError from `prepareCheckout`, or when Stripe returns no URL.
+ */
+export const createCheckoutSession = action({
+  args: { customData: v.record(v.string(), v.string()) },
+  returns: v.object({ url: v.string() }),
+  handler: async (ctx, args) => {
+    const buyer = await ctx.runQuery(internal.founding.checkout.prepareCheckout, {})
+    const env = readFoundingEnv()
+    if (!env.secretKey || !env.priceId) {
+      throw new ConvexError("The founding offer isn't open right now")
     }
-    const existingClaim = await findClaim({ ctx, transactionId: args.transactionId })
-    if (existingClaim) {
-      if (existingClaim.userId === buyer.userId) {
-        return null
-      }
-      throw new ConvexError("Another account has claimed this checkout")
-    }
-    const claims = await find({
-      access: { bypass: true },
-      collection: TABLE_SLUG_FOUNDING_CLAIMS,
-      ctx,
-      withIndex: { name: "by_userId", range: (q) => q.eq("userId", buyer.userId) },
+    const customer = await stripeClient.getOrCreateCustomer(ctx, { userId: buyer.userId })
+    const customData: Record<string, string> = { ...args.customData, [FOUNDING_CHECKOUT_DATA_KEYS.userId]: buyer.userId }
+    const session = await stripeClient.createCheckoutSession(ctx, {
+      cancelUrl: `${process.env.SITE_URL ?? ""}/founding`,
+      customerId: customer.customerId,
+      metadata: customData,
+      mode: "payment",
+      // `automatic_tax` with an existing Customer needs an address; `auto`
+      // saves the one the buyer enters in Checkout onto the Customer.
+      params: { allow_promotion_codes: false, automatic_tax: { enabled: true }, customer_update: { address: "auto" } },
+      paymentIntentMetadata: customData,
+      priceId: env.priceId,
+      successUrl: `${process.env.SITE_URL ?? ""}/founding?session_id={CHECKOUT_SESSION_ID}`,
     })
-    let unconsumed = 0
-    for (const claim of claims) {
-      if (!(await findMember({ ctx, transactionId: claim.transactionId }))) {
-        unconsumed++
-      }
+    if (!session.url) {
+      throw new ConvexError("Stripe didn't return a checkout URL")
     }
-    if (unconsumed >= FOUNDING_CLAIMS_PER_USER_MAX) {
-      throw new ConvexError("Too many open checkouts. Finish or contact support@vexcms.dev.")
-    }
-    await create({
-      access: { bypass: true },
-      collection: TABLE_SLUG_FOUNDING_CLAIMS,
-      ctx,
-      data: { transactionId: args.transactionId, userId: buyer.userId },
-    })
-    return null
+    return { url: session.url }
   },
 })

@@ -9,7 +9,7 @@ import { create } from "~/vex/api"
 
 import { api } from "../_generated/api"
 
-const FOUNDING_COLLECTIONS = ["foundingMembers", "foundingListings", "foundingClaims", "paddleEvents"] as const
+const FOUNDING_COLLECTIONS = ["foundingMembers", "foundingListings", "foundingClaims", "stripeEvents"] as const
 
 const FOUNDING_FIXTURES = {
   foundingClaims: { transactionId: "txn_01", userId: "user_01" },
@@ -22,7 +22,7 @@ const FOUNDING_FIXTURES = {
     status: "active",
     transactionId: "txn_01",
   },
-  paddleEvents: { eventId: "evt_01", eventType: "transaction.completed", occurredAt: 1 },
+  stripeEvents: { eventId: "evt_01", eventType: "checkout.session.completed", occurredAt: 1 },
 } as const
 
 async function insertFoundingDoc(t: ReturnType<typeof createConvexTest>, collection: (typeof FOUNDING_COLLECTIONS)[number]) {

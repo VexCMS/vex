@@ -3,8 +3,8 @@ import {
   foundingClaims,
   foundingListings,
   foundingMembers,
-  paddleEvents,
-} from "@vexcms/paddle/collections";
+  stripeEvents,
+} from "@vexcms/stripe/collections";
 
 import { TABLE_SLUG_USERS, USER_ROLES } from "~/db/constants";
 import {
@@ -64,7 +64,7 @@ export const access = defineAccess({
     foundingMembers,
     foundingListings,
     foundingClaims,
-    paddleEvents,
+    stripeEvents,
   ],
   permissions: {
     [USER_ROLES.admin]: {
@@ -89,7 +89,7 @@ export const access = defineAccess({
         read: true,
         readViews: true,
       },
-      // Buyer records and the webhook ledger are written only by the Paddle
+      // Buyer records and the webhook ledger are written only by the Stripe
       // webhook; the demo role gets nothing (default deny).
       foundingMembers: {
         "*": false,
@@ -106,7 +106,7 @@ export const access = defineAccess({
         read: true,
         readViews: true,
       },
-      paddleEvents: {
+      stripeEvents: {
         "*": false,
         read: true,
         readViews: true,

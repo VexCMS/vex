@@ -1,6 +1,6 @@
 // @vitest-environment edge-runtime
 import { internal } from "@convex/_generated/api"
-import { TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/paddle/collections"
+import { TABLE_SLUG_FOUNDING_CLAIMS, TABLE_SLUG_FOUNDING_MEMBERS } from "@vexcms/stripe/collections"
 import { ConvexError } from "convex/values"
 import { afterEach, describe, expect, it, vi } from "vitest"
 

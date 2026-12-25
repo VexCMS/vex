@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 
 import { api } from "@convex/_generated/api"
 
-import { AGENCY_HOST, AGENCY_PAGE_SLUG } from "~/db/constants/agency"
 import { env } from "~/env.mjs"
 import { vex } from "~/lib/vex"
 import type { PagesDocument, Policy, Post, SiteSettingsGlobal } from "~/vex.types"
@@ -105,9 +104,7 @@ export async function generatePageMetadata(props: { slug?: string }): Promise<Me
     // `metaDescription` in the admin panel is an empty string. `??` only falls
     // through on null/undefined, so a blank override used to win over a real
     // site-level value and Next then omitted the tag entirely.
-    // The agency page is canonical on its own host, where it is served.
-    const canonicalPath =
-      props.slug === AGENCY_PAGE_SLUG ? `https://${AGENCY_HOST}/` : props.slug && props.slug !== "home" ? `/${props.slug}` : "/"
+    const canonicalPath = props.slug && props.slug !== "home" ? `/${props.slug}` : "/"
 
     return await buildDocumentMetadata({
       canonicalPath,

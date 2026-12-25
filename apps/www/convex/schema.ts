@@ -11,7 +11,6 @@ import {
   images,
   jwks,
   leads,
-  paddleEvents,
   pages,
   policies,
   posts,
@@ -28,13 +27,14 @@ import {
   vex_globals,
   vex_versions,
   vex_views,
+  stripeEvents,
 } from "./vex.schema";
 
 export default defineSchema({
+  stripeEvents,
   foundingMembers,
   foundingListings,
   foundingClaims,
-  paddleEvents,
   policies,
   posts,
   testimonials,

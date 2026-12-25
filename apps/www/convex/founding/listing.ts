@@ -1,4 +1,4 @@
-import type { FoundingCheckoutData } from "@vexcms/paddle/collections"
+import type { FoundingCheckoutData } from "@vexcms/stripe/collections"
 
 import {
   FOUNDING_MEMBER_STATUSES,
@@ -8,7 +8,7 @@ import {
   normalizeListingName,
   TABLE_SLUG_FOUNDING_LISTINGS,
   TABLE_SLUG_FOUNDING_MEMBERS,
-} from "@vexcms/paddle/collections"
+} from "@vexcms/stripe/collections"
 import { ConvexError, v } from "convex/values"
 
 import { create, find, remove, update } from "~/vex/api"
@@ -226,7 +226,7 @@ export const readme = internalQuery({
 /**
  * Carries out an opt-out emailed to business@: deletes the listing of every
  * founding member with that email. Tries the `by_email` index first (an
- * exact match on the email as Paddle returned it — `setMemberEmail` stores
+ * exact match on the email as Stripe returned it — the webhook stores
  * it unchanged, so it isn't normalized to lowercase), then falls back to a
  * case-insensitive scan for a differently-cased stored email. Run with
  * `pnpm --filter www exec convex run founding/listing:removeByEmail '{"email":"…"}'`.

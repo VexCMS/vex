@@ -203,6 +203,12 @@ rules:
     description: The Paddle package is three entry folders mirroring its subpath exports — `collections/` (definitions, `constants.ts`, and dependency-free helpers both sides import, like `foundingCheckoutData.ts`), `server/` (no Convex or React import) and `client/` (browser-only) — each with an `index.ts` barrel and camelCase modules named after their main export (`verifyPaddleSignature.ts`, `openPaddleCheckout.ts`). See /dev/naming-conventions/#paddle-package-files.
     examples: ["server/verifyPaddleSignature.ts", "client/openPaddleCheckout.test.ts", "collections/constants.ts", "collections/foundingCheckoutData.ts"]
     counter_examples: ["server/VerifyPaddleSignature.ts", "client/open-paddle-checkout.ts"]
+  - id: stripe-package-files
+    pattern: '^[a-z][A-Za-z0-9]*(\.test)?\.ts$'
+    scope: ["packages/stripe/src/**"]
+    description: The Stripe package is two entry folders mirroring its subpath exports — `collections/` (definitions, `constants.ts`, and dependency-free helpers both sides import, like `stripeCheckoutData.ts`) and `server/` (no Convex or React import; `@convex-dev/stripe` owns webhook signature verification and route registration, so this package carries only domain event parsing/reduction and a plain-fetch API client) — each with an `index.ts` barrel and camelCase modules named after their main export (`parseStripeEvent.ts`, `createStripeApiClient.ts`). There is no `client/` folder because hosted Stripe Checkout needs no browser JS. See /dev/naming-conventions/#stripe-package-files.
+    examples: ["server/parseStripeEvent.ts", "server/createStripeApiClient.test.ts", "collections/constants.ts", "collections/stripeCheckoutData.ts"]
+    counter_examples: ["server/ParseStripeEvent.ts", "client/openStripeCheckout.ts (no client subpath — hosted Checkout needs no browser JS)"]
   - id: create-vexcms-src-files
     pattern: '^[a-z][A-Za-z0-9]*(\.test)?\.ts$'
     scope: ["packages/create-vexcms/src/**"]

@@ -3,7 +3,6 @@ import type { NextConfig } from "next"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 
-import { AGENCY_HOST, AGENCY_PAGE_SLUG, SITE_HOST } from "./src/db/constants/agency"
 import { TELEMETRY_HOST } from "./src/db/constants/telemetry"
 import { env } from "./src/env.mjs"
 import { buildContentSecurityPolicy } from "./src/lib/csp"
@@ -193,34 +192,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return securityHeaders.length > 0 ? [{ source: "/:path*", headers: securityHeaders }] : []
   },
-  // The agency page has its own host (see `src/db/constants/agency.ts`). The
-  // main-site redirect matches the production host only, so `/services`
-  // still renders on `next dev` and preview deployments.
-  async redirects() {
-    return [
-      {
-        destination: `https://${AGENCY_HOST}/`,
-        has: [{ type: "host", value: SITE_HOST }],
-        permanent: true,
-        source: `/${AGENCY_PAGE_SLUG}`,
-      },
-      {
-        destination: "/",
-        has: [{ type: "host", value: AGENCY_HOST }],
-        permanent: true,
-        source: `/${AGENCY_PAGE_SLUG}`,
-      },
-      // Every other page path on the agency host (header and footer links)
-      // goes to the main site. Assets (`/_next/…`, files with an extension)
-      // and `/api/…` stay, so the agency page itself still loads.
-      {
-        destination: `https://${SITE_HOST}/:path`,
-        has: [{ type: "host", value: AGENCY_HOST }],
-        permanent: true,
-        source: "/:path((?!_next/|api/)[^.]+)",
-      },
-    ]
-  },
   async rewrites() {
     return {
       afterFiles: [],
@@ -229,11 +200,6 @@ const nextConfig: NextConfig = {
           destination: "/api/telemetry",
           has: [{ type: "host", value: TELEMETRY_HOST }],
           source: "/:path*",
-        },
-        {
-          destination: `/${AGENCY_PAGE_SLUG}`,
-          has: [{ type: "host", value: AGENCY_HOST }],
-          source: "/",
         },
       ],
       fallback: [],
