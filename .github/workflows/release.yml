@@ -131,6 +131,12 @@ jobs:
         if: steps.changesets.outputs.published == 'true'
         run: |
           version=$(node scripts/release-notes.mjs --out "$RUNNER_TEMP/release-notes.md")
+          # A changeset-less merge re-reports the already-published version;
+          # the release for it already exists, so creating it again 422s.
+          if gh release view "v$version" --json tagName >/dev/null 2>&1; then
+            echo "release v$version already exists — nothing new to release"
+            exit 0
+          fi
           prerelease=""
           case "$version" in *-*) prerelease="--prerelease" ;; esac
           gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" \
