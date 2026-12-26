@@ -37,6 +37,11 @@ import { SECTION_TONES } from "~/vex/fields/sectionFields"
  *   nothing if empty even when `blockId` is set.
  * @param props.procMeta - Right-aligned meta after `ProcHeader`'s rule
  *   (a version tag, a procedure count) — rare; most sections omit it.
+ * @param props.procHeaderClassName - Extra classes merged onto the
+ *   `ProcHeader` itself (its default is `mb-8`) — a block whose own
+ *   section padding is already trimmed for a tight page (so the proc
+ *   header's own margin becomes the next excess) can tighten this too,
+ *   without touching `ProcHeader`'s default for every other section.
  * @param props.className - Extra classes for the outer `<section>`, merged
  *   after its default padding/border — a block that needs a different
  *   section-level rhythm (a tighter caption band, a closing CTA's deeper
@@ -54,6 +59,7 @@ export function SectionShell(props: {
   className?: string
   joinPrevious?: boolean | null
   labelledBy?: string
+  procHeaderClassName?: string
   procLabel?: null | string
   procMeta?: ReactNode
   tone?: null | string | string[]
@@ -79,7 +85,12 @@ export function SectionShell(props: {
       <ContainerRails />
       {props.procLabel ? (
         <Container>
-          <ProcHeader label={props.procLabel} meta={props.procMeta} number={procNumber} />
+          <ProcHeader
+            className={props.procHeaderClassName}
+            label={props.procLabel}
+            meta={props.procMeta}
+            number={procNumber}
+          />
         </Container>
       ) : null}
       {props.children}

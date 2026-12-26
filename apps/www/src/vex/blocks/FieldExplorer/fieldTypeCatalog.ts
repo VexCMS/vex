@@ -15,37 +15,40 @@
  * (`design/redesign.js`'s `FXC`/`FX0`) byte-for-byte.
  */
 
-/** The twenty field types the explorer cycles through, in the chip row's default order. */
+/**
+ * The twenty field types the explorer cycles through, in the chip row's
+ * display order — Scheme A, grouped by complexity (simplest first):
+ * text/textarea, number/checkbox, select/variant, date/commitTs,
+ * url/email/color, upload/relationship, richtext, group/array/blocks,
+ * keyValue/json, bytes.
+ */
 export const FIELD_EXPLORER_TYPES = [
   "text",
   "textarea",
   "number",
   "checkbox",
   "select",
+  "variant",
   "date",
+  "commitTs",
   "url",
   "email",
   "color",
   "upload",
   "relationship",
+  "richtext",
   "group",
   "array",
   "blocks",
-  "richtext",
-  "json",
   "keyValue",
+  "json",
   "bytes",
-  "variant",
-  "commitTs",
 ] as const
 
 export type FieldExplorerType = (typeof FIELD_EXPLORER_TYPES)[number]
 
 /** The `select` field's options — one per type, label and value identical. */
 export const FIELD_EXPLORER_TYPE_OPTIONS = FIELD_EXPLORER_TYPES.map((type) => ({ label: type, value: type }))
-
-/** The chip the stage starts on when it's in the shown set — the design's own `k0`. */
-export const FIELD_EXPLORER_DEFAULT_TYPE: FieldExplorerType = "relationship"
 
 /** One block the `blocks` chip's sample content starts with — a `GenericBlockItem`, plus that block type's own example field values (`sampleData.ts`'s `FIELD_EXPLORER_BLOCK_TYPES[].fields`). */
 export interface FieldExplorerSampleBlock {
@@ -236,4 +239,56 @@ export const FIELD_EXPLORER_SAMPLES: FieldExplorerSampleByType = {
   bytes: undefined,
   variant: { kind: "email", address: "hello@vexcms.dev", phoneNumber: "" },
   commitTs: undefined,
+}
+
+/**
+ * `FIELD_EXPLORER_TYPES` sliced into Scheme A's complexity groups, in the
+ * same order — a thin divider renders between adjacent groups in the live
+ * stage's chip row. Sizes must sum to `FIELD_EXPLORER_TYPES.length`.
+ */
+const FIELD_EXPLORER_GROUP_SIZES = [2, 2, 2, 2, 3, 2, 1, 3, 2, 1] as const
+
+export const FIELD_EXPLORER_GROUPS: readonly FieldExplorerType[][] = (() => {
+  const groups: FieldExplorerType[][] = []
+  let index = 0
+  for (const size of FIELD_EXPLORER_GROUP_SIZES) {
+    groups.push(FIELD_EXPLORER_TYPES.slice(index, index + size))
+    index += size
+  }
+  return groups
+})()
+
+/** Each type's index into `FIELD_EXPLORER_GROUPS` — O(1) lookup for the chip row's divider placement. */
+const FIELD_EXPLORER_GROUP_INDEX: Readonly<Record<FieldExplorerType, number>> = Object.fromEntries(
+  FIELD_EXPLORER_GROUPS.flatMap((group, groupIndex) => group.map((type) => [type, groupIndex] as const))
+) as Record<FieldExplorerType, number>
+
+/** One row the chip row renders: a type present in `items`, and whether a group divider goes before it. */
+export interface FieldExplorerChipEntry<TItem> {
+  dividerBefore: boolean
+  item: TItem
+  type: FieldExplorerType
+}
+
+/**
+ * Builds the chip row's render list in `FIELD_EXPLORER_TYPES` (Scheme A
+ * display) order, filtered down to the types actually present in `items`,
+ * with `dividerBefore` set on the first chip of every complexity group
+ * after the first rendered one. Shared by `FieldExplorerStage` so a type
+ * missing from a given block's `items` never leaves a stray divider behind.
+ */
+export function buildFieldExplorerChipRow<TItem extends { type: FieldExplorerType }>(
+  items: readonly TItem[]
+): FieldExplorerChipEntry<TItem>[] {
+  const byType = new Map(items.map((item) => [item.type, item]))
+  const entries: FieldExplorerChipEntry<TItem>[] = []
+  let previousGroup: number | undefined
+  for (const type of FIELD_EXPLORER_TYPES) {
+    const item = byType.get(type)
+    if (!item) {continue}
+    const group = FIELD_EXPLORER_GROUP_INDEX[type]
+    entries.push({ dividerBefore: previousGroup !== undefined && group !== previousGroup, item, type })
+    previousGroup = group
+  }
+  return entries
 }

@@ -31,7 +31,7 @@ export default function FooterBlockRenderer({ block }: BlockComponentProps<Foote
   const socials = socialLinks ?? []
 
   return (
-    <footer className="border-t border-border pt-12 pb-7">
+    <footer className="border-t border-border pt-12 pb-7 lg:pt-6 lg:pb-2">
       <Container>
         <div className="grid grid-cols-1 gap-x-4 gap-y-0 md:grid-cols-[1.6fr_repeat(4,1fr)] md:gap-y-7">
           <div className="mb-5 flex shrink-0 flex-col gap-3 md:mb-0">
@@ -86,10 +86,10 @@ export default function FooterBlockRenderer({ block }: BlockComponentProps<Foote
 
         <div
           className={cn(
-            "flex flex-col items-start justify-between gap-5 pt-[18px] md:flex-row md:items-center",
-            // The rule and the 40px gap above it only exist to separate the
+            "flex flex-col items-start justify-between gap-5 pt-[18px] lg:pt-2 md:flex-row md:items-center",
+            // The rule and the gap above it only exist to separate the
             // links from the legal line.
-            (groupList.length > 0 || items.length > 0) && "mt-10 border-t border-border"
+            (groupList.length > 0 || items.length > 0) && "mt-10 lg:mt-4 border-t border-border"
           )}
         >
           {copyright ? (

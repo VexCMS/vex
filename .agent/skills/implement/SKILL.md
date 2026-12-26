@@ -34,8 +34,10 @@ harness_model_role: default
       to a spec step or edge case (R-8). Never deviate from the spec without asking.
    d. Steps tagged `[dev]` are the developer's: never write them — stop, say exactly what to
       implement, and wait for confirmation before continuing.
-   e. Run `harness implement <slug> verify <Tn>`. On failure load
-      `references/verification.md` and follow the retry protocol.
+   e. Run `harness implement <slug> verify <Tn>`. It writes
+      `.agent/docs/specs/<slug>/checks/<Tn>.check.md` — `pass` or `fail: <reason>` on the
+      first line, the audit trail for this group's check, overwritten on every re-run. On
+      failure load `references/verification.md` and follow the retry protocol.
    f. On pass: `harness implement <slug> done <Tn>`, then continue to the next group.
 3. All groups done, including live in-browser verification of every change (the manual
    checklist never replaces it): write the spec's `manual-checklist.md` per
@@ -61,9 +63,9 @@ that each compile alone and fail together). Sequential-subagent protocol:
    corrected assumptions) — the prior subagent's completion summary is the source for this.
    Prior groups' outputs are FINAL for the current worker: it conforms to them, never
    re-litigates them.
-3. A worker that discovers a false spec assumption reports it in its summary (P-023); fold
-   the correction into every later group's digest so the divergence propagates forward
-   exactly once.
+3. A worker that discovers a false spec assumption reports it in its summary (the
+   false-assumption reporting rule in the project's standards, P-023); fold the correction
+   into every later group's digest so the divergence propagates forward exactly once.
 4. Developer corrections route to the ORIGINAL worker. When the developer reports a bug,
    UI correction, or design change in a feature a group's subagent built (during or after
    the run, for any spec), the main agent revives THAT subagent by messaging it
