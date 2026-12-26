@@ -9,7 +9,7 @@ import { SectionShell } from "~/components/SectionShell"
 import type { FieldExplorerItem } from "./FieldExplorerStage"
 
 import { FieldExplorerIsland } from "./FieldExplorerIsland"
-import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_DEFAULT_TYPE, FIELD_EXPLORER_SAMPLES, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
+import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_SAMPLES, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
 
 export { fieldExplorerBlock } from "./config"
 
@@ -41,9 +41,9 @@ export default function FieldExplorerBlock({ block }: BlockComponentProps<FieldE
     config: FIELD_EXPLORER_CONFIGS[type],
     sample: FIELD_EXPLORER_SAMPLES[type],
   }))
-  const defaultType = selectedTypes.includes(FIELD_EXPLORER_DEFAULT_TYPE)
-    ? FIELD_EXPLORER_DEFAULT_TYPE
-    : selectedTypes[0]
+  // The first selected type, in the block's own `types` order — the same
+  // order `StaticFieldExplorerStage`'s chip row renders in.
+  const defaultType = selectedTypes[0]
 
   return (
     <SectionShell blockId={id} procLabel={procLabel} procMeta={procLabelRight}>

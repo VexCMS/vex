@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generated_at_sha": "c1f10f813cb2543ec1163f5ed665a0b5045ef76b",
+  "generated_at_sha": "6e4b80924e7053dd33561a1431aa97a61c054c69",
   "entries": [
     {
       "path": ".agent/context-rules.yaml",
       "kind": "generated",
-      "target_or_hash": "7450f2147f8afa8cc1f6c1f23711b2f35d7d75bf47a1d09c585ff8ff4748b4d9",
+      "target_or_hash": "0594ac3574eccf3e4c928b2d987e64cea5e118c0ed85a3fbc9a76de3e4b81861",
       "platform": "core"
     },
     {
@@ -47,7 +47,7 @@
     {
       "path": ".omp/agents/commit.md",
       "kind": "generated",
-      "target_or_hash": "9cb3bae1a1e817b2f41fe7ac9d5ce4b915d4969ce92c6d9e8f32c822d0ce84c1",
+      "target_or_hash": "295c043d8a9d8976869344f88dae2ae339bcb1ffc089f34f621e97123d19ab54",
       "platform": "omp"
     },
     {
@@ -78,6 +78,12 @@
       "path": ".omp/agents/harness-config.md",
       "kind": "generated",
       "target_or_hash": "ef027aa4c6c090f11c1ee2e528cd3f35d46ac7570d8762af0e4f34e3ea7b2181",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/agents/icm-workspace.md",
+      "kind": "generated",
+      "target_or_hash": "ddfebd3cbaddccc4b9de38170b9ed4673022df37fc7222b58ef7bbb43fdecd7d",
       "platform": "omp"
     },
     {
@@ -485,23 +491,29 @@
     {
       "path": ".omp/instructions/naming-60.instructions.md",
       "kind": "generated",
-      "target_or_hash": "e178d1f9a47403f3e6abbc60d0f82bb34b558edf5514b12207eeda92bbd315bd",
+      "target_or_hash": "f98cf8b79aef3828db97af5597f988d30f1a182fca1e06b0372b19e9eee80565",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-61.instructions.md",
       "kind": "generated",
-      "target_or_hash": "5b5cf5aae50a840404062ef7c60590c9d6c1809fbca10704c21f4b84faa9b3d8",
+      "target_or_hash": "e178d1f9a47403f3e6abbc60d0f82bb34b558edf5514b12207eeda92bbd315bd",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-62.instructions.md",
       "kind": "generated",
-      "target_or_hash": "653b685259d43cc4c69328ccecc5b608d228bc93515e7ba58c06657b892441f1",
+      "target_or_hash": "5b5cf5aae50a840404062ef7c60590c9d6c1809fbca10704c21f4b84faa9b3d8",
       "platform": "omp"
     },
     {
       "path": ".omp/instructions/naming-63.instructions.md",
+      "kind": "generated",
+      "target_or_hash": "653b685259d43cc4c69328ccecc5b608d228bc93515e7ba58c06657b892441f1",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/instructions/naming-64.instructions.md",
       "kind": "generated",
       "target_or_hash": "09f6482a0d51e46c14f44bf3a39d97d75f30bc96cb7352d7ce6a674b85017fb7",
       "platform": "omp"
@@ -1019,7 +1031,7 @@
     {
       "path": ".omp/prompts/commit.md",
       "kind": "generated",
-      "target_or_hash": "c1c073dea05b8a41c3c76cdcc70ab2cf1486172cc1dca0a0dd6fc537586ce8cf",
+      "target_or_hash": "c1386571e824d2aea991a300ee1813c6e4e0434eb4dfde190048f2c909898898",
       "platform": "omp"
     },
     {
@@ -1080,6 +1092,12 @@
       "path": ".omp/prompts/humanizer.md",
       "kind": "generated",
       "target_or_hash": "16546a00e9529f4fc9083104b45851ef5aa60dc9711a597a52fb34d18915ca47",
+      "platform": "omp"
+    },
+    {
+      "path": ".omp/prompts/icm-workspace.md",
+      "kind": "generated",
+      "target_or_hash": "cf0f5d3a37f9aaba733309d4556981899536e9371a1810320eb310b0aee3d8ee",
       "platform": "omp"
     },
     {

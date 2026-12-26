@@ -3,8 +3,8 @@ name: commit
 description: Generate commit messages from the full set of outstanding changes and update
   project documents at the end of a work session. Reviews every uncommitted change — not
   just the current session's — auto-syncs the implemented spec when one matches the dirty
-  paths, clusters the changes into commits, and reconstructs log entries for sessions that
-  never logged. Runnable from any agent session.
+  paths, clusters the changes into commits, reconstructs log entries for sessions that
+  never logged, and renames all affected sessions. Runnable from any agent session.
   Triggers on "commit", "/commit", "generate commit message", "wrap up this session". Honors
   manifest.json#workflow.commit_mode — "message-only" presents messages for lazygit;
   "agent-commits" stages and commits after confirmation.
@@ -39,7 +39,14 @@ the slice you personally touched and leave the rest dirty.
 
 1. **Read the mode.** `workflow.commit_mode` in `.agent/manifest.json`: `"message-only"`
    (default) or `"agent-commits"`.
-2. **Cluster the working tree into commits.** **Project override (P-016): this project
+2. **Sync the implemented spec first (automatic).** An `in-progress` spec (`harness spec
+   list` / `harness state`) whose `touches` globs or `.implement-state.json` match the
+   dirty paths → run the sync-spec skill NOW, autonomously: the match IS the
+   identification (skip its confirm step); its spec/standards edits join the working tree
+   and its report folds into the final summary. No match → continue as normal. Several
+   plausible matches → sync each against its own paths when the split is clean, else skip
+   and add "consider running sync-spec for <slugs>" to the final summary. Never ask.
+3. **Cluster the working tree into commits.** **Project override (P-016): this project
    commits ONE commit per run covering the entire working tree — do NOT split by concern;
    write a multi-concern body with bold-headed paragraphs instead. Splitting returns only
    after the first official release.** The generic guidance below then applies to body
@@ -51,16 +58,16 @@ the slice you personally touched and leave the rest dirty.
    `references/commit-format.md` says so — but never split a change from the callers it
    breaks. Record the file list per cluster; the lists MUST be disjoint and MUST cover
    every path in `git status`.
-3. **Attribute each cluster to a session.** For each cluster ask which work block produced
+4. **Attribute each cluster to a session.** For each cluster ask which work block produced
    it. Evidence, in order: your own conversation; today's log entries; file mtimes;
    `git log -S "<distinctive string>"` for when a line was introduced; any spec written or
    ticked alongside it. A cluster you did not produce still belongs to this run.
-4. **Ensure a log entry per cluster.** Run `harness log session-end` — it creates today's
+5. **Ensure a log entry per cluster.** Run `harness log session-end` — it creates today's
    entry if missing and prints four questions. Answer them YOURSELF from the diff and
    context; never ask the developer. Then:
    - One entry per cluster. `harness log append` creates additional entries; it takes no
-     title or timestamp flags, so entries land at the current time. Give each entry a short
-     work-block title (replace the placeholder "session"); never rename earlier entries.
+     title or timestamp flags, so entries land at the current time and get their titles in
+     step 9.
    - **A cluster whose session never logged still gets a full entry**, reconstructed from
      the diff, the spec, and `git log`. Open it with a one-line blockquote saying it was
      logged retroactively and that the body is reconstructed rather than transcribed — a
@@ -72,15 +79,8 @@ the slice you personally touched and leave the rest dirty.
      field or block, and the config file. Find it from the diff (`apps/test/src/vexcms/**`,
      `apps/test/convex/seed.ts`) or by grepping `apps/test` for the touched option. A
      user-facing change with no playground surface gets `none — add <what> to apps/test`,
-     and the step-10 summary lists it under "Needs your attention".
+     and the step-11 summary lists it under "Needs your attention".
    - Load `references/session-log-format.md` for the entry format.
-5. **Sync the implemented spec (automatic).** An `in-progress` spec (`harness spec list` /
-   `harness state`) whose `touches` globs or `.implement-state.json` match the dirty paths →
-   run the sync-spec skill NOW, autonomously: the match IS the identification (skip its
-   confirm step); its spec/standards edits are harness bookkeeping and ride the LAST cluster
-   (step 6), and its report folds into the final summary. No match → continue. Several
-   plausible matches → sync each against its own paths when the split is clean, else skip
-   and add "consider running sync-spec for <slugs>" to the final summary. Never ask.
 6. **Generate + format one message per cluster.** Run `harness log commit-msg`. It writes
    the raw `.commit.md` (machine source for `git commit -F`) and the day's ledger
    `.agent/docs/commits/MM-DD-YYYY.md`. **It reads only the LAST log entry and emits one
@@ -105,7 +105,21 @@ the slice you personally touched and leave the rest dirty.
    - Then make sure each entry contains its session's decisions (add them if missing) and,
      at the END of that entry, leave a single link to the ledger as the "committed up to
      here" marker — never paste a full message into the log.
-7. **The docs sweep — every run, no exceptions.** Before the gate, walk the working tree's
+7. **Name sessions after their commit.** The commit title (the `type(scope): description`
+   line) becomes the session's name, so a session can be resumed later by the commit it
+   produced:
+   - Retitle each of today's entries with the title of the commit ITS cluster produced — a
+     placeholder title ("session") is replaced; an entry already named for another commit
+     gains `, <commit title>` appended instead. Comma-joined names mark sessions that cross
+     multiple specs, growing with each feature they touch.
+   - Skim earlier entries (last ~30 days of log files) by TITLE only. Where a title
+     plausibly relates to any commit in this run, read that entry's body; append
+     `, <commit title>` ONLY when it meaningfully relates — same spec, same files, or a
+     decision this commit builds on. A "where I left off" that this commit finishes counts.
+     `git log -S` on a line this commit removes finds the session that introduced it. No
+     meaningful relation → title stays untouched.
+   - Rename titles only — never edit entry bodies, never remove a name already present.
+8. **The docs sweep — every run, no exceptions.** Before the gate, walk the working tree's
    changed public surfaces and bring every reader-facing document to match. This is a
    POSITIVE sweep driven by the diff, not a spot-check of docs you happen to remember:
    - Build the surface list from `git status`: every changed exported symbol, config key,
@@ -129,21 +143,21 @@ the slice you personally touched and leave the rest dirty.
      `apps/docs/astro.config.mjs`'s `starlightLlmsTxt({ … })` block is the only part that
      can rot; update it when this commit changes a fact named in `details`, adds or removes
      a docs directory, or renames a promoted page.
-   - Report the sweep in the step-10 summary as its own section: every doc file updated and
+   - Report the sweep in the step-11 summary as its own section: every doc file updated and
      why, plus the `grep -F` evidence for the llms check. "Docs updated" with no file list
      is not a report. Finding nothing stale is a valid outcome — say which surfaces you
      checked to reach it.
-8. **The gate.** Load `references/commit-checklist.md` (customized for this project at
+9. **The gate.** Load `references/commit-checklist.md` (customized for this project at
    init). Run every "Must pass" item ONCE for the whole working tree — report each ✅/🔴 —
    and PERFORM every "Must be current" update. Beware cached task runners: a
    restored-from-cache banner (Turborepo's `FULL TURBO`, Nx's "existing outputs match",
    `up-to-date`) is not evidence the check ran — re-run it with the runner's force flag.
    Failures do NOT stop the run or trigger questions: fix what is mechanically fixable,
-   finish every message file regardless, and lead the step-10 summary with the remaining
+   finish every message file regardless, and lead the step-11 summary with the remaining
    🔴 items so the developer decides. (In agent-commits mode a 🔴 DOES block the actual
    `git commit` — record any waiver in today's entry.) Nothing is silently changed;
    collect every update for the summary.
-9. **Commit — by mode.**
+10. **Commit — by mode.**
    - `message-only`: the messages are in the day's ledger (and the `.commit*.md` files) —
      done. Do NOT run `git commit`.
    - `agent-commits` (the ONE permitted question in this skill — it runs git): show
@@ -151,10 +165,14 @@ the slice you personally touched and leave the rest dirty.
      developer (structured question tool). On confirmation, commit clusters **in order**,
      each `git add <that cluster's files> && git commit -F <that cluster's raw file>`.
      After the LAST one, `harness log backfill-sha --sha "$(git rev-parse HEAD)"`.
-10. **Summary.** FIRST line, message-only mode: the ledger path —
+11. **Summary.** FIRST line, message-only mode: the ledger path —
     `.agent/docs/commits/MM-DD-YYYY.md` — so the developer sees immediately where to copy
     from; then each commit title with its file count, in order, followed by the full
     messages. Agent-commits: the new SHAs in order. Say explicitly which clusters came from
     sessions other than this one, and which log entries were reconstructed retroactively.
-    Then the docs-sweep report from step 7.
+    Then the docs-sweep report from step 8.
+    Then the rename receipt from step 7 — every retitled entry as `<old title> → <new
+    title>` (or "no earlier sessions related") — closing with the line "Session names
+    updated — safe to close this session." The developer waits for that line before
+    closing; resume later with `/resume-session <commit title>`.
     Then "Updated: [files]. Needs your attention: [list]."
