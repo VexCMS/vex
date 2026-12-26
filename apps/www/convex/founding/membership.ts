@@ -1,5 +1,6 @@
 import type { Id } from "@convex/_generated/dataModel"
 
+import { SEAT_HOLDING_STATUSES } from "@vexcms/stripe/collections"
 import { ConvexError, v } from "convex/values"
 
 import { TABLE_SLUG_USERS } from "~/db/constants"
@@ -10,6 +11,7 @@ import type { QueryCtx } from "../_generated/server"
 import { query } from "../_generated/server"
 import { findListings } from "./lookup"
 import { findMembersForUser, pickMembership } from "./members"
+import { findMySeatIndex } from "./seats"
 import { foundingMemberStatusValidator } from "./validators"
 
 /**
@@ -48,6 +50,7 @@ export const mine = query({
         v.object({
           githubUsername: v.union(v.string(), v.null()),
           listingName: v.union(v.string(), v.null()),
+          mySeatIndex: v.union(v.number(), v.null()),
           status: foundingMemberStatusValidator,
           transactionId: v.string(),
         }),
@@ -70,6 +73,9 @@ export const mine = query({
       ? {
           githubUsername: membership.githubUsername ?? null,
           listingName: (await findListings({ ctx, transactionId: membership.transactionId }))[0]?.displayName ?? null,
+          mySeatIndex: (SEAT_HOLDING_STATUSES as readonly string[]).includes(membership.status)
+            ? await findMySeatIndex({ ctx, member: membership })
+            : null,
           status: membership.status,
           transactionId: membership.transactionId,
         }

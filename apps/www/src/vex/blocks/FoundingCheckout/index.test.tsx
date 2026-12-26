@@ -174,6 +174,7 @@ describe("FoundingCheckout block", () => {
     mocks.mine = signedInMine({
       githubUsername: null,
       listingName: null,
+      mySeatIndex: 1,
       transactionId: "pi_1",
       status: "active",
     } as never)
@@ -181,5 +182,42 @@ describe("FoundingCheckout block", () => {
 
     expect(screen.queryByText(block.pendingLabel)).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { name: block.optInHeading })).toBeInTheDocument()
+  })
+
+  it("shows the seat meter on the returning-member panel, with the buyer's own seat highlighted", () => {
+    mocks.mine = signedInMine({
+      githubUsername: null,
+      listingName: null,
+      mySeatIndex: 3,
+      status: "active",
+      transactionId: "txn_mine",
+    } as never)
+    mocks.availability = { priceId: "price_founding", status: "open" }
+    mocks.offerStatus = { seatCap: 10, seatsTaken: 5, status: "open" }
+    render(<FoundingCheckoutBlockRenderer block={block} />)
+
+    expect(screen.getByText("5 of 10 founding seats taken")).toBeInTheDocument()
+    const squares = document.querySelectorAll('[data-mine]')
+    expect(squares).toHaveLength(1)
+    expect(squares[0]).toHaveAttribute("data-mine", "")
+  })
+
+  it("shows the seat meter on the fresh session success panel, with the buyer's own seat highlighted", () => {
+    mocks.searchParams = new URLSearchParams("session_id=cs_test_1")
+    mocks.sessionStatus = { collected: true, status: "resolved" }
+    mocks.offerStatus = { seatCap: 10, seatsTaken: 5, status: "open" }
+    mocks.mine = signedInMine({
+      githubUsername: null,
+      listingName: null,
+      mySeatIndex: 2,
+      status: "active",
+      transactionId: "pi_1",
+    } as never)
+    render(<FoundingCheckoutBlockRenderer block={block} />)
+
+    expect(screen.getByText("5 of 10 founding seats taken")).toBeInTheDocument()
+    const squares = document.querySelectorAll('[data-mine]')
+    expect(squares).toHaveLength(1)
+    expect(squares[0]).toHaveAttribute("data-mine", "")
   })
 })
