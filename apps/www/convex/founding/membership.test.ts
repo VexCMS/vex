@@ -59,9 +59,73 @@ describe("founding.membership.mine", () => {
     await expect(t.withIdentity(identity).query(api.founding.membership.mine, {})).resolves.toEqual({
       account: "user",
       githubUsername: null,
-      member: { githubUsername: null, listingName: "Ada", status: "active", transactionId: "txn_active" },
+      member: { githubUsername: null, listingName: "Ada", mySeatIndex: 1, status: "active", transactionId: "txn_active" },
       userId: String(userId),
     })
+  })
+
+  it("ranks the caller 2nd when another seat-holding member purchased earlier", async () => {
+    const t = createConvexTest()
+    const { identity, userId } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
+    await t.run((ctx) =>
+      create({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        data: { lastEventAt: 1, purchasedAt: 100, status: "active", transactionId: "txn_first", userId: "someone_else" },
+      }),
+    )
+    await t.run((ctx) =>
+      create({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        data: { lastEventAt: 2, purchasedAt: 200, status: "active", transactionId: "txn_second", userId: String(userId) },
+      }),
+    )
+
+    const result = await t.withIdentity(identity).query(api.founding.membership.mine, {})
+    expect(result.account === "user" ? result.member?.mySeatIndex : undefined).toBe(2)
+  })
+
+  it("excludes a refunded member (not seat-holding) from the rank", async () => {
+    const t = createConvexTest()
+    const { identity, userId } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
+    await t.run((ctx) =>
+      create({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        data: { lastEventAt: 1, purchasedAt: 100, status: "refunded", transactionId: "txn_refunded", userId: "someone_else" },
+      }),
+    )
+    await t.run((ctx) =>
+      create({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        data: { lastEventAt: 2, purchasedAt: 200, status: "active", transactionId: "txn_active2", userId: String(userId) },
+      }),
+    )
+
+    const result = await t.withIdentity(identity).query(api.founding.membership.mine, {})
+    expect(result.account === "user" ? result.member?.mySeatIndex : undefined).toBe(1)
+  })
+
+  it("reports mySeatIndex: null when the caller holds no seat", async () => {
+    const t = createConvexTest()
+    const { identity, userId } = await insertTestUser({ email: "user@test.local", roles: [USER_ROLES.user], t })
+    await t.run((ctx) =>
+      create({
+        access: { bypass: true },
+        collection: TABLE_SLUG_FOUNDING_MEMBERS,
+        ctx,
+        data: { lastEventAt: 1, status: "refunded", transactionId: "txn_refunded_self", userId: String(userId) },
+      }),
+    )
+
+    const result = await t.withIdentity(identity).query(api.founding.membership.mine, {})
+    expect(result.account === "user" ? result.member?.mySeatIndex : undefined).toBeNull()
   })
 })
 

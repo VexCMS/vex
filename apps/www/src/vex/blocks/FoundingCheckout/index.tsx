@@ -132,7 +132,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
             </span>
             {fields.priceNote ? <span className="font-mono text-[12.5px] text-muted-foreground">{fields.priceNote}</span> : null}
           </div>
-          <SeatMeter fields={fields} seatCap={offer?.seatCap} seatsTaken={offer?.seatsTaken} />
+          <SeatMeter fields={fields} highlightIndex={member?.mySeatIndex ?? null} seatCap={offer?.seatCap} seatsTaken={offer?.seatsTaken} />
           {fields.subheading ? (
             <p className="text-[15px] leading-[1.5] text-pretty text-foreground xl:text-[13.5px] xl:leading-[1.4]">{fields.subheading}</p>
           ) : null}
@@ -437,6 +437,7 @@ function FoundingMemberPanel(props: { accountGithubUsername: null | string; fiel
 // live `member` row is what flips the panel from "pending" to settled.
 function FoundingSuccess(props: { fields: FoundingCheckoutBlock; mine: Mine | undefined; sessionId: string }) {
   const sessionStatus = useQuery(api.founding.checkout.sessionStatus, { sessionId: props.sessionId })
+  const offer = useQuery(api.founding.checkout.offerStatus)
   const saveDetails = useMutation(api.founding.listing.saveDetails)
   const accountGithubUsername = props.mine?.account === "user" ? props.mine.githubUsername : null
   const form = useFoundingDetails({ consent: false, displayName: "", githubUsername: accountGithubUsername ?? "" })
@@ -491,6 +492,7 @@ function FoundingSuccess(props: { fields: FoundingCheckoutBlock; mine: Mine | un
         {props.fields.successHeading}
       </h2>
       <p className="text-[17px] leading-[1.6] text-muted-foreground">{props.fields.successBody}</p>
+      <SeatMeter fields={props.fields} highlightIndex={member?.mySeatIndex ?? null} seatCap={offer?.seatCap} seatsTaken={offer?.seatsTaken} />
       <div role="status">
         <p
           className={cn(
@@ -547,8 +549,18 @@ function githubUsernameIsUsable(value: string): boolean {
 
 // The seat meter: one cell per seat, reserving a fixed row height by
 // `seatCap` so the card never resizes once the live query settles.
-// `undefined`/`null` renders an unfilled placeholder row instead.
-function SeatMeter(props: { fields: FoundingCheckoutBlock; seatCap: null | number | undefined; seatsTaken: number | undefined }) {
+// `undefined`/`null` renders an unfilled placeholder row instead. When
+// `highlightIndex` (1-based) names one of the filled cells — the viewer's
+// own seat, by purchase order — it gets a ring on top of the fill instead of
+// a different hue: filled cells already carry the ember `bg-primary` state
+// color, so the highlight stays in that same family (`ring-ring`, also
+// ember) rather than introducing an unrelated accent.
+function SeatMeter(props: {
+  fields: FoundingCheckoutBlock
+  highlightIndex?: null | number
+  seatCap: null | number | undefined
+  seatsTaken: number | undefined
+}) {
   const total = props.seatCap ?? null
   const taken = props.seatsTaken ?? 0
   // Still loading (seatCap undefined, not yet null/unconfigured): render the
@@ -562,7 +574,17 @@ function SeatMeter(props: { fields: FoundingCheckoutBlock; seatCap: null | numbe
     <div className="flex min-h-9 flex-col gap-1.5">
       <div aria-hidden="true" className="grid w-max grid-cols-[repeat(15,8px)] gap-[3px]">
         {cells.length > 0 ? (
-          cells.map((filled, index) => <span className={cn("size-2 rounded-[1px]", filled ? "bg-primary" : "bg-border")} key={index} />)
+          cells.map((filled, index) => (
+            <span
+              className={cn(
+                "size-2 rounded-[1px]",
+                filled ? "bg-primary" : "bg-border",
+                props.highlightIndex === index + 1 && "ring-1 ring-ring ring-offset-1 ring-offset-card",
+              )}
+              data-mine={props.highlightIndex === index + 1 ? "" : undefined}
+              key={index}
+            />
+          ))
         ) : (
           <span className="h-2 w-full rounded-[1px] bg-border" />
         )}
