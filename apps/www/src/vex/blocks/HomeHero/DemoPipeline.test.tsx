@@ -63,17 +63,27 @@ describe("DemoPipeline", () => {
     vi.useRealTimers()
   })
 
-  it("under reduced motion renders the settled final state", async () => {
-    stubMatchMedia(true)
-    vi.useFakeTimers()
-    render(<DemoPipeline block={BLOCK} />)
-    await act(async () => undefined)
-    // Not `vi.getTimerCount()).toBe(0)`: @tanstack/react-form schedules its
-    // own internal state-throttle timer on every form instance regardless
-    // of reduced motion — demoPlayback.test.ts is the real "no timer" check
-    // for the demo's own scheduling.
-    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
-  })
+  // `DemoPipeline` mounts three `useAutoScrollToBottom` instances plus the
+  // admin pane's full `@tanstack/react-form` tree; alone that settles in
+  // well under 250ms, but under `pnpm test`'s parallel turbo run (2733
+  // concurrently-running `@vexcms/react` tests) it passed 5000ms — the
+  // same full-suite contention the `convex` project's 15s timeout and
+  // `highlightClient.test.ts`'s 15s timeout cover.
+  it(
+    "under reduced motion renders the settled final state",
+    { timeout: 20_000 },
+    async () => {
+      stubMatchMedia(true)
+      vi.useFakeTimers()
+      render(<DemoPipeline block={BLOCK} />)
+      await act(async () => undefined)
+      // Not `vi.getTimerCount()).toBe(0)`: @tanstack/react-form schedules its
+      // own internal state-throttle timer on every form instance regardless
+      // of reduced motion — demoPlayback.test.ts is the real "no timer" check
+      // for the demo's own scheduling.
+      expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
+    }
+  )
 
   it("starts playing immediately on mount — no visible 'Try the form'/hand-off control", async () => {
     stubMatchMedia(false)
@@ -84,16 +94,22 @@ describe("DemoPipeline", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
   })
 
-  it("Pause stops the loop and shows Play; Play resumes it", async () => {
-    stubMatchMedia(false)
-    const user = userEvent.setup()
-    render(<DemoPipeline block={BLOCK} />)
-    const pauseButton = await screen.findByRole("button", { name: "Pause" })
-    await user.click(pauseButton)
-    const playButton = await screen.findByRole("button", { name: "Play" })
-    await user.click(playButton)
-    expect(await screen.findByRole("button", { name: "Pause" })).toBeInTheDocument()
-  })
+  // Same full-suite contention as above — `userEvent`'s own real timers
+  // can likewise land past 5000ms under the parallel run.
+  it(
+    "Pause stops the loop and shows Play; Play resumes it",
+    { timeout: 20_000 },
+    async () => {
+      stubMatchMedia(false)
+      const user = userEvent.setup()
+      render(<DemoPipeline block={BLOCK} />)
+      const pauseButton = await screen.findByRole("button", { name: "Pause" })
+      await user.click(pauseButton)
+      const playButton = await screen.findByRole("button", { name: "Play" })
+      await user.click(playButton)
+      expect(await screen.findByRole("button", { name: "Pause" })).toBeInTheDocument()
+    }
+  )
 
   it("the Admin pane is built from real read-only form leaves, inert, growing field by field", async () => {
     stubMatchMedia(true)
@@ -105,39 +121,49 @@ describe("DemoPipeline", () => {
     expect(screen.getByLabelText("Reading minutes")).toHaveValue(6)
   })
 
-  it("the admin form is live (not readOnly/inert) once the loop holds, and Play resumes it", async () => {
-    stubMatchMedia(false)
-    vi.useFakeTimers()
-    render(<DemoPipeline block={BLOCK} />)
-    await act(async () => undefined)
-    await act(async () => {
-      vi.advanceTimersByTime(lapDurationMs())
-    })
-    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
+  // Same full-suite contention as above.
+  it(
+    "the admin form is live (not readOnly/inert) once the loop holds, and Play resumes it",
+    { timeout: 20_000 },
+    async () => {
+      stubMatchMedia(false)
+      vi.useFakeTimers()
+      render(<DemoPipeline block={BLOCK} />)
+      await act(async () => undefined)
+      await act(async () => {
+        vi.advanceTimersByTime(lapDurationMs())
+      })
+      expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
 
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Pause" })))
-    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
-    const title = screen.getByLabelText("Title", { exact: false })
-    expect(title).not.toBeDisabled()
-    expect(title.closest("[inert]")).toBeNull()
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Pause" })))
+      expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
+      const title = screen.getByLabelText("Title", { exact: false })
+      expect(title).not.toBeDisabled()
+      expect(title.closest("[inert]")).toBeNull()
 
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })))
-    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
-  })
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })))
+      expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
+    }
+  )
 
-  it("focusing the live form while the loop holds pauses it", async () => {
-    stubMatchMedia(false)
-    vi.useFakeTimers()
-    render(<DemoPipeline block={BLOCK} />)
-    await act(async () => undefined)
-    await act(async () => {
-      vi.advanceTimersByTime(lapDurationMs())
-    })
-    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
+  // Same full-suite contention as above.
+  it(
+    "focusing the live form while the loop holds pauses it",
+    { timeout: 20_000 },
+    async () => {
+      stubMatchMedia(false)
+      vi.useFakeTimers()
+      render(<DemoPipeline block={BLOCK} />)
+      await act(async () => undefined)
+      await act(async () => {
+        vi.advanceTimersByTime(lapDurationMs())
+      })
+      expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
 
-    await act(async () => fireEvent.focus(screen.getByLabelText("Title", { exact: false })))
-    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
-  })
+      await act(async () => fireEvent.focus(screen.getByLabelText("Title", { exact: false })))
+      expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
+    }
+  )
 
   it("never issues a network request", async () => {
     const fetchSpy = vi.fn()

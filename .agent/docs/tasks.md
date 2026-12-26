@@ -23,6 +23,7 @@
 - 2026-12-09-launch-notifications
 - Pre-launch review (REVIEW, phase G)
 - 2026-12-15-www-redesign
+- www verify & polish (fit, explorer URL state, CLS sweep)
 
 ## Inbox
 ### v0.1.0 launch track — work in this order (`.agent/docs/product/v0.1.0-launch-plan.md`)

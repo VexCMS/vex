@@ -123,8 +123,8 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
   // visitor without that param are the exact same element — no layout shift.
   const offerCard = (
     <div className="relative overflow-hidden rounded-xl border border-border bg-card">
-      <div className="relative flex flex-col gap-4 p-6 md:p-7 xl:gap-3 xl:p-5">
-        <div className="flex flex-col gap-3 border-b border-border pb-5 xl:gap-2 xl:pb-3">
+      <div className="relative flex flex-col gap-4 p-6 md:p-7 xl:gap-2 xl:p-3">
+        <div className="flex flex-col gap-3 border-b border-border pb-5 xl:gap-1 xl:pb-2">
           {fields.channel ? <ChannelTag value={fields.channel} /> : null}
           <div className="flex items-baseline gap-2.5">
             <span className="text-[40px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums xl:text-[32px]">
@@ -139,7 +139,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
         </div>
         <div className="grid">
           <form
-            className={cn("col-start-1 row-start-1 flex flex-col items-start gap-3", overlay && "invisible")}
+            className={cn("col-start-1 row-start-1 flex flex-col items-start gap-3 xl:gap-1.5", overlay && "invisible")}
             inert={overlay}
             noValidate
             onSubmit={(event) => void startCheckout(event)}
@@ -152,7 +152,7 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
               onChange={form.update}
               showGithubError={form.showGithubError}
             />
-            <div className="flex flex-col items-start gap-2">
+            <div className="flex flex-col items-start gap-2 xl:gap-1">
               <button
                 aria-busy={phase.kind === "redirecting" || !mine || (!isVisitor && availability === undefined)}
                 className={cn(buttonVariants({ size: "lg" }), MARKETING_BUTTON_SIZE, "active:translate-y-px")}
@@ -195,8 +195,9 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
     <SectionShell
       anchorId={fields.anchorId}
       blockId={block.id}
-      className="last:!pt-8 last:!pb-8"
+      className="last:!pt-8 last:!pb-8 last:lg:!pt-4 last:lg:!pb-4 last:xl:!pt-3 last:xl:!pb-3"
       joinPrevious={fields.joinPrevious}
+      procHeaderClassName="xl:mb-1"
       procLabel={fields.procLabel}
       procMeta={fields.procLabelRight}
       tone={fields.tone}
@@ -266,7 +267,7 @@ function FoundingDetailsFields(props: {
   const { details, fields } = props
 
   return (
-    <div className="flex w-full flex-col gap-3">
+    <div className="flex w-full flex-col gap-3 xl:gap-2">
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-foreground" htmlFor={githubId}>
           {fields.githubUsernameLabel}

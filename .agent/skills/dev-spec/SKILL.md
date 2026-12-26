@@ -38,18 +38,18 @@ harness_model_role: slow
    that catches it (interview.md) — this becomes spec.md's `## Edge cases` section, one
    bullet per case. Renaming/removing anything that exists? Load
    `.agent/skills/shared-references/cascade-checks.md`.
-   **Probes (on request)** — the request asked to probe the solution / verify with probes?
+4. **Probes (on request)** — the request asked to probe the solution / verify with probes?
    Load `references/probes.md` and run its protocol now: every load-bearing claim in the
    design gets proven or corrected by built code (ideally via an implementation subagent
    that reports back bugs + learnings) before the spec is written. Findings land in
    `## Probe Findings` in spec.md.
-4. **Build order** — load `references/build-order.md`; order task groups by its rules. Live
+5. **Build order** — load `references/build-order.md`; order task groups by its rules. Live
    in-browser verification of every change stays its own group. After it, the last task group is
    always `Manual checklist [agent]` (load `references/manual-checklist.md`).
-5. **spec-tasks.md** — run `harness spec new "<slug>"`; fill spec-tasks.md with ordered task
+6. **spec-tasks.md** — run `harness spec new "<slug>"`; fill spec-tasks.md with ordered task
    groups, each with `Why:` and `Verify:`. The manual-checklist group lists, one line each, the
    behaviours it will cover. Show the developer. "Just the tasks"? Stop and wait.
-6. **spec.md** — load `references/spec-format.md` + `references/code-rules.md`. ≤3 task groups:
+7. **spec.md** — load `references/spec-format.md` + `references/code-rules.md`. ≤3 task groups:
    one pass. >3: subagent loop — one subagent per group with the project description
    (manifest.json), spec-tasks.md in full, `harness context --for "<group topic>"` output,
    naming-conventions.md, and anti-patterns.md. Stitch; review consistency, cross-references.
@@ -57,15 +57,15 @@ harness_model_role: slow
    the frontier tier, but request the cheapest adequate tier per subagent from `models.tiers`
    (boilerplate/pattern sections → cheap; ordinary sections → standard; frontier only for the
    genuinely novel one); `"uniform"` → let every subagent inherit the session model.
-7. **Naming pass** — scan every file/function/type/variable name in the spec against
+8. **Naming pass** — scan every file/function/type/variable name in the spec against
    naming-conventions.md; fix mismatches before presenting. Silent step.
-8. **Format pass** — every file path is a `#### <path>` heading above its code block, never
+9. **Format pass** — every file path is a `#### <path>` heading above its code block, never
    bold; heading levels run `#` title → `##` section → `###` step → `#### ` file; code fences
    balanced and no heading stranded inside one. When stitching subagent output also normalize
    step-heading tags and strip any `— [ ]` carried over from spec-tasks.md. Silent step.
-9. **Review build order** — build+test runnable after every step? Every step tagged
+10. **Review build order** — build+test runnable after every step? Every step tagged
    `[dev]`/`[agent]`? Files in declaration-before-consumer order? Manual checklist last?
-10. **Present + update tasks** — spec path, agent/dev split, build-order summary; set frontmatter
+11. **Present + update tasks** — spec path, agent/dev split, build-order summary; set frontmatter
     `touches:` to the paths it will change; run `harness tasks move "<task title>" --to in-progress`
     (on task-not-found: `harness tasks add "<spec title>" --to in-progress`).
 

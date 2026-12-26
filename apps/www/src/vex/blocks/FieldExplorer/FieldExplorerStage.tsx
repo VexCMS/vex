@@ -4,7 +4,8 @@ import type { RichTextDocument } from "@vexcms/core"
 import type { ReactNode } from "react"
 
 import { DndProvider } from "@vexcms/react/admin"
-import { useState } from "react"
+import { parseAsStringEnum, useQueryState } from "nuqs"
+import { Fragment, useMemo } from "react"
 
 import { CodePane } from "~/components/CodePane"
 import { WindowChrome } from "~/components/console/WindowChrome"
@@ -14,7 +15,7 @@ import { useDemoForm } from "~/lib/demoForm"
 import { cn } from "~/lib/utils"
 
 import { FIELD_EXPLORER_RENDERERS } from "./FieldExplorerForm"
-import { FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
+import { buildFieldExplorerChipRow, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
 import { FIELD_EXPLORER_CODE_HEIGHT, FIELD_EXPLORER_CODE_PANE, FIELD_EXPLORER_STAGE_HEIGHT } from "./StaticFieldExplorerStage"
 
 /** One `items[]` row from the block's `field_explorer` config — the config pane's text and the stage's starting value for one chip. */
@@ -53,18 +54,30 @@ export interface FieldExplorerStageProps {
  * than resizing the stage.
  */
 export function FieldExplorerStage(props: FieldExplorerStageProps): ReactNode {
-  const [activeType, setActiveType] = useState<FieldExplorerType>(props.defaultType)
+  // `type` is the chip row's own URL state — a validating parser so an
+  // unrecognized or stale value (a typo, or a type this block instance
+  // doesn't show) falls back to `defaultType` silently instead of crashing
+  // or leaving every chip unpressed. `history: "replace"` keeps clicking
+  // through all twenty chips from spamming browser history.
+  const typeParser = useMemo(
+    () =>
+      parseAsStringEnum<FieldExplorerType>([...FIELD_EXPLORER_TYPES])
+        .withDefault(props.defaultType)
+        .withOptions({ history: "replace" }),
+    [props.defaultType]
+  )
+  const [urlType, setUrlType] = useQueryState("type", typeParser)
+  const activeType = props.items.some((item) => item.type === urlType) ? urlType : props.defaultType
   const activeItem = props.items.find((item) => item.type === activeType) ?? props.items[0]
 
   return (
     <DndProvider>
       <div className="flex flex-col gap-6 lg:gap-4">
         <div>
-          <div aria-label="Field type" className="flex flex-wrap gap-2" role="group">
-            {FIELD_EXPLORER_TYPES.map((type) => {
-              const item = props.items.find((candidate) => candidate.type === type)
-              if (!item) {return null}
-              return (
+          <div aria-label="Field type" className="flex flex-wrap items-center gap-2" role="group">
+            {buildFieldExplorerChipRow(props.items).map(({ dividerBefore, type }) => (
+              <Fragment key={type}>
+                {dividerBefore ? <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" /> : null}
                 <button
                   aria-pressed={type === activeType}
                   className={cn(
@@ -73,14 +86,13 @@ export function FieldExplorerStage(props: FieldExplorerStageProps): ReactNode {
                       ? "border-primary bg-primary font-medium text-primary-foreground"
                       : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                   )}
-                  key={type}
-                  onClick={() => setActiveType(type)}
+                  onClick={() => setUrlType(type)}
                   type="button"
                 >
                   {type}
                 </button>
-              )
-            })}
+              </Fragment>
+            ))}
           </div>
           {props.footnote ? (
             <RichTextContent className="mt-3 text-sm text-muted-foreground richtext-tight" content={props.footnote} inline />

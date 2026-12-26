@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it } from "vitest"
+import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/testing"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { FIELD_EXPLORER_CONFIGS, FIELD_EXPLORER_SAMPLES, FIELD_EXPLORER_TYPES, type FieldExplorerType } from "./fieldTypeCatalog"
 import { FieldExplorerStage, type FieldExplorerItem, type FieldExplorerStageProps } from "./FieldExplorerStage"
@@ -37,15 +38,20 @@ function buildItems(overrides: Partial<Record<FieldExplorerType, unknown>> = {})
   }))
 }
 
-function renderStage(props: Partial<FieldExplorerStageProps> = {}) {
+function renderStage(
+  props: Partial<FieldExplorerStageProps> = {},
+  adapterProps: Partial<Parameters<typeof NuqsTestingAdapter>[0]> = {}
+) {
   return render(
-    <FieldExplorerStage
-      items={buildItems()}
-      defaultType="text"
-      resetLabel="Reset"
-      tryNote="Try it. Nothing here is saved."
-      {...props}
-    />
+    <NuqsTestingAdapter {...adapterProps}>
+      <FieldExplorerStage
+        items={buildItems()}
+        defaultType="text"
+        resetLabel="Reset"
+        tryNote="Try it. Nothing here is saved."
+        {...props}
+      />
+    </NuqsTestingAdapter>
   )
 }
 
@@ -114,5 +120,55 @@ describe("FieldExplorerStage", () => {
     // what actually keeps the stage's height constant, not node identity.
     const stageAfter = await screen.findByTestId("field-explorer-admin-stage")
     expect(stageAfter.className).toContain("h-[272px]")
+  })
+
+  describe("URL state (nuqs `?type=`)", () => {
+    it("starts on the type named by the URL's `type` param", async () => {
+      renderStage({}, { searchParams: "?type=number" })
+
+      const chips = screen.getByRole("group", { name: "Field type" })
+      expect(within(chips).getByRole("button", { name: "number" })).toHaveAttribute("aria-pressed", "true")
+      expect(await screen.findByText("Price", { selector: "label" })).toBeInTheDocument()
+    })
+
+    it("falls back to defaultType silently for an unknown `type` value, without crashing", async () => {
+      renderStage({ defaultType: "text" }, { searchParams: "?type=not-a-real-type" })
+
+      const chips = screen.getByRole("group", { name: "Field type" })
+      expect(within(chips).getByRole("button", { name: "text" })).toHaveAttribute("aria-pressed", "true")
+      expect(await screen.findByText("Name", { selector: "label" })).toBeInTheDocument()
+    })
+
+    it("replaces (never pushes) the URL when a chip is clicked", async () => {
+      const user = userEvent.setup()
+      const onUrlUpdate = vi.fn()
+      renderStage({ defaultType: "text" }, { onUrlUpdate })
+
+      await user.click(screen.getByRole("button", { name: "number" }))
+
+      expect(onUrlUpdate).toHaveBeenCalled()
+      const event = onUrlUpdate.mock.calls.at(-1)?.[0]
+      expect(event?.searchParams.get("type")).toBe("number")
+      expect(event?.options.history).toBe("replace")
+    })
+
+    it("round-trips through a simulated refresh: the URL a click committed restores the same chip on remount", async () => {
+      const user = userEvent.setup()
+      let committedQueryString = ""
+      const onUrlUpdate: OnUrlUpdateFunction = (event) => {
+        committedQueryString = event.queryString
+      }
+      const { unmount } = renderStage({ defaultType: "text" }, { hasMemory: true, onUrlUpdate })
+
+      await user.click(screen.getByRole("button", { name: "json" }))
+      expect(committedQueryString).toBe("?type=json")
+      unmount()
+
+      renderStage({ defaultType: "text" }, { searchParams: committedQueryString })
+
+      const chips = screen.getByRole("group", { name: "Field type" })
+      expect(within(chips).getByRole("button", { name: "json" })).toHaveAttribute("aria-pressed", "true")
+      expect(await screen.findByText("Metadata", { selector: "label" })).toBeInTheDocument()
+    })
   })
 })

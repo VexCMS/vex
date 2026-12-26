@@ -103,3 +103,28 @@ test("dragging a hero pane separator reports zero layout shift", async ({ page }
   const cls = await readCls(page);
   expect(cls).toBeLessThan(CLS_EPSILON);
 });
+
+/**
+ * Full-matrix CLS audit (session 2026-12-26, all 7 public pages x both
+ * viewports x both themes, measured via a real `PerformanceObserver`
+ * post-load) found every page already at zero. `/founding`'s offer card was
+ * the highest-risk candidate on paper — three sequential Convex queries
+ * (`membership.mine`, `checkout.availability`, `checkout.offerStatus`)
+ * resolve after first paint, and the seat meter's status line swaps from a
+ * reserved `\u00A0` to the live "N of 30 founding seats taken" count once
+ * `offerStatus` settles — but it wasn't covered by any e2e guard. This pins
+ * that async resolution at zero shift the same way the hero/reel tests above
+ * pin their own dynamic behavior, rather than relying on a one-off audit.
+ */
+test("the founding offer card's seat meter resolves its live count with zero layout shift", async ({ page }) => {
+  await page.goto("/founding");
+  await settlePage({ page });
+  await startClsObserver(page);
+
+  await expect(page.getByRole("status").filter({ hasText: "founding seats taken" }).first()).toBeVisible({
+    timeout: 20_000,
+  });
+
+  const cls = await readCls(page);
+  expect(cls).toBeLessThan(CLS_EPSILON);
+});

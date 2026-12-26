@@ -60,18 +60,18 @@ describe("FieldExplorerBlock", () => {
     expect(names).toEqual(["text", "relationship", "array"])
   })
 
-  it("defaults to the relationship chip when it's among the selected types", () => {
+  it("defaults to the first selected type, in the block's own `types` order", () => {
     render(<FieldExplorerBlockRenderer block={BLOCK} />)
 
     const chips = screen.getByRole("group", { name: "Field type" })
-    expect(within(chips).getByText("relationship")).toHaveAttribute("aria-pressed", "true")
+    expect(within(chips).getByText("text")).toHaveAttribute("aria-pressed", "true")
   })
 
-  it("falls back to the first selected type when relationship isn't shown", () => {
-    render(<FieldExplorerBlockRenderer block={{ ...BLOCK, types: ["text", "array"] }} />)
+  it("defaults to whichever type is first, even relationship — no special-cased type", () => {
+    render(<FieldExplorerBlockRenderer block={{ ...BLOCK, types: ["relationship", "text", "array"] }} />)
 
     const chips = screen.getByRole("group", { name: "Field type" })
-    expect(within(chips).getByText("text")).toHaveAttribute("aria-pressed", "true")
+    expect(within(chips).getByText("relationship")).toHaveAttribute("aria-pressed", "true")
   })
 
   it("renders nothing when no types are selected", () => {

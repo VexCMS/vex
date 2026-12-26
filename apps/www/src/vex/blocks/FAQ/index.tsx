@@ -26,8 +26,9 @@ export default function FAQBlockRenderer({ block }: BlockComponentProps<FaqBlock
     <SectionShell
       anchorId={anchorId}
       blockId={id}
-      className="last:!pt-8 last:!pb-8"
+      className="last:!pt-8 last:!pb-8 last:lg:!pt-4 last:lg:!pb-4 last:xl:!pt-3 last:xl:!pb-3"
       joinPrevious={joinPrevious}
+      procHeaderClassName="xl:mb-1"
       procLabel={procLabel}
       procMeta={procLabelRight}
       tone={tone}
