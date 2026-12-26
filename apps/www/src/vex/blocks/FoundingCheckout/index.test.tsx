@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
   removeListing: vi.fn(async () => 0),
   saveDetails: vi.fn(async () => undefined),
   searchParams: new URLSearchParams(),
-  sessionStatus: undefined as undefined | { status: "pending" } | { collected: boolean; status: "resolved" },
+  sessionStatus: undefined as undefined | { status: "foreign" | "pending" } | { collected: boolean; status: "resolved" },
 }))
 
 const realLocation = window.location
@@ -166,6 +166,27 @@ describe("FoundingCheckout block", () => {
 
     expect(screen.getByText(block.pendingLabel)).toBeInTheDocument()
     expect(screen.queryByText(block.unavailableLabel)).not.toBeInTheDocument()
+  })
+
+  it("shows the offer card, not the spinner, when a signed-out caller opens a return URL", () => {
+    mocks.searchParams = new URLSearchParams("session_id=cs_test_1")
+    mocks.mine = { account: "signedOut" }
+    mocks.sessionStatus = { status: "foreign" }
+    render(<FoundingCheckoutBlockRenderer block={block} />)
+
+    expect(screen.getByRole("button", { name: block.signInButtonLabel })).toBeInTheDocument()
+    expect(screen.queryByText(block.pendingLabel)).not.toBeInTheDocument()
+  })
+
+  it("shows the offer card, not the spinner, when a different signed-in user opens the session's return URL", () => {
+    mocks.searchParams = new URLSearchParams("session_id=cs_test_1")
+    mocks.mine = signedInMine(null)
+    mocks.availability = { priceId: "price_founding", status: "open" }
+    mocks.sessionStatus = { status: "foreign" }
+    render(<FoundingCheckoutBlockRenderer block={block} />)
+
+    expect(screen.getByRole("button", { name: block.buttonLabel })).toBeInTheDocument()
+    expect(screen.queryByText(block.pendingLabel)).not.toBeInTheDocument()
   })
 
   it("flips the success panel to settled once the member row exists and the session resolved", () => {

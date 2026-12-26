@@ -68,22 +68,41 @@ export const offerStatus = query({
  * `membership.mine` member row, which is already scoped to the signed-in
  * buyer.
  *
+ * `foreign` guards the success panel itself: a signed-out caller, or one
+ * signed in as someone other than the session's own buyer, must never see
+ * it (it would otherwise spin on "pending" forever — there's no member row
+ * to settle it for anyone but the buyer). The check only runs once the
+ * session is synced complete — `metadata.userId` is server-stamped at
+ * session creation from the authenticated buyer, so it's trustworthy, but
+ * it isn't readable before sync. An unsynced session with *any*
+ * authenticated caller stays `pending`, trusting the URL came from that
+ * caller's own just-completed checkout.
+ *
  * @param props.sessionId - The Stripe Checkout Session ID from the return URL.
- * @returns `{ status: "pending" }` until the session is synced complete,
+ * @returns `{ status: "foreign" }` for a signed-out caller or a confirmed
+ * non-buyer; `{ status: "pending" }` until the session is synced complete;
  * else `{ status: "resolved", collected }`.
  */
 export const sessionStatus = query({
   args: { sessionId: v.string() },
   returns: v.union(
+    v.object({ status: v.literal("foreign") }),
     v.object({ status: v.literal("pending") }),
     v.object({ collected: v.boolean(), status: v.literal("resolved") }),
   ),
   handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity()
+    if (!identity) {
+      return { status: "foreign" as const }
+    }
     const session = await ctx.runQuery(components.stripe.public.getCheckoutSession, { stripeCheckoutSessionId: args.sessionId })
     if (session?.status !== "complete") {
       return { status: "pending" as const }
     }
     const metadata = session.metadata as Partial<Record<string, string>> | undefined
+    if (metadata?.[FOUNDING_CHECKOUT_DATA_KEYS.userId] !== identity.subject) {
+      return { status: "foreign" as const }
+    }
     return {
       collected: Boolean(metadata?.githubUsername) || Boolean(metadata?.listingName),
       status: "resolved" as const,
