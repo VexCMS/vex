@@ -227,14 +227,24 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
 // prerender `/founding` (`useSearchParams` otherwise bails the whole page out
 // of static generation). `offerCard` is the exact element the `Suspense`
 // fallback renders, so swapping it in here for the no-session-id case keeps
-// the prerendered shell and the real client render identical.
+// the prerendered shell and the real client render identical. It also owns
+// `sessionStatus`, gated behind `useConvexAuth()`'s `isLoading` the same way
+// `mine` already is above — skipping the query until the client's own auth
+// token has attached avoids a transient read of "signed out" mid-resolution
+// that would otherwise flash the signed-out ("foreign") state for the
+// buyer's own return trip. Renders `offerCard` — never the success panel —
+// for no `?session_id=`, a still-loading `sessionStatus`, or `"foreign"`
+// (signed out, or signed in as someone other than the session's buyer): the
+// success panel is reachable only once the caller is confirmed to be it.
 function FoundingSessionGate(props: { fields: FoundingCheckoutBlock; mine: Mine | undefined; offerCard: ReactNode }) {
   const searchParams = useSearchParams()
   const sessionId = searchParams.get("session_id")
-  if (!sessionId) {
+  const { isLoading } = useConvexAuth()
+  const sessionStatus = useQuery(api.founding.checkout.sessionStatus, sessionId && !isLoading ? { sessionId } : "skip")
+  if (!sessionId || sessionStatus === undefined || sessionStatus.status === "foreign") {
     return props.offerCard
   }
-  return <FoundingSuccess fields={props.fields} mine={props.mine} sessionId={sessionId} />
+  return <FoundingSuccess fields={props.fields} mine={props.mine} sessionId={sessionId} sessionStatus={sessionStatus} />
 }
 
 // The optional founding details: GitHub username and a README listing under
@@ -431,12 +441,17 @@ function FoundingMemberPanel(props: { accountGithubUsername: null | string; fiel
 }
 
 // The post-checkout panel: thanks, receipt note, and where the membership
-// stands. `sessionId` is resolved through `sessionStatus` to whether checkout
-// completed and whether the buyer submitted GitHub/listing details
-// (available immediately, before the webhook necessarily ran); `mine`'s
-// live `member` row is what flips the panel from "pending" to settled.
-function FoundingSuccess(props: { fields: FoundingCheckoutBlock; mine: Mine | undefined; sessionId: string }) {
-  const sessionStatus = useQuery(api.founding.checkout.sessionStatus, { sessionId: props.sessionId })
+// stands. Only ever rendered by `FoundingSessionGate` once `sessionStatus`
+// has confirmed the caller is the session's own buyer (never `"foreign"`);
+// `sessionStatus.status === "pending"` still covers the pre-webhook window
+// for that confirmed buyer. `mine`'s live `member` row is what flips the
+// panel from "pending" to settled.
+function FoundingSuccess(props: {
+  fields: FoundingCheckoutBlock
+  mine: Mine | undefined
+  sessionId: string
+  sessionStatus: { status: "pending" } | { collected: boolean; status: "resolved" }
+}) {
   const offer = useQuery(api.founding.checkout.offerStatus)
   const saveDetails = useMutation(api.founding.listing.saveDetails)
   const accountGithubUsername = props.mine?.account === "user" ? props.mine.githubUsername : null
@@ -451,8 +466,8 @@ function FoundingSuccess(props: { fields: FoundingCheckoutBlock; mine: Mine | un
   }, [])
 
   const member = props.mine?.account === "user" ? props.mine.member : null
-  const pending = !sessionStatus || sessionStatus.status === "pending" || !member
-  const collected = sessionStatus?.status === "resolved" && sessionStatus.collected
+  const pending = props.sessionStatus.status === "pending" || !member
+  const collected = props.sessionStatus.status === "resolved" && props.sessionStatus.collected
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
