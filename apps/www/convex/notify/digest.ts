@@ -13,7 +13,7 @@ import { internal } from "../_generated/api"
 import { internalAction, internalQuery } from "../_generated/server"
 import { readFoundingEnv } from "../founding/env"
 import { countSeatsTaken } from "../founding/seats"
-import { DISCORD_CHANNELS, DISCORD_COLORS, sendDiscordMessage } from "./discord"
+import { DISCORD_COLORS, readDiscordWebhookUrl, sendDiscordMessage } from "./discord"
 import { fetchWithTimeout } from "./fetchWithTimeout"
 
 const DAY_MS = 86_400_000
@@ -307,7 +307,7 @@ export const postDigest = internalAction({
   args: { period: v.union(v.literal("day"), v.literal("week")) },
   returns: v.null(),
   handler: async (ctx, args): Promise<null> => {
-    if (!process.env[DISCORD_CHANNELS.digest]) {
+    if (!readDiscordWebhookUrl("digest")) {
       return null
     }
     const toMs = Math.floor(Date.now() / DAY_MS) * DAY_MS

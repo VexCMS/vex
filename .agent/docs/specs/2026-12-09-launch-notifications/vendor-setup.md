@@ -82,6 +82,7 @@ stay silent. Values are never printed by the code.
 | `DISCORD_WEBHOOK_TELEMETRY` | `#dev-test` URL        | `#telemetry` URL           |
 | `DISCORD_WEBHOOK_DIGEST`    | `#dev-test` URL        | `#digest` URL              |
 | `DISCORD_MENTION_USER_ID`   | your user ID           | your user ID               |
+| `DISCORD_NOTIFICATIONS_DISABLED` | `true` to silence dev | unset                 |
 | `GITHUB_DIGEST_TOKEN`       | optional               | fine-grained token        |
 
 `GITHUB_DIGEST_TOKEN`: GitHub → Settings → Developer settings → Fine-grained tokens → Generate:

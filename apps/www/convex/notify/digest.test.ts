@@ -101,6 +101,17 @@ describe("postDigest", () => {
     vi.unstubAllGlobals()
   })
 
+  it("fetches and posts nothing while DISCORD_NOTIFICATIONS_DISABLED is true", async () => {
+    vi.stubEnv("DISCORD_NOTIFICATIONS_DISABLED", "true")
+    const fetchMock = vi.fn(async (_url: string | URL, _init?: RequestInit) => new Response("{}", { status: 200 }))
+    vi.stubGlobal("fetch", fetchMock)
+    const t = createConvexTest()
+
+    await t.action(internal.notify.digest.postDigest, { period: "week" })
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it("counts yesterday (UTC): projects first seen then, deployments and admin opens that day, founding activity", async () => {
     const fetchMock = vi.fn(async (_url: string | URL, _init?: RequestInit) => new Response("{}", { status: 200 }))
     vi.stubGlobal("fetch", fetchMock)

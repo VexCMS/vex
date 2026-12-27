@@ -11,6 +11,7 @@
 | DISCORD_WEBHOOK_SALES | no | Convex env (www, per deployment): `#sales` channel webhook URL for founding sales, refunds, disputes and listing changes. Unset = no posts |
 | DISCORD_WEBHOOK_TELEMETRY | no | Convex env (www): `#telemetry` channel webhook URL for a new project's first CLI event. Unset = no posts |
 | DISCORD_WEBHOOK_DIGEST | no | Convex env (www): `#digest` channel webhook URL for the daily and weekly digest. Unset = no posts |
+| DISCORD_NOTIFICATIONS_DISABLED | no | Convex env (www, set on dev deployments): `true` = post nothing to Discord and skip the digest, even with the `DISCORD_WEBHOOK_*` URLs set. Unset = post normally |
 | DISCORD_MENTION_USER_ID | no | Convex env (www): Discord user ID that money and failure posts @mention. Unset = no mention |
 | GITHUB_DIGEST_TOKEN | no | Convex env (www): fine-grained GitHub token (public repos, read-only, no permissions) for the weekly digest's GitHub line. Unset = anonymous call, usually rate-limited |
 | VERCEL_ANALYTICS_TOKEN_WWW | no | Convex env (www, prod only): project-scoped Vercel token for the `www` project; the digest reads its Web Analytics. Needs `VERCEL_ANALYTICS_PROJECT_WWW` |

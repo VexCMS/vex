@@ -16,6 +16,22 @@ export const DISCORD_CHANNELS = {
   telemetry: "DISCORD_WEBHOOK_TELEMETRY",
 } as const
 
+/**
+ * The webhook URL a channel posts to, or `undefined` when it posts nothing:
+ * its env var is unset, or `DISCORD_NOTIFICATIONS_DISABLED` is `"true"`. The
+ * kill switch silences a deployment (dev, a stray copy) without removing its
+ * webhook URLs.
+ *
+ * @param channel - The channel to post to.
+ * @returns The channel's webhook URL, or `undefined` when posts are off.
+ */
+export function readDiscordWebhookUrl(channel: keyof typeof DISCORD_CHANNELS): string | undefined {
+  if (process.env.DISCORD_NOTIFICATIONS_DISABLED === "true") {
+    return undefined
+  }
+  return process.env[DISCORD_CHANNELS[channel]]
+}
+
 /** Delay before each retry of a post Discord rate-limited or failed to accept: 1 min, 10 min, 1 h. */
 const RETRY_DELAYS_MS = [60_000, 600_000, 3_600_000] as const
 
@@ -59,8 +75,8 @@ export type DiscordMessage = Infer<typeof discordMessageValidator>
 
 /**
  * Posts one message to a Discord channel through the channel's webhook, from
- * an action. A channel whose env var is unset posts nothing, which keeps dev
- * and preview deployments silent until their env points somewhere. A post
+ * an action. Nothing posts while {@link readDiscordWebhookUrl} finds no URL
+ * (the channel's env var unset, or `DISCORD_NOTIFICATIONS_DISABLED=true`). A post
  * without an embed suppresses link previews. Discord may resolve no mention
  * except `DISCORD_MENTION_USER_ID`, which `mention: true` prepends when set.
  * A 429 is retried after Discord's `retry_after`; a 5xx or a network error
@@ -74,7 +90,7 @@ export type DiscordMessage = Infer<typeof discordMessageValidator>
  */
 export async function sendDiscordMessage(props: { ctx: ActionCtx; message: DiscordMessage }): Promise<void> {
   const { message } = props
-  const webhookUrl = process.env[DISCORD_CHANNELS[message.channel]]
+  const webhookUrl = readDiscordWebhookUrl(message.channel)
   if (!webhookUrl) {
     return
   }
@@ -149,8 +165,8 @@ export const postDiscordMessage = internalAction({
 /**
  * Schedules {@link postDiscordMessage} from a mutation, fire-and-forget, so a
  * slow or failing Discord never holds up the mutation or the webhook response
- * around it. Schedules nothing while the channel's env var is unset, so
- * deployments without Discord don't run a no-op action per event. With
+ * around it. Schedules nothing while {@link readDiscordWebhookUrl} finds no
+ * URL, so deployments without Discord don't run a no-op action per event. With
  * `rateLimit`, a post over that {@link notifyRateLimiter} cap is skipped.
  *
  * @param props.ctx - The calling mutation's context.
@@ -162,7 +178,7 @@ export async function scheduleDiscordMessage(props: {
   message: DiscordMessage
   rateLimit?: { key?: string; name: NotifyRateLimitName }
 }): Promise<void> {
-  if (!process.env[DISCORD_CHANNELS[props.message.channel]]) {
+  if (!readDiscordWebhookUrl(props.message.channel)) {
     return
   }
   if (props.rateLimit) {

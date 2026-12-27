@@ -79,6 +79,16 @@ describe("postDiscordMessage", () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it("posts nothing while DISCORD_NOTIFICATIONS_DISABLED is true, even with the webhook set", async () => {
+    vi.stubEnv("DISCORD_NOTIFICATIONS_DISABLED", "true")
+    const fetchMock = discordFetch()
+    const t = createConvexTest()
+
+    await t.action(internal.notify.discord.postDiscordMessage, { channel: "sales", content: "💰 Founding sale" })
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it("retries a 429 after Discord's retry_after, then posts once", async () => {
     const fetchMock = discordFetch(() => new Response(JSON.stringify({ global: false, retry_after: 2.5 }), { status: 429 }))
     const t = createConvexTest()
