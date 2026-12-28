@@ -195,15 +195,22 @@ export default function FoundingCheckoutBlockRenderer({ block }: BlockComponentP
     <SectionShell
       anchorId={fields.anchorId}
       blockId={block.id}
-      className="last:!pt-8 last:!pb-8 last:lg:!pt-4 last:lg:!pb-4 last:xl:!pt-3 last:xl:!pb-3"
+      className="last:!pt-8 last:!pb-8 last:lg:!pt-4 last:lg:!pb-4 last:xl:!pt-3 last:xl:!pb-3 xl:flex xl:flex-col"
       joinPrevious={fields.joinPrevious}
       procHeaderClassName="xl:mb-1"
       procLabel={fields.procLabel}
       procMeta={fields.procLabelRight}
       tone={fields.tone}
     >
-      <Container>
-        <div className="grid gap-8 xl:grid-cols-[5fr_7fr] xl:items-start xl:gap-16">
+      {/* This section is `main`'s last child, so `main-fill-last` (globals.css)
+          stretches it to the viewport's leftover height on a short page —
+          otherwise blank, rail-less space would sit between it and the
+          footer. `xl:flex-1 xl:items-center` on this `Container` spends that
+          leftover height centering the card/FAQ row inside the section
+          instead of leaving it all beneath the row: the PROC header above
+          stays pinned at its own tight margin either way. */}
+      <Container className="xl:flex xl:flex-1 xl:items-center">
+        <div className="grid w-full gap-8 xl:grid-cols-[5fr_7fr] xl:items-start xl:gap-16">
           <Suspense fallback={offerCard}>
             <FoundingSessionGate fields={fields} mine={mine} offerCard={offerCard} />
           </Suspense>
